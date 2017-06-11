@@ -1,0 +1,119 @@
+$(document).ready(function(){
+	uuidEditar = 0;
+	uuidEliminar = 0;
+	datatable =	function(){
+        designtable  = '#encargados-table';
+		ajax =  "paginate/encargados";
+        ordering = true;
+		columns = [
+            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
+            { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600 hidden-xs" },
+            { data: 'telefonos', name: 'telefonos', class: "hidden-xs" },
+            { data: 'email', name: 'email', class: "hidden-xs" },
+            { data: 'direccion', name: 'direccion', class: "hidden-xs" },
+            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
+        ]
+	}();
+	
+    $('#form-add-encargado').on('submit',guardar);
+    function guardar(e)
+    {
+        e.preventDefault();
+        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-add-encargado").modal("hide");
+                $('#encargados-table').DataTable().ajax.reload(); 
+                $("#form-add-encargado")[0].reset();
+                $("#form-add-encargado").validate().resetForm();
+                $("#form-add-encargado").find('div').removeClass('has-error');
+                $('#form-add-encargado #municipio_id').val("").trigger('change');            
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+    }
+
+
+    $('#encargados-table').on('click','a.btn-editar', function( e ){
+        uuidEditar = $(e.target).closest('a').data('idregistro');
+        $("#form-edit-encargado")[0].reset();
+        $("#form-edit-encargado").validate().resetForm();
+        $("#form-edit-encargado").find('div').removeClass('has-error');
+
+        genericAjax("GET", "crud/users/"+uuidEditar, false, function(result){
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-encargado").modal('show');
+                $.each(result.records, function(index, el) {
+                    $("#form-edit-encargado #"+index+"_edit").val(el);
+                });
+                
+
+                $('#municipio_id_edit').val(result.records.municipio_id).trigger("change");
+                if(result.records.genero == 0)
+                    $("#form-edit-encargado #femenino_edit").prop('checked', true);
+                else if(result.records.genero == 1)
+                    $("#form-edit-encargado #masculino_edit").prop('checked', true);
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+        e.preventDefault();
+	});	
+
+
+	$('#form-edit-encargado').on('submit', editar);
+	function editar(e)
+	{
+		e.preventDefault();
+
+		genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
+		{
+            if(result.result)
+            {
+    		    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-encargado").modal("hide");
+                $('#encargados-table').DataTable().ajax.reload();	
+		    }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+	}
+
+    $('#encargados-table').on('click', 'a.btn-eliminar', function( e ){
+        uuidEliminar = $(this).data('idregistro');
+        $("#modal-delete-encargado").modal("show");
+    });
+
+
+    $('#form-delete-encargado').on('submit',eliminar);
+    function eliminar( e )
+    {
+        e.preventDefault();
+        genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, $(this).serialize() , function(result){
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-delete-encargado").modal("hide");
+                $('#encargados-table').DataTable().ajax.reload(); 
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+    }
+
+
+
+
+});

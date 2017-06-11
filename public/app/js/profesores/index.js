@@ -1,0 +1,115 @@
+$(document).ready(function(){
+
+	uuidEditar = 0;
+	uuidEliminar = 0;
+	datatable =	function(){
+		ajax =  "paginate/profesores";
+        designtable  = '#profesores-table';
+        ordering = true;
+		columns = [
+            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs" , "width" : "5%"},
+            { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600", "width" : "10%"},
+            { data: 'telefonos', name: 'telefonos', class: "hidden-xs" , "width" : "10%"},
+            { data: 'email', name: 'email', class: "hidden-xs", "width" : "5%" },
+            { data: 'direccion', name: 'direccion', class: "hidden-xs" , "width" : "20%"},
+            { data: 'action', name: 'action', class: "text-center ", orderable: false, searchable: false , "width" : "40%"}
+        ]
+	}();
+
+    $('#form-add-profesor').on('submit',guardar);
+    function guardar(e)
+    {
+        e.preventDefault();
+        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
+            if(result.result)
+            {
+                jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-add-profesor").modal("hide");
+                $('#profesores-table').DataTable().ajax.reload(); 
+                $("#form-add-profesor")[0].reset();
+                $("#form-add-profesor").validate().resetForm();
+                $("#form-add-profesor").find('div').removeClass('has-error');
+            }
+            else
+            {
+                jQuery.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+    }
+
+
+    $('#profesores-table').on('click','a.btn-editar', function( e )
+    {
+        uuidEditar =  $(this).data('idregistro'); 
+        $("#form-edit-profesor")[0].reset();
+        $("#form-edit-profesor").validate().resetForm();
+        $("#form-edit-profesor").find('div').removeClass('has-error');
+
+        genericAjax("GET", "crud/users/"+uuidEditar, false, function(result){
+            if(result.result)
+            {
+                jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-profesor").modal('show');
+                $.each(result.records, function(index, el) {
+                    $("#form-edit-profesor #"+index+"_edit").val(el);
+                });
+    
+
+                $('#form-edit-profesor #municipio_idEditar').val(result.records.municipio_id).trigger("change");
+                result.records.genero == 1 ?  $('#form-edit-profesor #Genero_edit_masculino').prop("checked",true) :  $('#form-edit-profesor #Genero_edit_femenino').prop('checked',true);
+            }   
+            else
+            {
+                jQuery.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+        e.preventDefault();
+    }); 
+
+
+    $('#form-edit-profesor').on('submit', editar);
+    function editar(e)
+    {
+        e.preventDefault();
+
+        genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
+        {
+            if(result.result)
+            {
+                jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-profesor").modal("hide");
+                $('#profesores-table').DataTable().ajax.reload();  
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+
+            }
+        });
+    }    
+
+    $('#profesores-table').on('click', 'a.btn-eliminar', function( e ){
+            uuidEliminar = $(this).data('idregistro');
+            $("#modal-delete-profesor").modal("show");
+        });
+
+
+        $('#form-delete-profesor').on('submit',eliminar);
+        function eliminar( e )
+        {
+            e.preventDefault();
+            genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, $(this).serialize() , function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-delete-profesor").modal("hide");
+                    $('#profesores-table').DataTable().ajax.reload(); 
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+            });
+        }
+
+    });

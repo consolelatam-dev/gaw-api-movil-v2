@@ -1,0 +1,81 @@
+<?php
+if(!(session()->has('usardecimalesenreportes')))
+{
+    Session::put('usardecimalesenreportes', array('es_decimal' => 0));
+}
+
+?>
+
+<aside id="side-overlay">
+    <!-- Side Overlay Scroll Container -->
+    <div id="side-overlay-scroll">
+        <!-- Side Header -->
+        <div class="side-header side-content">
+            <!-- Layout API, functionality initialized in App() -> uiLayoutApi() -->
+            <button class="btn btn-default pull-right" type="button" data-toggle="layout" data-action="side_overlay_close">
+                <i class="fa fa-times"></i>
+            </button>
+            <span class="font-w600 push-10-l">{{ Auth::user()->cajero }}</span>
+        </div>
+        <!-- END Side Header -->
+
+        <!-- Side Content -->
+        <div class="side-content remove-padding-t">
+            <!-- Block -->
+            <div class="block pull-r-l">
+                <div class="block-header bg-gray-lighter">
+                    <ul class="block-options">
+                        <li>
+                            <button type="button" data-toggle="block-option" data-action="refresh_toggle" data-action-mode="demo"><i class="si si-refresh"></i></button>
+                        </li>
+                        <li>
+                            <button type="button" data-toggle="block-option" data-action="content_toggle"></button>
+                        </li>
+                    </ul>
+                    <h3 class="block-title">Notificaciones</h3>
+                </div>
+                <div class="block-content">
+                    <p>...</p>
+                </div>
+            </div>
+            <!-- END Block -->
+            <!-- Quick Settings -->
+            <div class="block pull-r-l">
+                <div class="block-header bg-gray-lighter">
+                    <ul class="block-options">
+                        <li>
+                            <button type="button" data-toggle="block-option" data-action="content_toggle"></button>
+                        </li>
+                    </ul>
+                    <h3 class="block-title">Ajustes</h3>
+                </div>
+                <div class="block-content">
+                    @if(Session('usardecimalesenreportes')['es_decimal'] == 1)
+                    <div class="row">
+                        <div class="col-xs-8">
+                            <div class="font-s13 font-w600">Decimales en reporte notas.</div>
+                            <div class="font-s13 font-w400 text-muted">Los promedios seran con decimales</div>
+                        </div>
+                        <div class="col-xs-4 text-right">
+                            <label class="css-input switch switch-sm switch-primary push-10-t">
+                                <input type="checkbox" checked="" class="botonescambiarsesiondecimales"><span></span>
+                            </label>
+                        </div>
+                    </div>
+                    @else
+                        <div class="row">
+                            <div class="col-xs-8">
+                                <div class="font-s13 font-w600">Decimales en reporte notas.</div>
+                                <div class="font-s13 font-w400 text-muted">Los promedios seran aproximados</div>
+                            </div>
+                            <div class="col-xs-4 text-right">
+                                <label class="css-input switch switch-sm switch-primary push-10-t">
+                                    <input type="checkbox"  class="botonescambiarsesiondecimales"><span></span>
+                                </label>
+                            </div>
+                        </div>
+                    @endif
+            </div>
+        </div>
+    </div>
+</aside>

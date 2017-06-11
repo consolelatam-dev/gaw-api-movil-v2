@@ -1,0 +1,242 @@
+<div class="modal fade" id="modal-edit-estudiante" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="block block-themed block-transparent remove-margin-b">
+                <div class="block-header bg-info">
+                    <ul class="block-options">
+                        <li>
+                            <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
+                        </li>
+                    </ul>
+                    <h3 class="block-title text-center">Editar estudiante</h3>
+                </div>
+                <div class="block-content">
+                    <form class="js-validation-edit form-horizontal push-10-t" id="form-edit-estudiante" role="form" method="PUT" name="form-edit-estudiante" action="{{url('crud/users')}}" >
+                        {{ csrf_field() }}
+                         <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <select class="form-control"  name="user_id" id="user_id_edit" style="width: 100%;" data-placeholder="Seleccione un padre de familia">   
+                                    </select>
+                                    <label for="user_id">Encargado del estudiante</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material success-material">
+                                    <select class="form-control"  name="municipio_id" id="municipio_id_edit_estudiante" style="width: 100%;" data-placeholder="Seleccione un municipio">   
+                                    </select>
+                                    <label for="id_user">Municipio del estudiante</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="text" id="first_name_edit" name="first_name" placeholder="Ingrese su nombre completo..">
+                                    <label for="first_name">Nombres</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="text" id="last_name_edit" name="last_name" placeholder="Ingrese su apellido completo..">
+                                    <label for="last_name">Apellidos</label>
+                                </div>
+                            </div>
+                        </div>
+                            <div class="form-group col-sm-6">
+                                <div class="form-material form-material-info">
+                                    <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
+                                    <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-6">
+                                <div class="form-material form-material-info">
+                                    <input class="js-masked-phone form-control" type="text" id="telefonos_edit" name="telefonos" placeholder="99999999">
+                                    <label for="telefonos">Teléfono</label>
+                                </div>
+                            </div>
+                            
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <textarea class="form-control" id="direccion_edit" name="direccion" rows="3" placeholder="Ingrese la direccion"></textarea>
+                                    <label for="direccion">Dirección</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-xs-12">Género</label>
+                            <div class="col-xs-12">
+                                <label class="css-input css-radio css-radio-info push-10-r">
+                                    <input type="radio" name="genero" value="0" id="femenino_edit"><span></span> Femenino
+                                </label>
+                                <label class="css-input css-radio css-radio-info">
+                                    <input type="radio" name="genero" value="1" id="masculino_edit"><span></span> Masculino
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
+                <button id="btn-editar" class="btn btn-sm btn-info" type="submit" form="form-edit-estudiante"><i class="fa fa-check"></i> Actualizar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $('.js-masked-phone').mask('99999999');
+    $('#user_id_edit').select2();
+       
+            
+    $.getJSON("crud/municipios",function(result){
+        if(result.result)
+        {
+            var opt = "<option>Seleccione municipio</option>";
+            $.each(result.records,function(index,value){
+                opt += "<option value="+value.id+">"+value.descripcion+"</option>";
+                
+            });
+            $('#municipio_id_edit_estudiante').html(opt).select2();
+        }
+        else{
+            $('#municipio_id_edit_estudiante').html("No hay municipios");
+        }
+    });  
+
+
+
+    PadresDeFamilia();        
+    function PadresDeFamilia()
+    {
+        $.getJSON("ws/web/usuariosporrol/"+6,function(result){
+                if(result.result)
+                {
+                    var opt  =  "<option value='addpadre' >Agregar Un Padre</option>";
+                    $.each(result.records,function(index,value){
+                        opt += "<option value="+value.id+">"+value.first_name + "  " +value.last_name+"</option>";
+                        
+                    });
+                    $('#user_id_edit').html(opt);
+                }
+            })
+    }      
+
+    $(document).on('change','#user_id_edit',function(){
+        if($(this).val() === "addpadre")
+        {
+            $('#modal-add-encargado').modal("show");
+            $('#modal-add-encargado').addClass("animated fadeInRight");
+        }
+    });
+
+    $('#form-add-encargado').on('submit',guardar);
+    function guardar(e)
+    {
+        e.preventDefault();
+        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-add-encargado").modal("hide");
+                $("#form-add-encargado")[0].reset();
+                $("#form-add-encargado").validate().resetForm();
+                $("#form-add-encargado").find('div').removeClass('has-error');
+                PadresDeFamilia();
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+    }
+
+
+    $("#form-edit-estudiante").on('submit', function( e ){
+        $(this).valid();
+    });
+
+    $('#form-edit-estudiante').validate({
+        errorClass: 'help-block text-right animated fadeInDown',
+        errorElement: 'div',
+        errorPlacement: function(error, e) {
+            $(e).parents('.form-group .form-material').append(error);
+        },
+        highlight: function(e) {
+            $(e).closest('.form-group').removeClass('has-error').addClass('has-error');
+            $(e).closest('.help-block').remove();
+        },
+        success: function(e) {
+            $(e).closest('.form-group').removeClass('has-error');
+            $(e).closest('.help-block').remove();
+        },
+        rules: {
+            'user_id': {
+                required: true,
+            },
+            'first_name': {
+                required: true,
+                minlength: 2,
+                maxlength: 50
+            },
+            'last_name': {
+                required: true,
+                minlength: 2,
+                maxlength: 50
+            },
+            'fecha_nacimiento': {
+                required: true
+            },
+            'telefonos': {
+                minlength: 8,
+                maxlength: 16
+            },
+            'direccion': {
+                minlength: 4,
+                maxlength: 75
+            },
+            'genero': {
+                required: true,
+                range: [0,1]
+            }
+        },
+        messages: {
+            'user_id': {
+                required: 'Por favor seleccione un encargado .',
+            },
+            'first_name': {
+                required: 'Por favor ingrese un nombre.',
+                minlength: 'El nombre debe de tener un minimo  de 2 letras.',
+                maxlength: 'El nombre debe de tener un maximo de 50 letras.'
+            },
+            'last_name': {
+                required: 'Por favor ingrese el apellido.',
+                minlength: 'El apellido debe de tener un minimo de 2 letras',
+                maxlength: 'El nombre debe de tener un maximo de 50 letras.'
+            },
+            'fecha_nacimiento': {
+                required: 'Por favor ingrese la fecha de nacimiento',
+            },
+            'telefonos': {
+                minlength: 'El telefono debe de tener un minimo de 8 digitos.',
+                maxlength: 'El telefono debe de tener un maximo de 16 digitos.'
+            },
+            'direccion': {
+                minlength: 'La direccion debe de tener un minimo de 4 letras.',
+                maxlength: 'La direccion debe de tener un maximo de 75 letras.'
+            },
+            'genero': {
+                required: 'Por favor seleccione el genero.',
+                range: 'Los valores del genero deben de ser de 0 y 1'
+            }
+        }
+    });
+</script>

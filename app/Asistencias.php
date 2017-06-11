@@ -1,0 +1,26 @@
+<?php
+
+namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Asistencias extends Model
+{
+    protected $table = 'asistencias';
+
+    protected $fillable = [
+    	'ficha_inscripcion_id',
+    	'observaciones',
+    	'estado',
+    	'fechahora'
+    ];
+
+    public function ficha()
+    {
+    	return $this->hasOne('App\FichaInscripciones','id','ficha_inscripcion_id')->with('solo_estudiante','gradoa');
+    }
+
+    public function fichareporte(){
+        return $this->hasOne('App\FichaInscripciones','id','ficha_inscripcion_id')->with('solo_estudiante','ciclogrado_reporte');   
+    }
+}

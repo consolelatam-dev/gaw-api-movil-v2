@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!--[if IE 9]>         <html class="ie9 no-focus"> <![endif]-->
+<!--[if gt IE 9]><!--> <html class="no-focus"> <!--<![endif]-->
+    <head>
+        <meta charset="utf-8">
+
+        <title>GA | Aplicación Web</title>
+
+        <meta name="description" content="GA - Admin Dashboard Gestión Academica">
+        <meta name="author" content="gwlb">
+        <meta name="robots" content="noindex, nofollow">
+        <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1.0">
+
+        <!-- Icons -->
+        <!-- The following icons can be replaced with your own, they are used by desktop and mobile browsers -->
+        <link rel="shortcut icon" href="{{ asset('assets/img/favicons/favicon.png') }}">
+
+        <link rel="icon" type="image/png" href="{{ asset('assets/img/favicons/favicon-16x16.png') }}" sizes="16x16">
+        <link rel="icon" type="image/png" href="{{ asset('assets/img/favicons/favicon-32x32.png') }}" sizes="32x32">
+        <link rel="icon" type="image/png" href="{{ asset('assets/img/favicons/favicon-96x96.png') }}" sizes="96x96">
+        <link rel="icon" type="image/png" href="{{ asset('assets/img/favicons/favicon-160x160.png') }}" sizes="160x160">
+        <link rel="icon" type="image/png" href="{{ asset('assets/img/favicons/favicon-192x192.png') }}" sizes="192x192">
+
+        <link rel="apple-touch-icon" sizes="57x57" href="{{ asset('assets/img/favicons/apple-touch-icon-57x57.png') }}">
+        <link rel="apple-touch-icon" sizes="60x60" href="{{ asset('assets/img/favicons/apple-touch-icon-60x60.png') }}">
+        <link rel="apple-touch-icon" sizes="72x72" href="{{ asset('assets/img/favicons/apple-touch-icon-72x72.png') }}">
+        <link rel="apple-touch-icon" sizes="76x76" href="{{ asset('assets/img/favicons/apple-touch-icon-76x76.png') }}">
+        <link rel="apple-touch-icon" sizes="114x114" href="{{ asset('assets/img/favicons/apple-touch-icon-114x114.png') }}">
+        <link rel="apple-touch-icon" sizes="120x120" href="{{ asset('assets/img/favicons/apple-touch-icon-120x120.png') }}">
+        <link rel="apple-touch-icon" sizes="144x144" href="{{ asset('assets/img/favicons/apple-touch-icon-144x144.png') }}">
+        <link rel="apple-touch-icon" sizes="152x152" href="{{ asset('assets/img/favicons/apple-touch-icon-152x152.png') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/favicons/apple-touch-icon-180x180.png') }}">
+        <!-- END Icons -->
+
+        <!-- Stylesheets -->
+        <!-- Web fonts -->
+        <link rel="stylesheet" href="http://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400italic,600,700%7COpen+Sans:300,400,400italic,600,700">
+
+        <!-- OneUI CSS framework -->
+        <link rel="stylesheet" id="css-main" href="{{ asset('assets/css/oneui.css') }}">
+
+        <!-- You can include a specific file from css/themes/ folder to alter the default color theme of the template. eg: -->
+        <!-- <link rel="stylesheet" id="css-theme" href="assets/css/themes/flat.min.css"> -->
+        <!-- END Stylesheets -->
+    </head>
+    <body >
+        <div class="content overflow-hidden">
+            <div class="row">
+                <div class="col-sm-8 col-sm-offset-2 col-md-6 col-md-offset-3 col-lg-4 col-lg-offset-4">
+                    <!-- Login Block -->
+                    <div class="block block-themed animated fadeIn">
+                        <div class="block-header bg-primary">
+                            <ul class="block-options">
+                                <li>
+                                    <a data-toggle="modal" data-target="#modal-solicitar-password" href="javascript:void(0);">Solicitar contraseña  <i class="si si-share-alt"></i> </a>
+                                </li>
+                            </ul>
+                            <h3 class="block-title">Login</h3>
+
+                        </div>
+                        <div class="block-content block-content-full block-content-narrow">
+                            <!-- Login Title -->
+                            <h1 class="h2 font-w600 push-30-t push-5">GA</h1>
+                            <p>Bienvenido, por favor ingrese.</p>
+                            <!-- END Login Title -->
+
+                            <!-- Login Form -->
+                            <!-- jQuery Validation (.js-validation-login class is initialized in js/pages/base_pages_login.js) -->
+                            <!-- For more examples you can check out https://github.com/jzaefferer/jquery-validation -->
+                            <form class="js-validation-login form-horizontal push-30-t push-50" id="form-login" role="form" method="post">
+                            {{ csrf_field() }}
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="form-material form-material-primary">
+                                            <input class="form-control" type="email" id="email" required="" name="email" placeholder="Ingrese su correo electronico.">
+                                            <label for="email">Correo</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="form-material form-material-primary">
+                                            <input class="form-control" type="password" id="password" required="" name="password" placeholder="Ingrese su contraseña">
+                                            <label for="password">Password</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-xs-6 col-sm-6 col-md-6">
+                                        <button class="btn btn-block btn-primary" type="submit"><i class="si si-login pull-right"></i> Iniciar Sesión</button>
+                                    </div>
+                                </div>
+                            </form>
+                            <!-- END Login Form -->
+                        </div>
+                    </div>
+                    <!-- END Login Block -->
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modal-solicitar-password" role="dialog" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="block block-themed block-transparent remove-margin-b">
+                        <div class="block-header  bg-primary">
+                            <ul class="block-options">
+                                <li>
+                                    <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
+                                </li>
+                            </ul>
+                            <h3 class="block-title text-center">Solicitar Contraseña</h3>
+                        </div>
+                        <div class="block-content block-content-full block-content-narrow">
+                            <!-- Reminder Title -->
+                            <h1 class="h2 font-w600 push-30-t push-5"> GAW  </h1>
+                            <p>Ingrese su correo electronico para recuperar su contraseña.</p>
+                            <!-- END Reminder Title -->
+
+                            <!-- Reminder Form -->
+                            <!-- jQuery Validation (.js-validation-reminder class is initialized in js/pages/base_pages_reminder.js) -->
+                            <!-- For more examples you can check out https://github.com/jzaefferer/jquery-validation -->
+                            <form class="js-validation-solicitar form-horizontal push-30-t push-50"  novalidate="novalidate" id="form-solicitar-password">
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="form-material form-material-primary ">
+                                            <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese su correo electronico">
+                                            <label for="email">Correo electronico</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                            <!-- END Reminder Form -->
+                        </div>                   
+                        <div class="modal-footer">
+                            <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
+                            <button class="btn btn-primary" type="submit" id="btn-solicitar-password"><i class="si si-envelope-open pull-right"></i> Solicitar</button>
+                        </div>
+                     </div>
+            </div>
+        </div>
+
+        <div class="push-10-t text-center animated fadeInUp">
+            <small class="text-muted font-w600"> Aplicación Web Gestion Academica <br> <span class="js-year-copy"></span> &copy; 1.0</small>
+        </div>
+        <!-- END Login Footer -->
+
+        <!-- OneUI Core JS: jQuery, Bootstrap, slimScroll, scrollLock, Appear, CountTo, Placeholder, Cookie and App.js -->
+        <script src="{{ asset('assets/js/core/jquery.min.js') }}"></script>
+        <script src="{{ asset('assets/js/core/bootstrap.min.js') }}"></script>
+        <script src="{{ asset('assets/js/core/jquery.slimscroll.min.js') }}"></script>
+        <script src="{{ asset('assets/js/core/jquery.scrollLock.min.js') }}"></script>
+        <script src="{{ asset('assets/js/core/jquery.appear.min.js') }}"></script>
+        <script src="{{ asset('assets/js/core/jquery.countTo.min.js') }}"></script>
+        <script src="{{ asset('assets/js/core/jquery.placeholder.min.js') }}"></script>
+        <script src="{{ asset('assets/js/core/js.cookie.min.js') }}"></script>
+        <script src="{{ asset('assets/js/app.js') }}"></script>
+
+        <!-- Page JS Plugins -->
+        <script src="{{ asset('assets/js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
+        <script src="{{ asset('assets/js/plugins/bootstrap-notify/bootstrap-notify.min.js') }}"></script>
+        <!-- Page JS Code -->
+        <script src="{{ asset('app/js/scriptsglobales.js') }}"></script>
+        <script src="{{ asset('app/js/login.js') }}"></script>
+        <script>
+            $(function () {
+                // Init page helpers (BS Notify Plugin)
+                App.initHelpers('notify');
+            });
+
+            $("#btn-solicitar-password").on('click', function( e ){
+                $("#form-solicitar-password").valid();
+            });
+
+            jQuery('.js-validation-solicitar').validate({
+                errorClass: 'help-block text-right animated fadeInDown',
+                errorElement: 'div',
+                errorPlacement: function(error, e) {
+                    jQuery(e).parents('.form-group .form-material').append(error);
+                },
+                highlight: function(e) {
+                    jQuery(e).closest('.form-group').removeClass('has-error').addClass('has-error');
+                    jQuery(e).closest('.help-block').remove();
+                },
+                success: function(e) {
+                    jQuery(e).closest('.form-group').removeClass('has-error');
+                    jQuery(e).closest('.help-block').remove();
+                },
+                rules: {
+                    'email': {
+                        required: true,
+                        email: true
+                    }
+                },
+                messages: {
+                    'email': {
+                        required: 'El correo es obligatorio',
+                        email: 'Por favor ingrese un correo valido.'
+                    }
+                }
+            }); 
+        </script>
+    </body>
+</html>

@@ -1,0 +1,65 @@
+<?php
+
+namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Auth;
+class CicloGrados extends Model
+{
+    use SoftDeletes;
+
+    protected $dates = ['deleted_at'];
+
+    protected $table = 'ciclo_grados';
+
+    protected $fillable = [
+    	'ciclo_id',
+    	'grado_id',
+    	'seccion_id',
+    	'limite_estudiantes',
+    	'cant_estudiantes',
+    	'estado'
+    ];
+
+    public function ciclo()
+    {
+        return $this->belongsTo('App\Ciclos');
+    }
+    public function grado()
+    {
+        return $this->belongsTo('App\Grados');
+    }
+    public function seccion()
+    {
+        return $this->belongsTo('App\Secciones');
+    }
+
+    public function docentecursos(){
+        return $this->hasMany('App\DocenteCursos','ciclo_grado_id','id')->with('docente','curso');
+    }
+    
+    public function docentecursospordocente(){
+        return $this->hasMany('App\DocenteCursos','ciclo_grado_id','id')->where('user_id',Auth::user()->id)->with('docente','curso');   
+    }
+
+    public function fichas()
+    {
+        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->orderBy('created_at', 'DESC')->with('estudiante','registro','asistencias','faltas');
+    }
+
+    public function fichasreportexciclo()
+    {
+        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('solo_estudiante','estudiante','recibosrepeortesciclos');   
+    }
+
+    public function reportenotasdocentecursos(){
+
+        return $this->hasMany('App\DocenteCursos','ciclo_grado_id','id')->with('docente','curso');   
+    }
+
+    public function reportenotasconsolidadosfichaestudiantes(){
+        
+        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('notas','solo_estudiante');   
+    }
+}

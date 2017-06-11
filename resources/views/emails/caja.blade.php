@@ -1,0 +1,1 @@
+<p>El administrador le asigno una caja, su codigo es <h1> {{ $data['codigo'] }}  </h1>  su clave es <h1> {{ $data['clave'] }} </h1> </p>

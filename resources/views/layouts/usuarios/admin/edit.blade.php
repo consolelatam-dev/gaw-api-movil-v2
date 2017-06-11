@@ -1,0 +1,234 @@
+<!-- Fade In Modal -->
+<div class="modal fade" id="modal-edit" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="block block-themed block-transparent remove-margin-b">
+                <div class="block-header bg-info">
+                    <ul class="block-options">
+                        <li>
+                            <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
+                        </li>
+                    </ul>
+                    <h3 class="block-title text-center">Editar Administrador</h3>
+                </div>
+                <div class="block-content">
+                    <form class="js-validation-edit form-horizontal push-10-t" id="form-edit" role="form" method="POST">
+                        {{ csrf_field() }}
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material info-material">
+                                    <select class="form-control"  name="municipio_id" id="municipio_id_edit_administrador" style="width: 100%;" data-placeholder="Seleccione un municipio">   
+                                    </select>
+                                    <label for="id_user">Municipio del administrador</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="text" id="first_name" name="first_name" placeholder="Ingrese su nombre completo..">
+                                    <label for="first_name">Nombres</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="text" id="last_name" name="last_name" placeholder="Ingrese su apellido completo..">
+                                    <label for="last_name">Apellidos</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                                <div class="form-material form-material-info">
+                                    <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
+                                    <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                                <div class="form-material form-material-info">
+                                    <input class="js-masked-phone form-control" type="text" id="telefonos" name="telefonos" placeholder="99999999">
+                                    <label for="telefonos">Teléfono</label>
+                                </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <div class="form-material form-material-info">
+                                <input class="form-control" type="text" id="cui" name="cui" placeholder="2222123451234">
+                                <label for="cui">CUI</label>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <div class="form-material form-material-info">
+                                <input class="form-control" type="text" id="no_igss" name="no_igss" placeholder="1234567890123">
+                                <label for="no_igss">IGSS</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <textarea class="form-control" id="direccion" name="direccion" rows="3"></textarea>
+                                    <label for="direccion">Dirección</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-xs-12">Género</label>
+                            <div class="col-xs-12">
+                                <label class="css-input css-radio css-radio-info push-10-r">
+                                    <input type="radio" name="genero" id="femenino" value="0"><span></span> Femenino
+                                </label>
+                                <label class="css-input css-radio css-radio-info">
+                                    <input type="radio" name="genero" id="masculino" value="1"><span></span> Masculino
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
+                <button id="btn-editar" class="btn btn-sm btn-info" type="button" aria-hidden="true"><i class="fa fa-check"></i> Actualizar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- END Fade In Modal -->
+
+<script type="text/javascript">
+    jQuery('.js-masked-phone').mask('99999999');
+    App.initHelpers(['datepicker']);
+    $.getJSON("crud/municipios",function(result){
+        if(result.result)
+        {
+            var opt = "<option>Seleccione municipio</option>";
+            $.each(result.records,function(index,value){
+                opt += "<option value="+value.id+">"+value.descripcion+"</option>";
+                
+            });
+            $('#municipio_id_edit_administrador').html(opt).select2();
+        }
+        else{
+            $('#municipio_id_edit_administrador').html("No hay municipios");
+        }
+    });  
+
+    $("#btn-editar").on('click', function( e ){
+        $("#form-edit").valid();
+    });
+
+    jQuery('.js-validation-edit').validate({
+        errorClass: 'help-block text-right animated fadeInDown',
+        errorElement: 'div',
+        errorPlacement: function(error, e) {
+            jQuery(e).parents('.form-group .form-material').append(error);
+        },
+        highlight: function(e) {
+            jQuery(e).closest('.form-group').removeClass('has-error').addClass('has-error');
+            jQuery(e).closest('.help-block').remove();
+        },
+        success: function(e) {
+            jQuery(e).closest('.form-group').removeClass('has-error');
+            jQuery(e).closest('.help-block').remove();
+        },
+        rules: {
+            'municipio_id': {
+                required: true
+            },
+            'first_name': {
+                required: true,
+                minlength: 2,
+                maxlength: 50
+            },
+            'last_name': {
+                required: true,
+                minlength: 2,
+                maxlength: 50
+            },
+            'email': {
+                required: true,
+                email: true
+            },
+            'password': {
+                minlength: 6,
+                maxlength: 64
+            },
+            'password_confirmation': {
+                equalTo: '#password'
+            },
+            'fecha_nacimiento': {
+                required: true
+            },
+            'telefonos': {
+                minlength: 8,
+                maxlength: 16
+            },
+            'direccion': {
+                minlength: 4,
+                maxlength: 75
+            },
+            'cui': {
+                required: true,
+                number: true
+            },
+            'no_igss': {
+                number: true
+            },
+            'genero': {
+                required: true,
+                range: [0,1]
+            }
+        },
+        messages: {
+            'municipio_id': {
+                required: 'El municipio es obligatorio.'
+            },
+            'first_name': {
+                required: 'Por favor ingrese su nombre completo.',
+                minlength: 'Su nombre debe tener más de 2 letras.',
+                maxlength: 'Su nombre no debe tener mas de 50 letras.'
+            },
+            'last_name': {
+                required: 'Por favor ingrese su apellido completo.',
+                minlength: 'Su apellido debe tener más de 2 letras.',
+                maxlength: 'Su apellido no debe tener mas de 50 letras.'
+            },
+            'email': {
+                required: 'El correo es obligatorio',
+                email: 'Por favor ingrese un correo valido.'
+            },
+            'password': {
+                required: 'Por favor ingrese su password',
+                minlength: 'Su password debe tener mas de 6 letras.',
+                maxlength: 'Su password no debe tener mas de 65 letras.'
+            },
+            'password_confirmation': {
+                minlength: 'Su password debe tener mas de 6 letras.',
+                maxlength: 'Su password no debe tener mas de 65 letras.',
+                equalTo: 'Su password no coincide.'
+            },
+            'fecha_nacimiento': {
+                required: 'Por favor ingrese su fecha de nacimiento'
+            },
+            'telefonos': {
+                minlength: 'Su teléfono debe tener mas de 8 digitos.',
+                maxlength: 'Su teléfono no debe tener mas de 16 digitos.'
+            },
+            'direccion': {
+                minlength: 'Su direccion debe tener mas de 5 letras.',
+                maxlength: 'Su direccion no debe tener mas de 75 letras.'
+            },
+            'cui': {
+                required: 'Por favor ingrese su número de de DPI.',
+                number: 'Su DPI debe ser numerico.'
+            },
+            'no_igss': {
+                number: 'Su número de IGSS debe ser numerico.'
+            },
+            'genero': {
+                required: 'Por favor ingrese su genero'
+            }
+        }
+    }); 
+    
+</script>

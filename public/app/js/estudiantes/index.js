@@ -1,0 +1,125 @@
+$(document).ready(function()
+{
+    
+    uuiEditar = 0;
+	uuiEliminar = 0;
+
+	datatable =	function(){
+	    designtable  = '#estudiantes-table';
+    	ajax = "paginate/estudiantes";
+        ordering = true;
+        //jsonpositionorder = [];
+		columns = [
+            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
+            { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600 hidden-xs" },
+            { data: 'telefonos', name: 'telefonos', class: "hidden-xs" },
+            { data: 'email', name: 'email', class: "hidden-xs" },
+            { data: 'direccion', name: 'direccion', class: "hidden-xs" },
+            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
+        ]
+	}();
+	
+
+
+    $('#form-add-estudiante').on('submit',guardar);
+
+    function guardar( e )
+    {
+
+        e.preventDefault();
+        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize() +"&role=5", function(result){
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-add-estudiante").modal("hide");
+                $('#estudiantes-table').DataTable().ajax.reload(); 
+                $("#form-add-estudiante")[0].reset();
+                $("#form-add-estudiante").validate().resetForm();
+                $("#form-add-estudiante").find('div').removeClass('has-error');
+                $("#form-add-estudiante #SelectPadreFamilia").val("").trigger("change");
+
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+    }
+
+    $('#estudiantes-table').on('click','a.btn-editar', function( e )
+    {
+        uuiEditar =  $(e.target).closest('a').data('idregistro');
+        $("#form-edit-estudiante")[0].reset();
+        $("#form-edit-estudiante").validate().resetForm();
+        $("#form-edit-estudiante").find('div').removeClass('has-error');
+        $('#form-edit-estudiante #user_id_edit').val("").trigger("change");
+        genericAjax("GET", "ws/web/estudiantepadre/"+uuiEditar, false, function(result){
+            if(result.result)
+            {
+                jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-estudiante").modal('show');
+                $.each(result.records, function(index, el) {
+                    $("#form-edit-estudiante #"+index+"_edit").val(el);
+                });
+
+                
+                $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
+
+                result.records.encargado != null ? $('#form-edit-estudiante #user_id_edit').val(result.records.encargado.id).trigger("change") :$('#form-edit-estudiante #user_id_edit').val("").trigger("change") ;
+                result.records.genero == 1 ? $('#masculino_edit').prop("checked",true) : $('#femenino_edit').prop("checked",true);
+            }
+            else
+            {
+                jQuery.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+        e.preventDefault();
+	});	
+
+
+	$('#form-edit-estudiante').on('submit', editar);
+	function editar(e)
+	{
+		e.preventDefault();
+		genericAjax($(this).attr("method") ,$(this).attr("action")+"/"+uuiEditar,$(this).serialize() ,function(result)
+		{
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-estudiante").modal("hide");
+                $('#estudiantes-table').DataTable().ajax.reload();
+            }else{
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
+            }	
+		});
+	}
+
+    $('#estudiantes-table').on('click', 'a.btn-eliminar', function( e ){
+        uuiEliminar = $(this).data('idregistro');
+        
+        $("#modal-delete-estudiante").modal("show");
+        e.preventDefault();
+    });
+
+
+    $('#form-delete-estudiante').on('submit',eliminar);
+    function eliminar( e )
+    {
+        genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuiEliminar, $(this).serialize() , function(result){
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-delete-estudiante").modal("hide");
+                $('#estudiantes-table').DataTable().ajax.reload(); 
+            }
+            else
+            {
+
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+        e.preventDefault();
+    }
+
+
+});

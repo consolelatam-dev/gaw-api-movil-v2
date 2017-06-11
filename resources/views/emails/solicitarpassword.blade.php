@@ -1,0 +1,1 @@
+<p>Su nueva contraseña se a generado <h1> {{$password}} </p> </h1> Por seguridad al ingresar al sistema cambiar su contraseña <h1>

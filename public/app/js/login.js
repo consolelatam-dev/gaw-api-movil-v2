@@ -1,0 +1,207 @@
+/*
+ *  Document   : login.js
+ *  Author     : Genaro Lapoyeu
+ *  Description: Custom JS code used in Login Page
+ */
+
+var Login = function() {
+    // Init Login Form Validation, for more examples you can check out https://github.com/jzaefferer/jquery-validation
+    var initValidationLogin = function(){
+        jQuery('.js-validation-login').validate({
+            errorClass: 'help-block text-right animated fadeInDown',
+            errorElement: 'div',
+            errorPlacement: function(error, e) {
+                jQuery(e).parents('.form-group .form-material').append(error);
+            },
+            highlight: function(e) {
+                jQuery(e).closest('.form-group').removeClass('has-error').addClass('has-error');
+                jQuery(e).closest('.help-block').remove();
+            },
+            success: function(e) {
+                jQuery(e).closest('.form-group').removeClass('has-error');
+                jQuery(e).closest('.help-block').remove();
+            },
+            rules: {
+                'email': {
+                    required: true
+                },
+                'password': {
+                    required: true
+                }
+            },
+            messages: {
+                'email': {
+                    required: 'Por favor ingrese un correo',
+                    email: 'Por favor ingrese un correo valido'
+                },
+                'password': {
+                    required: 'Por favor ingrese password'
+                }
+            }
+        });
+    };
+
+    return {
+        init: function () {
+            // Init Login Form Validation
+            initValidationLogin();
+        }
+    };
+}();
+
+// Initialize when page loads
+jQuery(function(){ Login.init(); });
+
+
+$("#form-login").on('submit', function(e){
+
+    //var url = document.location.origin;
+
+    //data = $(this).serialize()+"&url="+url;
+
+    //console.log(data);
+
+	$.ajax({
+		type: "POST",
+		//url: "api/config/login?"+data,
+        url: "api/config/login",
+		dataType: "json",
+		data: $(this).serialize(),
+		success:
+			function(result)
+			{
+				if(result.result)
+				{
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
+                    var jsondatos = {email : result.records.email, url : document.location.origin+"/gaw/public"};
+                    ObtenerDatosAplicacion(jsondatos);
+				}
+				else
+				{
+					jQuery.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+				}
+			},
+		error:
+			function(err)
+			{
+				console.error(err);
+			},
+		statusCode:
+			{
+				422: function(xhr)
+				{
+					var errors = $.parseJSON(xhr.responseText);
+					$.each(errors, function(key, value) {
+						jQuery.notify({icon: "fa fa-times" , message: value},{type: "danger"});		
+					});
+				}
+			}
+	});
+	e.preventDefault();
+});
+
+
+function ObtenerDatosAplicacion(datos)
+{
+    
+    var jsondatos = {};
+    /*$.post("http://192.168.1.4:8080/gawadmin/public/accesocliente",datos,function(result){
+        if(result.result)
+        {
+            console.log("si entro")
+
+            jsondatos = {
+                'nombre' : result.records.nombre,
+                'establecimiento' : result.records.establecimiento,
+                'telefono' : result.records.telefono,
+                'direccion' : result.records.direccion,
+                'correo' : result.records.correo,
+                'pagina' : result.records.pagina,
+                'logo'  : result.records.logo
+             }
+             CrearLocalStorageDatosAplicacion(jsondatos);
+        }
+        else{
+             jsondatos = {
+                'nombre' : 'GAW',
+                'establecimiento' : 'GAW xecasoft',
+                'telefono' : '4484-9545',
+                'direccion' : 'San antonio suchitepequez',
+                'correo' : 'gaw.xecasoft.com@gmail.com',
+                'pagina' : 'http://xecasoft.com',
+                'logo'  : 'http://xecasoft.com/logo.jpg',
+            }
+            CrearLocalStorageDatosAplicacion(jsondatos);
+        }
+    });*/
+
+ jsondatos = {
+        'nombre' : 'GAW',
+        'establecimiento' : 'GAW',
+        'telefono' : '48784545',
+        'direccion' : '5TA AVS 23',
+        'correo' : 'xecasoft@gmail.com',
+        'pagina' : 'www.xecasoft.com',
+        'logo'  : 'assets/css/pdf/logoxeca.png',
+        'piepagina' : 'GAW'
+    }
+
+    CrearLocalStorageDatosAplicacion(jsondatos);
+}
+
+
+function CrearLocalStorageDatosAplicacion(datos)
+{
+    if(localStorage.getItem("datosestablecimiento"))
+    {
+        localStorage.removeItem("datosestablecimiento");
+    }
+    localStorage.setItem("datosestablecimiento",JSON.stringify(datos));
+
+    $.post("ws/web/obtenersesiondatosestablecimiento", {datosestablecimiento : JSON.stringify(datos)}, function(result){
+        if(result.result){
+            window.location.href = GLOBAL_URL;
+        }
+    })
+
+}
+
+
+$("#btn-solicitar-password").on('click', function(e){
+
+    $.ajax({
+        type: "POST",
+        url: "api/config/solicitarpassword",
+        dataType: "json",
+        data: $("#form-solicitar-password").serialize(),
+        success:
+            function(result)
+            {
+                if(result.result)
+                {
+                    $("#form-solicitar-password")[0].reset();
+                    jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success"});   
+                }
+                else
+                {
+                    jQuery.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                }
+            },
+        error:
+            function(err)
+            {
+                console.error(err);
+            },
+        statusCode:
+            {
+                422: function(xhr)
+                {
+                    var errors = $.parseJSON(xhr.responseText);
+                    $.each(errors, function(key, value) {
+                        jQuery.notify({icon: "fa fa-times" , message: value},{type: "danger"});     
+                    });
+                }
+            }
+    });
+    e.preventDefault();
+});

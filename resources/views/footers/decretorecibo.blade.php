@@ -1,0 +1,1 @@
+NOTA: Después de extenderse este recibo no se acepta ninguna devolución Exento de IVA Art. 8, Decreto No. 27-92 del Congreso de la República.

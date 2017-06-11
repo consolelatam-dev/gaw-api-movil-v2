@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Reporte consolidado notas {{ Session::get('datosestablecimiento')['piepagina']}} </title>
+    <style type="text/css">
+      .page-break {
+          page-break-after: always;
+      }
+      .textcenter{
+        text-align: center;
+      }
+      header {
+        padding: 10px 0;
+        margin-bottom: 30px;
+      }
+      footer {
+          color: #5D6975;
+          width: 100%;
+          height: 100px;
+          position: absolute;
+          bottom: 0;
+          padding: 8px 0;
+      }
+      body {
+        position: relative;
+        width: 18cm;  
+        height: 29.7cm; 
+        margin: 0 auto; 
+        color: #001028;
+        background: #FFFFFF; 
+        font-family: Arial, sans-serif; 
+        font-size: 12px; 
+        font-family: Arial;
+      }
+      #logo{
+          float:  right;
+          text-align: right;
+          margin-bottom: 10px;
+      }
+      #logo img {
+          width: 90px;
+      }
+      table{
+        border-collapse: collapse;
+        border-spacing: 0;
+      }
+      table td ,th{
+        border: black 1px solid;
+      }      
+      .tablahead  td,th{
+        padding: 5px;   
+      }
+      .colorprimario{
+        background: #46c37b;
+      }
+      .colorsecundario{
+        background: #f3b760;
+      }
+      section{
+        display: block;
+        padding: 15px ; 
+      }
+    </style>
+  </head>
+  <body>
+  @foreach ($arraynotasalumnos as $grado)
+    <?php $noessemestral =  ($grado['es_semestral'] != 1 && ($grado['nivel'] !=9 && $grado['nivel'] !=10 ))  ?>
+    @foreach($grado['estudiantes'] as $estudiante)
+     <?php $promediocuadrodehonor = 0; ?>
+      <header>
+        <div id="logo">
+          <img src="{{Session::get('datosestablecimiento')['logo']}}">
+        </div>
+        <h1 class="textcenter" style="font-family: serif;">{{ Session::get('datosestablecimiento')['establecimiento']}}</h1>
+      </header>
+      <main>
+        <h2 class="textcenter">Boleta de calificaciones</h2>
+        <section>
+          <div>
+            <table class="tablahead" width="100%">
+              <tr>
+                <td class="colorprimario">Estudiante</td>
+                <td width="100%;">{{$estudiante['nombre']}}</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        <section>
+            <div  style="float:left;">
+                <table height="200px;">
+                  <thead>
+                    <tr>
+                      <td class="colorprimario" style="padding: 10px;" width="200px" >Grado</td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="padding:10px;">{{$grado['nombre']}}</td>
+                    </tr>
+                  </tbody>
+                </table>
+            </div>
+        </section>
+        <div style=" clear: left;"></div>
+        <section>
+      
+         <div>
+            <table width="100%;" class="tablahead">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>
+                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>
+                  
+                  <th colspan=" {{ $noessemestral ? '4' : '2'}}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Nota</th>
+                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>
+                </tr>
+                <tr>
+                  <th style="text-align: center;" class="colorsecundario">Nota1</th>
+                  <th style="text-align: center;" class="colorsecundario">Nota2</th>
+                  @if($noessemestral)
+                    <th style="text-align: center;" class="colorsecundario">Nota3</th>
+                    <th style="text-align: center;" class="colorsecundario">Nota4</th>
+                  @endif
+                </tr>
+              </thead>
+              <tbody>
+                <?php  $cont = 1;?>
+                <?php 
+                    $cantidadcursos = count($estudiante['notas']); 
+                    $sumatorianota1 = 0;
+                    $sumatorianota2 = 0;
+                    $sumatorianota3 = 0;
+                    $sumatorianota4 = 0;
+
+                ?>
+                @foreach($estudiante['notas'] as $nota)
+                  <?php  
+                      
+                      $nota1 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? $nota['nota1'] : round($nota['nota1']));
+                      $nota2 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? $nota['nota2'] : round($nota['nota2']));
+                      $nota3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? $nota['nota3'] : round($nota['nota3']));
+                      $nota4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? $nota['nota4'] : round($nota['nota4']));
+
+                      if($noessemestral){
+                          $promedio = ($nota1+$nota2 +$nota3+$nota4)/4;
+                      }
+                      else{
+                          $promedio = ($nota1+$nota2)/2;
+                      }
+                      if(Session('usardecimalesenreportes')['es_decimal'] == 0){
+                         $promedio =  round($promedio);
+                      }
+                      $sumatorianota1 += $nota1;
+                      $sumatorianota2 += $nota2;
+                      $sumatorianota3 += $nota3;
+                      $sumatorianota4 += $nota4;
+                      
+                  ?> 
+                    <tr>
+                      <td>{{ $cont++ }}</td>
+                      <td>{{ $nota['curso']}}</td>
+                      <td style="color : {{ ($nota1) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$nota1}}</td>
+                      <td style="color : {{ ($nota2) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$nota2}}</td>
+                      @if($noessemestral)
+                        <td style="color : {{ ($nota3) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$nota3}}</td>
+                        <td style="color : {{ ($nota4) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$nota4}}</td> 
+                      @endif
+                      <td style="color : {{ ($promedio) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$promedio}}</td>
+                    </tr>
+                @endforeach
+                <?php
+                    $prom1 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota1/$cantidadcursos) : round(($sumatorianota1/$cantidadcursos)));
+                    $prom2 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota2/$cantidadcursos) : round(($sumatorianota2/$cantidadcursos)));
+                    $prom3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota3/$cantidadcursos) : round(($sumatorianota3/$cantidadcursos)));
+                    $prom4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota4/$cantidadcursos) : round(($sumatorianota4/$cantidadcursos)));
+
+                    if($noessemestral){
+                      $promediocuadrodehonor = ($prom1+$prom2+$prom3)/3;
+                    }else{
+                      $promediocuadrodehonor = ($prom1+$prom2)/2;
+                    }
+
+                    if(Session('usardecimalesenreportes')['es_decimal'] == 0){
+                      $promediocuadrodehonor = round($promediocuadrodehonor);
+                    }
+                ?>
+                <tr>
+                   <td colspan="2"></td>
+                    <td style="color : {{ ($prom1) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom1}}</td>
+                    <td style="color : {{ ($prom2) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom2}}</td>
+                    @if($noessemestral)
+                      <td style="color : {{ ($prom3) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom3}}</td>
+                      <td style="color : {{ ($prom4) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom4}}</td> 
+                    @endif
+                    <td></td>
+                </tr>
+              </tbody>
+            </table>
+         </div>
+        </section>
+      </main>
+      <footer>
+         <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }} </div><br>
+         <section>
+          <div style="float:right;">
+            <p>Firma y sello</p>
+          </div>
+              <div style=" clear: right;"></div>
+         </section> 
+      </footer>
+      <div class="page-break"></div>
+    @endforeach
+  @endforeach
+  </body>
+</html>

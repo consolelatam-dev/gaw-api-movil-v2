@@ -1,0 +1,36 @@
+<?php
+
+namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class ReciboDetalles extends Model
+{
+    use SoftDeletes;
+
+    protected $dates = ['deleted_at'];
+
+    protected $table = 'recibo_detalles';
+
+    protected $fillable = [
+    	'recibo_id',
+    	'ficha_inscripcion_cargo_id',
+    	'monto',
+        'cantidad',
+    	'estado'
+    ];
+
+    /*protected $primaryKey = [
+    	'recibo_id',
+    	'ficha_inscripcion_cargo_id',
+    ];
+
+    public $incrementing = false;*/
+
+    public function ficha_cargo()
+    {
+        return $this->hasOne('App\FichaInscripcionCargos','id','ficha_inscripcion_cargo_id')->with('cargo_grado','cargo');
+    }
+
+}

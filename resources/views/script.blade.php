@@ -1,0 +1,95 @@
+<script src="{{ asset('assets/js/core/jquery.min.js') }}"></script>
+<script src="{{ asset('assets/js/core/bootstrap.min.js') }}"></script>
+<script src="{{ asset('assets/js/core/jquery.slimscroll.min.js') }}"></script>
+<script src="{{ asset('assets/js/core/jquery.scrollLock.min.js') }}"></script>
+<script src="{{ asset('assets/js/core/jquery.appear.min.js') }}"></script>
+<script src="{{ asset('assets/js/core/jquery.countTo.min.js') }}"></script>
+<script src="{{ asset('assets/js/core/jquery.placeholder.min.js') }}"></script>
+<script src="{{ asset('assets/js/core/js.cookie.min.js') }}"></script>
+<script src="{{ asset('assets/js/app.js') }}"></script>
+
+<!-- Page JS Plugins -->
+<script src="{{ asset('assets/js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/bootstrap-notify/bootstrap-notify.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/slick/slick.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/chartjs/Chart.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/bootstrap-datepicker/bootstrap-datepicker.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/bootstrap-colorpicker/bootstrap-colorpicker.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/select2/select2.full.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/masked-inputs/jquery.maskedinput.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/dropzonejs/dropzone.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/jquery-tags-input/jquery.tagsinput.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/sammy.js') }}"></script>
+<script src="{{asset('assets/js/plugins/jquery.mixitup.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/xlsx.full.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/dragula.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/handlebars.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/html2canvas.js')}}"></script>
+<script src="{{asset('assets/js/plugins/jquery.PrintArea.js')}}"></script>
+<script src="{{asset('assets/js/plugins/magnific-popup/magnific-popup.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/bootstrap-wizard/jquery.bootstrap.wizard.min.js')}}"></script>
+<!-- Page JS Code -->
+
+<script src="{{asset('assets/js/pages/base_forms_wizard.js')}}"></script>
+<script src="{{ asset('app/js/scriptsglobales.js') }}"></script>
+<script src="{{ asset('app/js/content.js') }}"></script>
+<script src="{{ asset('app/js/generic.js') }}"></script>
+
+<script>
+    $(function () {
+
+        App.initHelpers('slick');
+        App.initHelpers('notify');
+        App.initHelpers(['datepicker', 'colorpicker', 'select2', 'masked-inputs', 'tags-inputs',]);
+        var jsonstorage =  JSON.parse(localStorage.getItem("datosestablecimiento"));    
+        
+        if(!localStorage.getItem("usardecimalesenreportes")){
+             $.post("ws/web/obtenersesionusardecimales",{es_decimal : 0},function(result){
+                    if(result.result){
+
+                        if(localStorage.getItem("usardecimalesenreportes")){
+                            localStorage.removeItem("usardecimalesenreportes");
+                        }
+                        localStorage.setItem("usardecimalesenreportes",  JSON.stringify({es_decimal:result.records.es_decimal}));
+                        window.location.reload();
+                    }else{
+                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                    }
+               })
+        }
+    
+
+
+        $('.botonescambiarsesiondecimales').on('click',function(){
+            if($(this).is(":checked")){
+               $.post("ws/web/obtenersesionusardecimales",{es_decimal : 1},function(result){
+                    if(result.result){
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"}); 
+                        if(localStorage.getItem("usardecimalesenreportes")){
+                            localStorage.removeItem("usardecimalesenreportes");
+                        }
+                        localStorage.setItem("usardecimalesenreportes",  JSON.stringify({es_decimal:result.records.es_decimal}));
+                        window.location.reload();
+                    }else{
+                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                    }
+               })
+            }else{
+                 $.post("ws/web/obtenersesionusardecimales",{es_decimal : 0},function(result){
+                    if(result.result){
+
+                        if(localStorage.getItem("usardecimalesenreportes")){
+                            localStorage.removeItem("usardecimalesenreportes");
+                        }
+                        localStorage.setItem("usardecimalesenreportes",  JSON.stringify({es_decimal:result.records.es_decimal}));
+                        window.location.reload();
+                    }else{
+                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                    }
+               })
+            }
+        });
+
+    });
+</script>

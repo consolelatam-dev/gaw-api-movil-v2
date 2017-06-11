@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Faltas;
+use App\FaltaDetalles;
+use App\FichaInscripciones;
+use Auth;
+use Carbon\Carbon;
+use Validator;
+class ApiMovilController extends Controller
+{
+	private $message = '';
+	private $result = false;
+	private $records = array();
+	private $statusCode = 200;
+
+	public function login(Request $request)
+	{
+		$email = $request->input('email');
+        $password = $request->input('password');        
+
+        if(Auth::attempt(['email' => $email, 'password' => $password]))
+        {   
+            $this->records  = Auth::user();
+            $this->message  = 'Autenticado Exitosamente';
+            $this->result   = true;   
+            $statusCode     = 200;
+
+            $response =
+            [
+                'message'   =>  $this->message,
+                'result'    =>  $this->result,
+                'records'   =>  $this->records,
+            ];
+
+            return response()->json($response, $statusCode);            
+        }
+        else
+        {
+            $this->message  = 'Datos Incorrectos';
+            $this->result   = false;
+            $statusCode     = 200;
+
+            $response =
+            [
+                'message'   =>  $this->message,
+                'result'    =>  $this->result,
+                'records'   =>  $this->records,
+            ];
+
+            return response()->json($response, $statusCode);             
+        } 
+	}
+
+    public function CrearFalta(Request $request){
+        try{
+            \DB::beginTransaction();
+            $validator = Validator::make($request->all(),[
+                'carnet' => 'required',
+                'user_id' => 'required',
+                'descripcion' => 'required',
+            ]);
+
+            if(!($validator->fails())) {
+                $fichabuscar = FichaInscripciones::where('carnet',$request->carnet)->first();
+                if($fichabuscar){
+                    $nuevafalta = Faltas::create([
+                        'ficha_inscripcion_id' => $fichabuscar->id,
+                        'user_id' => $request->user_id,
+                        'descripcion' => $request->descripcion,
+                        'fechahora' => Carbon::createFromFormat('d-m-Y', $request->fechahora)->format('Y-m-d'),
+                    ]);
+                    if($nuevafalta){
+                        if(count($request->archivos) > 0 ){
+                            $cantidadsubidos = 0;
+                            foreach ($request->archivos as $value) {
+                                if($cantidadsubidos <=2){
+                                    ++$cantidadsubidos;
+                                    $temp = $value;
+                                    $destino = public_path().'/disciplina';
+                                    $nombre = str_random(6).$temp->getClientOriginalName();
+                                    $subio = $temp->move($destino, $nombre);
+                                    $detalles = FaltaDetalles::create([
+                                        'falta_id' => $nuevafalta->id,
+                                        'archivo' => $nombre
+                                    ]);
+                                }
+                            }
+                        }
+                        \DB::commit();
+                        $this->result = true;
+                        $this->message = "Se guardo la falta exitosamente !.";
+                        $this->statusCode = 200;
+                        $this->records = $nuevafalta;
+                    }else{
+                        \DB::rollback();
+                        $this->result = false;
+                        $this->message = "No se pudo crear la falta ! .";
+                        $this->statusCode = 200;
+                    }
+                        
+                }else{
+                    \DB::rollback();
+                    $this->result = false;
+                    $this->message = "No existe el estudiante o quizá ingreso mal el carnet.";
+                    $this->statusCode = 200;
+                }
+            }else{
+                \DB::rollback();
+                $this->result = false;
+                $this->message = implode(', ', $validator->errors()->all());
+                $this->statusCode = 200;
+            }
+        } 
+        catch (\Exception $e){
+            \DB::rollback();
+            $this->statusCode = 200;
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->result = false;
+        } 
+        finally{
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+}
+
+

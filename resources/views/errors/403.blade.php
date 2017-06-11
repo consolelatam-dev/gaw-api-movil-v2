@@ -1,0 +1,1 @@
+<center><h1>Usted no tiene permitido ver el contenido.</h1></center>

@@ -1,0 +1,312 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Support\Collection;
+use Illuminate\Http\Request;
+
+use App\Faltas;
+use App\TipoFaltas;
+use App\FaltaSanciones;
+use App\FaltaDetalles;
+use App\CicloGrados;
+use Datatables;
+use Hashids;
+use Carbon\Carbon;
+use Auth;
+class FaltasController extends Controller
+{
+    private $message = '';
+    private $result = false;
+    private $records = array();
+    private $statusCode = 200;
+
+
+    public function getFaltas(Request $request){
+		$ciclogrados = CicloGrados::with('fichas')->where('ciclo_id',session()->get('ciclosesiondisciplina')->id)
+									->get();
+
+
+		$collectionfaltas =array();
+		$rownum = 0;
+        foreach ($ciclogrados as $key => $grado) 
+        {
+
+            if(count($grado->fichas)>0)
+            {
+                foreach ($grado->fichas as $key => $ficha) 
+                {
+                	$last_name = empty($ficha->estudiante->last_name) ? "" : " ".$ficha->estudiante->last_name;
+                    $first_name = empty($ficha->estudiante->first_name) ? "" : $ficha->estudiante->first_name;
+                	if(count($ficha->faltas) > 0){
+                		foreach ($ficha->faltas as $falta) {
+                			if($falta->estado == $request->estado){
+
+								$registro =  !empty($falta->registro) ? $falta->registro->last_name." ".$falta->registro->first_name : ' ';
+								$resolvio =  !empty($falta->resolvio) ? $falta->resolvio->last_name." ".$falta->resolvio->first_name : ' ';
+
+
+								$arr = [
+									'id' => $falta->id,
+									'rownum' => ++$rownum,
+									'estudiante' => $last_name." ".$first_name,
+									'registro' => $registro,
+									'tipo_falta_id' => $falta->tipo_falta_id,
+									'descripcion' => $falta->descripcion,
+									'resolucion' => $falta->resolucion,
+									'resolvio' => $resolvio,
+									'fechahora' => !empty($falta->fechahora) ?  Carbon::createFromFormat('Y-m-d H:i:s', $falta->fechahora)->toDateTimeString() : Carbon::createFromFormat('Y-m-d H:i:s', $falta->created_at)->toDateTimeString(),
+									'estado' => $falta->estado
+								];
+								array_push($collectionfaltas,$arr);
+								//$collectionfaltas->push($arr);
+							}
+                		}
+                	}
+                }
+            }    
+        }
+
+		$coll =  collect($collectionfaltas); 
+
+
+
+	 
+        $datatables =  Datatables::of($coll)
+            ->addColumn('action', function($falta){
+                $uuid = Hashids::encode($falta['id']);
+                switch($falta['estado']){
+                	case 1 :
+                		$asignar = '<a class="btn btn-success push-5-r push-10 btn-darseguimieno" data-idregistro="'.$uuid.'"><i class="fa fa-send"></i></a>';
+                	break;
+                	case 2 : case 3 :
+                		$asignar = '<a class="btn btn-info push-5-r push-10 btn-verboleta" data-idregistro="'.$uuid.'"><i class="si si-doc"></i></a>';
+                	break;
+                }
+                return $asignar;
+            });
+        if ($keyword = $request->get('search')['value']) {
+            $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
+        }
+        return $datatables->make(true);
+    }
+
+
+    public function show($idfalta){
+		try{
+        		$id = Hashids::decode($idfalta)[0];
+
+				$falta = Faltas::with('ficha','registro','resolvio','detalles','faltassanciones')->find($id);
+
+				$tipofaltas = TipoFaltas::all();
+
+
+
+				$estudiante = $falta->ficha->estudiante;
+				$arrestudiante = [
+					'estudiante' => [
+						'carnet' => !empty($falta->ficha->carnet) ? $falta->ficha->carnet : 'N/T',
+						'nombres' => $estudiante->last_name ." ".$estudiante->first_name,
+						'direccion' => !empty($estudiante->direccion) ? $estudiante->direccion : 'N/T' ,
+						'telefonos' => !empty($estudiante->telefonos) ? $estudiante->telefonos : 'N/T',
+						'email'    => !empty($estudiante->email) ? $estudiante->email : 'N/T'
+					],
+					'encargado' => [
+						'nombres' =>   !empty($estudiante->encargado) ? $estudiante->encargado->last_name." ".$estudiante->encargado->first_name : 'N/T',
+						'direccion' => !empty($estudiante->encargado) ? (!empty($estudiante->encargado->direccion) ? $estudiante->encargado->direccion : 'N/T' ) : 'N/T',
+						'telefonos' => !empty($estudiante->encargado) ? (!empty($estudiante->encargado->telefonos) ? $estudiante->encargado->telefonos : 'N/T' ) : 'N/T',
+						'email' => !empty($estudiante->encargado) ? (!empty($estudiante->encargado->email) ? $estudiante->encargado->email : 'N/T' ) : 'N/T'
+					],
+					'historialfaltas' => array()
+				];
+				$detalles = array();
+
+				if(!empty($falta->detalles) && count($falta->detalles)>0){
+					foreach ($falta->detalles as $key => $value) {
+						array_push($detalles,array(
+							'archivo' => $value->archivo
+						));
+					}
+				}
+
+				$informacionfalta = [
+
+					'descripcion' => $falta->descripcion,
+					'resolucion' =>  $falta->resolucion,
+					'es_reincidente' => $falta->es_reincidente,
+					'estado' => $falta->estado,
+					'registro' => [
+						'nombres' => !empty($falta->registro) ? $falta->registro->last_name." ".$falta->registro->first_name  : 'N/T',
+					],
+					'resolvio' => [
+						'nombres' => !empty($falta->resolvio) ? $falta->resolvio->last_name." ".$falta->resolvio->first_name  : 'N/T'
+					],
+					'detalles' => $detalles
+				];
+
+				$tiposanciones = array('asignadas' => array() , 'sinasignar' => array());
+				if(count($tipofaltas) > 0){
+					foreach ($tipofaltas as $key => $value) {
+							$existesancion = FaltaSanciones::where('falta_id',$id)->where('tipo_falta_id',$value->id)->first();
+
+							if($existesancion){
+								array_push($tiposanciones['asignadas'],array(
+									'id' => Hashids::encode($value->id),
+									'descripcion' => $value->descripcion,
+									'sancion' => $value->sancion,
+									'nivel' => $value->nivel
+								));
+							}
+							else{
+								array_push($tiposanciones['sinasignar'],array(
+									'id' => Hashids::encode($value->id),
+									'descripcion' => $value->descripcion,
+									'sancion' => $value->sancion,
+									'nivel' => $value->nivel
+								));
+							}
+					}
+				}
+
+				
+
+
+				$arregloestudiante = array('informacionestudiante' => $arrestudiante , 'informacionfalta' => $informacionfalta,'tiposanciones' => $tiposanciones);
+
+				if(!empty($arregloestudiante) && count($arregloestudiante) > 0){				
+					$this->result = true;
+					$this->message = "Se consulto exitosamente !";
+					$this->statusCode = 200;
+					$this->records = $arregloestudiante;
+				}else{
+					$this->result = false;
+					$this->message = "No se pudo consultar";
+					$this->statusCode = 200;
+				}
+        } 
+        catch (\Exception $e) {
+            $this->statusCode = 200;
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->result = false;
+        } 
+        finally {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+
+    public function store(Request $request){
+        try{
+
+            \DB::beginTransaction();
+        	$ficha_inscripcion_id = Hashids::decode($request->ficha_inscripcion_id)[0];
+        	$user_id = Auth::user()->id;
+
+			
+			$nuevafalta = Faltas::create([
+				'ficha_inscripcion_id' => $ficha_inscripcion_id,
+				'user_id' => $user_id,
+				'descripcion' => $request->descripcion,
+			]);
+			if($nuevafalta){
+				if(count($request->archivos) > 0 ){
+					$cantidadsubidos = 0;
+					foreach ($request->archivos as $value) {
+       					if($cantidadsubidos <=2){
+	       					++$cantidadsubidos;
+	       					$temp = $value;
+				            $destino = public_path().'/disciplina';
+				            $nombre = str_random(6).$temp->getClientOriginalName();
+				            $subio = $temp->move($destino, $nombre);
+							$detalles = FaltaDetalles::create([
+								'falta_id' => $nuevafalta->id,
+								'archivo' => $nombre
+							]);
+						}
+					}
+				}
+				\DB::commit();
+				$this->result = true;
+				$this->message = "Se guardo la falta exitosamente !";
+				$this->statusCode = 200;
+				$this->records = $nuevafalta;
+			}else{
+				\DB::rollback();
+				$this->result = false;
+				$this->message = "No se pudo crear la falta";
+				$this->statusCode = 200;
+			}
+        } 
+        catch (\Exception $e){
+        	\DB::rollback();
+            $this->statusCode = 200;
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->result = false;
+        } 
+        finally{
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+
+    public function ResolverFalta(Request $request,$idfalta){
+		try{
+        	$id = Hashids::decode($idfalta)[0]; 
+        	$falta = Faltas::find($id);
+
+			$arreglo = json_decode($request->sanciones,true);
+
+			if(count($arreglo) > 0){
+				foreach ($arreglo as $key => $value) {
+					$idtipofalta = Hashids::decode($value['id'])[0];
+					$existesancion = FaltaSanciones::where('falta_id',$id)->where('tipo_falta_id',$idtipofalta);
+
+					$falta_sancion = FaltaSanciones::create([
+						'falta_id' => $id,
+						'tipo_falta_id' => $idtipofalta
+					]);
+				}
+			}
+			$falta->resolucion = $request->resolucion;
+			$falta->estado = $request->estado;
+			$falta->es_reincidente = !empty($request->es_reincidente) ? $request->es_reincidente : 0; 
+			$falta->usuario_resolvio = Auth::user()->id;
+			$falta->save();
+
+			if($falta){			
+				$this->result = true;
+				$this->message = "La falta se resolvio correctamente";
+				$this->statusCode = 200;
+				$this->records = $falta;
+			}else{
+				$this->result = false;
+				$this->message = "No se pudo resolver la falta";
+				$this->statusCode = 200;
+			}
+        } 
+        catch (\Exception $e) {
+            $this->statusCode = 200;
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->result = false;
+        } 
+        finally{
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }	
+
+    }
+}
