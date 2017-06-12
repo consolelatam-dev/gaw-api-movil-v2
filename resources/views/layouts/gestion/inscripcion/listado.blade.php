@@ -18,6 +18,19 @@
                 <th class="text-center hidden-xs">Acciones</th>
             </tr>
         </thead>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
     </table>
 </div>
 @include('layouts.gestion.inscripcion.listado.addcargoaestudiante')

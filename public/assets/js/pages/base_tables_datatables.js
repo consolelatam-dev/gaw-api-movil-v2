@@ -22,6 +22,18 @@ var BaseTableDatatables = function() {
             serverSide: true,
             ajax: ajax,
             columns: columns,
+            /*initComplete: function () {
+                this.api().columns([1])[0].css({"width":"2px"})
+                this.api().columns([1,2,3]).every(function () {
+                    var column = this;
+                    var input = document.createElement("input");
+                        $(input).addClass("form-control");
+                    $(input).appendTo($(column.header()).empty())
+                    .on('keyup', function () {
+                        column.search($(this).val(), false, false, true).draw();
+                    });
+                });
+            },*/
             destroy: true,
             language: {
                 "sProcessing":     "Procesando...",

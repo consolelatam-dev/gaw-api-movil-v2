@@ -435,12 +435,10 @@ $(document).ready(function() {
 	            { data: 'becado' , name : 'becado' , class:"text-center hidden-xs", "width":"5%",orderable: false, searchable: false},
 	            { data: 'estadoficha', name: 'estadoficha', class: "text-center hidden-xs", "width" :"10%",orderable: false, searchable: false},
 	            {data : 'action' , name : 'action', class : "text-center hidden-xs",orderable: false, searchable: false , "width":"30%"}
-	        ]
-
+	        ];
 
 	        $.getScript( "assets/js/pages/base_tables_datatables.js",function(){
-				   AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
-			     
+				   AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));			     
 	        });
 	    }
 

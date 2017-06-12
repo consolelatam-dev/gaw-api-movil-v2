@@ -1131,7 +1131,7 @@ class FichaInscripcionesController extends Controller
                 }
             });
         if ($keyword = $request->get('search')['value']) {
-            $datatables->filterColumn(  'rownum', 'whereRaw', '{{$rownum}}  + 1 like ?', ["%{$keyword}%"]);
+            $datatables->filterColumn('rownum', 'whereRaw', '{{$rownum}}  + 1 like ?', ["%{$keyword}%"]);
         }
         return $datatables->make(true);
             
