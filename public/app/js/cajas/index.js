@@ -345,26 +345,30 @@ $(document).ready(function(){
                                   console.log(e.latLng.lat());
                                 }
                             });
-                            map.addMarker({
-                                  lat: resultado.latitud_abrio,
-                                  lng: resultado.longitud_abrio,
-                                  title: 'Se Abrio Caja',
-                                  icon : "http://maps.google.com/mapfiles/ms/icons/green-dot.png",
-                                  visible : true,
-                                  infoWindow: {
-                                      content: '<p>Se abrio la caja</p>'
-                                  }    
-                            });
-                            map.addMarker({
-                                    lat : resultado.latitud_cerro,
-                                    lng : resultado.longitud_cerro,
-                                    title : "Cerro caja",
-                                    icon : "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
+                           if(resultado.latitud_abrio != null && resultado.longitud_abrio){
+                                map.addMarker({
+                                    lat: resultado.latitud_abrio,
+                                    lng: resultado.longitud_abrio,
+                                    title: 'Se Abrio Caja',
+                                    icon : "http://maps.google.com/mapfiles/ms/icons/green-dot.png",
                                     visible : true,
                                     infoWindow: {
-                                          content: '<p>Se cerro la caja</p>'
-                                    }
-                            })
+                                        content: '<p>Se abrio la caja</p>'
+                                    }    
+                                });
+                           }
+                           if (resultado.latitud_abrio != null && resultado.longitud_cerro){
+                                map.addMarker({
+                                        lat : resultado.latitud_cerro,
+                                        lng : resultado.longitud_cerro,
+                                        title : "Cerro caja",
+                                        icon : "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
+                                        visible : true,
+                                        infoWindow: {
+                                            content: '<p>Se cerro la caja</p>'
+                                        }
+                                })
+                           }
                         })
                  }else{
                     console.log(result)
