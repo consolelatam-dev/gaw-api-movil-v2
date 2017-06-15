@@ -345,7 +345,7 @@ $(document).ready(function(){
                                   console.log(e.latLng.lat());
                                 }
                             });
-                           if(resultado.latitud_abrio != null && resultado.longitud_abrio){
+                           if(resultado.latitud_abrio != null && resultado.longitud_abrio != null){
                                 map.addMarker({
                                     lat: resultado.latitud_abrio,
                                     lng: resultado.longitud_abrio,
@@ -357,7 +357,7 @@ $(document).ready(function(){
                                     }    
                                 });
                            }
-                           if (resultado.latitud_abrio != null && resultado.longitud_cerro){
+                           if (resultado.latitud_cerro != null && resultado.longitud_cerro != null ){
                                 map.addMarker({
                                         lat : resultado.latitud_cerro,
                                         lng : resultado.longitud_cerro,
