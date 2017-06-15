@@ -294,32 +294,32 @@ $(document).ready(function(){
                  {
                         console.log(result)
                         var modal = "#modal-verinformacionsesioncaja";
-                        $(modal +'#fechaabrio').text("");
-                        $(modal +"#fechacerro").text("")
-                        $(modal +"#cantidadtransacciones").text("")
-                        $(modal +"#cantidadaccessos").text("")
-                        $(modal +"#ipabrio").text("")
-                        $(modal +"#ipcerro").text("")
-                        $(modal +"#efectivoabrio").text("")
-                        $(modal +"#efectivocerro").text("")
-                        $(modal +"#diferenciaefectivo").text("")
-                        $(modal +"#observacionesabrio").text("")
-                        $(modal +"#observacionescerro").text("")
-                        $(modal +"#estadosesion").html("");
+                        $(modal +' #fechaabrio').text("");
+                        $(modal +" #fechacerro").text("")
+                        $(modal +" #cantidadtransacciones").text("")
+                        $(modal +" #cantidadaccessos").text("")
+                        $(modal +" #ipabrio").text("")
+                        $(modal +" #ipcerro").text("")
+                        $(modal +" #efectivoabrio").text("")
+                        $(modal +" #efectivocerro").text("")
+                        $(modal +" #diferenciaefectivo").text("")
+                        $(modal +" #observacionesabrio").text("")
+                        $(modal +" #observacionescerro").text("")
+                        $(modal +" #estadosesion").html("");
                         
                         var resultado = result.records;
                         
-                        $(modal +'#fechaabrio').text(resultado.fecha_hora_abrio);
-                        $(modal +"#fechacerro").text(resultado.fecha_hora_cerro)
-                        $(modal +"#cantidadtransacciones").text(resultado.no_transacciones)
-                        $(modal +"#cantidadaccessos").text(resultado.cantidad_accesos)
-                        $(modal +"#ipabrio").text(resultado.ip_abrio)
-                        $(modal +"#ipcerro").text(resultado.ip_cerro)
-                        $(modal +"#efectivoabrio").text(resultado.efectivo_abrio)
-                        $(modal +"#efectivocerro").text(resultado.efectivo_cerro)
-                        $(modal +"#diferenciaefectivo").text(resultado.diferencia)
-                        $(modal +"#observacionesabrio").text(resultado.observaciones_abrio)
-                        $(modal +"#observacionescerro").text(resultado.observaciones_cerro)
+                        $(modal +' #fechaabrio').text(resultado.fecha_hora_abrio);
+                        $(modal +" #fechacerro").text(resultado.fecha_hora_cerro)
+                        $(modal +" #cantidadtransacciones").text(resultado.no_transacciones)
+                        $(modal +" #cantidadaccessos").text(resultado.cantidad_accesos)
+                        $(modal +" #ipabrio").text(resultado.ip_abrio)
+                        $(modal +" #ipcerro").text(resultado.ip_cerro)
+                        $(modal +" #efectivoabrio").text(resultado.efectivo_abrio)
+                        $(modal +" #efectivocerro").text(resultado.efectivo_cerro)
+                        $(modal +" #diferenciaefectivo").text(resultado.diferencia)
+                        $(modal +" #observacionesabrio").text(resultado.observaciones_abrio)
+                        $(modal +" #observacionescerro").text(resultado.observaciones_cerro)
                         
                         var htmlsesion = '';
                         switch(resultado.estado){
@@ -336,38 +336,40 @@ $(document).ready(function(){
 
                         $('#modal-verinformacionsesioncaja').modal("show");
                         $('#modal-verinformacionsesioncaja').on('shown.bs.modal', function (e) {
-                            var map = new GMaps(
-                                {
-                                 el: '#map',
-                                 lat: resultado.latitud_abrio,
-                                 lng: resultado.longitud_abrio,
-                                 click:function (e) {
-                                  console.log(e.latLng.lat());
-                                }
-                            });
-                           if(resultado.latitud_abrio != null && resultado.longitud_abrio != null){
-                                map.addMarker({
+                           if(resultado.latitud_abrio != null && resultado.longitud_abrio != null) {
+                                var map = new GMaps(
+                                    {
+                                    el: '#map',
                                     lat: resultado.latitud_abrio,
                                     lng: resultado.longitud_abrio,
-                                    title: 'Se Abrio Caja',
-                                    icon : "http://maps.google.com/mapfiles/ms/icons/green-dot.png",
-                                    visible : true,
-                                    infoWindow: {
-                                        content: '<p>Se abrio la caja</p>'
-                                    }    
+                                    click:function (e) {
+                                    console.log(e.latLng.lat());
+                                    }
                                 });
-                           }
-                           if (resultado.latitud_cerro != null && resultado.longitud_cerro != null ){
-                                map.addMarker({
-                                        lat : resultado.latitud_cerro,
-                                        lng : resultado.longitud_cerro,
-                                        title : "Cerro caja",
-                                        icon : "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
+                            if(resultado.latitud_abrio != null && resultado.longitud_abrio != null){
+                                    map.addMarker({
+                                        lat: resultado.latitud_abrio,
+                                        lng: resultado.longitud_abrio,
+                                        title: 'Se Abrio Caja',
+                                        icon : "http://maps.google.com/mapfiles/ms/icons/green-dot.png",
                                         visible : true,
                                         infoWindow: {
-                                            content: '<p>Se cerro la caja</p>'
-                                        }
-                                })
+                                            content: '<p>Se abrio la caja</p>'
+                                        }    
+                                    });
+                            }
+                            if (resultado.latitud_cerro != null && resultado.longitud_cerro != null ){
+                                    map.addMarker({
+                                            lat : resultado.latitud_cerro,
+                                            lng : resultado.longitud_cerro,
+                                            title : "Cerro caja",
+                                            icon : "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
+                                            visible : true,
+                                            infoWindow: {
+                                                content: '<p>Se cerro la caja</p>'
+                                            }
+                                    })
+                            }
                            }
                         })
                  }else{
