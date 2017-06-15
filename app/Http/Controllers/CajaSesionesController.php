@@ -16,7 +16,6 @@ use App\User;
 use Hashids;
 
 
-
 class CajaSesionesController extends Controller
 {
     private $message = '';
@@ -64,20 +63,47 @@ class CajaSesionesController extends Controller
     {
         try 
         {
+
+            $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+            
             $id = Hashids::decode($idsesion)[0];
             $registro = CajaSesiones::find($id);
             if(empty($registro))
-            {
-                $this->message = 'No existe el registro.';
+            {   
                 $this->result = false;
+                $this->message = 'No existe el registro.';
                 $this->statusCode = 200;
             }
             else
             {
-                $this->records = $registro;
-                $this->message = 'Consulta satisfactoria.';
-                $this->result = true;
-                $this->statusCode = 200; 
+                $cajasesion = array(
+                    'id' => $registro->id,
+                    'backup_abrio' => $registro->backup_abrio,
+                    'backup_cerro' => $registro->backup_cerro,
+                    'caja_user_id' => $registro->caja_user_id,
+                    'cantidad_accesos' => $registro->cantidad_accesos,
+                    'created_at' => Carbon::createFromFormat('Y-m-d H:i:s', $registro->created_at)->toDateTimeString(),
+                    'updated_at' => Carbon::createFromFormat('Y-m-d H:i:s', $registro->updated_at)->toDateTimeString(),
+                    'diferencia' =>     (!is_null($registro->diferencia) ? $moneda->formatCurrency($registro->diferencia, 'GTQ') : $moneda->formatCurrency(0,'GTQ')),
+                    'efectivo_abrio' => (!is_null($registro->efectivo_abrio) ? $moneda->formatCurrency($registro->efectivo_abrio, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')),
+                    'efectivo_cerro' => (!is_null($registro->efectivo_cerro) ? $moneda->formatCurrency($registro->efectivo_cerro, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')), 
+                    'estado' => $registro->estado,
+                    'fecha_hora_abrio' => Carbon::createFromFormat('Y-m-d H:i:s', $registro->fecha_hora_abrio)->toDateTimeString(),
+                    'fecha_hora_cerro' => (!is_null($registro->fecha_hora_cerro) ? Carbon::createFromFormat('Y-m-d H:i:s', $registro->fecha_hora_cerro)->toDateTimeString() : ''), 
+                    'ip_abrio' => $registro->ip_abrio,
+                    'ip_cerro' => $registro->ip_cerro,
+                    'latitud_abrio' => $registro->latitud_abrio,
+                    'latitud_cerro' => $registro->latitud_cerro,
+                    'longitud_abrio' => $registro->longitud_abrio,
+                    'longitud_cerro' => $registro->longitud_cerro,
+                    'no_transacciones' => $registro->no_transacciones,
+                    'observaciones_abrio' => $registro->observaciones_abrio,
+                    'observaciones_cerro' => $registro->observaciones_cerro,
+                );
+                 $this->result = true;
+                 $this->message = 'Consulta satisfactoria.';
+                 $this->records = $cajasesion;
+                 $this->statusCode = 200; 
             }
         } 
         catch (\Exception $e) 
@@ -183,7 +209,9 @@ class CajaSesionesController extends Controller
                             $cajasesion->observaciones_abrio = $request->input("observaciones_abrio","");
                             $cajasesion->fecha_hora_abrio = Carbon::now();
                             $cajasesion->cantidad_accesos = 1;
-                            $cajasesion->ip_abrio = \Request::ip();
+                            $cajasesion->ip_abrio =  $request->input("ip_abrio","");//\Request::ip();
+                            $cajasesion->latitud_abrio = $request->input("latitud_abrio","");
+                            $cajasesion->longitud_abrio = $request->input("longitud_abrio","");
                             $cajasesion->estado = 2;
                             $cajasesion->save();
 

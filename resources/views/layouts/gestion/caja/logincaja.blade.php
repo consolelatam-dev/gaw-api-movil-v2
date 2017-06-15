@@ -53,7 +53,7 @@
                         </div>
                         <div class="form-group">
                             <div class="col-xs-12">
-                                <button class="btn btn-sm btn-success" type="button" id="btn-login-caja"><i class="fa fa-unlock push-5-r"></i> Acceder</button>
+                                <button class="btn btn-sm btn-success" type="button" id="btn-login-caja" data-loading-text="Abriendo caja espere..."><i class="fa fa-unlock push-5-r"></i> Acceder</button>
                             </div>
                         </div>
                     </form>
@@ -62,6 +62,24 @@
             <!-- END Material Lock -->
         </div>
         <div class="col-lg-3"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-alerta-geolocalizacion" role="dialog" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog ">
+        <div class="modal-content">
+            <div class="block block-themed block-transparent remove-margin-b">
+                <div class="block-header bg-info">
+                    <h3 class="block-title text-center">INFORMACIÓN</h3>
+                </div>
+                <div class="block-content">
+                    <h3 class="text-center">Tu navegador no soporta geolocalización. Por favor actuliza tu navegador o cambialo por uno compatible.</h3>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
     </div>
 </div>
 

@@ -264,15 +264,12 @@ $(document).ready(function(){
 
             if(!cerrandocajaporsesiontransaccion){
                cerrandocajaporsesiontransaccion = true;
-               //var boton = $(this).button('loading');
                var boton = $(this).button('loading');
 
-               genericAjax("POST", "ws/web/cerrarcaja/"+uuicerrarcajaporsesion,$('#form-cerrarcajaporsesion').serialize(), function(result){
+                genericAjax("POST", "ws/web/cerrarcaja/"+uuicerrarcajaporsesion,$('#form-cerrarcajaporsesion').serialize(), function(result){
                     if(result.result)
                     {
-                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                        //$('#modal-cerrarcajaporsesion').modal("hide");
-                        //$('#cajeros-table').DataTable().ajax.reload();                     
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});                    
                         boton.button('reset');
                         cerrandocajaporsesiontransaccion = false;
                     }
@@ -285,7 +282,7 @@ $(document).ready(function(){
                 });
             }
             else{
-                $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando la inforacion anterior..."},{type: "info", z_index: 10000, delay: 5000});   
+                $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando la información anterior..."},{type: "info", z_index: 10000, delay: 5000});   
             }     
         })
 
@@ -293,60 +290,85 @@ $(document).ready(function(){
         $('#cajeros-table').on('click','.btn-verrecibossesion',function(){
             var user_id = $(this).data('user_id');
             $.getJSON("crud/cajasesiones/"+user_id,function(result){               
-              if(result.result)
-              {
-                   var modal = "#modal-verinformacionsesioncaja";
-                    $(modal +' #fechaabrio').text("");
-                    $(modal +"  #fechacerro").text("")
-                    $(modal +"  #cantidadtransacciones").text("")
-                    $(modal +"  #cantidadaccessos").text("")
-                    $(modal +"  #ipabrio").text("")
-                    $(modal +"  #ipcerro").text("")
-                    $(modal +"  #efectivoabrio").text("")
-                    $(modal +"  #efectivocerro").text("")
-                    $(modal +"  #diferenciaefectivo").text("")
-                    $(modal +"  #observacionesabrio").text("")
-                    $(modal +"  #observacionescerro").text("")
-                    $(modal +" #estadosesion").html("");
-                    
-                    var resultado = result.records;
-                    
-                    $(modal + ' #fechaabrio').text(resultado.fecha_hora_abrio);
-                    $(modal +"  #fechacerro").text(resultado.fecha_hora_cerro)
-                    $(modal +"  #cantidadtransacciones").text(resultado.no_transacciones)
-                    $(modal +"  #cantidadaccessos").text(resultado.cantidad_accesos)
-                    $(modal +"  #ipabrio").text(resultado.ip_abrio)
-                    $(modal +"  #ipcerro").text(resultado.ip_cerro)
-                    $(modal +"  #efectivoabrio").text(resultado.efectivo_abrio)
-                    $(modal +"  #efectivocerro").text(resultado.efectivo_cerro)
-                    $(modal +"  #diferenciaefectivo").text(resultado.diferencia)
-                    $(modal +"  #observacionesabrio").text(resultado.observaciones_abrio)
-                    $(modal +" #observacionescerro").text(resultado.observaciones_cerro)
-                    
-                    var htmlsesion = '';
-                    switch(resultado.estado){
-                        case 1 :
-                            htmlsesion = '<label class="label label-warning">Hibernando</label>';
-                            break;
-                        case 2 :
-                            htmlsesion = '<label class="label label-success">Disponible</label>';
-                            break;
-                        case 3 :
-                            htmlsesion = '<label class="label label-danger">Cierre/Corte</label>';
-                            
-                    }
-                    $(modal +" #estadosesion").html(htmlsesion);
+                 if(result.result)
+                 {
+                        console.log(result)
+                        var modal = "#modal-verinformacionsesioncaja";
+                        $(modal +'#fechaabrio').text("");
+                        $(modal +"#fechacerro").text("")
+                        $(modal +"#cantidadtransacciones").text("")
+                        $(modal +"#cantidadaccessos").text("")
+                        $(modal +"#ipabrio").text("")
+                        $(modal +"#ipcerro").text("")
+                        $(modal +"#efectivoabrio").text("")
+                        $(modal +"#efectivocerro").text("")
+                        $(modal +"#diferenciaefectivo").text("")
+                        $(modal +"#observacionesabrio").text("")
+                        $(modal +"#observacionescerro").text("")
+                        $(modal +"#estadosesion").html("");
+                        
+                        var resultado = result.records;
+                        
+                        $(modal +'#fechaabrio').text(resultado.fecha_hora_abrio);
+                        $(modal +"#fechacerro").text(resultado.fecha_hora_cerro)
+                        $(modal +"#cantidadtransacciones").text(resultado.no_transacciones)
+                        $(modal +"#cantidadaccessos").text(resultado.cantidad_accesos)
+                        $(modal +"#ipabrio").text(resultado.ip_abrio)
+                        $(modal +"#ipcerro").text(resultado.ip_cerro)
+                        $(modal +"#efectivoabrio").text(resultado.efectivo_abrio)
+                        $(modal +"#efectivocerro").text(resultado.efectivo_cerro)
+                        $(modal +"#diferenciaefectivo").text(resultado.diferencia)
+                        $(modal +"#observacionesabrio").text(resultado.observaciones_abrio)
+                        $(modal +"#observacionescerro").text(resultado.observaciones_cerro)
+                        
+                        var htmlsesion = '';
+                        switch(resultado.estado){
+                            case 1 :
+                                htmlsesion = '<label class="label label-warning">Hibernando</label>';
+                                break;
+                            case 2 :
+                                htmlsesion = '<label class="label label-success">Disponible</label>';
+                                break;
+                            case 3 :
+                                htmlsesion = '<label class="label label-danger">Cierre/Corte</label>';                            
+                        }
+                        $(modal +" #estadosesion").html(htmlsesion);
 
-                    $('#modal-verinformacionsesioncaja').modal("show");
-             }
-             else
-             {
-
-             }
-
-
-            
-
+                        $('#modal-verinformacionsesioncaja').modal("show");
+                        $('#modal-verinformacionsesioncaja').on('shown.bs.modal', function (e) {
+                            var map = new GMaps(
+                                {
+                                 el: '#map',
+                                 lat: resultado.latitud_abrio,
+                                 lng: resultado.longitud_abrio,
+                                 click:function (e) {
+                                  console.log(e.latLng.lat());
+                                }
+                            });
+                            map.addMarker({
+                                  lat: resultado.latitud_abrio,
+                                  lng: resultado.longitud_abrio,
+                                  title: 'Se Abrio Caja',
+                                  icon : "http://maps.google.com/mapfiles/ms/icons/green-dot.png",
+                                  visible : true,
+                                  infoWindow: {
+                                      content: '<p>Se abrio la caja</p>'
+                                  }    
+                            });
+                            map.addMarker({
+                                    lat : resultado.latitud_cerro,
+                                    lng : resultado.longitud_cerro,
+                                    title : "Cerro caja",
+                                    icon : "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
+                                    visible : true,
+                                    infoWindow: {
+                                          content: '<p>Se cerro la caja</p>'
+                                    }
+                            })
+                        })
+                 }else{
+                    console.log(result)
+                 }
             });
         })
     

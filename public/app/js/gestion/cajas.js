@@ -107,21 +107,28 @@ $(document).ready(function(){
           if(!cerrandocajausuariotransaccion){
            cerrandocajausuariotransaccion = true;
            var boton = $(this).button('loading');
-           genericAjax("POST", "ws/web/cerrarcaja/"+uuidusuario, $('#form-cerrarcajaporusuario').serialize(), function(result){
-                if(result.result)
-                {
-                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                   
-                    $("#modal-cerrarcajaporusuario").modal("hide");
-                    document.location.reload();
-                }
-                else
-                {
-                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-                }
-                boton.button('reset');
-                cerrandocajausuariotransaccion = false;
-            });
+            $.getJSON('//freegeoip.net/json/?callback=?', function(data) {
+              var datos = {ip: data.ip , latitude : data.latitude, longitude : data.longitude};
+
+                   genericAjax("POST", "ws/web/cerrarcaja/"+uuidusuario, $('#form-cerrarcajaporusuario').serialize()+"&ip_cerro="+datos.ip+"&latitud_cerro="+datos.latitude+"&longitud_cerro="+datos.longitude, function(result){
+                        if(result.result)
+                        {
+                            $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                           
+                            $("#modal-cerrarcajaporusuario").modal("hide");
+                            document.location.reload();
+                        }
+                        else
+                        {
+                            $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                        }
+                        boton.button('reset');
+                        cerrandocajausuariotransaccion = false;
+                    });
+
+                });
+
+
         }
         else{
             $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando la inforacion anterior..."},{type: "info", z_index: 10000, delay: 5000});   

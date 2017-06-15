@@ -739,8 +739,10 @@ class UserController extends Controller
         })
         ->addColumn('action',function($admin){
             $uuid = Hashids::encode($admin->id);
-            $editar = '<a class="btn btn-info push-5-r push-10 btn-inscribir js-tooltip"  data-idregistro="'.$uuid.'" data-toggle="tooltip" data-placement="top" title="Inscribir al estudiante"  data-original-title="Inscribir al alumno"><i class="si si-book-open"></i></a>';
-            return $editar;
+            $botoninscripcion = '<a class="btn btn-warning push-5-r push-10 btn-inscribir js-tooltip"  data-idregistro="'.$uuid.'" data-toggle="tooltip" data-placement="top" title="Inscribir al estudiante"  data-original-title="Inscribir al alumno"><i class="si si-book-open"></i></a>';
+            //$editar = '<a class="btn btn-info push-5-r push-10 btn-editar"  data-idregistro="'.$uuid.'"><i class="fa fa-pencil"></i></a>';
+            //$eliminar = '<a class="btn btn-danger push-5-r push-10 btn-eliminar" href="#modal-eliminar" data-toggle="modal" data-idregistro="'.$uuid.'"><i class="fa fa-times"></i></a>';
+            return $botoninscripcion;//." ".$editar." ".$eliminar;
         });
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);

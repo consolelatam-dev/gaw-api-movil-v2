@@ -225,6 +225,13 @@ var sammy = $.sammy(function()
 		$('#menu-caja').addClass('active');
 	});
 
+	this.get('#/solvencia',function(context){
+		context.app.swap('');
+		context.$element().load('layouts/solvencia',function(){});
+		$('#menu').find('.active').removeClass('active');
+		$('#menu-solvencia').addClass('active');	
+	})
+
 	this.get('#/departamentos', function(context)
 	{
 		context.app.swap('');
@@ -232,6 +239,7 @@ var sammy = $.sammy(function()
 		$('#menu').find('.active').removeClass('active');
 		$('#menu-departamentos').addClass('active');
 	});
+
 
 
 	this.get('#/gestiongrados',function(context){

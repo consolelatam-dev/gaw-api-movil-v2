@@ -81,6 +81,7 @@ $(document).ready(function(){
                     ConsultarArregloCursosParaAsignacionAlGrado(datos);
                 break;
                 case '#content-asignacionnotasaestudiantes' : 
+
                     ConsultarNotasxCurso(datos);
                 break;
                 default :
@@ -545,8 +546,12 @@ $(document).ready(function(){
              var iddocentecurso = $(this).val(); //falta llenar este dato
              var nombredocentecurso = $(this).data('nombredocentecurso');
              var datosciclogrado = $(this).data('datosciclogrado');
+             var datosdocente = $(this).data('datosdocente');
+             console.log(datosciclogrado)
+             console.log(datosdocente)
              
-             var jsondatos = {iddocentecurso : iddocentecurso , nombredocentecurso : nombredocentecurso, datosciclogrado : datosciclogrado };
+             
+             var jsondatos = {iddocentecurso : iddocentecurso , nombredocentecurso : nombredocentecurso, datosciclogrado : datosciclogrado , datosdocente : datosdocente };
              ConsultarNotasxCurso(jsondatos);            
         })
 
@@ -569,8 +574,9 @@ $(document).ready(function(){
                     if(sessionStorage.getItem("datosdeocentecursoactivo")){
                         sessionStorage.removeItem("datosdeocentecursoactivo");
                     }
-                    sessionStorage.setItem("datosdeocentecursoactivo", JSON.stringify({iddocentecurso:informaciondocentecurso.iddocentecurso,nombredocentecurso:informaciondocentecurso.nombredocentecurso,datosciclogrado : informaciondocentecurso.datosciclogrado}));
-                    sesionesActivasDelSistema();
+                    sessionStorage.setItem("datosdeocentecursoactivo", JSON.stringify({iddocentecurso:informaciondocentecurso.iddocentecurso,nombredocentecurso:informaciondocentecurso.nombredocentecurso,datosciclogrado : informaciondocentecurso.datosciclogrado, datosdocente : informaciondocentecurso.datosdocente}));
+                   
+                    sesionesActivasDelSistema();    
                 }else{
                     $.notify({icon: "fa fa-check" , message:"No tiene asignaddos notas en este curso"},{type: "danger", z_index: 10000, delay: 5000});
                 }
@@ -578,6 +584,7 @@ $(document).ready(function(){
         }
 
         function AgregarContenidoAsignacionNotaAEstudiantes(datos,informaciondocentecurso){
+            //console.log(informaciondocentecurso.datosdocente.nombre)
             var printtable = '';
             var printhead = '';
             var cantidadnullnota1 = 0;
@@ -587,9 +594,12 @@ $(document).ready(function(){
             var cantidadnofinalizadonotas = 0;
             $('#notas-nombreciclogrado').text(informaciondocentecurso.datosciclogrado.nombre);
             $('#notas-nombredocentecurso').text(informaciondocentecurso.nombredocentecurso);
-            
             var  nivelgrado = informaciondocentecurso.datosciclogrado.nivel;
             var cantidadingresonotas = parseInt(informaciondocentecurso.datosciclogrado.cantidad_ingreso_notas);
+            
+            //var nombredocente = informaciondocentecurso.datosdocente.nombre;
+            var puededarnota = informaciondocentecurso.datosdocente.puedever;
+            //console.log(nombredocente)
            
             
             
@@ -597,29 +607,32 @@ $(document).ready(function(){
 
          
              printhead +='<tr>';
-                 printhead +='<th>';
+
+                 printhead +='<th '+(!puededarnota ? "colspan="+cantidadingresonotas+2 +"" : "")+'>';
                      printhead +='<div class="remove-margin-t has-success remove-margin-b">';
                          printhead +='<input class="form-control" type="text" id="buscarestudiante" name="buscarestudiante" placeholder="Buscar estudiante..">';
                      printhead +='</div>';
                  printhead +='</th>';
-                 if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
-                     printhead +='<th id="encabezadonota1">';
-                     printhead +='</th>';
-                 }
-                 if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){                
-                     printhead +='<th id="encabezadonota2">';
-                     printhead +='</th>';
-                 }
-                 if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
-                     printhead +='<th id="encabezadonota3">';
-                     printhead +='</th>';
-
-                  }
-                  if(cantidadingresonotas == 4){
-                         printhead +='<th id="encabezadonota4">';   
+                 if(informaciondocentecurso.datosdocente.puedever){
+                     if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+                         printhead +='<th id="encabezadonota1">';
                          printhead +='</th>';
-                 }
-                 printhead +='<th id="encabezadofinalizarnota"></th>';
+                     }
+                     if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){                
+                         printhead +='<th id="encabezadonota2">';
+                         printhead +='</th>';
+                     }
+                     if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
+                         printhead +='<th id="encabezadonota3">';
+                         printhead +='</th>';
+
+                      }
+                      if(cantidadingresonotas == 4){
+                             printhead +='<th id="encabezadonota4">';   
+                             printhead +='</th>';
+                     }
+                    printhead +='<th id="encabezadofinalizarnota"></th>';
+                }
              printhead +='</tr>';
              printhead +='<tr>';
                  printhead +='<th class="text-center">Estudiante</th>';
@@ -648,28 +661,40 @@ $(document).ready(function(){
                     if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
                         printtable += '<td>'; 
                                 printtable += '<div class="">';
-                                    printtable +='<input type="number"  min="0" max="100" value='+nota1+' class="form-control form-control-sm inputsnota1 notasestudiante" disabled required data-idfichaestudiante='+val.ficha_inscripcion_id+' data-idnota='+val.idnota+' data-nombreestudiante="'+val.nombresestudiante+'">';
+                                    if(puededarnota)
+                                        printtable +='<input type="number"  min="0" max="100" value='+nota1+' class="form-control form-control-sm inputsnota1 notasestudiante" disabled required data-idfichaestudiante='+val.ficha_inscripcion_id+' data-idnota='+val.idnota+' data-nombreestudiante="'+val.nombresestudiante+'">';
+                                    else
+                                        printtable += '<h3 style="color : '+(nota1 < 60 ? "#d26a5c" : "#34a263")+'">'+nota1+'</h3>';
                                 printtable += '</div>';
                         printtable += '</td>';
                     }
                     if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
                         printtable += '<td>'; 
                                 printtable += '<div class="">';
-                                    printtable +='<input type="number"  min="0" max="100" value='+nota2+' class="form-control form-control-sm inputsnota2 notasestudiante" disabled required  data-idfichaestudiante='+val.ficha_inscripcion_id+' data-idnota='+val.idnota+' data-nombreestudiante="'+val.nombresestudiante+'">';
+                                    if(puededarnota) 
+                                        printtable +='<input type="number"  min="0" max="100" value='+nota2+' class="form-control form-control-sm inputsnota2 notasestudiante" disabled required  data-idfichaestudiante='+val.ficha_inscripcion_id+' data-idnota='+val.idnota+' data-nombreestudiante="'+val.nombresestudiante+'">';
+                                    else
+                                        printtable += '<h3 style="color : '+(nota2 < 60 ? "#d26a5c" : "#34a263")+'">'+nota2+'</h3>';
                                 printtable += '</div>';
                         printtable += '</td>';
                     }
                     if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
                         printtable += '<td>'; 
                             printtable += '<div class="">';
-                            printtable +='<input type="number"  min="0" max="100"  value='+nota3+' class="form-control form-control-sm inputsnota3 notasestudiante" disabled required data-idfichaestudiante='+val.ficha_inscripcion_id+' data-idnota='+val.idnota+' data-nombreestudiante="'+val.nombresestudiante+'">';
+                                if(puededarnota)
+                                    printtable +='<input type="number"  min="0" max="100"  value='+nota3+' class="form-control form-control-sm inputsnota3 notasestudiante" disabled required data-idfichaestudiante='+val.ficha_inscripcion_id+' data-idnota='+val.idnota+' data-nombreestudiante="'+val.nombresestudiante+'">';
+                                else
+                                    printtable += '<h3 style="color : '+(nota3 < 60 ? "#d26a5c" : "#34a263")+'">'+nota3+'</h3>';
                             printtable += '</div>';
                         printtable += '</td>';
                     }
                     if(cantidadingresonotas == 4){
                         printtable += '<td>'; 
                             printtable += '<div class="">';
-                            printtable +='<input type="number"  min="0" max="100"  value='+nota4+' class="form-control form-control-sm inputsnota4 notasestudiante" disabled required data-idfichaestudiante='+val.ficha_inscripcion_id+' data-idnota='+val.idnota+' data-nombreestudiante="'+val.nombresestudiante+'">';
+                                if(puededarnota)
+                                    printtable +='<input type="number"  min="0" max="100"  value='+nota4+' class="form-control form-control-sm inputsnota4 notasestudiante" disabled required data-idfichaestudiante='+val.ficha_inscripcion_id+' data-idnota='+val.idnota+' data-nombreestudiante="'+val.nombresestudiante+'">';
+                                else
+                                    printtable += '<h3 style="color : '+(nota4 < 60 ? "#d26a5c" : "#34a263")+'">'+nota4+'</h3>';
                             printtable += '</div>';
                         printtable += '</td>';
                     }
@@ -737,7 +762,7 @@ $(document).ready(function(){
                     }
                     else{
                     
-                        var jsonvalores = {accionboton: 4, nota : 'nota1'};
+                        var jsonvalores = {accionboton: 3, nota : 'nota1'};
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota1').html(AgregarEncabezadoAccionesNota(jsonvalores))
                     }
                 }else{
@@ -745,7 +770,7 @@ $(document).ready(function(){
                         var jsonvalores = {accionboton: 3, nota : 'nota1'};
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota1').html(AgregarEncabezadoAccionesNota(jsonvalores))
                    }else{
-                        var jsonvalores = {accionboton: 4, nota : 'nota1'};
+                        var jsonvalores = {accionboton: 3, nota : 'nota1'};
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota1').html(AgregarEncabezadoAccionesNota(jsonvalores))   
                    }
                 }
@@ -774,7 +799,7 @@ $(document).ready(function(){
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota2').html(AgregarEncabezadoAccionesNota(jsonvalores))
                     }
                     else{
-                        var jsonvalores = {accionboton: 4, nota : 'nota2'}
+                        var jsonvalores = {accionboton: 3, nota : 'nota2'}
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota2').html(AgregarEncabezadoAccionesNota(jsonvalores))
                     }
               }else{
@@ -782,7 +807,7 @@ $(document).ready(function(){
                         var jsonvalores = {accionboton: 3, nota : 'nota2'}
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota2').html(AgregarEncabezadoAccionesNota(jsonvalores))
                    } else{
-                        var jsonvalores = {accionboton: 4, nota : 'nota2'}
+                        var jsonvalores = {accionboton: 3, nota : 'nota2'}
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota2').html(AgregarEncabezadoAccionesNota(jsonvalores))
 
                    }
@@ -813,7 +838,7 @@ $(document).ready(function(){
                     }
                     else{
                         
-                        var jsonvalores = {accionboton: 4, nota : 'nota3'}
+                        var jsonvalores = {accionboton: 3, nota : 'nota3'}
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota3').html(AgregarEncabezadoAccionesNota(jsonvalores))
                     }
                 }else{
@@ -821,7 +846,7 @@ $(document).ready(function(){
                         var jsonvalores = {accionboton: 3, nota : 'nota3'}
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota3').html(AgregarEncabezadoAccionesNota(jsonvalores))   
                     }else{
-                        var jsonvalores = {accionboton: 4, nota : 'nota3'}
+                        var jsonvalores = {accionboton: 3, nota : 'nota3'}
                         $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota3').html(AgregarEncabezadoAccionesNota(jsonvalores))   
                     }
                 }
@@ -844,7 +869,7 @@ $(document).ready(function(){
                     var jsonvalores = {accionboton: 3, nota : 'nota4'}
                     $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota4').html(AgregarEncabezadoAccionesNota(jsonvalores))
                 }else{
-                    var jsonvalores = {accionboton: 4, nota : 'nota4'}
+                    var jsonvalores = {accionboton: 3, nota : 'nota4'}
                     $('#Contenido-tabla-nota #Table-notas-alumnos #encabezadonota4').html(AgregarEncabezadoAccionesNota(jsonvalores))
                 }
             }         
@@ -902,7 +927,7 @@ $(document).ready(function(){
 
             }
 
-            AgregarContenidoASessionStorage("#content-asignacionnotasaestudiantes",JSON.stringify({iddocentecurso:informaciondocentecurso.iddocentecurso,nombredocentecurso:informaciondocentecurso.nombredocentecurso,datosciclogrado : informaciondocentecurso.datosciclogrado}))
+            AgregarContenidoASessionStorage("#content-asignacionnotasaestudiantes",JSON.stringify({iddocentecurso:informaciondocentecurso.iddocentecurso,nombredocentecurso:informaciondocentecurso.nombredocentecurso,datosciclogrado : informaciondocentecurso.datosciclogrado,datosdocente : informaciondocentecurso.datosdocente}))
         }
         
         function AgregarEncabezadoAccionesNota(acciones)
@@ -1070,10 +1095,11 @@ $(document).ready(function(){
 
         $('#Contenido-tabla-nota #Table-notas-alumnos').on('click','.botoncrearnotas',function(){
             var nota = $(this).data('nota');
-            var pasovalidacion = false;
+            var cantidadnopasaronvalidacion = 0;
             var arreglonotas = [];
             var jsonnota = {};
             var claserecorrer = '';
+            var cantidaddisabled = 0;
             switch(nota){
                 case "nota1" :
                     claserecorrer = ".inputsnota1";
@@ -1088,37 +1114,48 @@ $(document).ready(function(){
                     claserecorrer = ".inputsnota4";
                 break;
             }
-            $('#Contenido-tabla-nota #Table-notas-alumnos '+claserecorrer+'').each(function(){
-
-                var nombreestudiante = $(this).data('nombreestudiante')
-                var idnota = $(this).data('idnota');
-                var notaestudiante = $(this).val(); 
-                if($(this)[0].checkValidity() == false){
-                    $.notify({icon: "fa fa-check" , message:"La nota de "+nombreestudiante+" "+$(this)[0].validationMessage},{type: "danger", z_index: 10000, delay: 5000});   
-                    pasovalidacion = false;
-                }else{
-                    if((idnota == "" || idnota == null) || (nota == ""  || nota == null )){ 
-                        pasovalidacion = false;
-                    }else{
-                        pasovalidacion = true;
-                        arreglonotas.push({nota:notaestudiante, idnota : idnota});
-                    }   
+            $(claserecorrer).each(function(){
+                if($(this).is(":disabled")){
+                    cantidaddisabled++;
                 }
-            });
-            if(pasovalidacion){
-                jsonnota = {nota : nota , accion : "crear", docente_curso_id: iddocentecursoactivo ,notas : JSON.stringify(arreglonotas)};
-                AsignarNotas(jsonnota);
+            })
+            if(cantidaddisabled<= 0){
+                $('#Contenido-tabla-nota #Table-notas-alumnos '+claserecorrer+'').each(function(){
+
+                    var nombreestudiante = $(this).data('nombreestudiante')
+                    var idnota = $(this).data('idnota');
+                    var notaestudiante = $(this).val(); 
+                    if($(this)[0].checkValidity() == false){
+                        $.notify({icon: "fa fa-check" , message:"La nota de "+nombreestudiante+" "+$(this)[0].validationMessage},{type: "danger", z_index: 10000, delay: 5000});   
+                        cantidadnopasaronvalidacion++;
+                    }else{
+                        if((idnota == "" || idnota == null) || (nota == ""  || nota == null )){ 
+                           
+                        }else{
+                            arreglonotas.push({nota:notaestudiante, idnota : idnota});
+                        }   
+                    }
+                });
+                if(cantidadnopasaronvalidacion<=0){
+                    jsonnota = {nota : nota , accion : "crear", docente_curso_id: iddocentecursoactivo ,notas : JSON.stringify(arreglonotas)};
+                    AsignarNotas(jsonnota);
+                }else{
+                    $.notify({icon: "fa fa-check" , message: "No se pueden crear las notas."},{type: "danger", z_index: 10000, delay: 5000}); 
+                }
             }else{
-                $.notify({icon: "fa fa-check" , message: "No se pueden crear las notas."},{type: "danger", z_index: 10000, delay: 5000}); 
+                
+                $.notify({icon: "fa fa-check" , message: "Habilite el ingreso de notas . CLICK EN EL BOTÓN AMARILLO."},{type: "info", z_index: 10000, delay: 5000});
             }
         }) 
 
         $('#Contenido-tabla-nota #Table-notas-alumnos').on('click','.botoneditarnotas',function(){
+           
             var nota = $(this).data('nota');
-            var pasovalidacion = false;
+            var cantidadnopasaronvalidacion = 0;
             var arreglonotas = [];
             var jsonnota = {};
-             var claserecorrer = '';
+            var claserecorrer = '';
+            var cantidaddisabled = 0;
             switch(nota){
                 case "nota1" :
                     claserecorrer = ".inputsnota1";
@@ -1133,29 +1170,39 @@ $(document).ready(function(){
                     claserecorrer = ".inputsnota4";
                 break;
             }
-            $('#Contenido-tabla-nota #Table-notas-alumnos '+claserecorrer+'').each(function(){
+             
 
-                var nombreestudiante = $(this).data('nombreestudiante')
-                var idnota = $(this).data('idnota');
-                var notaestudiante = $(this).val(); 
-                if($(this)[0].checkValidity() == false){
-                    $.notify({icon: "fa fa-check" , message:"La nota de "+nombreestudiante+" "+$(this)[0].validationMessage},{type: "danger", z_index: 10000, delay: 5000});   
-                    pasovalidacion = false;
-                }else{
-                    if((idnota == "" || idnota == null) || (nota == ""  || nota == null )){ 
-                        pasovalidacion = false;
-                    }else{
-                        pasovalidacion = true;
-                        arreglonotas.push({nota:notaestudiante, idnota : idnota});
-                    }   
+            $(claserecorrer).each(function(){
+                if($(this).is(":disabled")){
+                    cantidaddisabled++;
                 }
-            });
-            if(pasovalidacion){
-                jsonnota = {nota : nota , accion : "editar", docente_curso_id: iddocentecursoactivo ,notas : JSON.stringify(arreglonotas)};
-                AsignarNotas(jsonnota);
+            })
+            if(cantidaddisabled<=0){
+                $('#Contenido-tabla-nota #Table-notas-alumnos '+claserecorrer+'').each(function(){
+
+                    var nombreestudiante = $(this).data('nombreestudiante')
+                    var idnota = $(this).data('idnota');
+                    var notaestudiante = $(this).val(); 
+                    if($(this)[0].checkValidity() == false){
+                        $.notify({icon: "fa fa-check" , message:"La nota de "+nombreestudiante+" "+$(this)[0].validationMessage},{type: "danger", z_index: 10000, delay: 5000});   
+                        cantidadnopasaronvalidacion++;
+                    }else{
+                        if((idnota == "" || idnota == null) || (nota == ""  || nota == null )){ 
+                           
+                        }else{
+                            arreglonotas.push({nota:notaestudiante, idnota : idnota});
+                        }   
+                    }
+                });
+                if(cantidadnopasaronvalidacion<=0){
+                    jsonnota = {nota : nota , accion : "editar", docente_curso_id: iddocentecursoactivo ,notas : JSON.stringify(arreglonotas)};
+                    AsignarNotas(jsonnota);
+                }else{
+                    $.notify({icon: "fa fa-check" , message: "No se pueden editar las notas."},{type: "danger", z_index: 10000, delay: 5000}); 
+                } 
             }else{
-                $.notify({icon: "fa fa-check" , message: "No se pueden editar las notas."},{type: "danger", z_index: 10000, delay: 5000}); 
-            } 
+                $.notify({icon: "fa fa-check" , message: "Habilite el ingreso de notas . CLICK EN EL BOTÓN AMARILLO."},{type: "info", z_index: 10000, delay: 5000});
+            }
         })       
         
         $('#Contenido-tabla-nota #Table-notas-alumnos').on('click','#Finalizarasignacionnotascurso',function(){

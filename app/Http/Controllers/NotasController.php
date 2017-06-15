@@ -212,46 +212,46 @@ class NotasController extends Controller
 				case "editar" : 
 				  switch($nota){
 					case "nota1":
-							if($verificarsinota1tienenull <= 0 && $verificarsinota2tienenull > 0 && $verificarsinota3tienenull > 0 && $verificarsinota4tienenull > 0){
+							//if($verificarsinota1tienenull <= 0 && $verificarsinota2tienenull > 0 && $verificarsinota3tienenull > 0 && $verificarsinota4tienenull > 0){
 								
 								$arraynotasguardadas = $this->GuardarNotas($docente_curso_id,"nota1",$notas);
-							}else{
+							/*}else{
 
 								\DB::rollback();
 								$this->message = "Hubo problemas al editar la nota. Quizás ya fue asignado otra nota.";
 								$this->result = false;
 								$this->statusCode = 200;
-							}
+							}*/
 					break;
 					case "nota2":
-							if($verificarsinota1tienenull <= 0 && $verificarsinota2tienenull <= 0 && $verificarsinota3tienenull > 0 && $verificarsinota4tienenull > 0){
+							//if($verificarsinota1tienenull <= 0 && $verificarsinota2tienenull <= 0 && $verificarsinota3tienenull > 0 && $verificarsinota4tienenull > 0){
 								$arraynotasguardadas = $this->GuardarNotas($docente_curso_id,"nota2",$notas);
-							}else{
+							//}else{
 								\DB::rollback();
 								$this->message = "Hubo problemas al editar la nota. Quizás ya fue asignado otra nota.";
 								$this->result = false;
 								$this->statusCode = 200;
-							}						
+							//}						
 					break;
 					case "nota3" :
-							if($verificarsinota1tienenull <= 0 && $verificarsinota2tienenull <= 0 && $verificarsinota3tienenull <= 0 && $verificarsinota4tienenull > 0){
+							//if($verificarsinota1tienenull <= 0 && $verificarsinota2tienenull <= 0 && $verificarsinota3tienenull <= 0 && $verificarsinota4tienenull > 0){
 								$arraynotasguardadas = $this->GuardarNotas($docente_curso_id,"nota3",$notas);
-							}else{
+							/*}else{
 								\DB::rollback();
 								$this->message = "Hubo problemas al editar la nota. Quizás ya fue asignado otra nota.";
 								$this->result = false;
 								$this->statusCode = 200;
-							}
+							}*/
 					break;
 					case "nota4" : 
-							if($verificarsinota1tienenull <= 0 && $verificarsinota2tienenull <= 0 && $verificarsinota3tienenull <= 0 && $verificarsinota4tienenull <= 0 && $verificarsinoterminoelingresodebimestres > 0 ){
+							//if($verificarsinota1tienenull <= 0 && $verificarsinota2tienenull <= 0 && $verificarsinota3tienenull <= 0 && $verificarsinota4tienenull <= 0 && $verificarsinoterminoelingresodebimestres > 0 ){
 								$arraynotasguardadas = $this->GuardarNotas($docente_curso_id,"nota4",$notas);
-							}else{
+							/*}else{
 								\DB::rollback();
 								$this->message = "Hubo problemas al editar la nota. Quizás ya fue asignado otra nota o que ya haya terminado e ingreso de bimestres";
 								$this->result = false;
 								$this->statusCode = 200;
-							}
+							}*/
 					break;	
 				  }
 			}

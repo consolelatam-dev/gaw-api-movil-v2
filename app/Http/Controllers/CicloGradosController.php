@@ -425,12 +425,19 @@ class CicloGradosController extends Controller
                         if(count($value->docentecursos) > 0){
                             foreach ($value->docentecursos as $cursos){
                              if($cursos->estado == 1){
+                                     $botonadddocente =  (($cursos->user_id == "NULL" || $cursos->user_id == null) ? 
+                                            "<button class='badge btn btn-success btn-asignar-docenteacurso' data-nombrecurso='".$cursos->curso->nombre."' value=".Hashids::encode($cursos->id)."><i class='si si-user-follow'></i></button>"
+                                             : "<button class='badge btn btn-info btn-editarasignar-docenteacurso' data-nombrecurso='".$cursos->curso->nombre."' value=".Hashids::encode($cursos->id).">"."<i class='si si-user-following'></i></button>"); 
+
+                                     $botonnotas = "<button class='badge btn btn-success btn-darnota' data-nombredocentecurso='".$cursos->curso->nombre."' data-datosdocente='".utf8_encode(json_encode(array('nombre' => (!empty($cursos->docente) ? $cursos->docente->nombrecompleto : 'Aun no se define docente'), 'puedever' => false)))."' data-datosciclogrado='".utf8_encode(json_encode(array('nombre' => $value->grado->nombre." ".$value->seccion->letra." ".$value->grado->descripcion_nivel,'nivel'  => $value->grado->nivel,'cantidad_ingreso_notas' => $value->grado->cantidad_ingreso_notas)))."' value=".Hashids::encode($cursos->id)."><i class='si si-notebook'></i></button>";
+
+
                                     array_push($arraycursos,array(
                                         'id' => Hashids::encode($cursos->id),
                                         'docente' => $cursos->user_id,
                                         'curso' => $cursos->curso,
                                         'estado' => $cursos->estado,
-                                        'boton' => (($cursos->user_id == "NULL" || $cursos->user_id == null) ? "<button class='badge btn btn-success btn-asignar-docenteacurso' data-nombrecurso='".$cursos->curso->nombre."' value=".Hashids::encode($cursos->id)."><i class='si si-user-follow'></i></button>" : "<button class='badge btn btn-info btn-editarasignar-docenteacurso' data-nombrecurso='".$cursos->curso->nombre."' value=".Hashids::encode($cursos->id).">"."<i class='si si-user-following'></i></button>")
+                                        'boton' => $botonnotas.' '.$botonadddocente
                                     ));     
                               }   
                             }
@@ -481,7 +488,7 @@ class CicloGradosController extends Controller
                                                 'docente' => $cursos->user_id,
                                                 'curso' => $cursos->curso,
                                                 'estado' => $cursos->estado,
-                                                'boton' => "<button class='badge btn btn-success btn-darnota' data-nombredocentecurso='".$cursos->curso->nombre."' data-datosciclogrado='".utf8_encode(json_encode(array('nombre' => $grado->grado->nombre." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel,'nivel'  => $grado->grado->nivel,'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas)))."' value=".Hashids::encode($cursos->id)."><i class='si si-notebook'></i></button>"
+                                                'boton' => "<button class='badge btn btn-success btn-darnota' data-nombredocentecurso='".$cursos->curso->nombre."' data-datosdocente='".utf8_encode(json_encode(array('nombre' => (!empty($cursos->docente) ? $cursos->docente->nombrecompleto : 'Aun no se define docente'), 'puedever' => true)))."' data-datosciclogrado='".utf8_encode(json_encode(array('nombre' => $grado->grado->nombre." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel,'nivel'  => $grado->grado->nivel,'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas)))."' value=".Hashids::encode($cursos->id)."><i class='si si-notebook'></i></button>"
                                             ));       
                                       } 
                                     }

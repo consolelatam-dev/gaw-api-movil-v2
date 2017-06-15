@@ -156,11 +156,12 @@ Route::group(['middleware' => 'auth'], function(){
 		});
 
 		Route::group(['middleware' => ['docente']],function(){
-			Route::get('consultarnotasxcurso/{id}','NotasController@ConsultarNotasXCurso');
 			Route::post('asignarnotas','NotasController@AsignarNotas');
 			Route::post('finalizaringresonotasbimestres','NotasController@FinalizarIngresoBimestres');
 			Route::get('formatoexcelnotas/{id}','NotasController@FormatoExcelNotas');			
 		});
+
+		Route::get('consultarnotasxcurso/{id}','NotasController@ConsultarNotasXCurso');
 		
 		Route::post('cambiarciclosesiondisciplina/{id}','CiclosController@cambiarCicloSesionDisciplina');
 		Route::post('resolverfalta/{id}','FaltasController@ResolverFalta');
@@ -212,7 +213,9 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('ciclos',function(){return view('layouts.ciclos.index');});
 					
 			Route::get("inscripcion", function(){ return view("layouts.gestion.inscripcion.index"); });
-			Route::get("caja",function(){ return view("layouts.gestion.caja.index"); });
+			Route::get("caja",function(){ return view("layouts.gestion.caja.index");});
+			Route::get('solvencia',function(){return view('layouts.gestion.solvencia.index');});
+
 			Route::get("estudiantes",function(){return view('layouts.usuarios.estudiantes.index');});
 			Route::get("profesores",function(){return view('layouts.usuarios.profesores.index');});	
 			Route::get("encargados",function(){return  view('layouts.encargados.index');});

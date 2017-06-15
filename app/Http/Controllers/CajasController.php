@@ -284,7 +284,9 @@ class CajasController extends Controller
                     $sesion->observaciones_cerro = $request->input('observaciones_cerro', "");
                     $sesion->fecha_hora_cerro = Carbon::now();
                     $sesion->diferencia = $sesion->efectivo_cerro - $sesion->efectivo_abrio;
-                    $sesion->ip_cerro = \Request::ip();
+                    $sesion->ip_cerro =  $request->input("ip_cerro","");//\Request::ip();
+                    $sesion->latitud_cerro = $request->input("latitud_cerro","");
+                    $sesion->longitud_cerro = $request->input("longitud_cerro","");
                     $sesion->estado = 3;
                     $sesion->save();
 

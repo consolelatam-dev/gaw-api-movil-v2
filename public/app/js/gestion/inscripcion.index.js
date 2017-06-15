@@ -25,6 +25,8 @@ $(document).ready(function() {
 
     anulacionreciboenproceso = false;
 
+    guardandoestudiante = false;
+
 
 	$.getJSON("crud/ciclos",function(result){
         $('#id_ciclo').html("");
@@ -133,9 +135,10 @@ $(document).ready(function() {
 
 	function TablaIndexEstudiantes()
     {
+    	
         designtable  = '#fichas-inscripciones-table';
         ajax = "paginate/listadodeinscripcion";
-        ordering = true;
+        ordering = true;        
         columns = [
             { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
             { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600 hidden-xs" },
@@ -144,6 +147,8 @@ $(document).ready(function() {
             { data: 'direccion', name: 'direccion', class: "hidden-xs" },
             { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
         ];
+
+
         $.getScript( "assets/js/pages/base_tables_datatables.js",function(){
    				AgregarContenidoASessionStorage("#content-index",JSON.stringify({datos: "_"}))        
         });
@@ -397,23 +402,31 @@ $(document).ready(function() {
     $('#form-add-estudiante').on('submit',NuevoEstudiante);
     function NuevoEstudiante( e )
     {
+    	if(!guardandoestudiante){
+    		$('#modal-add-estudiante #btn-guardar').button("loading");
+            guardandoestudiante = true;
 
-        e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize() +"&role=5", function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-add-estudiante").modal("hide");
-                $('#fichas-inscripciones-table').DataTable().ajax.reload(); 
-                $("#form-add-estudiante")[0].reset();
-                $("#form-add-estudiante").validate().resetForm();
-                $("#form-add-estudiante").find('div').removeClass('has-error');
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+	        e.preventDefault();
+	        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize() +"&role=5", function(result){
+	            if(result.result)
+	            {
+	                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+	                $("#modal-add-estudiante").modal("hide");
+	                $('#fichas-inscripciones-table').DataTable().ajax.reload(); 
+	                $("#form-add-estudiante")[0].reset();
+	                $("#form-add-estudiante").validate().resetForm();
+	                $("#form-add-estudiante").find('div').removeClass('has-error');
+	            }
+	            else
+	            {
+	                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+	            }
+    		 	$('#modal-add-estudiante #btn-guardar').button("reset");
+            	guardandoestudiante = false;
+	        });
+    	}else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
+    	}
     }
 
 
@@ -427,7 +440,7 @@ $(document).ready(function() {
         	ordering = false;
 	        columns = [
 	            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs", "width":"10%"},
-	            { data: 'carnet' , name: 'carnet' , class: "text-center hidden-xs", "width":"20"},
+	            { data: 'carnet' , name: 'carnet' , class: "text-center hidden-xs", "width":"20%"},
 	            { data: 'estudiante', name: 'estudiante', class: "hidden-xs" ,"width":"20%"},
 	            { data: 'grado', name: 'grado', class: "hidden-xs" , "width" : "10%"},
 	            { data: 'encargado', name: 'encargado', class: "hidden-xs" , "width" : "10%"},
@@ -437,8 +450,22 @@ $(document).ready(function() {
 	            {data : 'action' , name : 'action', class : "text-center hidden-xs",orderable: false, searchable: false , "width":"30%"}
 	        ];
 
+	        iniciocompletado = function () {
+	            this.api().columns([1,2,3]).every(function () {
+	                var column = this;
+	                var input = document.createElement("input");
+	                $(input).addClass("form-control").attr("placeholder","Buscar..");
+	                $(input).appendTo($(column.header()).empty())
+	                .on('keyup', function () {
+	                    column.search($(this).val(), false, false, true).draw();
+	                });
+	            });
+	        }
+	        console.log(iniciocompletado)
+
 	        $.getScript( "assets/js/pages/base_tables_datatables.js",function(){
-				   AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));			     
+				   AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
+				   iniciocompletado = function(){};			     
 	        });
 	    }
 
@@ -933,8 +960,7 @@ $(document).ready(function() {
 							filcar +='</tr>';
 							$('#table-cargos-estudiante-edit tbody').append(filcar);
 							cont++;
-					});
-						
+					});						
 			}
 			
 			$('#table-cargos-estudiante-edit tbody').on('click','.btn-oneditarcargoestudiantes',function(){
@@ -963,7 +989,6 @@ $(document).ready(function() {
 						}
 					}
 				});
-
 			}
 
 

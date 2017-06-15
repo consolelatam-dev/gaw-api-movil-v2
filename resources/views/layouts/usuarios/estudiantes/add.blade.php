@@ -89,7 +89,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button id="btn-guardar" class="btn btn-sm btn-success" type="submit" form="form-add-estudiante"><i class="fa fa-check"></i> Guardar</button>
+                <button id="btn-guardar" class="btn btn-sm btn-success" type="submit" form="form-add-estudiante" data-loading-text="Guardando Estudiante.."><i class="fa fa-check"></i> Guardar</button>
             </div>
         </div>
     </div>
@@ -97,7 +97,9 @@
 
 <script type="text/javascript">
 
-    $(function(){    
+$(function(){ 
+
+    guardandoencargado = false;   
     $('.js-masked-phone').mask('99999999');
     $('#SelectPadreFamilia').select2();
        
@@ -145,22 +147,31 @@
     $('#form-add-encargado').on('submit',guardar);
     function guardar(e)
     {
-        e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-add-encargado").modal("hide");
-                $("#form-add-encargado")[0].reset();
-                $("#form-add-encargado").validate().resetForm();
-                $("#form-add-encargado").find('div').removeClass('has-error');
-                PadresDeFamilia();
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+        if(!guardandoencargado){
+             $('#modal-add-encargado #btn-guardar').button("loading");
+            guardandoencargado = true;
+            e.preventDefault();
+            genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-add-encargado").modal("hide");
+                    $("#form-add-encargado")[0].reset();
+                    $("#form-add-encargado").validate().resetForm();
+                    $("#form-add-encargado").find('div').removeClass('has-error');
+                    PadresDeFamilia();
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+
+                 $('#modal-add-encargado #btn-guardar').button("reset");
+                guardandoencargado = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
+        }
     }
 
 

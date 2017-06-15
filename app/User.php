@@ -57,8 +57,8 @@ class User extends Authenticatable
 
     public function getNombreCompletoAttribute()
     {
-        $nombre = is_null($this->attributes['first_name']) ? "" : strtoupper($this->attributes['first_name']);
-        $apellido = is_null($this->attributes['last_name']) ? "" : strtoupper($this->attributes['last_name']);
+        $nombre = is_null($this->attributes['first_name']) ? "" : mb_strtoupper($this->attributes['first_name']);
+        $apellido = is_null($this->attributes['last_name']) ? "" : mb_strtoupper($this->attributes['last_name']);
         return $apellido." ".$nombre;
     }
 

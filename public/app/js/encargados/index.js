@@ -1,6 +1,7 @@
 $(document).ready(function(){
 	uuidEditar = 0;
 	uuidEliminar = 0;
+    guardandoencargado = false;
 	datatable =	function(){
         designtable  = '#encargados-table';
 		ajax =  "paginate/encargados";
@@ -19,22 +20,30 @@ $(document).ready(function(){
     function guardar(e)
     {
         e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-add-encargado").modal("hide");
-                $('#encargados-table').DataTable().ajax.reload(); 
-                $("#form-add-encargado")[0].reset();
-                $("#form-add-encargado").validate().resetForm();
-                $("#form-add-encargado").find('div').removeClass('has-error');
-                $('#form-add-encargado #municipio_id').val("").trigger('change');            
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+        if(!guardandoencargado){
+            $('#btn-guardar').button("loading");
+            guardandoencargado = true;
+            genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-add-encargado").modal("hide");
+                    $('#encargados-table').DataTable().ajax.reload(); 
+                    $("#form-add-encargado")[0].reset();
+                    $("#form-add-encargado").validate().resetForm();
+                    $("#form-add-encargado").find('div').removeClass('has-error');
+                    $('#form-add-encargado #municipio_id').val("").trigger('change');            
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-guardar').button("reset");
+                guardandoencargado = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
+        }
     }
 
 
