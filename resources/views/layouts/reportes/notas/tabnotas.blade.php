@@ -1,3 +1,68 @@
+<style type="text/css">
+	.imprimir-boleta-nota{
+		position: relative;
+        width: 40cm;  
+        height: 29.7cm; 
+        margin: 0 auto; 
+        color: #001028;
+        background: #FFFFFF; 
+        font-family: Arial, sans-serif; 
+        font-size: 12px; 
+        font-family: Arial;
+	}
+
+	 .imprimir-boleta-nota .header {
+        padding: 10px 0;
+        margin-bottom: 30px;
+     }
+     .imprimir-boleta-nota .footer {
+          color: #5D6975;
+          width: 80%;
+          height: 130px;
+          position: absolute;
+          bottom: 0;
+          padding: 10px 0;
+      }
+
+	 .imprimir-boleta-nota .logo{
+	      float:  right;
+	      text-align: right;
+	      margin-bottom: 10px;
+	  }
+	  .imprimir-boleta-nota .logo img {
+	      width: 90px;
+	  }
+	  .imprimir-boleta-nota .tablenota{
+	    border-collapse: collapse;
+	    border-spacing: 0;
+	  }
+	  .imprimir-boleta-nota .tablenota td{
+	    border: black 1px solid;
+	  }      
+
+	  .imprimir-boleta-nota .tablenota th{
+	    border: black 1px solid;
+	  }      
+	  .imprimir-boleta-nota .tablahead td{
+	    padding: 5px;   
+	  }
+	  .imprimir-boleta-nota .tablahead th{
+	    padding: 5px;   
+	  }
+	  .imprimir-boleta-nota .colorprimario{
+	    background: #46c37b;
+	  }
+	  .imprimir-boleta-nota .colorsecundario{
+	    background: #f3b760;
+	  }
+	  .imprimir-boleta-nota section{
+	    display: block;
+	    padding: 30px; 
+	  }
+
+</style>
+
+
 <a class="block">
     <div class="block-content">
 	 	<div class="row">
@@ -184,8 +249,12 @@
 	 	</div>
     </div>
 </a>	
+<iframe frameBorder="0" id="sample-pdf" style="right:0; top:53px; bottom:0; height:400px; width:100%"></iframe>
 
-<table class="js-table-sections table table-hover" id="notasalumnosbimestres-tabla-reportes">
+<div id="notasalumnosbimestres-tabla-reportes">
+</div>
+
+<!--<table class="js-table-sections table table-hover" id="notasalumnosbimestres-tabla-reportes">
 	<thead class="table-bordered">
 		<tr class="info">
 			<th class="text-center columnagradostablareportes" colspan="6">Notas Estudiante</th>
@@ -197,4 +266,5 @@
 			<th colspan="3">Grado</th>
 		</tr>
 	</thead>
-</table>	                             
+</table>-->
+

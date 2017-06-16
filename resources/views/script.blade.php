@@ -25,7 +25,11 @@
 <script src="{{asset('assets/js/plugins/xlsx.full.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/dragula.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/handlebars.min.js')}}"></script>
+
+<script src="{{asset('assets/js/plugins/jspdf.min.js')}}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/2.0.28/jspdf.plugin.autotable.js"></script>
 <script src="{{asset('assets/js/plugins/html2canvas.js')}}"></script>
+<script src="{{asset('assets/js/plugins/html2pdf.js')}}"></script>
 <script src="{{asset('assets/js/plugins/jquery.PrintArea.js')}}"></script>
 <script src="https://maps.google.com/maps/api/js?key=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX&sensor=true"></script>
 <script src="{{asset('assets/js/plugins/gmaps.js')}}"></script>

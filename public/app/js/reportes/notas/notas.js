@@ -149,7 +149,7 @@
 				$('#notasalumnosbimestres-Botonexportarreporteexcel').removeAttr("disabled");
 				$('#notasalumnosbimestres-Botonexportarreportepdf').removeAttr("disabled");
 
-				CalcularTotalDeregistrosEnConsulta();
+				//CalcularTotalDeregistrosEnConsulta();
 			})
 		}
 		else{
@@ -160,66 +160,209 @@
 
 	function DibujarTablaReporte(notascursogrado)
 	{
+		/* esto era lo ultimo que estaba haciendo y es parte del codigo que me mando , casi no tiene muchas cosas es por que lo borre como mil veces  */
+		var columns = [
+			{title: "No", dataKey: "no"},
+			{title: "CURSO", dataKey: "curso"},
+			{title: "NOTA1", dataKey: "nota1"},
+			{title: "NOTA2", dataKey: "nota2"},
+			{title: "NOTA3", dataKey: "nota3"},
+			{title: "NOTA4", dataKey: "nota4"},
+			{title: "PROMEDIO", dataKey : "promedio"}
+		]; 
 
-        if(notascursogrado.length>0)
-        {
-            $.each(notascursogrado,function (index, value) { 
-            	$.each(value.estudiantes,function(indest,valest){
+
+		rows  = [
+			{
+				no : 1,
+				curso : "matematicas",
+				nota1 : "sociales",
+				nota2 : 100,
+				nota3 : 100,
+				nota4 : 100,
+				nota4 : 100
+			}
+		]
+
+		var doc = new jsPDF('l', 'pt');
+						
+		var header = function (data) {
+			doc.setFontSize(10);
+			doc.setTextColor(40);
+			doc.setFontStyle('normal');
+			//doc.addImage(headerImgData, 'JPEG', data.settings.margin.left, 40, 110, 30);
+			doc.text("Reporte de Entregas "+ 'Lamfer', data.settings.margin.left + 125, 60);
+		};
+
+		var options = {
+			beforePageContent: header,
+		//	afterPageContent: footer,
+			margin: {top: 80},
+			styles: {
+				overflow: 'linebreak',
+			},
+		};
+		doc.autoTable(columns, rows, options, { }); 
+		doc.save('Reporte.pdf');
+
+		/* fin parte de su codigo */
+
+
+
+
+		/*  esto dibuja el html con las boletas en la parte de abajo, en estas boletas aun no tienen el logo :(*/		    
+			var innerNota = "";
+			var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
+			
+			$.each(notascursogrado,function (index, value) { 
+					console.log(value)
+					var gradonoessemestral = (value.gradoes_semestral != 1 && value.gradonivel != 9 && value.gradonivel != 10);
+
+					$.each(value.estudiantes,function(indest,valest){
+						
+					var promediocuadrodehonor = 0;
 					
-	            var innrecibo = '<tbody class="js-table-sections-header">';
-	                   innrecibo += '<tr class="success filas" >';
-	                      innrecibo += '<th class="text-center">';
-	                         innrecibo +='<i class="fa fa-angle-right"></i>';
-	                       innrecibo +='</th>';
-	                       innrecibo += '<th>'+valest.carnet+'</th>';
-	                       innrecibo += '<th>'+valest.nombre+'</th>';
-	                       innrecibo += '<th colspan="3">'+value.nombre+'</th>';
-	                   innrecibo += '</tr>';
-	                  innrecibo +='</tbody>';
-	                  innrecibo += '<tbody>';
-	                  innrecibo += '<tr class="celdasnotas">';
-	                  		innrecibo += '<td rowspan="2" style="vertical-align:middle;width:20px;"><h5>Curso</h5></td>';
-	                  		if(value.es_semestral != 1 && (value.nivel != 9 && value.nivel != 10)){
-	                  			innrecibo += '<td colspan="4" class="text-center"><h5>Notas</h5></td>';
-	                  		}else{
-	                  			innrecibo += '<td colspan="2" class="text-center"><h5>Notas</h5></td>';
-	                  		}
-	                  		innrecibo += '<td rowspan="2" style="vertical-align:middle; width:20px;" class="center"><h5>Promedio</h5></td>';
-	                  innrecibo += '</tr>';
-	                  innrecibo += '<tr class="celdasnotas">';
-	                  		innrecibo += '<td><h5>Nota1</h5></td>';
-	                  		innrecibo += '<td><h5>Nota2</h5></td>';
-	                  		if(value.es_semestral != 1 && (value.nivel != 9 && value.nivel != 10)){
-		                  		innrecibo += '<td><h5>Nota3</h5></td>';
-		                  		innrecibo += '<td><h5>Nota4</h5></td>';
-	                  		}
-	                  innrecibo += '</tr>';
-	                   $.each(valest.notas,function(indicen,nota){
-	                   		var promedio = 0;
-	                   		innrecibo += '<tr class="celdasnotas">';
-	                   		innrecibo += '<td>'+nota.curso+'</td>';
-	                  		innrecibo += '<td style="color:'+(nota.nota1 < 60 ? "#d26a5c" : "#46c37b")+'"><h5>'+nota.nota1+'</h5></td>';
-	                  		innrecibo += '<td style="color:'+(nota.nota2 < 60 ? "#d26a5c" : "#46c37b")+'"><h5>'+nota.nota2+'</h5></td>';
-	                  		if(value.es_semestral != 1 && (value.nivel != 9 && value.nivel != 10)){
-		                  		innrecibo += '<td style="color:'+(nota.nota3 < 60 ? "#d26a5c" : "#46c37b")+'"><h5>'+nota.nota3+'</h5></td>';
-		                  		innrecibo += '<td style="color:'+(nota.nota4 < 60 ? "#d26a5c" : "#46c37b")+'"><h5>'+nota.nota4+'</h5></td>';
-	                   		}
-	                   		if(value.es_semestral != 1 && (value.nivel != 9 && value.nivel != 10)){
-								promedio = (nota.nota1+nota.nota2+nota.nota3+nota.nota4)/4; 
-	                   		}else{
-	                   			promedio = (nota.nota1+nota.nota2)/2;
-	                   		}
-	                   		innrecibo += '<td style="color:'+(promedio < 60 ? "#d26a5c" : "#46c37b")+'">'+promedio+'</td>';
-	                   		innrecibo += '</tr>';
-	                   })
+					innerNota += '<div class="block-content block-content-narrow imprimir-boleta-nota" >'
+						innerNota +='<div class="header">';
+							innerNota +='<div class="logo">';
+							innerNota +='<img src="">';
+							innerNota +='</div>';
+							innerNota +='<h1 class="text-center" style="font-family: serif;"></h1>';
+						innerNota +='</div>';
+						innerNota +='<div class="main">';
+							innerNota +='<h2 class="text-center">Boleta de calificaciones</h2>';
+							innerNota +='<section>';
+							innerNota +='<div>';
+								innerNota +='<table class="tablahead tablenota" width="100%">';
+								innerNota +='<tr>';
+									innerNota +='<td class="colorprimario">Estudiante</td>';
+									innerNota +='<td width="100%;" id="estudiante-boleta-nota-nombre">'+valest.nombre+'</td>';
+								innerNota +='</tr>';
+								innerNota +='</table>';
+							innerNota +='</div>';
+							innerNota +='</section>';
+							innerNota +='<section>';
+								innerNota +='<div  style="float:left;">';
+									innerNota +='<table  class="tablenota">';
+									innerNota +='<thead>';
+										innerNota +='<tr>';
+										innerNota +='<td class="colorprimario" style="padding: 10px;" width="200px" >Grado</td>';
+										innerNota +='</tr>';
+									innerNota +='</thead>';
+									innerNota +='<tbody>';
+										innerNota +='<tr>';
+										innerNota +='<td style="padding:10px;" id="estudiante-boleta-nota-grado">Posición nombre grado</td>';
+										innerNota +='</tr>';
+									innerNota +='</tbody>';
+									innerNota +='</table>';
+								innerNota +='</div>';
+							innerNota +='</section>';
+							innerNota +='<div style=" clear: left;"></div>';
+								innerNota +='<section>';
+									innerNota +='<div class="estudiante-boleta-nota-tabla">';
+											innerNota += '<table width="100%;" class="tablahead tablenota">';
+												innerNota += '<thead>';
+												innerNota += '<tr>';
+													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>';
+													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
+													innerNota += '<th colspan='+(gradonoessemestral ? "4" : "2")+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Nota</th>';
+													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>';
+												innerNota += '</tr>';
+												innerNota += '<tr>';
+													innerNota += '<th style="text-align: center;" class="colorsecundario">Nota1</th>';
+													innerNota += '<th style="text-align: center;" class="colorsecundario">Nota2</th>';
+													if(gradonoessemestral){
+														innerNota += '<th style="text-align: center;" class="colorsecundario">Nota3</th>';
+														innerNota += '<th style="text-align: center;" class="colorsecundario">Nota4</th>';
+													}
+												innerNota += '</tr>';
+												innerNota += '</thead>';
+												innerNota += '<tbody>';
+													var cont = 0;
+													
+													var cantidadcursos = (valest.notas).length; 
+													var sumatorianota1 = 0;
+													var sumatorianota2 = 0;
+													var sumatorianota3 = 0;
+													var sumatorianota4 = 0;
 
-	            	innrecibo += '</tbody>';
-            		$('#notasalumnosbimestres-tabla-reportes').append(innrecibo);
-            	})     
-	           });
-            App.initHelper('table-tools');   
-			CalcularTotalDeregistrosEnConsulta();   
-        }
+													$.each(valest.notas,function(index,value){
+														var nota1 = (es_decimal == 1 ? value.nota1 : parseInt(value.nota1.toFixed()));
+														var nota2 = (es_decimal == 1 ? value.nota2 : parseInt(value.nota2.toFixed()));
+														var nota3 = (es_decimal == 1 ? value.nota3 : parseInt(value.nota3.toFixed()));
+														var nota4 = (es_decimal == 1 ? value.nota4 : parseInt(value.nota4.toFixed()));
+														if(gradonoessemestral){
+															var promedio = parseFloat((nota1+nota2+nota3+nota4)/4);
+														}else{
+															var promedio = parseFloat((nota1+nota2)/2);
+														}
+
+														if(es_decimal == 0){
+															promedio = parseInt(promedio.toFixed());
+														}
+
+														sumatorianota1 += 	nota1;
+														sumatorianota2 += 	nota2;
+														sumatorianota3 += 	nota3;
+														sumatorianota4 += 	nota4;
+
+
+													innerNota += '<tr>';
+														innerNota += '<td>'+(++cont)+'</td>';
+														innerNota += '<td>'+value.curso+'</td>';
+														innerNota += '<td style="color :'+(nota1 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota1+'</td>';
+														innerNota += '<td style="color :'+(nota2 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota2+'</td>';
+														if(gradonoessemestral){
+															innerNota += '<td style="color :'+(nota3 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota3+'</td> ';
+															innerNota += '<td style="color :'+(nota4 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota4+'</td>';
+														}
+														innerNota += '<td style="color :'+(promedio < 60 ? "#d26a5c" : "#46c37b")+'">'+promedio+'</td>';
+													innerNota += '</tr>';
+													})
+													var prom1 = (es_decimal == 1 ?  parseFloat(sumatorianota1/cantidadcursos) : parseInt((sumatorianota1/cantidadcursos).toFixed()));
+													var prom2 = (es_decimal == 1 ?  parseFloat(sumatorianota2/cantidadcursos) : parseInt((sumatorianota2/cantidadcursos).toFixed()));
+													var prom3 = (es_decimal == 1 ?  parseFloat(sumatorianota3/cantidadcursos) : parseInt((sumatorianota3/cantidadcursos).toFixed()));
+													var prom4 = (es_decimal == 1 ?  parseFloat(sumatorianota4/cantidadcursos) : parseInt((sumatorianota4/cantidadcursos).toFixed()));
+
+													if(gradonoessemestral){
+													promediocuadrodehonor = parseFloat((prom1+prom2+prom3)/3);
+													}else{
+													promediocuadrodehonor = parseFloat((prom1+prom2)/2);
+													}
+
+													if(es_decimal == 0){
+													promediocuadrodehonor = parseInt(promediocuadrodehonor.toFixed());
+													}
+
+													innerNota += '<tr>';
+														innerNota += '<td colspan="2"></td>';
+														innerNota += '<td style="color :'+(prom1 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom1+'</td>';
+														innerNota += '<td style="color :'+(prom2 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom2+'</td>';
+														innerNota += '<td style="color :'+(prom3 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom3+'</td>';
+														innerNota += '<td style="color :'+(prom4 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom4+'</td>';
+														innerNota += '<td></td>';
+													innerNota += '</tr>';
+
+												innerNota += '</tbody>';
+											innerNota += '</table>';
+									innerNota +='</div>';
+								innerNota +='</section>';
+							innerNota +='</div>';
+						innerNota +='<div class="footer">';
+								innerNota +='<div style="width:6cm;text-align: center;">Promedio considerado: <span id="contenido-promediocuadrodehonor">'+promediocuadrodehonor+'</span></div><br>';
+								innerNota +='<section>';
+									innerNota +='<div style="float:right;">';
+									innerNota +='<p>Firma y sello</p>';
+									innerNota +='</div>';
+									innerNota +='<div style=" clear: right;"></div>';
+								innerNota +='</section>';
+						innerNota +='</div>';
+						innerNota += '</div>';
+				});
+			});
+			$('#notasalumnosbimestres-tabla-reportes').html(innerNota);
+		/* fin */
+
 	}
 	
 
@@ -264,11 +407,45 @@
 	$('#notasalumnosbimestres-Botonexportarreportepdf').on('click',function(e){
 		var urlpdf = "reporte/reportepdfnotasalumnosxbimestres?"+$('#notasalumnosbimestres-formulariodatosconsultareportes').serialize();
 		window.open(urlpdf,'_blank');
+		/*var pdf = new jsPDF('p', 'pt', [580, 630]);
+        html2canvas($(".imprimir-boleta-nota")[0], {
+            onrendered: function(canvas) {
+                document.body.appendChild(canvas);
+                var ctx = canvas.getContext('2d');
+                var imgData = canvas.toDataURL("image/png", 1.0);
+                var width = canvas.width;
+                var height = canvas.clientHeight;
+                pdf.addImage(imgData, 'PNG', 20, 20, (width - 10), (height));
+ 
+            }
+        });
+		setTimeout(function() {
+
+            pdf.save('sample.pdf');
+ 
+            var blob = pdf.output("blob");
+ 
+            var blobURL = URL.createObjectURL(blob);
+ 
+            var iframe = document.getElementById('sample-pdf');
+            iframe.src = blobURL;
+ 
+        }, 2000);*/
+			
+
+
+
+
+		
+
+
+ 
+
 	})
 
 
-	CalcularTotalDeregistrosEnConsulta();
-	function CalcularTotalDeregistrosEnConsulta(){
+	//CalcularTotalDeregistrosEnConsulta();
+	/*function CalcularTotalDeregistrosEnConsulta(){
 		TotalRegistrosEnTablaReporte = $('#notasalumnosbimestres-tabla-reportes tbody tr.filas').length;
 		if(TotalRegistrosEnTablaReporte >= 1){
 			$('#notasalumnosbimestres-Botonexportarreporteexcel').removeAttr("disabled");
@@ -282,7 +459,7 @@
 			$('#notasalumnosbimestres-Botonexportarreportepdf').attr("disabled","");
 		}
 
-	}
+	}*/
 
 
 
