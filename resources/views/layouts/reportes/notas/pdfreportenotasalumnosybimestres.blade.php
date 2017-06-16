@@ -33,6 +33,14 @@
         font-size: 12px; 
         font-family: Arial;
       }
+      #logo{
+          float:  right;
+          text-align: right;
+          margin-bottom: 10px;
+      }
+      #logo img {
+          width: 90px;
+      }
       table{
         border-collapse: collapse;
         border-spacing: 0;
@@ -42,6 +50,12 @@
       }      
       .tablahead  td,th{
         padding: 5px;   
+      }
+      .colorprimario{
+        background: #46c37b;
+      }
+      .colorsecundario{
+        background: #f3b760;
       }
       section{
         display: block;
@@ -55,6 +69,9 @@
     @foreach($grado['estudiantes'] as $estudiante)
      <?php $promediocuadrodehonor = 0; ?>
       <header>
+        <div id="logo">
+          <img src="{{Session::get('datosestablecimiento')['logo']}}">
+        </div>
         <h1 class="textcenter" style="font-family: serif;">{{ Session::get('datosestablecimiento')['establecimiento']}}</h1>
       </header>
       <main>
@@ -63,7 +80,7 @@
           <div>
             <table class="tablahead" width="100%">
               <tr>
-                <td>Estudiante</td>
+                <td class="colorprimario">Estudiante</td>
                 <td width="100%;">{{$estudiante['nombre']}}</td>
               </tr>
             </table>
@@ -74,7 +91,7 @@
                 <table height="200px;">
                   <thead>
                     <tr>
-                      <td style="padding: 10px;" width="200px" >Grado</td>
+                      <td class="colorprimario" style="padding: 10px;" width="200px" >Grado</td>
                     </tr>
                   </thead>
                   <tbody>
@@ -92,18 +109,18 @@
             <table width="100%;" class="tablahead">
               <thead>
                 <tr>
-                  <th rowspan="2" style="vertical-align: middle; text-align: center;">No.</th>
-                  <th rowspan="2" style="vertical-align: middle; text-align: center;">Curso</th>
+                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>
+                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>
                   
-                  <th colspan=" {{ $noessemestral ? '4' : '2'}}" style="vertical-align: middle; text-align: center;">Nota</th>
-                  <th rowspan="2" style="vertical-align: middle; text-align: center;">Promedio</th>
+                  <th colspan=" {{ $noessemestral ? '4' : '2'}}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Nota</th>
+                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>
                 </tr>
                 <tr>
-                  <th style="text-align: center;">Nota1</th>
-                  <th style="text-align: center;">Nota2</th>
+                  <th style="text-align: center;" class="colorsecundario">Nota1</th>
+                  <th style="text-align: center;" class="colorsecundario">Nota2</th>
                   @if($noessemestral)
-                    <th style="text-align: center;">Nota3</th>
-                    <th style="text-align: center;">Nota4</th>
+                    <th style="text-align: center;" class="colorsecundario">Nota3</th>
+                    <th style="text-align: center;" class="colorsecundario">Nota4</th>
                   @endif
                 </tr>
               </thead>
