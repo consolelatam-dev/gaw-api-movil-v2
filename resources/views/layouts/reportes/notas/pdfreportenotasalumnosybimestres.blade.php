@@ -69,9 +69,6 @@
     @foreach($grado['estudiantes'] as $estudiante)
      <?php $promediocuadrodehonor = 0; ?>
       <header>
-        <div id="logo">
-          <img src="{{Session::get('datosestablecimiento')['logo']}}">
-        </div>
         <h1 class="textcenter" style="font-family: serif;">{{ Session::get('datosestablecimiento')['establecimiento']}}</h1>
       </header>
       <main>
