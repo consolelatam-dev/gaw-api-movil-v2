@@ -65,7 +65,7 @@ class ReporteNotasController extends Controller
 
 	public function PaginarColecciones($request,$colleccion){
 		$page =  (!empty($request['page']) ? $request['page'] : 1);
-		$perPage = 10; //numero de pagina
+		$perPage = 20; //numero de pagina
 		$offset = ($page * $perPage) - $perPage; 
 
 		return new LengthAwarePaginator(
