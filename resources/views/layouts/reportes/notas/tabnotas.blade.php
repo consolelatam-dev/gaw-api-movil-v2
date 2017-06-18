@@ -160,9 +160,9 @@
 									</div>
 								</div>
 							</div>
-							<br>
-							<br>
-							<br>	
+							<div class="row">
+								<div class="row" id="PaginacionEventos"></div>
+							</div>
 						</div>    	 							
 					</div>
 				</form>	

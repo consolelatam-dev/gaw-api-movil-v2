@@ -9,6 +9,8 @@ use App\CicloGrados;
 use App\FichaInscripciones;
 use Excel;
 use Hashids;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Support\Jsonable;
 class ReporteNotasController extends Controller
 {
 	protected $message = "";
@@ -22,8 +24,10 @@ class ReporteNotasController extends Controller
 	public function ReportePDFNotasAlumnosYBimestres(Request $request){
 		  //ini_set('memory_limit', '256M');
 		  //ini_set("max_execution_time", 70);
-		  $arraynotasalumnos  = $this->FiltrosNotasAlumnoYBimestres($request);
-		  $view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynotasalumnos'))->render();
+		  $arraynotasalumnos = array();
+		  $arraynotasalumnos  = $this->PaginarColecciones($request,$this->FiltrosNotasAlumnoYBimestres($request))->toArray();
+		  $arraynew =  $arraynotasalumnos['data'];
+		  $view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynew'))->render();
 	      $pdf = \App::make('dompdf.wrapper');
 	      $pdf->loadHTML($view);
 	      return $pdf->stream('reportenotas');
@@ -31,8 +35,7 @@ class ReporteNotasController extends Controller
 	public function ConsultaNotasAlumnosYBimestres(Request $request){
 		try {
 			  $arraynotas = array();
-			  $arraynotas = $this->FiltrosNotasAlumnoYBimestres($request);
-
+			  $arraynotas =  $this->PaginarColecciones($request,$this->FiltrosNotasAlumnoYBimestres($request));
 			if(count($arraynotas) > 0){
 				  $this->message = "registros consultados correctamente";
 				  $this->result = true;
@@ -60,8 +63,19 @@ class ReporteNotasController extends Controller
     }
 
 
+	public function PaginarColecciones($request,$colleccion){
+		$page =  (!empty($request['page']) ? $request['page'] : 1);
+		$perPage = 10; //numero de pagina
+		$offset = ($page * $perPage) - $perPage; 
 
-
+		return new LengthAwarePaginator(
+			array_slice($colleccion, $offset, $perPage, true), 
+			count($colleccion),
+			$perPage, 
+			$page, 
+			['path' => $request->url(), 'query' => $request->query()] 
+		);
+	}
 	public function FiltrosNotasAlumnoYBimestres($request){
 		 $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
          $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
@@ -93,11 +107,6 @@ class ReporteNotasController extends Controller
 			  if(count($consulta) > 0){
 					foreach ($consulta as  $grado){
 						 if($grado->estado == 1){
-
-							$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
-								'nivel' => $grado->grado->nivel,
-								'es_semestral' => $grado->grado->es_semestral,
-								'estudiantes' => array());
 							if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
 								foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
 										if($ficha->estado == 1){
@@ -118,7 +127,12 @@ class ReporteNotasController extends Controller
 												}
 											}
 											if(count($notas) > 0){
-												array_push($arraygrados['estudiantes'], array(
+												array_push($arraynotas, array(
+													'grado' => array(
+														'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+														'nivel' => $grado->grado->nivel,
+														'es_semestral' => $grado->grado->es_semestral,
+													),
 													'carnet' => $ficha->carnet,
 													'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
 													'notas' => $notas
@@ -126,9 +140,6 @@ class ReporteNotasController extends Controller
 											}
 										}
 								}
-							}
-							if(count($arraygrados['estudiantes']) > 0){
-								array_push($arraynotas,$arraygrados);
 							}
 						}
 					}
@@ -144,10 +155,11 @@ class ReporteNotasController extends Controller
 					foreach ($consulta as  $grado){
 						 if($grado->estado == 1){
 
-							$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+							/*$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 								'nivel' => $grado->grado->nivel,
 								'es_semestral' => $grado->grado->es_semestral,
-								'estudiantes' => array());
+								'estudiantes' => array());*/
+
 							if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
 								foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
 										if($ficha->estado == 1){
@@ -168,7 +180,12 @@ class ReporteNotasController extends Controller
 												}
 											}
 											if(count($notas) > 0){
-												array_push($arraygrados['estudiantes'], array(
+												array_push($arraynotas, array(
+													'grado' => array(
+														'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+														'nivel' => $grado->grado->nivel,
+														'es_semestral' => $grado->grado->es_semestral,
+													),
 													'carnet' => $ficha->carnet,
 													'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
 													'notas' => $notas
@@ -176,9 +193,6 @@ class ReporteNotasController extends Controller
 											}
 										}
 								}
-							}
-							if(count($arraygrados['estudiantes']) > 0){
-								array_push($arraynotas,$arraygrados);
 							}
 						}
 					}
@@ -192,10 +206,10 @@ class ReporteNotasController extends Controller
 		$grado = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->find($idgrado);
 			  if($grado){
 					if($grado->estado == 1){
-						$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+						/*$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 							'nivel' => $grado->grado->nivel,
 							'es_semestral' => $grado->grado->es_semestral,
-							'estudiantes' => array());
+							'estudiantes' => array());*/
 						if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
 							foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
 									if($ficha->estado == 1){
@@ -216,7 +230,12 @@ class ReporteNotasController extends Controller
 											}
 										}
 										if(count($notas) > 0){
-											array_push($arraygrados['estudiantes'], array(
+											array_push($arraynotas, array(
+												'grado' => array(
+													'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+													'nivel' => $grado->grado->nivel,
+													'es_semestral' => $grado->grado->es_semestral,
+												),
 												'carnet' => $ficha->carnet,
 												'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
 												'notas' => $notas
@@ -224,9 +243,6 @@ class ReporteNotasController extends Controller
 										}
 									}
 							}
-						}
-						if(count($arraygrados['estudiantes']) > 0){
-							array_push($arraynotas,$arraygrados);
 						}
 					}
 			  }
@@ -241,11 +257,10 @@ class ReporteNotasController extends Controller
 					foreach ($consulta as  $grado){
 					   	if($grado->grado->nivel == $nivel){	 
 							 if($grado->estado == 1){
-
-								$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+								/*$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 									'nivel' => $grado->grado->nivel,
 									'es_semestral' => $grado->grado->es_semestral,
-									'estudiantes' => array());
+									'estudiantes' => array());*/
 								if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
 									foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
 												if($ficha->estado == 1){
@@ -266,7 +281,12 @@ class ReporteNotasController extends Controller
 														}
 													}
 													if(count($notas) > 0){
-														array_push($arraygrados['estudiantes'], array(
+														array_push($arraynotas,array(
+															'grado' => array(
+																'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+																'nivel' => $grado->grado->nivel,
+																'es_semestral' => $grado->grado->es_semestral,
+															),
 															'carnet' => $ficha->carnet,
 															'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
 															'notas' => $notas
@@ -275,9 +295,9 @@ class ReporteNotasController extends Controller
 												}
 									}
 								}
-								if(count($arraygrados['estudiantes']) > 0){
+								/*if(count($arraygrados['estudiantes']) > 0){
 									array_push($arraynotas,$arraygrados);
-								}
+								}*/
 							}
 						}
 					}
@@ -292,11 +312,11 @@ class ReporteNotasController extends Controller
 		$ficha = FichaInscripciones::with('ciclogrado_reporte','solo_estudiante','notas')
 									->find($idficha);
 
-		if($ficha){
-			$arraygrados = array('nombre'=> $ficha->ciclogrado_reporte->grado->nombre ." ".$ficha->ciclogrado_reporte->seccion->letra." ".$ficha->ciclogrado_reporte->grado->descripcion_nivel." ".$ficha->ciclogrado_reporte->ciclo->ciclo,
-									'nivel' => $ficha->ciclogrado_reporte->grado->nivel,
-									'es_semestral' => $ficha->ciclogrado_reporte->grado->es_semestral,
-									'estudiantes' => array());
+							if($ficha){
+								/*$arraygrados = array('nombre'=> $ficha->ciclogrado_reporte->grado->nombre ." ".$ficha->ciclogrado_reporte->seccion->letra." ".$ficha->ciclogrado_reporte->grado->descripcion_nivel." ".$ficha->ciclogrado_reporte->ciclo->ciclo,
+											'nivel' => $ficha->ciclogrado_reporte->grado->nivel,
+											'es_semestral' => $ficha->ciclogrado_reporte->grado->es_semestral,
+											'estudiantes' => array());*/
 
 			
 										if($ficha->estado == 1){
@@ -317,16 +337,18 @@ class ReporteNotasController extends Controller
 												}
 											}
 											if(count($notas) > 0){
-												array_push($arraygrados['estudiantes'], array(
+												array_push($arraynotas, array(
+													'grado' => array(
+														'nombre'=> $ficha->ciclogrado_reporte->grado->nombre ." ".$ficha->ciclogrado_reporte->seccion->letra." ".$ficha->ciclogrado_reporte->grado->descripcion_nivel." ".$ficha->ciclogrado_reporte->ciclo->ciclo,
+														'nivel' => $ficha->ciclogrado_reporte->grado->nivel,
+														'es_semestral' => $ficha->ciclogrado_reporte->grado->es_semestral,
+													),
 													'carnet' => $ficha->carnet,
 													'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
 													'notas' => $notas
 												));
 											}
-										}
-					
-
-			array_push($arraynotas,$arraygrados);
+								}
 		}
 
 		return $arraynotas;
@@ -340,16 +362,15 @@ class ReporteNotasController extends Controller
 					   	if($grado->grado->nivel == $nivel){	 
 							 if($grado->estado == 1){
 
-								$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+								/*$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 									'nivel' => $grado->grado->nivel,
 									'es_semestral' => $grado->grado->es_semestral,
-									'estudiantes' => array());
+									'estudiantes' => array());*/
 								if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
 									foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
-												if($ficha->estado == 1){
+										if($ficha->estado == 1){
 													$notas = array();
 													if(!empty($ficha->notas) && count($ficha->notas) > 0){
-														
 														foreach ($ficha->notas as  $nota){
 															if($nota->docentecurso->estado == 1){
 																array_push($notas,array(
@@ -364,7 +385,12 @@ class ReporteNotasController extends Controller
 														}
 													}
 													if(count($notas) > 0){
-														array_push($arraygrados['estudiantes'], array(
+														array_push($arraynotas, array(
+															'grado' => array(
+																'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+																'nivel' => $grado->grado->nivel,
+																'es_semestral' => $grado->grado->es_semestral
+															),
 															'carnet' => $ficha->carnet,
 															'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
 															'notas' => $notas
@@ -373,9 +399,9 @@ class ReporteNotasController extends Controller
 												}
 									}
 								}
-								if(count($arraygrados['estudiantes']) > 0){
+								/*if(count($arraygrados['estudiantes']) > 0){
 									array_push($arraynotas,$arraygrados);
-								}
+								}*/
 							}
 						}
 					}

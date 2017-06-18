@@ -1,5 +1,7 @@
 	TotalRegistrosEnTablaReporte = 0;
 	generandoreporteconsulta = false;
+
+	paginatornumeroseleccionado = 1;
     App.initHelpers(['datepicker']);
 	$('#notasalumnosbimestres-reportefiltropornivel').select2();
 	
@@ -135,7 +137,7 @@
 			
 
 				
-			$.getJSON("reporte/reportenotasalumnosxbimestres",datos,function(result){
+			$.getJSON("reporte/reportenotasalumnosxbimestres",datos+"&page="+paginatornumeroseleccionado,function(result){
 				if(result.result)
 				{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
@@ -160,66 +162,32 @@
 
 	function DibujarTablaReporte(notascursogrado)
 	{
-		/* esto era lo ultimo que estaba haciendo y es parte del codigo que me mando , casi no tiene muchas cosas es por que lo borre como mil veces  */
-		var columns = [
-			{title: "No", dataKey: "no"},
-			{title: "CURSO", dataKey: "curso"},
-			{title: "NOTA1", dataKey: "nota1"},
-			{title: "NOTA2", dataKey: "nota2"},
-			{title: "NOTA3", dataKey: "nota3"},
-			{title: "NOTA4", dataKey: "nota4"},
-			{title: "PROMEDIO", dataKey : "promedio"}
-		]; 
-
-
-		rows  = [
-			{
-				no : 1,
-				curso : "matematicas",
-				nota1 : "sociales",
-				nota2 : 100,
-				nota3 : 100,
-				nota4 : 100,
-				nota4 : 100
-			}
-		]
-
-		var doc = new jsPDF('l', 'pt');
-						
-		var header = function (data) {
-			doc.setFontSize(10);
-			doc.setTextColor(40);
-			doc.setFontStyle('normal');
-			//doc.addImage(headerImgData, 'JPEG', data.settings.margin.left, 40, 110, 30);
-			doc.text("Reporte de Entregas "+ 'Lamfer', data.settings.margin.left + 125, 60);
-		};
-
-		var options = {
-			beforePageContent: header,
-		//	afterPageContent: footer,
-			margin: {top: 80},
-			styles: {
-				overflow: 'linebreak',
-			},
-		};
-		doc.autoTable(columns, rows, options, { }); 
-		doc.save('Reporte.pdf');
-
-		/* fin parte de su codigo */
-
-
-
-
+		$('#PaginacionEventos').html("");
+		$('#PaginacionEventos').bootpag({
+		total: notascursogrado.last_page,
+		page: notascursogrado.current_page,
+		maxVisible: 10,
+		leaps: true,
+		firstLastUse: true,
+		first: '←',
+		last: '→',
+		wrapClass: 'pagination',
+		activeClass: 'active',
+		disabledClass: 'disabled',
+		nextClass: 'next',
+		prevClass: 'prev',
+		lastClass: 'last',
+		firstClass: 'first'
+		}).on('page', function(event, num){
+		 	paginatornumeroseleccionado = num;
+		});
 		/*  esto dibuja el html con las boletas en la parte de abajo, en estas boletas aun no tienen el logo :(*/		    
 			var innerNota = "";
 			var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
-			
-			$.each(notascursogrado,function (index, value) { 
-					console.log(value)
-					var gradonoessemestral = (value.gradoes_semestral != 1 && value.gradonivel != 9 && value.gradonivel != 10);
-
-					$.each(value.estudiantes,function(indest,valest){
-						
+		
+				$.each(notascursogrado.data,function(indest,valest){
+					
+					var gradonoessemestral = (valest.grado.gradoes_semestral != 1 && valest.grado.gradonivel != 9 && valest.grado.gradonivel != 10);
 					var promediocuadrodehonor = 0;
 					
 					innerNota += '<div class="block-content block-content-narrow imprimir-boleta-nota" >'
@@ -359,7 +327,7 @@
 						innerNota +='</div>';
 						innerNota += '</div>';
 				});
-			});
+		
 			$('#notasalumnosbimestres-tabla-reportes').html(innerNota);
 		/* fin */
 
@@ -395,7 +363,10 @@
 		$('#notasalumnosbimestres-reportefiltroporgrado').html('<option value="0">Todos</option>').trigger("change");
 		$('#notasalumnosbimestres-resportefiltroporficha').html('<option value="0">Todos</option>').trigger("change");
 		$('#notasalumnosbimestres-reportefiltroporcajero').val("0").trigger("change");
-		$('#notasalumnosbimestres-tabla-reportes tbody').html("");
+		$('#notasalumnosbimestres-tabla-reportes').html("");
+		$('#PaginacionEventos').html("");
+		paginatornumeroseleccionado = 1;
+					//$('#notasalumnosbimestres-tabla-reportes').html(innerNota);
 	}
 
 
@@ -405,7 +376,7 @@
 	})
 
 	$('#notasalumnosbimestres-Botonexportarreportepdf').on('click',function(e){
-		var urlpdf = "reporte/reportepdfnotasalumnosxbimestres?"+$('#notasalumnosbimestres-formulariodatosconsultareportes').serialize();
+		var urlpdf = "reporte/reportepdfnotasalumnosxbimestres?"+$('#notasalumnosbimestres-formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
 		window.open(urlpdf,'_blank');
 		/*var pdf = new jsPDF('p', 'pt', [580, 630]);
         html2canvas($(".imprimir-boleta-nota")[0], {

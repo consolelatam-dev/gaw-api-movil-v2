@@ -64,9 +64,9 @@
     </style>
   </head>
   <body>
-  @foreach ($arraynotasalumnos as $grado)
-    <?php $noessemestral =  ($grado['es_semestral'] != 1 && ($grado['nivel'] !=9 && $grado['nivel'] !=10 ))  ?>
-    @foreach($grado['estudiantes'] as $estudiante)
+ @foreach($arraynew as $estudiante)
+    <?php $noessemestral =  ($estudiante['grado']['es_semestral'] != 1 && ($estudiante['grado']['nivel'] !=9 && $estudiante['grado']['nivel'] !=10 ))  ?>
+    
      <?php $promediocuadrodehonor = 0; ?>
       <header>
         <div id="logo">
@@ -96,7 +96,7 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td style="padding:10px;">{{$grado['nombre']}}</td>
+                      <td style="padding:10px;">{{$estudiante['grado']['nombre']}}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -186,7 +186,7 @@
                     }
                 ?>
                 <tr>
-                   <td colspan="2"></td>
+                   <td colspan="2" style="text-align:center;">Promedio</td>
                     <td style="color : {{ ($prom1) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom1}}</td>
                     <td style="color : {{ ($prom2) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom2}}</td>
                     @if($noessemestral)
@@ -201,16 +201,16 @@
         </section>
       </main>
       <footer>
-         <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }} </div><br>
          <section>
+           <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }} </div><br>
+        
           <div style="float:right;">
             <p>Firma y sello</p>
           </div>
-              <div style=" clear: right;"></div>
+          <div style=" clear: right;"></div>
          </section> 
       </footer>
       <div class="page-break"></div>
     @endforeach
-  @endforeach
   </body>
 </html>
