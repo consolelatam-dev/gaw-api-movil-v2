@@ -257,24 +257,26 @@
 													var sumatorianota4 = 0;
 
 													$.each(valest.notas,function(index,value){
-														var nota1 = (es_decimal == 1 ? value.nota1 : parseInt(value.nota1.toFixed()));
-														var nota2 = (es_decimal == 1 ? value.nota2 : parseInt(value.nota2.toFixed()));
-														var nota3 = (es_decimal == 1 ? value.nota3 : parseInt(value.nota3.toFixed()));
-														var nota4 = (es_decimal == 1 ? value.nota4 : parseInt(value.nota4.toFixed()));
+														var nota1 = (es_decimal == 1 ? parseFloat(value.nota1.toFixed(2)) : parseInt(value.nota1.toFixed()));
+														var nota2 = (es_decimal == 1 ? parseFloat(value.nota2.toFixed(2)) : parseInt(value.nota2.toFixed()));
+														var nota3 = (es_decimal == 1 ? parseFloat(value.nota3.toFixed(2)) : parseInt(value.nota3.toFixed()));
+														var nota4 = (es_decimal == 1 ? parseFloat(value.nota4.toFixed(2)) : parseInt(value.nota4.toFixed()));
 														if(gradonoessemestral){
-															var promedio = parseFloat((nota1+nota2+nota3+nota4)/4);
+															var promedio = (nota1+nota2+nota3+nota4)/4;
 														}else{
-															var promedio = parseFloat((nota1+nota2)/2);
+															var promedio = (nota1+nota2)/2;
 														}
 
 														if(es_decimal == 0){
 															promedio = parseInt(promedio.toFixed());
+														}else{
+															promedio = parseFloat(promedio.toFixed(2));
 														}
 
-														sumatorianota1 += 	nota1;
-														sumatorianota2 += 	nota2;
-														sumatorianota3 += 	nota3;
-														sumatorianota4 += 	nota4;
+														sumatorianota1 +=nota1;
+														sumatorianota2 +=nota2;
+														sumatorianota3 +=nota3;
+														sumatorianota4 +=nota4;
 
 
 													innerNota += '<tr>';
@@ -289,19 +291,21 @@
 														innerNota += '<td style="color :'+(promedio < 60 ? "#d26a5c" : "#46c37b")+'">'+promedio+'</td>';
 													innerNota += '</tr>';
 													})
-													var prom1 = (es_decimal == 1 ?  parseFloat(sumatorianota1/cantidadcursos) : parseInt((sumatorianota1/cantidadcursos).toFixed()));
-													var prom2 = (es_decimal == 1 ?  parseFloat(sumatorianota2/cantidadcursos) : parseInt((sumatorianota2/cantidadcursos).toFixed()));
-													var prom3 = (es_decimal == 1 ?  parseFloat(sumatorianota3/cantidadcursos) : parseInt((sumatorianota3/cantidadcursos).toFixed()));
-													var prom4 = (es_decimal == 1 ?  parseFloat(sumatorianota4/cantidadcursos) : parseInt((sumatorianota4/cantidadcursos).toFixed()));
+													var prom1 = (es_decimal == 1 ?  parseFloat((sumatorianota1/cantidadcursos).toFixed(2)) : parseInt((sumatorianota1/cantidadcursos).toFixed()));
+													var prom2 = (es_decimal == 1 ? parseFloat((sumatorianota2/cantidadcursos).toFixed(2)) : parseInt((sumatorianota2/cantidadcursos).toFixed()));
+													var prom3 = (es_decimal == 1 ?  parseFloat((sumatorianota3/cantidadcursos).toFixed(2)) : parseInt((sumatorianota3/cantidadcursos).toFixed()));
+													var prom4 = (es_decimal == 1 ?  parseFloat((sumatorianota4/cantidadcursos).toFixed(2)) : parseInt((sumatorianota4/cantidadcursos).toFixed()));
 
 													if(gradonoessemestral){
-													promediocuadrodehonor = parseFloat((prom1+prom2+prom3)/3);
+													promediocuadrodehonor = (prom1+prom2+prom3)/3;
 													}else{
-													promediocuadrodehonor = parseFloat((prom1+prom2)/2);
+													promediocuadrodehonor = (prom1+prom2)/2;
 													}
 
 													if(es_decimal == 0){
-													promediocuadrodehonor = parseInt(promediocuadrodehonor.toFixed());
+														promediocuadrodehonor = parseInt(promediocuadrodehonor.toFixed()); 
+													}else{
+														promediocuadrodehonor = parseFloat(promediocuadrodehonor.toFixed(2));
 													}
 
 													innerNota += '<tr>';
