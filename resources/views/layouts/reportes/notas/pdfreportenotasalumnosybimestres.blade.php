@@ -112,15 +112,15 @@
                   <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>
                   <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>
                   
-                  <th colspan=" {{ $noessemestral ? '4' : '2'}}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Nota</th>
+                  <th colspan=" {{ $noessemestral ? '4' : '2'}}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>
                   <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>
                 </tr>
                 <tr>
-                  <th style="text-align: center;" class="colorsecundario">Nota1</th>
-                  <th style="text-align: center;" class="colorsecundario">Nota2</th>
+                  <th style="text-align: center;" class="colorsecundario">I</th>
+                  <th style="text-align: center;" class="colorsecundario">II</th>
                   @if($noessemestral)
-                    <th style="text-align: center;" class="colorsecundario">Nota3</th>
-                    <th style="text-align: center;" class="colorsecundario">Nota4</th>
+                    <th style="text-align: center;" class="colorsecundario">III</th>
+                    <th style="text-align: center;" class="colorsecundario">IV</th>
                   @endif
                 </tr>
               </thead>
