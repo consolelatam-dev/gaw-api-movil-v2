@@ -182,8 +182,7 @@
 		 	paginatornumeroseleccionado = num;
 			 ConsultarReportes($('#notasalumnosbimestres-formulariodatosconsultareportes').serialize());
 			 $('#PaginacionEventos').of('page');	 
-		});
-		
+		});				
 		/*  esto dibuja el html con las boletas en la parte de abajo, en estas boletas aun no tienen el logo :(*/		    
 			var innerNota = "";
 			var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
@@ -306,7 +305,7 @@
 													}
 
 													innerNota += '<tr>';
-														innerNota += '<td colspan="2"></td>';
+														innerNota += '<td colspan="2" style="text-align:center;">Promedio</td>';
 														innerNota += '<td style="color :'+(prom1 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom1+'</td>';
 														innerNota += '<td style="color :'+(prom2 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom2+'</td>';
 														innerNota += '<td style="color :'+(prom3 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom3+'</td>';

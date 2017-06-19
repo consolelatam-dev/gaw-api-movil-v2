@@ -170,10 +170,10 @@
                     </tr>
                 @endforeach
                 <?php
-                    $prom1 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota1/$cantidadcursos) : round(($sumatorianota1/$cantidadcursos)));
-                    $prom2 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota2/$cantidadcursos) : round(($sumatorianota2/$cantidadcursos)));
-                    $prom3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota3/$cantidadcursos) : round(($sumatorianota3/$cantidadcursos)));
-                    $prom4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota4/$cantidadcursos) : round(($sumatorianota4/$cantidadcursos)));
+                    $prom1 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota1/$cantidadcursos) : round(($sumatorianota1/$cantidadcursos),2));
+                    $prom2 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota2/$cantidadcursos) : round(($sumatorianota2/$cantidadcursos),2));
+                    $prom3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota3/$cantidadcursos) : round(($sumatorianota3/$cantidadcursos),2));
+                    $prom4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  ($sumatorianota4/$cantidadcursos) : round(($sumatorianota4/$cantidadcursos),2));
 
                     if($noessemestral){
                       $promediocuadrodehonor = ($prom1+$prom2+$prom3)/3;
@@ -182,7 +182,7 @@
                     }
 
                     if(Session('usardecimalesenreportes')['es_decimal'] == 0){
-                      $promediocuadrodehonor = round($promediocuadrodehonor);
+                      $promediocuadrodehonor = round($promediocuadrodehonor,2);
                     }
                 ?>
                 <tr>
