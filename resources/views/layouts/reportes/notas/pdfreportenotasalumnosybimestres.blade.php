@@ -163,13 +163,13 @@
                     <tr>
                       <td>{{ $cont++ }}</td>
                       <td>{{ $nota['curso']}}</td>
-                      <td style="color : {{ ($nota1) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$nota1}}</td>
-                      <td style="color : {{ ($nota2) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$nota2}}</td>
+                      <td style="color : {{ ($nota1) < 60 ? "#d26a5c" : "#46c37b" }}">{{$nota1}}</td>
+                      <td style="color : {{ ($nota2) < 60 ? "#d26a5c" : "#46c37b" }}">{{$nota2}}</td>
                       @if($noessemestral)
-                        <td style="color : {{ ($nota3) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$nota3}}</td>
-                        <td style="color : {{ ($nota4) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$nota4}}</td> 
+                        <td style="color : {{ ($nota3) < 60 ? "#d26a5c" : "#46c37b" }}">{{$nota3}}</td>
+                        <td style="color : {{ ($nota4) < 60 ? "#d26a5c" : "#46c37b" }}">{{$nota4}}</td> 
                       @endif
-                      <td style="color : {{ ($promedio) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$promedio}}</td>
+                      <td style="color : {{ ($promedio) < 60 ? "#d26a5c" : "#46c37b" }}">{{$promedio}}</td>
                     </tr>
                 @endforeach
                 <?php
@@ -192,11 +192,11 @@
                 ?>
                 <tr>
                    <td colspan="2" style="text-align:center;">Promedio</td>
-                    <td style="color : {{ ($prom1) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom1}}</td>
-                    <td style="color : {{ ($prom2) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom2}}</td>
+                    <td style="color : {{ ($prom1) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom1}}</td>
+                    <td style="color : {{ ($prom2) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom2}}</td>
                     @if($noessemestral)
-                      <td style="color : {{ ($prom3) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom3}}</td>
-                      <td style="color : {{ ($prom4) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$prom4}}</td> 
+                      <td style="color : {{ ($prom3) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom3}}</td>
+                      <td style="color : {{ ($prom4) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom4}}</td> 
                     @endif
                     <td></td>
                 </tr>
