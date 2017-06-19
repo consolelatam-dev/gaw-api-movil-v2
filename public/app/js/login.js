@@ -135,15 +135,15 @@ function ObtenerDatosAplicacion(datos)
         }
     });*/
 
-    jsondatos = {      
-        'nombre' : 'Liceo de computación siglo 21',
-        'establecimiento' : 'Liceo de computación siglo 21',
-        'telefono' : '78705377',
-        'direccion' : '1a calle y 1a avenida 0-04 zona 1, San Antonio Suchitepéquez',
-        'correo' : 'info@liceosiglo21.com',
-        'pagina' : 'www.liceosiglo21.com',
-        'logo'  : 'assets/css/pdf/siglo21.jpg',
-        'piepagina' : 'LS21'
+      jsondatos = {
+        'nombre' : 'José Ernesto Monzon',
+        'establecimiento' : ' Instituto privado mixto "José Ernesto Monzon"',
+        'telefono' : '7871 8805',
+        'direccion' : '2 da. avenida final norte 1-27 zona 110001 Mazatenango',
+        'correo' : '',
+        'pagina' : 'institutojem.edu.gt',
+        'logo'  : 'assets/css/pdf/logojem.png',
+        'piepagina' : 'JEM'
     }
     CrearLocalStorageDatosAplicacion(jsondatos);
 }
