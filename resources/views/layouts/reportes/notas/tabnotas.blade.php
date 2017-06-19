@@ -161,7 +161,7 @@
 								</div>
 							</div>
 							<div class="row">
-								<div class="row" id="PaginacionEventos"></div>
+								<div id="PaginacionEventos"></div>
 							</div>
 						</div>    	 							
 					</div>
@@ -249,8 +249,6 @@
 	 	</div>
     </div>
 </a>	
-<iframe frameBorder="0" id="sample-pdf" style="right:0; top:53px; bottom:0; height:400px; width:100%"></iframe>
-
 <div id="notasalumnosbimestres-tabla-reportes">
 </div>
 

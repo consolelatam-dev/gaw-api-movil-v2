@@ -138,6 +138,8 @@
 
 				
 			$.getJSON("reporte/reportenotasalumnosxbimestres",datos+"&page="+paginatornumeroseleccionado,function(result){
+				generandoreporteconsulta = false;
+				botonloading.button("reset");
 				if(result.result)
 				{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
@@ -145,8 +147,6 @@
 				}else{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 				}
-				generandoreporteconsulta = false;
-				botonloading.button("reset");
 				$('#notasalumnosbimestres-BotonBorrardatosconsulta').removeAttr("disabled");
 				$('#notasalumnosbimestres-Botonexportarreporteexcel').removeAttr("disabled");
 				$('#notasalumnosbimestres-Botonexportarreportepdf').removeAttr("disabled");
@@ -180,7 +180,10 @@
 		firstClass: 'first'
 		}).on('page', function(event, num){
 		 	paginatornumeroseleccionado = num;
+			 ConsultarReportes($('#notasalumnosbimestres-formulariodatosconsultareportes').serialize());
+			 $('#PaginacionEventos').of('page');	 
 		});
+		
 		/*  esto dibuja el html con las boletas en la parte de abajo, en estas boletas aun no tienen el logo :(*/		    
 			var innerNota = "";
 			var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
@@ -219,7 +222,7 @@
 									innerNota +='</thead>';
 									innerNota +='<tbody>';
 										innerNota +='<tr>';
-										innerNota +='<td style="padding:10px;" id="estudiante-boleta-nota-grado">Posición nombre grado</td>';
+										innerNota +='<td style="padding:10px;" id="estudiante-boleta-nota-grado">'+valest.grado.nombre+'</td>';
 										innerNota +='</tr>';
 									innerNota +='</tbody>';
 									innerNota +='</table>';
