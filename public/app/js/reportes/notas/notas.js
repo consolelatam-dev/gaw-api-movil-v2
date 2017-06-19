@@ -235,15 +235,15 @@
 												innerNota += '<tr>';
 													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>';
 													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
-													innerNota += '<th colspan='+(gradonoessemestral ? "4" : "2")+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Nota</th>';
+													innerNota += '<th colspan='+(gradonoessemestral ? "4" : "2")+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>';
 													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>';
 												innerNota += '</tr>';
 												innerNota += '<tr>';
-													innerNota += '<th style="text-align: center;" class="colorsecundario">Nota1</th>';
-													innerNota += '<th style="text-align: center;" class="colorsecundario">Nota2</th>';
+													innerNota += '<th style="text-align: center;" class="colorsecundario">I</th>';
+													innerNota += '<th style="text-align: center;" class="colorsecundario">II</th>';
 													if(gradonoessemestral){
-														innerNota += '<th style="text-align: center;" class="colorsecundario">Nota3</th>';
-														innerNota += '<th style="text-align: center;" class="colorsecundario">Nota4</th>';
+														innerNota += '<th style="text-align: center;" class="colorsecundario">III</th>';
+														innerNota += '<th style="text-align: center;" class="colorsecundario">IV</th>';
 													}
 												innerNota += '</tr>';
 												innerNota += '</thead>';
