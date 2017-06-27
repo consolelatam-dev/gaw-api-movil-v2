@@ -19,34 +19,58 @@ class ApiMovilController extends Controller
 
 	public function login(Request $request)
 	{
-		$email = $request->input('email');
-        $password = $request->input('password');        
-        $token = $request->input('token');
-        if(Auth::attempt(['email' => $email, 'password' => $password]))
-        {   
-            $useredit = User::find(Auth::user()->id);
-            $useredit->token = $token;
-            $useredit->save();
 
-            $this->records  = $useredit;
-            $this->message  = 'Autenticado Exitosamente';
-            $this->result   = true;   
-            $statusCode     = 200;
+        $validator = Validator::make($request->all(),[
+            'email' => 'required|email',
+            'password' => 'required',
+            'token' => 'required',
+        ]);
+        if(!($validator->fails())) {
+            $email = $request->input('email');
+            $password = $request->input('password');        
+            $token = $request->input('token');
+            if(Auth::attempt(['email' => $email, 'password' => $password]))
+            {   
+                $useredit = User::find(Auth::user()->id);
+                $useredit->token = $token;
+                $useredit->save();
 
-            $response =
-            [
-                'message'   =>  $this->message,
-                'result'    =>  $this->result,
-                'records'   =>  $this->records,
-            ];
+                $this->records  = $useredit;
+                $this->message  = 'Autenticado Exitosamente';
+                $this->result   = true;   
+                $statusCode     = 200;
 
-            return response()->json($response, $statusCode);            
+                $response =
+                [
+                    'message'   =>  $this->message,
+                    'result'    =>  $this->result,
+                    'records'   =>  $this->records,
+                ];
+
+                return response()->json($response, $statusCode);            
+            }
+            else
+            {
+                $this->message  = 'Datos Incorrectos';
+                $this->result   = false;
+                $statusCode     = 200;
+
+                $response =
+                [
+                    'message'   =>  $this->message,
+                    'result'    =>  $this->result,
+                    'records'   =>  $this->records,
+                ];
+
+                return response()->json($response, $statusCode);             
+            }
         }
         else
         {
-            $this->message  = 'Datos Incorrectos';
-            $this->result   = false;
-            $statusCode     = 200;
+            $this->message = implode(', ', $validator->errors()->all());
+            $this->result = false;
+            $statusCode = 200;
+
 
             $response =
             [
@@ -55,8 +79,8 @@ class ApiMovilController extends Controller
                 'records'   =>  $this->records,
             ];
 
-            return response()->json($response, $statusCode);             
-        } 
+            return response()->json($response, $statusCode);  
+        }
 	}
 
 
