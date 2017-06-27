@@ -42,8 +42,8 @@ class ApiMovilController extends Controller
 
                 $response =
                 [
-                    'message'   =>  $this->message,
                     'result'    =>  $this->result,
+                    'message'   =>  $this->message,
                     'records'   =>  $this->records,
                 ];
 
@@ -57,8 +57,8 @@ class ApiMovilController extends Controller
 
                 $response =
                 [
-                    'message'   =>  $this->message,
                     'result'    =>  $this->result,
+                    'message'   =>  $this->message,
                     'records'   =>  $this->records,
                 ];
 
@@ -74,8 +74,8 @@ class ApiMovilController extends Controller
 
             $response =
             [
-                'message'   =>  $this->message,
                 'result'    =>  $this->result,
+                'message'   =>  $this->message,
                 'records'   =>  $this->records,
             ];
 
@@ -83,8 +83,50 @@ class ApiMovilController extends Controller
         }
 	}
 
+    public function logout($id)
+    {
+        try
+        {
+            \DB::beginTransaction();
+            $user = User::whereNotNull('token')->find($id);
+            if($user){
+                $user->token = NULL;
+                $user->save();
 
-    public function CrearFalta(Request $request){
+                \DB::commit();
+                $this->result   = true;   
+                $this->message  = 'Cerro sesión exitosamente';
+                $this->statusCode = 200;
+            }
+            else
+            {
+                \DB::rollback();
+                $this->result = false;
+                $this->message = "No se pudo cerrar la sesión , el usuario no existe o no ha iniciado sesión";
+                $this->statusCode = 200;
+            }            
+        } 
+        catch (\Exception $e)
+        {
+            \DB::rollback();
+            $this->statusCode = 200;
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->result = false;
+        } 
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+
+    public function CrearFalta(Request $request)
+    {
         try{
             \DB::beginTransaction();
             $validator = Validator::make($request->all(),[
