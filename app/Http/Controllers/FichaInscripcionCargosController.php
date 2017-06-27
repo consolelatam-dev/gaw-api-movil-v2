@@ -42,7 +42,7 @@ class FichaInscripcionCargosController extends Controller
 
 
                 
-                if(!(is_null($ficha->grado)))
+                if(!(is_null($ficha->gradoa)))
                 {
                     foreach ($ficha->cargos as $key => $cargo) 
                     {
@@ -57,7 +57,7 @@ class FichaInscripcionCargosController extends Controller
                         if(Carbon::now()->month > $cargo->cargo_grado->cargo->mes_pago)
                             $vencio = 1;
 
-                        $inscripcionNormal = Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ? ',[$ficha->grado->grado->nivel])->first();
+                        $inscripcionNormal = Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ? ',[$ficha->gradoa->grado->nivel])->first();
                         
                         if(count($inscripcionNormal) > 0)
                         {
@@ -125,7 +125,7 @@ class FichaInscripcionCargosController extends Controller
                             
                         }
 
-                        if($cargo->cargo_grado->cargo->tipo_cargo == 1 && ($ficha->grado->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica))
+                        if($cargo->cargo_grado->cargo->tipo_cargo == 1 && ($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica))
                         {
                             $meses = [
                                 'ficha_inscripcion_cargo_id' => Hashids::encode($cargo->id),
@@ -136,7 +136,7 @@ class FichaInscripcionCargosController extends Controller
                             ];
                             array_push($arregloMeses, $meses);
                         }
-                        else if($ficha->grado->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica)
+                        else if($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica)
                         {
                             $otros = [
                                 'ficha_inscripcion_cargo_id' => Hashids::encode($cargo->id),
@@ -150,10 +150,10 @@ class FichaInscripcionCargosController extends Controller
                     }
 
                     $idficha = Hashids::encode($ficha->id);
-                    $ciclo = $ficha->grado->ciclo->ciclo;
-                    $grado = $ficha->grado->grado->nombre;
-                    $seccion = $ficha->grado->seccion->letra;
-                    $jornada = $ficha->grado->grado->descripcion_nivel;
+                    $ciclo = $ficha->gradoa->ciclo->ciclo;
+                    $grado = $ficha->gradoa->grado->nombre;
+                    $seccion = $ficha->gradoa->seccion->letra;
+                    $jornada = $ficha->gradoa->grado->descripcion_nivel;
 
                     if($ficha->es_becado == 1)
                         $es_becado = 1;

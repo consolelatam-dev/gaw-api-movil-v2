@@ -9,7 +9,7 @@ $(document).ready(function(){
         ordering = true;
 		columns = [
 			{ data :'rownum' , name : 'rownum' , class:'hidden-xs text-center'},
-            { data :'grado' , name : 'grado' , class : 'hidden-xs text-center',orderable : false, searchable : false},
+            { data :'gradocompleto' , name : 'gradocompleto' , class : 'hidden-xs text-center'},
             { data : 'limite_estudiantes' , name : 'limite_estudiantes',class :'text-center'},
             { data :'visibilidad' , name : 'visibilidad', orderable : false, searchable : false},
             { data : 'cargos' , name : 'cargos' ,  orderable : false, searchable : false },

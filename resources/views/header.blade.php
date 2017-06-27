@@ -5,7 +5,11 @@
             <div class="btn-group">
                 <button class="btn btn-default btn-image dropdown-toggle" data-toggle="dropdown" type="button">
                     <!--<img src="{{ url('assets/img/avatars/avatar10.jpg') }}" alt="Avatar">-->
-                    <img src="{{ url('images/girl.png') }}" alt="Avatar">
+                    @if(Auth::user()->genero ==0)
+                        <img src="{{ url('images/girl.png') }}" alt="Avatar">
+                    @else
+                        <img src="{{ url('images/boy.png') }}" alt="Avatar">
+                    @endif
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-right">
@@ -37,9 +41,6 @@
                     <li>
                         <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-password">
                             <i class="si si-key pull-right"></i>Cambiar Contraseña 
-                        </a>
-                        <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-configuracionsistema">
-                            <i class="si si-settings pull-right"></i>Configuración
                         </a>
 
                         <a tabindex="-1" href="api/config/logout"  onclick="ClearStorage();">

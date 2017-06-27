@@ -39,6 +39,30 @@ if(!(session()->has('usardecimalesenreportes')))
                 </div>
             </div>
             <!-- END Block -->
+            <div class="block pull-r-l">
+                            <div class="block-header bg-gray-lighter">
+                                <ul class="block-options">
+                                    <li>
+                                        <button type="button" data-toggle="block-option" data-action="refresh_toggle" data-action-mode="demo"><i class="si si-refresh"></i></button>
+                                    </li>
+                                    <li>
+                                        <button type="button" data-toggle="block-option" data-action="content_toggle"><i class="si si-arrow-up"></i></button>
+                                    </li>
+                                </ul>
+                                <h3 class="block-title">Configuraciones</h3>
+                            </div>
+                            <div class="block-content block-content-full">
+                                <!-- Users Navigation -->
+                                <div class="list-group">
+                                    @can('content-admin')
+                                        <a  class="list-group-item" href="javacript:void(0);" data-toggle="modal" data-target="#modal-configuracionsistema">
+                                            <i class="si si-settings pull-right"></i>Configuración
+                                        </a>
+                                    @endcan
+                                </div>
+                                <!-- END Users Navigation -->
+                            </div>
+                        </div>
             <!-- Quick Settings -->
             <div class="block pull-r-l">
                 <div class="block-header bg-gray-lighter">
@@ -50,6 +74,7 @@ if(!(session()->has('usardecimalesenreportes')))
                     <h3 class="block-title">Ajustes</h3>
                 </div>
                 <div class="block-content">
+                    
                     @if(Session('usardecimalesenreportes')['es_decimal'] == 1)
                     <div class="row">
                         <div class="col-xs-8">

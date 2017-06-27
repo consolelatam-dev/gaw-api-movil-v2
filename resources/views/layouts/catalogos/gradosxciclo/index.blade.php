@@ -55,7 +55,7 @@
                 <div class="btn-group">
                     <a class="btn btn-info" href="#/ciclos"><i class="fa fa-arrow-circle-left"></i></a>
                     <button class="btn btn-md btn-success" data-toggle="modal" data-target="#modal-add-gradosxciclo" type="button"><i class="fa fa-plus"> Nuevo</i></button>
-                    <button class="btn btn-md btn-warning" id="boton-abrir-modal-cambiarcargosxciclo"><i class="fa fa-pencil"> Cambiar cargos por grado</i></button>
+                    <button class="btn btn-md btn-warning" id="boton-abrir-modal-cambiarcargosxciclo"><i class="fa fa-pencil"> Cambiar monto de pagos por grado</i></button>
 
                 </div>
             </div>

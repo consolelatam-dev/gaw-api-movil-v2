@@ -21,6 +21,13 @@ class CicloGrados extends Model
     	'cant_estudiantes',
     	'estado'
     ];
+     protected $appends = [
+        'gradocompleto'
+    ];
+
+    public function getGradoCompletoAttribute(){
+        return $this->grado->nombre ." ". $this->seccion->letra ." ".$this->grado->descripcion_nivel." ".$this->ciclo->ciclo; 
+    }
 
     public function ciclo()
     {
@@ -46,6 +53,11 @@ class CicloGrados extends Model
     public function fichas()
     {
         return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->orderBy('created_at', 'DESC')->with('estudiante','registro','asistencias','faltas');
+    }
+
+    public function fichasimple(){
+        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('solo_estudiante');
+
     }
 
     public function fichasreportexciclo()

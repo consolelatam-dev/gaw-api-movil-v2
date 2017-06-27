@@ -70,7 +70,7 @@ class ApiMovilController extends Controller
                         'ficha_inscripcion_id' => $fichabuscar->id,
                         'user_id' => $request->user_id,
                         'descripcion' => $request->descripcion,
-                        'fechahora' => Carbon::createFromFormat('d-m-Y', $request->fechahora)->format('Y-m-d'),
+                        //'fechahora' => Carbon::createFromFormat('d-m-Y', $request->fechahora)->format('Y-m-d'),
                     ]);
                     if($nuevafalta){
                         if(count($request->archivos) > 0 ){

@@ -60,7 +60,9 @@ $("#form-login").on('submit', function(e){
     //data = $(this).serialize()+"&url="+url;
 
     //console.log(data);
-
+    
+    e.preventDefault();
+    $('#boton-inciar-sesion').button("loading");
 	$.ajax({
 		type: "POST",
 		//url: "api/config/login?"+data,
@@ -80,6 +82,7 @@ $("#form-login").on('submit', function(e){
 				{
 					jQuery.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
 				}
+                $('#boton-inciar-sesion').button("reset");
 			},
 		error:
 			function(err)
@@ -97,7 +100,6 @@ $("#form-login").on('submit', function(e){
 				}
 			}
 	});
-	e.preventDefault();
 });
 
 

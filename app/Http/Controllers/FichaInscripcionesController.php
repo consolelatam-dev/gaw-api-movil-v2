@@ -6,7 +6,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Http\Request;
 use App\Http\Requests\InscribirEstudianteRequest;
 use App\Http\Requests\EditarInscripcionRequest;
-
+use Illuminate\Support\Facades\Session;
 
 use App\CicloGrados;
 use App\CicloGradoCargos;
@@ -1307,5 +1307,61 @@ class FichaInscripcionesController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }   
+    }
+
+    public function BuscarFichasPorCiclosGrado(Request $request){
+        try 
+        {
+
+         $id = $request->idciclogrado;
+         $estudiantes = array();
+         $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
+            $query->whereHas('solo_estudiante',function($con) use ($request){
+                $con->where(\DB::raw("CONCAT(last_name,' ',first_name)"),"LIKE","%".$request->nombreestudiante."%");
+            });
+         }])->where('ciclo_id', $id)->get();
+
+         foreach ($grados as $key => $value) {
+            if(count($value->fichasimple) > 0){
+                foreach ($value->fichasimple as  $ficha) {
+                    array_push($estudiantes, array(
+                        'id' =>  Hashids::encode($ficha->id),
+                        'carnet' => $ficha->carnet,
+                        'es_becado' =>$ficha->es_becado,
+                        'estudiante' => array(
+                            'nombrecompleto' => $ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name, 
+                        )
+                    ));
+                }
+            }
+         }
+
+         if(count($estudiantes) > 0) {
+                $this->result = true;
+                $this->message = "Las fichas se consultaron .";
+                $this->statusCode = 200;
+                $this->records = $estudiantes;  
+         }else{
+                $this->result = false;
+                $this->message = "No se encontraron fichas.";
+                $this->statusCode = 200;   
+            }
+        } 
+        catch (\Exception $e) 
+        {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 500;
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        } 
+
     }
 }

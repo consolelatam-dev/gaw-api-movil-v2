@@ -14,7 +14,7 @@ use App\CicloGradoCargos;
 use App\Cargos;
 use App\Http\Requests\CicloGradosRequest;
 use Auth;
-
+use Illuminate\Support\Collection;
 class CicloGradosController extends Controller
 {
     private $message = '';
@@ -52,7 +52,7 @@ class CicloGradosController extends Controller
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
-                'records' => $this->records
+                'rad2deg(number)ecords' => $this->records
             ];
             return response()->json($response, $this->statusCode);
         }
@@ -60,38 +60,49 @@ class CicloGradosController extends Controller
 
     public function getGradosXCiclo(Request $request,$id)
     {   
-        \DB::statement(\DB::raw('set @rownum=0'));
-  		$query = CicloGrados::with('grado','ciclo','seccion')->where('ciclo_id',Hashids::decode($id)[0])
-        ->select(
-                \DB::raw('@rownum := @rownum + 1 AS rownum'),
-                'ciclo_grados.*'
-            )->get();
 
-        $datatables  = Datatables::of($query)
-                    ->addColumn('visibilidad',function($cicl){
-                        $id = Hashids::encode($cicl->id);
-                        $columna = ($cicl->estado == 1 ? '<label class="label label-success">Habilitado</label>' : '<label class="label label-warning">Desabilitado</label>'); 
-                        return $columna;
-                    })
-                    ->addColumn('grado',function($cicl){
-                        return $cicl->grado->nombre." ".$cicl->seccion->letra." ".$cicl->grado->descripcion_nivel." ".$cicl->ciclo->ciclo;
-                    })
-                    ->addColumn('cargos',function($cicl){
-                        return "<h3><a class='label label-info cargo_grados_ciclo' data-grado=".Hashids::encode($cicl->grado->id)." data-ciclo=".Hashids::encode($cicl->ciclo->id).">Cargos</a></h3>";
-                    }) 
-                    ->addColumn('acciones',function($cicl){
-                        $id = Hashids::encode($cicl->id);
-                        $editar = '<a class="btn btn-info push-5-r push-10 btn-editar"   data-idregistro="'.$id.'"><i class="fa fa-pencil"></i></a>';
-                        $send   = '<a class="btn btn-danger push-5-r push-10 btn-eliminar"  data-idregistro="'.$id.'"><i class="fa fa-times"></i></a>';
-                        return $editar . $send;
-                    });
-
-        if($keyword = $request->get('search')['value'])
-        {
-            $datatables->filterColumn('rownum','whereRaw','@rownum + 1 like ?',["%{$keyword}%"]);
-        }
+        $query = CicloGrados::with('grado','ciclo','seccion')->where('ciclo_id',Hashids::decode($id)[0])->get();
         
-        return $datatables->make(true);
+        $grados = new Collection;
+        if(count($query)>0){
+            $cont = 1;
+            foreach ($query as $key => $value) 
+                $grados->push([
+                    'id' => $value->id,
+                    'rownum' => $cont,
+                    'gradocompleto' => $value->gradocompleto,
+                    'limite_estudiantes' =>$value->limite_estudiantes,
+                    'visibilidad' => $value->visibilidad,
+                    'estado'=> $value->estado,
+                    'ciclo' => $value->ciclo,
+                    'grado' => $value->grado,
+                    'seccion' => $value->seccion,
+                ]);
+                $cont++;
+            }
+            $newcoll = $grados->sortBy('gradocompleto');
+            $datatables  = Datatables::of($newcoll)
+                ->addColumn('visibilidad',function($cicl){
+                    $id = Hashids::encode($cicl['id']);
+                    $columna = ($cicl['estado'] == 1 ? '<label class="label label-success">Habilitado</label>' : '<label class="label label-warning">Desabilitado</label>'); 
+                    return $columna;
+                })
+                ->addColumn('cargos',function($cicl){
+                    return "<h3><a class='label label-info cargo_grados_ciclo' data-grado=".Hashids::encode($cicl['grado']['id'])." data-ciclo=".Hashids::encode($cicl['ciclo']['id']).">Cargos</a></h3>";
+                }) 
+                ->addColumn('acciones',function($cicl){
+                    $id = Hashids::encode($cicl['id']);
+                    $editar = '<a class="btn btn-info push-5-r push-10 btn-editar"   data-idregistro="'.$id.'"><i class="fa fa-pencil"></i></a>';
+                    $send   = '<a class="btn btn-danger push-5-r push-10 btn-eliminar"  data-idregistro="'.$id.'"><i class="fa fa-times"></i></a>';
+                    return $editar . $send;
+                });
+
+            if($keyword = $request->get('search')['value'])
+            {
+                $datatables->filterColumn('rownum','whereRaw','@rownum + 1 like ?',["%{$keyword}%"]);
+            }
+            
+            return $datatables->make(true);
     }
 
     public function consultarGradosxCiclo(Request $request,$id){

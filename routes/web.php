@@ -152,7 +152,6 @@ Route::group(['middleware' => 'auth'], function(){
 
 			Route::get('consultarrecibosxfichaestudiante/{id}','RecibosController@RecibosXFicha');
 			Route::get('anularrecibo/{id}','RecibosController@AnularRecibo');
-
 		});
 
 		Route::group(['middleware' => ['docente']],function(){
@@ -160,6 +159,8 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::post('finalizaringresonotasbimestres','NotasController@FinalizarIngresoBimestres');
 			Route::get('formatoexcelnotas/{id}','NotasController@FormatoExcelNotas');			
 		});
+		
+		Route::get('buscarestudiante','FichaInscripcionesController@BuscarFichasPorCiclosGrado');
 
 		Route::get('consultarnotasxcurso/{id}','NotasController@ConsultarNotasXCurso');
 		
@@ -176,6 +177,8 @@ Route::group(['middleware' => 'auth'], function(){
 		Route::post('cambiarpassword','UserController@cambiarPassword');
 		Route::get('dashboard','DashboardController@dashboard');	
 	});
+
+
 
 
 

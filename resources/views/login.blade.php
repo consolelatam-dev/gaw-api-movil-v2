@@ -87,7 +87,7 @@
                                 </div>
                                 <div class="form-group">
                                     <div class="col-xs-6 col-sm-6 col-md-6">
-                                        <button class="btn btn-block btn-primary" type="submit"><i class="si si-login pull-right"></i> Iniciar Sesión</button>
+                                        <button class="btn btn-block btn-primary" type="submit" data-loading-text="Iniciando sesión ..." id="boton-inciar-sesion"><i class="si si-login pull-right"></i> Iniciar Sesión</button>
                                     </div>
                                 </div>
                             </form>

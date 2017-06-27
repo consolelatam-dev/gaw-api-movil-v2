@@ -1,3 +1,8 @@
 <?php
 
 Route::post('asistencias','ApiDesktopController@cargarAsistencias');
+Route::group(['prefix' => 'pos'],function(){
+	Route::get('buscarestudiante','FichaInscripcionesController@BuscarFichasPorCiclosGrado');
+	Route::get('cargosficha/{id}','ApiDesktopController@cargosFicha');
+	Route::post('abrircaja','ApiDesktopController@abrirCaja');
+});
