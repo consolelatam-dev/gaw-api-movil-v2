@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Faltas;
 use App\FaltaDetalles;
 use App\FichaInscripciones;
+use App\User;
 use Auth;
 use Carbon\Carbon;
 use Validator;
@@ -20,9 +21,12 @@ class ApiMovilController extends Controller
 	{
 		$email = $request->input('email');
         $password = $request->input('password');        
-
+        $token = $request->input('token');
         if(Auth::attempt(['email' => $email, 'password' => $password]))
         {   
+            $useredit = User::find(Auth::user()->id)->update([
+                'token' => $token
+            ]);
             $this->records  = Auth::user();
             $this->message  = 'Autenticado Exitosamente';
             $this->result   = true;   
@@ -53,6 +57,7 @@ class ApiMovilController extends Controller
             return response()->json($response, $statusCode);             
         } 
 	}
+
 
     public function CrearFalta(Request $request){
         try{

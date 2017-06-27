@@ -52,7 +52,7 @@ class CicloGradosController extends Controller
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
-                'rad2deg(number)ecords' => $this->records
+                'records' => $this->records
             ];
             return response()->json($response, $this->statusCode);
         }
