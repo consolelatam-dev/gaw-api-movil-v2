@@ -24,10 +24,11 @@ class ApiMovilController extends Controller
         $token = $request->input('token');
         if(Auth::attempt(['email' => $email, 'password' => $password]))
         {   
-            $useredit = User::find(Auth::user()->id)->update([
-                'token' => $token
-            ]);
-            $this->records  = Auth::user();
+            $useredit = User::find(Auth::user()->id);
+            $useredit->token = $token;
+            $useredit->save();
+
+            $this->records  = $useredit;
             $this->message  = 'Autenticado Exitosamente';
             $this->result   = true;   
             $statusCode     = 200;

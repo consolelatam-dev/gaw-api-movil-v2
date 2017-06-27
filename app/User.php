@@ -33,7 +33,8 @@ class User extends Authenticatable
         'genero',
         'religion',
         'datos_varios',
-        'role'
+        'role',
+        'token'
     ];
 
     protected $appends = [
@@ -47,7 +48,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $hidden = [
-        'password', 'remember_token','token',
+        'password', 'remember_token',
     ];
 
     public function getCajeroAttribute()
