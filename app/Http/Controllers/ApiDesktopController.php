@@ -553,7 +553,7 @@ class ApiDesktopController extends Controller
                                 //$moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
                             
 
-                                $ficha = FichaInscripciones::with('estudiante','grado')->find($recibo->ficha_inscripcion_id);
+                                $ficha = FichaInscripciones::with('estudiante','gradof')->find($recibo->ficha_inscripcion_id);
                                 $reciboDetalle = Recibos::with('detalle')->find($recibo->id);
 
                                 $nombreEstudiante = empty($ficha->estudiante->first_name) ? "" : $ficha->estudiante->first_name;
@@ -566,8 +566,8 @@ class ApiDesktopController extends Controller
                                 $direccion = empty($ficha->estudiante->direccion) ? "" : $ficha->estudiante->direccion;
                                 $telefonos = empty($ficha->estudiante->telefonos) ? "" : $ficha->estudiante->telefonos;
                                 $encargado = $nombreEncargado." ".$apellidoEncargado;
-                                $ciclo = $ficha->grado->ciclo->ciclo;
-                                $grado = $ficha->grado->grado->nombre." ".$ficha->grado->seccion->letra." ".$ficha->grado->grado->descripcion_nivel;
+                                $ciclo = $ficha->gradof->ciclo->ciclo;
+                                $grado = $ficha->gradof->grado->nombre." ".$ficha->gradof->seccion->letra." ".$ficha->gradof->grado->descripcion_nivel;
 
                                 $nombreCajero = ucfirst("Cesar");
                                 $apellidoCajero = ucfirst("poac");
@@ -616,9 +616,9 @@ class ApiDesktopController extends Controller
                                     'grado' => $grado,
                                     'atendido_por' => $cajero,
                                     'no_recibo' => $noRecibo,
-                                    'sumatoriasubtotal' =>  $moneda->formatCurrency($this->total,'GTQ'),
-                                    'vuelto' => $moneda->formatCurrency($reciboDetalle->vuelto,'GTQ'),
-                                    'total' => $moneda->formatCurrency(($reciboDetalle->vuelto-$this->total),'GTQ'),
+                                    'sumatoriasubtotal' =>  $this->total,//$moneda->formatCurrency($this->total,'GTQ'),
+                                    'vuelto' => $reciboDetalle->vuelto, //$moneda->formatCurrency($reciboDetalle->vuelto,'GTQ'),
+                                    'total' =>   $reciboDetalle->vuelto-$this->total, //$moneda->formatCurrency(($reciboDetalle->vuelto-$this->total),'GTQ'),
                                     'fecha_hora' => $fechaHora,
                                     'detalle' => $detalle
                                 ];

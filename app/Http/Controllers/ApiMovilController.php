@@ -20,10 +20,11 @@ class ApiMovilController extends Controller
 	public function login(Request $request)
 	{
 
+        $version = $request->version;
         $validator = Validator::make($request->all(),[
             'email' => 'required|email',
             'password' => 'required',
-            'token' => 'required',
+            //'token' => 'required',
         ]);
         if(!($validator->fails())) {
             $email = $request->input('email');
@@ -93,7 +94,7 @@ class ApiMovilController extends Controller
             if(!($validator->fails())) {
 
                 \DB::beginTransaction();
-                $user = User::whereNotNull('token')->find($request->id);
+                $user = User::find($request->id);
                 if($user)
                 {
                     $user->token = NULL;
