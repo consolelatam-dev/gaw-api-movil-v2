@@ -83,28 +83,42 @@ class ApiMovilController extends Controller
         }
 	}
 
-    public function logout($id)
+    public function logout(Request $request)
     {
         try
         {
-            \DB::beginTransaction();
-            $user = User::whereNotNull('token')->find($id);
-            if($user){
-                $user->token = NULL;
-                $user->save();
+            $validator = Validator::make($request->all(),[
+                'id' => 'required',
+            ]);
+            if(!($validator->fails())) {
 
-                \DB::commit();
-                $this->result   = true;   
-                $this->message  = 'Cerro sesión exitosamente';
-                $this->statusCode = 200;
+                \DB::beginTransaction();
+                $user = User::whereNotNull('token')->find($request->id);
+                if($user)
+                {
+                    $user->token = NULL;
+                    $user->save();
+
+                    \DB::commit();
+                    $this->result   = true;   
+                    $this->message  = 'Cerro sesión exitosamente';
+                    $this->statusCode = 200;
+                }
+                else
+                {
+                    \DB::rollback();
+                    $this->result = false;
+                    $this->message = "No se pudo cerrar la sesión , el usuario no existe o no ha iniciado sesión";
+                    $this->statusCode = 200;
+                }  
             }
             else
             {
                 \DB::rollback();
                 $this->result = false;
-                $this->message = "No se pudo cerrar la sesión , el usuario no existe o no ha iniciado sesión";
+                $this->message = implode(', ', $validator->errors()->all());
                 $this->statusCode = 200;
-            }            
+            }          
         } 
         catch (\Exception $e)
         {

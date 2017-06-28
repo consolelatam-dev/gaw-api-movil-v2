@@ -550,7 +550,7 @@ class ApiDesktopController extends Controller
                                 $detalle = array();
                                 $cargos = array();
                                 $cargosVarios = array();
-                                $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+                                //$moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
                             
 
                                 $ficha = FichaInscripciones::with('estudiante','grado')->find($recibo->ficha_inscripcion_id);
@@ -585,21 +585,19 @@ class ApiDesktopController extends Controller
                                     {
                                         $cargo = [
                                             'descripcion' => $detalle->ficha_cargo->cargo_grado->cargo->descripcion,
-                                            'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),
+                                            'monto' => $detalle->monto,//$moneda->formatCurrency($detalle->monto, 'GTQ'),
                                             'cantidad' => $detalle->cantidad, 
-                                            'subtotal' => $moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ')
+                                            'subtotal' => $detalle->monto*$detalle->cantidad//$moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ')
                                         ];
-                                        //array_push($cargos, $cargo);
                                     }
                                     else if(!empty($detalle->ficha_cargo->cargo))
                                     {
                                         $cargo = [
                                             'descripcion' => $detalle->ficha_cargo->cargo->descripcion,
-                                            'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),
+                                            'monto' => $detalle->monto,//$moneda->formatCurrency($detalle->monto, 'GTQ'),
                                             'cantidad' => $detalle->cantidad,
-                                            'subtotal' => $moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ') 
+                                            'subtotal' => $detalle->monto*$detalle->cantidad //$moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ') 
                                         ];
-                                        //array_push($cargosVarios, $varios);
                                     }
                                     array_push($cargos, $cargo);
                                 }
