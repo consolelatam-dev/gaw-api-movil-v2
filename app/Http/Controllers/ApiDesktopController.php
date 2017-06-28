@@ -16,18 +16,23 @@ use App\User;
 use App\Cargos;
 use App\Cajas;
 use App\CajaSesiones;
-
+use App\Recibos;
+use App\ReciboDetalles;
+use App\CajaSesionDetalles;
 
 use Auth;
 use Carbon\Carbon;
 use Hashids;
 
+use App\Http\Requests\CrearCobroRequest;
 class ApiDesktopController extends Controller
 {
 	private $result = false;
 	private $message = '';
 	private $records = array();
 	private $statusCode = 200;
+    private $total = 0;
+    private $reciboGenerado = array();
 
 
 	public function cargarAsistencias(Request $request)
@@ -337,9 +342,7 @@ class ApiDesktopController extends Controller
     }
 
 
-
-
-     public function abrirCaja(AbrirCajaRequest $request)
+    public function abrirCaja(AbrirCajaRequest $request)
     {
        try
         {
@@ -391,6 +394,7 @@ class ApiDesktopController extends Controller
                             $sesionactiva->save();
 
                             $datoscajero = array(
+                                'cajeroid' => $cajero->id,
                                 'usuario' => array(
                                     'nombre' => $cajero->cajero->nombrecompleto,
                                 ),
@@ -428,6 +432,243 @@ class ApiDesktopController extends Controller
         catch (\Exception $e) 
         {
             \DB::rollback();
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 200;
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+
+    public function CrearCobro(CrearCobroRequest $request)
+    {
+        try
+        {
+            \DB::beginTransaction();
+            $id_ficha = Hashids::decode($request['id_ficha'])[0];
+            $no_recibo = count(Recibos::all()) > 0 ? intval(Recibos::all()->last()->no_recibo) + 1 : 1;
+            
+            $recibo = Recibos::create([
+                'ficha_inscripcion_id' => $id_ficha,
+                'caja_sesion_id' => $request->caja_sesion_id,
+                'no_recibo' => $no_recibo,
+                'vuelto' => $request->vuelto,
+            ]);
+
+            if($recibo)
+            {
+                    $detalle = array();
+                    $arraysepago = array();
+                    $recibo_lineas = json_decode($request->recibo_lineas, true);
+
+                    foreach ($recibo_lineas as $key => $linea) 
+                    {
+                        if(!empty($linea['ficha_inscripcion_cargo_id']))
+                        {
+                            $ficha_inscripcion_cargo_id = Hashids::decode($linea['ficha_inscripcion_cargo_id'])[0];
+                        
+                            $ficha_inscripcion_cargo = FichaInscripcionCargos::find($ficha_inscripcion_cargo_id);
+
+                            if($ficha_inscripcion_cargo->estado == 0)
+                            {
+                                $detalle = ReciboDetalles::create([
+                                    'recibo_id' => $recibo->id,
+                                    'ficha_inscripcion_cargo_id' => $ficha_inscripcion_cargo_id,
+                                    'monto' => $ficha_inscripcion_cargo->monto,
+                                    'cantidad' => 1,
+                                    'estado' => 1
+                                ]); 
+                                $ficha_inscripcion_cargo->estado = 1;
+                                $ficha_inscripcion_cargo->save();
+                                $this->total += $detalle->monto; 
+                            }
+                            else
+                            {
+                                \DB::rollback();
+                                $this->message = "Estos cargos ya estan pagados.";
+                                $this->result = false;
+                                $this->statusCode = 200; 
+                            }
+                        }
+                        else if(!empty($linea['cargo_id']))
+                        {
+                            $cargo_id = Hashids::decode($linea['cargo_id'])[0];
+                            $id_ficha = Hashids::decode($request->id_ficha)[0];
+
+                            $cargo = Cargos::find($cargo_id);
+                            $ficha = FichaInscripciones::find($id_ficha);
+                            $nuevoCargoFicha = FichaInscripcionCargos::create([
+                                'ficha_inscripcion_id' => $id_ficha,
+                                'cargo_id' => $cargo_id,
+                                'monto' => $ficha->es_becado == 1 && $cargo->aplica_becados == 1 ? $cargo->monto_becado : $cargo->monto,
+                                'estado' => 0
+                            ]);
+
+                            $detalle = ReciboDetalles::create([
+                                'recibo_id' => $recibo->id,
+                                'ficha_inscripcion_cargo_id' => $nuevoCargoFicha->id,
+                                'monto' => $nuevoCargoFicha->monto,
+                                'cantidad' => $linea['cantidad'],
+                                'estado' => 1
+                            ]); 
+
+
+                            array_push($arraysepago, $detalle);
+
+                            $nuevoCargoFicha->estado = 1;
+                            $nuevoCargoFicha->save();
+                            $this->total += $detalle->monto * $detalle->cantidad;
+                        }  
+                    }
+                    if($detalle)
+                    {   
+                        $cajasesion = CajaSesiones::find($request->caja_sesion_id);
+                        $cajasesion->no_transacciones = $cajasesion->no_transacciones +1;
+                        $cajasesion->efectivo_cerro = $cajasesion->efectivo_cerro + ($this->total);
+                        $cajasesion->save();
+
+                        if($cajasesion)
+                        {
+                            $detalleSesionCaja = CajaSesionDetalles::create([
+                                'recibo_id' => $recibo->id,
+                                'caja_sesion_id' => $cajasesion->id,
+                                'tipo' => 1,
+                                'monto' => $this->total,
+                                'descripcion' => "Recibo de pagos."
+                            ]);
+                            if($detalleSesionCaja)
+                            {
+                                $datos = array();
+                                $detalle = array();
+                                $cargos = array();
+                                $cargosVarios = array();
+                                $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+                            
+
+                                $ficha = FichaInscripciones::with('estudiante','grado')->find($recibo->ficha_inscripcion_id);
+                                $reciboDetalle = Recibos::with('detalle')->find($recibo->id);
+
+                                $nombreEstudiante = empty($ficha->estudiante->first_name) ? "" : $ficha->estudiante->first_name;
+                                $apellidoEstudiante = empty($ficha->estudiante->last_name) ? "" : $ficha->estudiante->last_name;
+
+                                $nombreEncargado = empty($ficha->estudiante->encargado->first_name) ? "" : $ficha->estudiante->encargado->first_name;
+                                $apellidoEncargado = empty($ficha->estudiante->encargado->last_name) ? "" : $ficha->estudiante->encargado->last_name;
+
+                                $estudiante = $nombreEstudiante." ".$apellidoEstudiante;
+                                $direccion = empty($ficha->estudiante->direccion) ? "" : $ficha->estudiante->direccion;
+                                $telefonos = empty($ficha->estudiante->telefonos) ? "" : $ficha->estudiante->telefonos;
+                                $encargado = $nombreEncargado." ".$apellidoEncargado;
+                                $ciclo = $ficha->grado->ciclo->ciclo;
+                                $grado = $ficha->grado->grado->nombre." ".$ficha->grado->seccion->letra." ".$ficha->grado->grado->descripcion_nivel;
+
+                                $nombreCajero = ucfirst("Cesar");
+                                $apellidoCajero = ucfirst("poac");
+                                $sesionActiva = $request->caja_sesion_id;
+
+                                $cajero = $nombreCajero[0].strtok($apellidoCajero, " ").$sesionActiva;
+
+                                $noRecibo = $reciboDetalle->no_recibo;
+                                $fechaHora = Carbon::createFromFormat('Y-m-d H:i:s', $reciboDetalle->created_at)->format('d-m-Y H:i:s');
+
+                                foreach ($reciboDetalle->detalle as $key => $detalle) 
+                                {
+                                    $cargo;
+                                    if(!empty($detalle->ficha_cargo->cargo_grado))
+                                    {
+                                        $cargo = [
+                                            'descripcion' => $detalle->ficha_cargo->cargo_grado->cargo->descripcion,
+                                            'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),
+                                            'cantidad' => $detalle->cantidad, 
+                                            'subtotal' => $moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ')
+                                        ];
+                                        //array_push($cargos, $cargo);
+                                    }
+                                    else if(!empty($detalle->ficha_cargo->cargo))
+                                    {
+                                        $cargo = [
+                                            'descripcion' => $detalle->ficha_cargo->cargo->descripcion,
+                                            'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),
+                                            'cantidad' => $detalle->cantidad,
+                                            'subtotal' => $moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ') 
+                                        ];
+                                        //array_push($cargosVarios, $varios);
+                                    }
+                                    array_push($cargos, $cargo);
+                                }
+
+                                $detalle = [
+                                    'cargos' => $cargos
+                                    //'cargos_varios' => $cargosVarios
+                                ];
+
+                                $datos = [
+                                    'estudiante' => $estudiante,
+                                    'direccion' => $direccion,
+                                    'telefonos' => $telefonos,
+                                    'encargado' => $encargado,
+                                    'ciclo' => $ciclo,
+                                    'grado' => $grado,
+                                    'atendido_por' => $cajero,
+                                    'no_recibo' => $noRecibo,
+                                    'sumatoriasubtotal' =>  $moneda->formatCurrency($this->total,'GTQ'),
+                                    'vuelto' => $moneda->formatCurrency($reciboDetalle->vuelto,'GTQ'),
+                                    'total' => $moneda->formatCurrency(($reciboDetalle->vuelto-$this->total),'GTQ'),
+                                    'fecha_hora' => $fechaHora,
+                                    'detalle' => $detalle
+                                ];
+
+
+                                \DB::commit();
+                                $this->records = $datos;
+                                $this->message = "Recibo creado exitosamente.";
+                                $this->result = true;
+                                $this->statusCode = 200;
+                            }
+                            else
+                            {                                
+                                \DB::rollback();
+                                $this->message = "No fue posible crear el detalle de la sesion de la caja.";
+                                $this->result = false;
+                                $this->statusCode = 200; 
+                            }
+                        }
+                        else
+                        {
+                            \DB::rollback();
+                            $this->message = "No fue posible actualizar la sesion.";
+                            $this->result = false;
+                            $this->statusCode = 200;
+
+                        }
+                    }
+                    else
+                    {
+                        \DB::rollback();
+                        $this->message = "Error, creando el item.";
+                        $this->result = false;
+                        $this->statusCode = 200;
+                        
+                    }            
+            }
+            else
+            {
+                \DB::rollback();
+                $this->message = "No fue posible realizar el cobro";
+                $this->result = false;
+                $this->statusCode = 200;
+            }
+            
+        }
+        catch (\Exception $e) 
+        {
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 200;
