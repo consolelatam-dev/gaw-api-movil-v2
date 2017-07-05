@@ -1,0 +1,116 @@
+$(document).ready(function(){
+	//alert("FSC");
+
+	//input-buscar-estudiante
+	$('#form-busqueda-estudiante').on('submit',function(e){
+		e.preventDefault();
+		$('#tabla-alumnos-solvencia tbody').html("");
+		$.get("ws/web/buscarestudiantessolventes",{
+			idciclogrado : 1,
+			nombreestudiante : $('#input-buscar-estudiante').val()
+		},function(result){
+			InnerHtmlEstudiantes(result.records);
+		});
+	})
+
+	var InnerHtmlEstudiantes = function(data){
+		console.log(data)
+		if(data.length > 0){
+			var innerhtml = "";
+			var cont = 0;
+			$.each(data,function(index,value){
+				console.log(value)
+				++cont;
+				innerhtml +=  '<tr class='+(!value.esta_solvente ? "danger":"")+'>';
+                   innerhtml += '<td>'+cont+'</td>';
+                    innerhtml += '<td>'+value.carnet+'</td>';
+                    innerhtml += '<td>'+value.estudiante.nombrecompleto+'</td>';
+                    innerhtml += '<td>'+value.grado.nombre+'</td>';
+                    innerhtml += '<td>';
+                        innerhtml += '<span class="label label-danger">Solvente</span>';
+                    innerhtml += '</td>';
+                    innerhtml += '<td>';
+                        innerhtml += '<div class="btn-group btn-lg">';
+                            if(value.esta_solvente)
+                            	innerhtml += '<button class="btn-lg  btn-success btn-imprimir-boletasolvencia" type="button" data-datosalumno=\''+(JSON.stringify(value).replace(/\\'/g,"'"))+'\'><i class="si si-printer"></i></button>';
+                            else
+                            	innerhtml += '<button class="btn-lg  disabled btn-success"  disabled="" type="button"><i class="si si-printer"></i></button>';
+
+                            innerhtml += '<button class="btn-lg  btn-info btn-imprimir-verificarpagos" type="button" data-datosalumno=\''+(JSON.stringify(value).replace(/\\'/g,"'"))+'\'><i class="si si-notebook"></i></button>';
+                        innerhtml += '</div>';
+                    innerhtml += '</td>';
+                innerhtml += '</tr>';
+ 			})
+			$('#tabla-alumnos-solvencia tbody').html(innerhtml);
+		}
+	}
+
+	$('#tabla-alumnos-solvencia tbody').on('click','.btn-imprimir-boletasolvencia',function(){
+		var datosalumno = $(this).data('datosalumno') //JSON.parse($(this).data('datosalumno'));
+		$("#boleta-solvencia-nombre").text(datosalumno.estudiante.nombrecompleto);
+		$("#boleta-solvencia-carnet").text(datosalumno.carnet);
+		$('#modal-imprimir-boletasolvencia').modal("show");
+	});
+
+	$('#Boton-imprimir-boleta-solvencia').on('click',function(){
+		html2canvas($('#contenido-imprimir-boleta-solvencia'), 
+	    {
+	      onrendered: function(canvas) {
+	        var imagen = canvas.toDataURL()
+	        var ventana = window.open('','imprimirboletasolvencia');		           	
+	       	 var img = ventana.document.createElement("img");
+	            img.setAttribute("src",imagen);
+	            ventana.document.body.appendChild(img);
+	         	
+	         	ventana.document.close();
+	         	
+	         	ventana.focus();
+	         	setTimeout(function(){
+	         		ventana.window.print();
+	         	},300);
+	      	}
+
+
+	    });
+	})
+
+	$('#tabla-alumnos-solvencia tbody').on('click','.btn-imprimir-verificarpagos',function(){
+		$('#mensualidadespagadasyporpagar').html("");
+		var pagos = $(this).data('datosalumno').pagos;
+		var inn = "";
+		$.each(pagos,function(index,value){
+			if(value.estado == 1)
+				inn += '<li><i class="fa fa-check"></i>'+value.descripcion+'</li>';
+			else
+				inn += '<li><i class="fa fa-remove"></i>'+value.descripcion+'</li>';
+		});
+
+		$('#mensualidadespagadasyporpagar').html(inn);
+		$('#modal-imprimir-mesespendientes').modal("show");
+	})
+	$('#Boton-imprimir-boleta-mensualidades').on('click',function(){
+		html2canvas($('#contenido-imprimir-boleta-mensualidades'), 
+	    {
+	      onrendered: function(canvas) {
+	        var imagen = canvas.toDataURL()
+	        var ventana = window.open('','imprimirboletamensualidades');		           	
+	       	 var img = ventana.document.createElement("img");
+	            img.setAttribute("src",imagen);
+	            ventana.document.body.appendChild(img);
+	         	
+	         	ventana.document.close();
+	         	
+	         	ventana.focus();
+	         	setTimeout(function(){
+	         		ventana.window.print();
+	         	},300);
+	      	}
+
+
+	    });
+	})
+
+	//contenido-imprimir-boleta-mensualidades
+
+
+});
