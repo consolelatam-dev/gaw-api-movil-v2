@@ -14,6 +14,8 @@ use Carbon\Carbon;
 use Validator;
 
 use Hashids;
+use Illuminate\Support\Collection;
+
 class ApiMovilController extends Controller
 {
 	private $message = '';
@@ -230,6 +232,7 @@ class ApiMovilController extends Controller
            {
                 $ciclogrados = CicloGrados::with('fichas')->where('ciclo_id',$ciclo->id)->get();
                 $collectionfaltas =array();
+                $collectionfaltas = new Collection();
                 foreach ($ciclogrados as $key => $grado) 
                 {  
                     if(count($grado->fichas)>0)
@@ -266,23 +269,25 @@ class ApiMovilController extends Controller
                                             'estudiante' => $last_name." ".$first_name,
                                             'descripcion' => $falta->descripcion,
                                             'estado' => $estado,
-                                            'fechahora' => !empty($falta->fechahora) ?  Carbon::createFromFormat('Y-m-d H:i:s', $falta->fechahora)->toDateTimeString() : Carbon::createFromFormat('Y-m-d H:i:s', $falta->created_at)->toDateTimeString(),
+                                            'fechahora' => !empty($falta->fechahora) ?  Carbon::parse($falta->fechahora)->format('d-m-Y H:i:s') : Carbon::parse($falta->created_at)->format('d-m-Y H:i:s')
                                         ];
-                                        array_push($collectionfaltas,$arr);
+                                        $collectionfaltas->push($arr);
+                                        //array_push($collectionfaltas,$arr);
                                     }
                                 }
                             }
                         }
                     }  
                 } 
-                $coll =  collect($collectionfaltas);
-                $filterfecha = $coll->sortBy('fechahora');
+                $coll =  $collectionfaltas->sortBy('fechahora');
+                //$filterfecha = $coll->sortBy('fechahora');
+                //$datos = $filterfecha->toArray();
                 if(count($coll) > 0)
                 {                    
                     $this->result = true;
                     $this->message = "Se consultaron las faltas correctamente!.";
                     $this->statusCode = 200;
-                    $this->records = $filterfecha;    
+                    $this->records = $coll;  
                 }
                 else
                 {
