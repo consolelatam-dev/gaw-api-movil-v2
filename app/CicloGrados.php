@@ -56,7 +56,7 @@ class CicloGrados extends Model
     }
 
     public function fichasimple(){
-        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('solo_estudiante');
+        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('solo_estudiante','cargost');
 
     }
 
@@ -64,6 +64,7 @@ class CicloGrados extends Model
     {
         return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('solo_estudiante','estudiante','recibosrepeortesciclos');   
     }
+
 
     public function reportenotasdocentecursos(){
 

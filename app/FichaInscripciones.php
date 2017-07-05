@@ -84,7 +84,7 @@ class FichaInscripciones extends Model
 
     public function cargost()
     {
-        return $this->hasMany('App\FichaInscripcionCargos','ficha_inscripcion_id','id')->with('cargo_grado');
+        return $this->hasMany('App\FichaInscripcionCargos','ficha_inscripcion_id','id')->with('cargo_grado','cargo');
     }
     
     public function recibosrepeortesciclos()

@@ -152,6 +152,8 @@ Route::group(['middleware' => 'auth'], function(){
 
 			Route::get('consultarrecibosxfichaestudiante/{id}','RecibosController@RecibosXFicha');
 			Route::get('anularrecibo/{id}','RecibosController@AnularRecibo');
+
+			Route::get('buscarestudiantessolventes','SolvenciasController@ConsultarAlumnosSolventesActual');
 		});
 
 		Route::group(['middleware' => ['docente']],function(){

@@ -7,9 +7,13 @@ use App\Faltas;
 use App\FaltaDetalles;
 use App\FichaInscripciones;
 use App\User;
+use App\Ciclos;
+use App\CicloGrados;
 use Auth;
 use Carbon\Carbon;
 use Validator;
+
+use Hashids;
 class ApiMovilController extends Controller
 {
 	private $message = '';
@@ -215,6 +219,96 @@ class ApiMovilController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
+    }
+
+    public function FaltasCreadasPorDocente(Request $request)
+    {
+        try
+        {
+           $ciclo = Ciclos::orderBy('ciclo','desc')->where('activo',1)->first();
+           if($ciclo)
+           {
+                $ciclogrados = CicloGrados::with('fichas')->where('ciclo_id',$ciclo->id)->get();
+                $collectionfaltas =array();
+                foreach ($ciclogrados as $key => $grado) 
+                {  
+                    if(count($grado->fichas)>0)
+                    {
+                        foreach ($grado->fichas as $key => $ficha) 
+                        {
+                            $last_name = empty($ficha->estudiante->last_name) ? "" : " ".$ficha->estudiante->last_name;
+                            $first_name = empty($ficha->estudiante->first_name) ? "" : $ficha->estudiante->first_name;
+                            if(count($ficha->faltas) > 0)
+                            {
+                                foreach ($ficha->faltas as $falta) 
+                                {
+                                    if($request->user_id == $falta->user_id)
+                                    {
+                                        $registro =  !empty($falta->registro) ? $falta->registro->last_name." ".$falta->registro->first_name : ' ';
+                                        $resolvio =  !empty($falta->resolvio) ? $falta->resolvio->last_name." ".$falta->resolvio->first_name : ' ';
+                                        $estado = "";
+                                        switch ($falta->estado) {
+                                            case 1:
+                                              $estado = "Pendiente";
+                                            break;
+                                            case 2:
+                                              $estado = "Resuelto";
+                                            break;
+                                            case 3:
+                                              $estado = "Anulado";
+                                            break;
+                                            default:
+                                              $estado = "Pendiente";
+                                            break;
+                                        }
+                                        $arr = [
+                                            'falta_id' => Hashids::encode($falta->id),
+                                            'estudiante' => $last_name." ".$first_name,
+                                            'descripcion' => $falta->descripcion,
+                                            'estado' => $estado,
+                                            'fechahora' => !empty($falta->fechahora) ?  Carbon::createFromFormat('Y-m-d H:i:s', $falta->fechahora)->toDateTimeString() : Carbon::createFromFormat('Y-m-d H:i:s', $falta->created_at)->toDateTimeString(),
+                                        ];
+                                        array_push($collectionfaltas,$arr);
+                                    }
+                                }
+                            }
+                        }
+                    }  
+                } 
+                $coll =  collect($collectionfaltas);
+                $filterfecha = $coll->sortBy('fechahora');
+                if(count($coll) > 0)
+                {                    
+                    $this->result = true;
+                    $this->message = "Se consultaron las faltas correctamente!.";
+                    $this->statusCode = 200;
+                    $this->records = $filterfecha;    
+                }
+                else
+                {
+
+                    $this->result = false;
+                    $this->message = "No tiene faltas creadas !.";
+                    $this->statusCode = 200;
+                }
+
+
+           }
+        } 
+        catch (\Exception $e){
+            $this->statusCode = 200;
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->result = false;
+        } 
+        finally{
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+
     }
 }
 

@@ -372,12 +372,26 @@ class ApiDesktopController extends Controller
                             $cajero->estado = 1;
                             $cajero->save();
 
+                            $nombreCajero = ucfirst($cajero->cajero->first_name);
+                            $apellidoCajero = ucfirst($cajero->cajero->last_name);
+                            $sesionActiva = $cajasesion->id;
+
+                            $nicknamecajero = $nombreCajero[0].strtok($apellidoCajero, " ").$sesionActiva;
 
                             $datoscajero = array(
-                            'usuario' => array(
-                                'nombre' => $cajero->cajero->nombrecompleto,
-                            ),
-                            'sesionactiva' => $cajasesion->id,
+                                'nickname' => $nicknamecajero,
+                                //'cajeroid' => $cajero->id,
+                                'usuario' => array(
+                                    'nombre' => $cajero->cajero->nombrecompleto,
+                                ),
+                                'sesion' => array(
+                                    'id' => $cajasesion->id,
+                                    'cantidad_accesos' => $cajasesion->cantidad_accesos,
+                                    'fecha_hora_abrio' => $cajasesion->fecha_hora_abrio,
+                                    'no_transacciones' => $cajasesion->no_transacciones,
+                                    'efectivo_cerro'   => $cajasesion->efectivo_cerro
+                                )
+                                //'sesionactiva' => $cajasesion->id,
                             );
 
                             \DB::commit();
@@ -393,12 +407,27 @@ class ApiDesktopController extends Controller
                             $sesionactiva->estado = 2;
                             $sesionactiva->save();
 
+                            $nombreCajero = ucfirst($cajero->cajero->first_name);
+                            $apellidoCajero = ucfirst($cajero->cajero->last_name);
+                            $sesionActiva = $sesionactiva->id;
+
+                            $nicknamecajero = $nombreCajero[0].strtok($apellidoCajero, " ").$sesionActiva;
+
+
                             $datoscajero = array(
-                                'cajeroid' => $cajero->id,
+                                'nickname' => $nicknamecajero,
+                                //'cajeroid' => $cajero->id,
                                 'usuario' => array(
                                     'nombre' => $cajero->cajero->nombrecompleto,
                                 ),
-                                'sesionactiva' => $sesionactiva->id,
+                                'sesion' => array(
+                                    'id' => $sesionactiva->id,
+                                    'cantidad_accesos' => $sesionactiva->cantidad_accesos,
+                                    'fecha_hora_abrio' => $sesionactiva->fecha_hora_abrio,
+                                    'no_transacciones' => $sesionactiva->no_transacciones,
+                                    'efectivo_cerro'   => $sesionactiva->efectivo_cerro
+                                )
+                                //'sesionactiva' => $sesionactiva->id,
                             );
 
                             \DB::commit();

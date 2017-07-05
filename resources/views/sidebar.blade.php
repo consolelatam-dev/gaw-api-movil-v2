@@ -117,9 +117,9 @@
                             <li>
                                 <a href="#/disciplina">Disciplina</a>
                             </li>
-                            <!--<li>
+                            <li>
                                 <a href="#/solvencia">Solvencia</a>
-                            </li>-->
+                            </li>
                          @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/caja">Cajero</a>

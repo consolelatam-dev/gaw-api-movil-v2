@@ -888,12 +888,12 @@ class FichaInscripcionesController extends Controller
                         array_push($cargosestudiante,
                             array(
                                   'cargo' => $value->cargo_grado->cargo->descripcion,
-                                  'monto' => $moneda->formatCurrency($value->monto,'GTQ'))); /*($ficha->es_becado == 1 ? ($value->cargo_grado->cargo->aplica_becados == 1 ? $moneda->formatCurrency($value->cargo_grado->cargo->monto_becado, 'GTQ') : $moneda->formatCurrency($value->cargo_grado->monto, 'GTQ') ) : $moneda->formatCurrency($value->cargo_grado->monto, 'GTQ'))));*///$moneda->formatCurrency($value->cargo_grado->cargo->monto,'GTQ')));
+                                  'monto' => $moneda->formatCurrency($value->monto,'GTQ'))); 
                 else if($value->cargo != null)
                     if($nivelgrado == $value->cargo->nivel_aplica) 
                     array_push($cargosestudiante, array(
                                   'cargo' => $value->cargo->descripcion,
-                                  'monto' =>  $moneda->formatCurrency($value->monto,'GTQ'))); /*($ficha->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $moneda->formatCurrency($value->cargo->monto_becado, 'GTQ') : $moneda->formatCurrency($value->cargo->monto, 'GTQ') ) : $moneda->formatCurrency($value->cargo->monto, 'GTQ'))));*/ //$moneda->formatCurrency($value->cargo->monto,'GTQ')));
+                                  'monto' =>  $moneda->formatCurrency($value->monto,'GTQ'))); 
             }
 
             
