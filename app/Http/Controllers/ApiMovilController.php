@@ -268,7 +268,7 @@ class ApiMovilController extends Controller
                                             'falta_id' => Hashids::encode($falta->id),
                                             'estudiante' => $last_name." ".$first_name,
                                             'descripcion' => $falta->descripcion,
-                                            'estado' => $estado,
+                                            'estado' => $falta->estado,//$estado,
                                             'fechahora' => !empty($falta->fechahora) ?  Carbon::parse($falta->fechahora)->format('d-m-Y H:i:s') : Carbon::parse($falta->created_at)->format('d-m-Y H:i:s')
                                         ];
                                         $collectionfaltas->push($arr);
