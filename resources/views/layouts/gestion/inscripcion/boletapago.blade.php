@@ -1,11 +1,5 @@
 
 <div class="block-content" id="content-boletapago" hidden>
-    <!--<div class="row items-push hidden-print"> 
-	     <div class="form-group col-sm-12 col-md-6 col-lg-2">
-	            <button class="btn btn btn-success btn-content-listado" type="button"><i class="fa fa-list-ul"> Listado</i></button>    
-	     </div>
-    </div>-->
-
     <div class="content content-boxed">
        <div class="block">
             <div class="block-header">

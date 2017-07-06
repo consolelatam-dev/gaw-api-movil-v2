@@ -15,6 +15,7 @@ use Validator;
 
 use Hashids;
 use Illuminate\Support\Collection;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class ApiMovilController extends Controller
 {
@@ -154,6 +155,7 @@ class ApiMovilController extends Controller
                 'carnet' => 'required',
                 'user_id' => 'required',
                 'descripcion' => 'required',
+                'archivos' => 'image'
             ]);
 
             if(!($validator->fails())) {
@@ -166,7 +168,7 @@ class ApiMovilController extends Controller
                         //'fechahora' => Carbon::createFromFormat('d-m-Y', $request->fechahora)->format('Y-m-d'),
                     ]);
                     if($nuevafalta){
-                        if(count($request->archivos) > 0 ){
+                        /*if(count($request->archivos) > 0 ){
                             $cantidadsubidos = 0;
                             foreach ($request->archivos as $value) {
                                 if($cantidadsubidos <=2){
@@ -181,6 +183,16 @@ class ApiMovilController extends Controller
                                     ]);
                                 }
                             }
+                        }*/
+                        if($request->hasFile('archivos')){
+                            $temp = $request->archivos;
+                            $destino = public_path().'/disciplina';
+                            $nombre = str_random(6).$temp->getClientOriginalName();
+                            $subio = $temp->move($destino, $nombre);
+                            $detalles = FaltaDetalles::create([
+                                'falta_id' => $nuevafalta->id,
+                                'archivo' => $nombre
+                            ]);
                         }
                         \DB::commit();
                         $this->result = true;
