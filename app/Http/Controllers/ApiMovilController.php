@@ -194,11 +194,12 @@ class ApiMovilController extends Controller
                                 'archivo' => $nombre
                             ]);
                         }
+                        $faltacreada = Faltas::with('detalles')->find($nuevafalta->id);
                         \DB::commit();
                         $this->result = true;
                         $this->message = "Se guardo la falta exitosamente !.";
                         $this->statusCode = 200;
-                        $this->records = $nuevafalta;
+                        $this->records = $faltacreada;
                     }else{
                         \DB::rollback();
                         $this->result = false;
