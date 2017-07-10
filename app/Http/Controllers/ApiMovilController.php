@@ -283,7 +283,7 @@ class ApiMovilController extends Controller
                                             'descripcion' => $falta->descripcion,
                                             'estado' => $falta->estado,//$estado,
                                             'fecha' => !empty($falta->fechahora) ?  Carbon::parse($falta->fechahora)->format('d-m-Y') : Carbon::parse($falta->created_at)->format('d-m-Y'), 
-                                            'fechahora' => !empty($falta->fechahora) ?  Carbon::parse($falta->fechahora)->format('d-m-Y H:i:s') : Carbon::parse($falta->created_at)->format('d-m-Y H:i:s')
+                                            'fechahora' => !empty($falta->fechahora) ?  Carbon::parse($falta->fechahora)->format('d-m-Y H:i:s') : Carbon::parse($falta->created_at)->format('d-m-Y H:i:s'),
                                         ];
                                         $collectionfaltas->push($arr);
                                         //array_push($collectionfaltas,$arr);
@@ -293,15 +293,12 @@ class ApiMovilController extends Controller
                         }
                     }  
                 } 
-                $coll =  $collectionfaltas->sortBy('fechahora');
-                //$filterfecha = $coll->sortBy('fechahora');
-                //$datos = $filterfecha->toArray();
-                if(count($coll) > 0)
+                if(count($collectionfaltas) > 0)
                 {                    
                     $this->result = true;
                     $this->message = "Se consultaron las faltas correctamente!.";
                     $this->statusCode = 200;
-                    $this->records = $coll;  
+                    $this->records = $collectionfaltas;  
                 }
                 else
                 {
