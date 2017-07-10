@@ -270,6 +270,19 @@ var sammy = $.sammy(function()
 		context.$element().load('layouts/notas',function(){});
 	})
 
+	this.get('#/cobrossms',function(context){
+		context.app.swap('');
+		context.$element().load('layouts/cobrossms',function(){});	
+	})
+
+
+	//Graficas
+
+	this.get('#/graficacuadrodehonor',function(context){
+		context.app.swap('');
+		context.$element().load('layouts/cuadrodehonor',function(){}); 
+	})
+
 
 
 	

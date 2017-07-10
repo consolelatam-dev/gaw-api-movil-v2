@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/dropzonejs/dropzone.min.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/jquery-tags-input/jquery.tagsinput.min.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/dragula.min.css')}}">
+<link rel="stylesheet" href="{{ asset('assets/css/vis.min.css')}}">
 <link rel="stylesheet" href="assets/js/plugins/magnific-popup/magnific-popup.min.css">
 <!-- OneUI CSS framework -->
 <link rel="stylesheet" id="css-main" href="{{ asset('assets/css/oneui.css') }}">

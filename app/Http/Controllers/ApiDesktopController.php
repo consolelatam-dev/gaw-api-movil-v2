@@ -583,26 +583,30 @@ class ApiDesktopController extends Controller
                             
 
                                 $ficha = FichaInscripciones::with('estudiante','gradof')->find($recibo->ficha_inscripcion_id);
-                                $reciboDetalle = Recibos::with('detalle')->find($recibo->id);
+                                $reciboDetalle = Recibos::with('detalle','cajasesion')->find($recibo->id);
 
-                                $nombreEstudiante = empty($ficha->estudiante->first_name) ? "" : $ficha->estudiante->first_name;
-                                $apellidoEstudiante = empty($ficha->estudiante->last_name) ? "" : $ficha->estudiante->last_name;
+                                $datoscajero = $reciboDetalle->cajasesion->caja->cajero;
+                                //$nombreCajero = empty($cajero->first_name) ? "N/T" : $cajero->first_name;
+                                //$apellidoCajero = empty($cajero->last_name) ? "N/T" : $cajero->last_name;
 
-                                $nombreEncargado = empty($ficha->estudiante->encargado->first_name) ? "" : $ficha->estudiante->encargado->first_name;
-                                $apellidoEncargado = empty($ficha->estudiante->encargado->last_name) ? "" : $ficha->estudiante->encargado->last_name;
+                                $nombreCajero = ucfirst((empty($datoscajero->first_name) ? "N/T" : $datoscajero->first_name));
+                                $apellidoCajero = ucfirst((empty($datoscajero->last_name) ? "N/T" : $datoscajero->last_name));
+                                $sesionActiva = $request->caja_sesion_id;
+                                $cajero = $nombreCajero[0].strtok($apellidoCajero, " ").$sesionActiva;
 
+                                $nombreEstudiante = empty($ficha->estudiante->first_name) ? "N/T" : $ficha->estudiante->first_name;
+                                $apellidoEstudiante = empty($ficha->estudiante->last_name) ? "N/T" : $ficha->estudiante->last_name;
+                                $direccionEstudiante = empty($ficha->estudiante->direccion) ? "N/T" : $ficha->estudiante->direccion;
+                                $telefonosEstudiante = empty($ficha->estudiante->telefonos) ? "N/T" : $ficha->estudiante->telefonos;
                                 $estudiante = $nombreEstudiante." ".$apellidoEstudiante;
-                                $direccion = empty($ficha->estudiante->direccion) ? "" : $ficha->estudiante->direccion;
-                                $telefonos = empty($ficha->estudiante->telefonos) ? "" : $ficha->estudiante->telefonos;
+                                
+
+                                $nombreEncargado = empty($ficha->estudiante->encargado->first_name) ? "N/T" : $ficha->estudiante->encargado->first_name;
+                                $apellidoEncargado = empty($ficha->estudiante->encargado->last_name) ? "N/T" : $ficha->estudiante->encargado->last_name;
                                 $encargado = $nombreEncargado." ".$apellidoEncargado;
+
                                 $ciclo = $ficha->gradof->ciclo->ciclo;
                                 $grado = $ficha->gradof->grado->nombre." ".$ficha->gradof->seccion->letra." ".$ficha->gradof->grado->descripcion_nivel;
-
-                                $nombreCajero = ucfirst("Cesar");
-                                $apellidoCajero = ucfirst("poac");
-                                $sesionActiva = $request->caja_sesion_id;
-
-                                $cajero = $nombreCajero[0].strtok($apellidoCajero, " ").$sesionActiva;
 
                                 $noRecibo = $reciboDetalle->no_recibo;
                                 $fechaHora = Carbon::createFromFormat('Y-m-d H:i:s', $reciboDetalle->created_at)->format('d-m-Y H:i:s');
@@ -638,8 +642,8 @@ class ApiDesktopController extends Controller
 
                                 $datos = [
                                     'estudiante' => $estudiante,
-                                    'direccion' => $direccion,
-                                    'telefonos' => $telefonos,
+                                    'direccion' => $direccionEstudiante,
+                                    'telefonos' => $telefonosEstudiante,
                                     'encargado' => $encargado,
                                     'ciclo' => $ciclo,
                                     'grado' => $grado,

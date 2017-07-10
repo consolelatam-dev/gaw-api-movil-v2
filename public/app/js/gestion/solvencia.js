@@ -2,6 +2,7 @@ $(document).ready(function(){
 	//alert("FSC");
 
 	//input-buscar-estudiante
+	$('#input-buscar-estudiante').focus();
 	$('#form-busqueda-estudiante').on('submit',function(e){
 		e.preventDefault();
 		$('#tabla-alumnos-solvencia tbody').html("");
@@ -22,21 +23,17 @@ $(document).ready(function(){
 				console.log(value)
 				++cont;
 				innerhtml +=  '<tr class='+(!value.esta_solvente ? "danger":"")+'>';
-                   innerhtml += '<td>'+cont+'</td>';
-                    innerhtml += '<td>'+value.carnet+'</td>';
-                    innerhtml += '<td>'+value.estudiante.nombrecompleto+'</td>';
-                    innerhtml += '<td>'+value.grado.nombre+'</td>';
-                    innerhtml += '<td>';
-                        innerhtml += '<span class="label label-danger">Solvente</span>';
+                   innerhtml += '<td style="width:5%;">'+cont+'</td>';
+                    innerhtml += '<td style="width:10%;">'+value.carnet+'</td>';
+                    innerhtml += '<td style="width:20%;">'+value.estudiante.nombrecompleto+'</td>';
+                    innerhtml += '<td style="width:30%;">'+value.grado.nombre+'</td>';
+                    innerhtml += '<td style="width:10%;">';
+                        innerhtml += '<span class="label '+ (!value.esta_solvente ? "label-danger" : "label-success")+'">'+(!value.esta_solvente ? "Insolvente" : "Solvente")+'</span>';
                     innerhtml += '</td>';
-                    innerhtml += '<td>';
+                    innerhtml += '<td style="width:50%;">';
                         innerhtml += '<div class="btn-group btn-lg">';
-                            if(value.esta_solvente)
-                            	innerhtml += '<button class="btn-lg  btn-success btn-imprimir-boletasolvencia" type="button" data-datosalumno=\''+(JSON.stringify(value).replace(/\\'/g,"'"))+'\'><i class="si si-printer"></i></button>';
-                            else
-                            	innerhtml += '<button class="btn-lg  disabled btn-success"  disabled="" type="button"><i class="si si-printer"></i></button>';
-
-                            innerhtml += '<button class="btn-lg  btn-info btn-imprimir-verificarpagos" type="button" data-datosalumno=\''+(JSON.stringify(value).replace(/\\'/g,"'"))+'\'><i class="si si-notebook"></i></button>';
+                        	innerhtml += '<button class="btn-lg  btn-success btn-imprimir-boletasolvencia" type="button" data-datosalumno=\''+(JSON.stringify(value).replace(/\\'/g,"'"))+'\'><i class="si si-printer"></i></button>';
+                        	innerhtml += '<button class="btn-lg  btn-info btn-imprimir-verificarpagos" type="button" data-datosalumno=\''+(JSON.stringify(value).replace(/\\'/g,"'"))+'\'><i class="si si-notebook"></i></button>';
                         innerhtml += '</div>';
                     innerhtml += '</td>';
                 innerhtml += '</tr>';

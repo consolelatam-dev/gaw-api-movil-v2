@@ -33,6 +33,7 @@
 <script src="{{asset('assets/js/plugins/magnific-popup/magnific-popup.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/bootstrap-wizard/jquery.bootstrap.wizard.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/jquery.bootpag.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/Vis.min.js')}}"></script>
 <!-- Page JS Code -->
 
 <script src="{{asset('assets/js/pages/base_forms_wizard.js')}}"></script>

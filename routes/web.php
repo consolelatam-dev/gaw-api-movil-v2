@@ -184,6 +184,7 @@ Route::group(['middleware' => 'auth'], function(){
 
 
 
+
 	Route::group(['prefix' => 'crud'], function(){
 		Route::group(['middleware' => ['usuariosregistradores']],function(){		
 			Route::resource('asistencias', 'AsistenciasController');
@@ -220,6 +221,10 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get("inscripcion", function(){ return view("layouts.gestion.inscripcion.index"); });
 			Route::get("caja",function(){ return view("layouts.gestion.caja.index");});
 			Route::get('solvencia',function(){return view('layouts.gestion.solvencia.index');});
+			Route::get('cobrossms',function(){ return view('layouts.gestion.cobrosmensajeria.index');});
+
+			
+			Route::get('cuadrodehonor',function(){return view('layouts.graficas.cuadrodehonor.index');});
 
 			Route::get("estudiantes",function(){return view('layouts.usuarios.estudiantes.index');});
 			Route::get("profesores",function(){return view('layouts.usuarios.profesores.index');});	
@@ -238,10 +243,11 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('inscripciones',function(){ return view('layouts.reportes.inscripciones.index');});
 			Route::get('notas',function(){ return view('layouts.reportes.notas.index');});
 			Route::get('tipofaltas', function(){ return view('layouts.catalogos.tipofaltas.index');});
+
 		});
-		Route::get('disciplina', function(){ return view('layouts.gestion.disciplina.index');});
-		Route::get("dashboard", function(){ return view("layouts.dashboard.index"); });	
-		Route::get('gestiongrados',function(){ return view('layouts.catalogos.gestiongrados.index'); });
+			Route::get('disciplina', function(){ return view('layouts.gestion.disciplina.index');});
+			Route::get("dashboard", function(){ return view("layouts.dashboard.index"); });	
+			Route::get('gestiongrados',function(){ return view('layouts.catalogos.gestiongrados.index'); });
 	});
 
 

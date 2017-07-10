@@ -117,9 +117,14 @@
                             <li>
                                 <a href="#/disciplina">Disciplina</a>
                             </li>
+                         @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/solvencia">Solvencia</a>
                             </li>
+                            <li>
+                                <a href="#/cobrossms">Cobros por sms</a>
+                            </li>
+                          @endcan
                          @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/caja">Cajero</a>
@@ -142,6 +147,13 @@
                             </li>
                             <li>
                                 <a href="#/notas" id="">Notas</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li id="side-li-graficas"><a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-list-alt"></i><span class="sidebar-mini-hide">Graficas</span></a>
+                        <ul>
+                            <li>
+                                <a href="#/graficacuadrodehonor" id="">Cuadros de honor</a>
                             </li>
                         </ul>
                     </li>

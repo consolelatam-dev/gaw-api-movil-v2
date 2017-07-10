@@ -30,7 +30,7 @@
       <div id="logo">
         <img src="{{Session::get('datosestablecimiento')['logo']}}">
       </div>
-      <h1>Reporte Consolidado {{ Session::get('datosestablecimiento')['piepagina']}}</h1>
+      <h1>Reporte Consolidado  {{$nombrereporte}} {{ Session::get('datosestablecimiento')['piepagina']}}</h1>
       <div id="project">
         @include('layouts.reportes.encabezadosreporte')
       </div>

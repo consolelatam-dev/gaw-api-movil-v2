@@ -29,12 +29,13 @@ class ReporteConsolidadosController extends Controller
 	}
 
 	public function reportepdfconsolidados(Request $request){
+		  $nombrereporte = $this->NombreArchivoConsolidado($request); 
 		  $arrayconsolidados  = $this->consultaconsolidados($request);
 		  $columnamasgrande = $this->verificarGradoConMasCursos($arrayconsolidados);
-	      $view =  \View::make('layouts.reportes.notas.pdfreporteconsolidado', compact('arrayconsolidados','columnamasgrande'))->render();
+	      $view =  \View::make('layouts.reportes.notas.pdfreporteconsolidado', compact('arrayconsolidados','columnamasgrande','nombrereporte'))->render();
 	      $pdf = \App::make('dompdf.wrapper');
 	      $pdf->loadHTML($view)->setPaper('a4','landscape');
-	      return $pdf->stream('Consolidado');
+	      return $pdf->stream($nombrereporte);
 	}
 	
 
@@ -204,13 +205,21 @@ class ReporteConsolidadosController extends Controller
 											if(!empty($ficha->notas) && count($ficha->notas) > 0){
 												
 												foreach ($ficha->notas as  $nota){
-													if($noessemestral){
-														$promedionotas = ($this->validarNulos($nota->nota1) + $this->validarNulos($nota->nota2)+$this->validarNulos($nota->nota3)+$this->validarNulos($nota->nota4))/4;
+													$sumatorianotas = 0;
+													$totalnotas  = 0;
+													foreach ($notafront as $key => $value) {
+														if($noessemestral){
+															$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+															$totalnotas++;
+														}else{
+															if($value != "nota3" || $value!="nota4"){
+																$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+																$totalnotas++;
+															}
+														}
 													}
-													else{
-														$promedionotas = ($this->validarNulos($nota->nota1)+$this->validarNulos($nota->nota2))/2;
-													}
-													
+
+													$promedionotas = $sumatorianotas/$totalnotas;
 
 													if($nota->docentecurso->estado == 1){
 														array_push($notas,array(
@@ -274,18 +283,27 @@ class ReporteConsolidadosController extends Controller
 											if(!empty($ficha->notas) && count($ficha->notas) > 0){
 												
 												foreach ($ficha->notas as  $nota){
-													if($noessemestral){
-														$promedionotas = ($this->validarNulos($nota->nota1) + $this->validarNulos($nota->nota2)+$this->validarNulos($nota->nota3)+$this->validarNulos($nota->nota4))/4;
+													$sumatorianotas = 0;
+													$totalnotas  = 0;
+													foreach ($notafront as $key => $value) {
+														if($noessemestral){
+															$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+															$totalnotas++;
+														}else{
+															if($value != "nota3" || $value!="nota4"){
+																$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+																$totalnotas++;
+															}
+														}
 													}
-													else{
-														$promedionotas = ($this->validarNulos($nota->nota1)+$this->validarNulos($nota->nota2))/2;
-													}
+
+													$promedionotas = $sumatorianotas/$totalnotas;
 
 													if($nota->docentecurso->estado == 1){
 														array_push($notas,array(
 															'curso' => $nota->docentecurso->curso->nombre,
 															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
-															'nota' => $promedionotas
+															'nota' =>      $promedionotas
 														));
 													}
 												}
@@ -341,21 +359,30 @@ class ReporteConsolidadosController extends Controller
 												$notas = array();
 												if(!empty($ficha->notas) && count($ficha->notas) > 0){
 													foreach ($ficha->notas as  $nota){
-														
-														if($noessemestral){
-															$promedionotas = ($this->validarNulos($nota->nota1) + $this->validarNulos($nota->nota2)+$this->validarNulos($nota->nota3)+$this->validarNulos($nota->nota4))/4;
+														$sumatorianotas = 0;
+														$totalnotas  = 0;
+														foreach ($notafront as $key => $value) {
+															if($noessemestral){
+																$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+																$totalnotas++;
+															}else{
+																if($value != "nota3" || $value!="nota4"){
+																	$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+																	$totalnotas++;
+																}
+															}
 														}
-														else{
-															$promedionotas = ($this->validarNulos($nota->nota1)+$this->validarNulos($nota->nota2))/2;
-														}
+
+														$promedionotas = $sumatorianotas/$totalnotas;
 
 														if($nota->docentecurso->estado == 1){
 															array_push($notas,array(
 																'curso' => $nota->docentecurso->curso->nombre,
 																'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
-																'nota' => $promedionotas
+																'nota' =>      $promedionotas
 															));
-														}
+														}														
+														
 													}
 												}
 												if(count($notas) > 0){
@@ -415,19 +442,29 @@ class ReporteConsolidadosController extends Controller
 												if(!empty($ficha->notas) && count($ficha->notas) > 0){
 													
 													foreach ($ficha->notas as  $nota){
-														if($noessemestral){
-															$promedionotas = ($this->validarNulos($nota->nota1) + $this->validarNulos($nota->nota2)+$this->validarNulos($nota->nota3)+$this->validarNulos($nota->nota4))/4;
-														}
-														else{
-															$promedionotas = ($this->validarNulos($nota->nota1)+$this->validarNulos($nota->nota2))/2;
-														}
-														if($nota->docentecurso->estado == 1){
-															array_push($notas,array(
-																'curso' => $nota->docentecurso->curso->nombre,
-																'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
-																'nota' =>      $promedionotas
-															));
-														}
+															$sumatorianotas = 0;
+															$totalnotas  = 0;
+															foreach ($notafront as $key => $value) {
+																if($noessemestral){
+																	$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+																	$totalnotas++;
+																}else{
+																	if($value != "nota3" || $value!="nota4"){
+																		$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+																		$totalnotas++;
+																	}
+																}
+															}
+
+															$promedionotas = $sumatorianotas/$totalnotas;
+
+															if($nota->docentecurso->estado == 1){
+																array_push($notas,array(
+																	'curso' => $nota->docentecurso->curso->nombre,
+																	'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
+																	'nota' =>      $promedionotas
+																));
+															}
 													}
 												}
 												if(count($notas) > 0){
@@ -457,12 +494,41 @@ class ReporteConsolidadosController extends Controller
 
 
 	public function NombreArchivoConsolidado($request){
-			$nombre = '';
+		$nombre = '';
+		$ciclo =  ($request['ciclo'] === 0 || empty($request['ciclo'])) ? 0 : Hashids::decode($request['ciclo'])[0];       
+     	$notas = (count($request['notas']) == 0 || empty($request['notas'])) ? ["nota1"] : $request['notas'];
 
-			 $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
-	         $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
-	         $nivel = ($request->nivel === 0 || empty($request->nivel)) ?  0 : $request->nivel;
-	         $nota = ($request->nota === 0 || empty($request->nota)) ? "nota1" : $request->nota;
+     	if(count($notas) >= 4){
+     		$nombre = "Promedio final";
+     	}else{
+     		$nombre.= "Promedio de ";
+     		$total = 0;
+     		foreach ($notas as $key => $value) {
+     				$total++;
+					switch ($value) {
+						case 'nota1':
+							$nombre.= " I Bimestre "; 
+						break;
+						case 'nota2':
+
+							$nombre.= " II Bimestre ";
+						break;
+						case 'nota3':
+
+							$nombre.= " III Bimestre ";
+						break;
+						case 'nota4':
+
+							$nombre.= " IV Bimestre ";
+						break;
+					}
+				if(count($notas) > $total){
+					$nombre.= ",";
+				}
+			}
+     	}
+
+     	return $nombre;
 	}
 
 
