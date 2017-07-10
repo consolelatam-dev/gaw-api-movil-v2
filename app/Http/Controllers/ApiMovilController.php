@@ -282,6 +282,7 @@ class ApiMovilController extends Controller
                                             'estudiante' => $last_name." ".$first_name,
                                             'descripcion' => $falta->descripcion,
                                             'estado' => $falta->estado,//$estado,
+                                            'fecha' => !empty($falta->fechahora) ?  Carbon::parse($falta->fechahora)->format('d-m-Y') : Carbon::parse($falta->created_at)->format('d-m-Y'), 
                                             'fechahora' => !empty($falta->fechahora) ?  Carbon::parse($falta->fechahora)->format('d-m-Y H:i:s') : Carbon::parse($falta->created_at)->format('d-m-Y H:i:s')
                                         ];
                                         $collectionfaltas->push($arr);
