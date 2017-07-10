@@ -36,7 +36,15 @@ $(document).ready(function(){
         nodes: nodes,
         edges: edges
     };
-    var options = {};
+    var options = {
+    	physics:{
+           stabilization: true,
+       },
+       fixed: {
+		  x:false,
+		  y:false
+		},
+    };
 
     var network = new vis.Network(container, data, options);
 

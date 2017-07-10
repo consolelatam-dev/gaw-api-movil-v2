@@ -199,7 +199,7 @@ class ApiMovilController extends Controller
                         $this->result = true;
                         $this->message = "Se guardo la falta exitosamente !.";
                         $this->statusCode = 200;
-                        $this->records = $faltacreada;
+                        //$this->records = $faltacreada;
                     }else{
                         \DB::rollback();
                         $this->result = false;
