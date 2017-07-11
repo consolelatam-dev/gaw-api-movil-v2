@@ -204,7 +204,7 @@
 
 	$('#consolidado-Botonexportarreporteexcel').on('click',function(){
 		var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val()}
-		window.location.href = "reporte/reporteexcelconsolidadonotas?"+json;
+		window.location.href = "reporte/reporteexcelconsolidadonotas?"+$('#consolidado-formulariodatosconsultareportes').serialize();
 	})
 
 	$('#consolidado-Botonexportarreportepdf').on('click',function(e){

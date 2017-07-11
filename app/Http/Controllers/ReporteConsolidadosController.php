@@ -7,6 +7,7 @@ use App\Notas;
 use App\DocenteCursos;
 use App\CicloGrados;
 use App\FichaInscripciones;
+use App\Ciclos;
 use Excel;
 use Hashids;
 
@@ -17,12 +18,13 @@ class ReporteConsolidadosController extends Controller
 	protected $statusCode = 200;
 	protected $records = array();
 	public function reporteexcelconsolidados(Request $request){
+		$nombrereporte = $this->NombreArchivoConsolidado($request); 
 		$arrayconsolidados = $this->consultaconsolidados($request);
 		$columnamasgrande = $this->verificarGradoConMasCursos($arrayconsolidados);
-		 Excel::create('ReporteConsolidado', function($excel) use ($arrayconsolidados,$columnamasgrande) {
+		 Excel::create("Reporte Consolidado".$nombrereporte, function($excel) use ($arrayconsolidados,$columnamasgrande,$nombrereporte) {
      
-                $excel->sheet('Consolidado', function($sheet) use ($arrayconsolidados,$columnamasgrande)  {
-                    $sheet->loadView('layouts.reportes.notas.excelreporteconsolidado', array('consolidados' => $arrayconsolidados,'columnamayor' => $columnamasgrande));
+                $excel->sheet('Consolidado', function($sheet) use ($arrayconsolidados,$columnamasgrande,$nombrereporte)  {
+                    $sheet->loadView('layouts.reportes.notas.excelreporteconsolidado', array('consolidados' => $arrayconsolidados,'columnamayor' => $columnamasgrande,'nombrereporte' => $nombrereporte));
                 });
             })->export('xls');
 
@@ -495,8 +497,16 @@ class ReporteConsolidadosController extends Controller
 
 	public function NombreArchivoConsolidado($request){
 		$nombre = '';
-		$ciclo =  ($request['ciclo'] === 0 || empty($request['ciclo'])) ? 0 : Hashids::decode($request['ciclo'])[0];       
+		$nombregradoociclo = '';
+		$ciclo =  ($request['ciclo'] === 0 || empty($request['ciclo'])) ? null : Ciclos::find(Hashids::decode($request['ciclo'])[0]);       
      	$notas = (count($request['notas']) == 0 || empty($request['notas'])) ? ["nota1"] : $request['notas'];
+
+     	$grado = ($request->grado === 0 || empty($request->grado)) ? null :  CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->find(Hashids::decode($request->grado)[0]);//Hashids::decode($request->grado)[0];
+     	if(!empty($grado)){
+     		$nombregradoociclo = $grado->gradocompleto;
+     	}else if(!empty($ciclo)){
+     		$nombregradoociclo = $ciclo->ciclo;
+     	}
 
      	if(count($notas) >= 4){
      		$nombre = "Promedio final";
@@ -528,7 +538,7 @@ class ReporteConsolidadosController extends Controller
 			}
      	}
 
-     	return $nombre;
+     	return $nombre." ".$nombregradoociclo;
 	}
 
 

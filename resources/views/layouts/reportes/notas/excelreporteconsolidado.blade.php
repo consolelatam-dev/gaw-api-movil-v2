@@ -11,7 +11,7 @@
 <table>
 	<thead>
 		<tr>
-			<td colspan="{{($columnamayor+3)}}" align="center"><h1>Reporte consolidado de notas {{ Session::get('datosestablecimiento')['piepagina']}} </h1></td>
+			<td colspan="{{($columnamayor+3)}}" align="center"><h1>Reporte consolidado  {{$nombrereporte}} {{ Session::get('datosestablecimiento')['piepagina']}} </h1></td>
 		</tr>
 		<tr>
          <td width="10"><h2><i>No.</i></h2></td>
