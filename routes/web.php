@@ -91,6 +91,12 @@ Route::group(['middleware' => 'auth'], function(){
 		  });	
 	});
 
+	Route::group(['prefix' => 'graficas'],function(){
+		Route::group(['middleware' => ['usuariosregistradores']],function(){
+			//Route::get('graficacuadrodehonor','GraficasCuadroDeHonorController@ConsultarProbableCuadroDeHonor');
+		});
+	});
+
 	Route::group(['prefix' => 'ws/web'], function(){
 		Route::group(['middleware' => ['admin']],function(){
 			Route::get('estadocaja','CajasController@estadoCaja');
@@ -154,6 +160,8 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('anularrecibo/{id}','RecibosController@AnularRecibo');
 
 			Route::get('buscarestudiantessolventes','SolvenciasController@ConsultarAlumnosSolventesActual');
+
+
 		});
 
 		Route::group(['middleware' => ['docente']],function(){
