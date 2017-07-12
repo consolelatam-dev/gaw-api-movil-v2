@@ -61,14 +61,13 @@ class ApiMovilController extends Controller
             {
                 $this->message  = 'Datos Incorrectos';
                 $this->result   = false;
-                $this->records = json_encode(json_decode("{}"));
                 $statusCode     = 200;
 
                 $response =
                 [
                     'result'    =>  $this->result,
                     'message'   =>  $this->message,
-                    'records'   =>  $this->records,
+                    'records'   =>  json_encode(json_decode("{}")),
                 ];
 
                 return response()->json($response, $statusCode);             
@@ -78,7 +77,6 @@ class ApiMovilController extends Controller
         {
             $this->message = implode(', ', $validator->errors()->all());
             $this->result = false;
-            $this->records = json_encode(json_decode("{}"));
             $statusCode = 200;
 
 
@@ -86,7 +84,7 @@ class ApiMovilController extends Controller
             [
                 'result'    =>  $this->result,
                 'message'   =>  $this->message,
-                'records'   =>  $this->records,
+                'records'   =>  json_encode(json_decode("{}")),
             ];
 
             return response()->json($response, $statusCode);  

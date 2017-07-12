@@ -30,6 +30,7 @@ class FichaInscripcionesController extends Controller
     private $result = false;
     private $records = array();
     private $statusCode = 200;
+    private $message_editarficha = "";
     /**
      * Display a listing of the resource.
      *
@@ -477,35 +478,54 @@ class FichaInscripcionesController extends Controller
                     {
                         if($request->estado == 3)
                         {
-                            $this->expulsado($ficha);
-                            $ficha->estado = 3;
-                            $ficha->save();
-                            \DB::commit();
-                            $this->message = "Se expulso correctamente el estudiante.";
-                            $this->result = true;
-                            $this->statusCode = 200; 
+                            if($this->expulsado($ficha)){
+                                $ficha->estado = 3;
+                                $ficha->save();
+                                \DB::commit();
+                                $this->message = "Se expulso correctamente el estudiante.";
+                                $this->result = true;
+                                $this->statusCode = 200;
+                            }
+                            else{                            
+                                \DB::rollback();
+                                $this->message = $this->message_editarficha;
+                                $this->result = false;
+                                $this->statusCode = 200;
+                            }
                         }
                         else
                         {
                             if((!empty($request->es_becado) || $request->es_becado == 1) && $ficha->es_becado == 0)
                             {
-                                $this->darBeca($ficha);
-                                $ficha->es_becado = 1;
-                                $ficha->save();
-                                \DB::commit();
-                                $this->message = "Se le asigno beca a la ficha.";
-                                $this->result = true;
-                                $this->statusCode = 200; 
+                                if($this->darBeca($ficha)){
+                                    $ficha->es_becado = 1;
+                                    $ficha->save();
+                                    \DB::commit();
+                                    $this->message = "Se le asigno beca a la ficha.";
+                                    $this->result = true;
+                                    $this->statusCode = 200;
+                                }else{
+                                    \DB::rollback();
+                                    $this->message = $this->message_editarficha;
+                                    $this->result = false;
+                                    $this->statusCode = 200;
+                                }
                             }
                             else if((empty($request->es_becado) || $request->es_becado != 1) && $ficha->es_becado == 1)
                             {
-                                $this->quitarBeca($ficha);
-                                $ficha->es_becado = 0;
-                                $ficha->save();
-                                \DB::commit();
-                                $this->message = "Se le elimino la beca a la ficha.";
-                                $this->result = true;
-                                $this->statusCode = 200;
+                                if($this->quitarBeca($ficha)){
+                                    $ficha->es_becado = 0;
+                                    $ficha->save();
+                                    \DB::commit();
+                                    $this->message = "Se le elimino la beca a la ficha.";
+                                    $this->result = true;
+                                    $this->statusCode = 200;
+                                }else{
+                                    \DB::rollback();
+                                    $this->message = $this->message_editarficha;
+                                    $this->result = false;
+                                    $this->statusCode = 200;
+                                }
                             }
                             else
                             {
@@ -529,7 +549,7 @@ class FichaInscripcionesController extends Controller
                             $this->statusCode = 200;
                         }else{
                             \DB::rollback();
-                            $this->message = "No se  pudo cambiar de grado.";
+                            $this->message = $this->message_editarficha;
                             $this->result = false;
                             $this->statusCode = 200;
                         }
@@ -585,11 +605,13 @@ class FichaInscripcionesController extends Controller
                 $editado = true;
         }
 
-        if($editado)
+        if($editado){
             return true;
-        else
-            throw new \Exception("No fue posible expulsar el estudiante");
-            
+        }
+        else{
+            $this->message_editarficha = "No fue posible expulsar al estudiante";
+            return false;
+        }   
     }
 
     private function darBeca($ficha)
@@ -611,8 +633,10 @@ class FichaInscripcionesController extends Controller
         {
             return true;
         }
-        else
-            throw new \Exception("No fue posible dar beca al estudiante");
+        else{
+            $this->message_editarficha = "No fue posible dar beca al estudiante";
+            return false;
+        }
     }
 
     private function quitarBeca($ficha)
@@ -634,14 +658,15 @@ class FichaInscripcionesController extends Controller
         {
             return true;
         }
-        else
-            throw new \Exception("No fue posible dar beca al estudiante");
+        else{
+            $this->message_editarficha = "No fue posible dar beca al estudiante";
+            return false;
+        }
     }
 
     private function cambioGrado($request, $ficha)
     {
-        $mensajeerror = '';
-        
+        $mensajeerror = '';   
         $carnet = $request['carnet']; 
         $grado_inscribir = CicloGrados::with('grado','seccion','ciclo')->find($request['ciclo_grado_id']);
         $grado_salio = CicloGrados::with('grado','seccion','ciclo')->find($ficha->ciclo_grado_id);
@@ -668,31 +693,191 @@ class FichaInscripcionesController extends Controller
         $permitir_inscripcion = false;
         if($grado_inscribir->cant_estudiantes >= $grado_inscribir->limite_estudiantes)
         {
-            $mensajeerror = "Esta seccion ya no tiene cupos.";
-            throw new \Exception($mensajeerror);  
+            $this->message_editarficha = "Esta seccion ya no tiene cupos.";
+            return false;
         } 
         else if($grado_inscribir->estado == 0)
         {
-            $mensajeerror = "Este grado no esta activo.";
-            throw new \Exception($mensajeerror);
+            $this->message_editarficha = "Este grado no esta activo.";
+            return false;
+        
         }
         else if(count($existecarnet) > 0){
-            $mensajeerror = "El numero de carnet debe ser diferente al carnet anterior.".$carnet.'  =  '.$existecarnet[0]->carnet;
-            throw new \Exception($mensajeerror);
+            $this->message_editarficha = "El numero de carnet debe ser diferente al carnet anterior.".$carnet.'  =  '.$existecarnet[0]->carnet;
+            return false;
         }
         else if($grado_inscribir->grado->acepta_menores == 0 && $ficha->solo_estudiante->edad < 18 )
         {
-            $mensajeerror = "No se puede inscribir porque el grado no acepta menores de edad.";
-            throw new \Exception($mensajeerror);
+            $this->message_editarficha = "No se puede inscribir porque el grado no acepta menores de edad.";
+            return false;
         }
         else if(!$primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==1 && $grado_inscribir->grado->es_semestral==0 )){
-            $mensajeerror = "No se puede inscribir porque el alumno esta intentando inscribirse a un grado que 'NO ES SEMESTRAL'.";
-            throw new \Exception($mensajeerror);
-
+            $this->message_editarficha = "No se puede inscribir porque el alumno esta intentando inscribirse a un grado que 'NO ES SEMESTRAL'.";
+            return false;
         }
         else
         {
-            return true;
+
+            $cargospagados = [];
+            if(count($consoultarcargos) > 0)
+            {
+                foreach ($consoultarcargos as $key => $value) 
+                {
+                    $cargo = (!empty($value->cargo) ? $value->cargo : $value->cargo_grado->cargo);
+
+                    if($value->estado == 1)
+                    {
+                        array_push($cargospagados,array(
+                            'ciclo_grado_cargo_id' => $value->ciclo_grado_cargo_id,
+                            'cargo_id' => $value->cargo_id, 
+                            'mes_pago' => $cargo->mes_pago,
+                            'tipo_cargo' => $cargo->tipo_cargo
+                        ));
+                    }
+                    else 
+                    { 
+                        $eliminar = FichaInscripcionCargos::find($value->id)->delete();
+                    }
+                }
+            }
+
+            $nuevaInscripcion = new FichaInscripciones();
+            $nuevaInscripcion->estudiante_id = $ficha->solo_estudiante->id;
+            $nuevaInscripcion->user_id = Auth::user()->id;
+            $nuevaInscripcion->ciclo_grado_id = $grado_inscribir->id;
+            $nuevaInscripcion->es_becado = (!empty($request['es_becado']) ? $request['es_becado'] : 0);
+            $nuevaInscripcion->carnet = !empty($carnet) ? $carnet : "";
+            $nuevaInscripcion->estado = 1;
+            $nuevaInscripcion->save();
+
+            $cargosGrado = CicloGradoCargos::whereRaw('ciclo_id = ? AND grado_id = ? AND estado = ?', [$grado_inscribir->ciclo_id, $grado_inscribir->grado_id,1])->with('cargo')->get();
+
+            if(count($cargosGrado)>0)
+            {
+                   
+
+                foreach ($cargosGrado as $key => $carggrado) 
+                {
+                    
+                    $coincidencia = false;
+                    if(count($cargospagados)> 0)
+                    {
+                        foreach ($cargospagados as $pagados) 
+                        {
+                            if($carggrado->cargo->mes_pago == $pagados['mes_pago'] && $carggrado->cargo->tipo_cargo == 1 && $carggrado->cargo->tipo_cargo == $pagados['tipo_cargo'])
+                            {
+                                    $coincidencia = true;
+                                    break;
+                            }
+                        }
+                    }
+                    if(!$coincidencia)
+                    {
+                          if($primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==1 && $grado_inscribir->grado->es_semestral==1 )  && $carggrado->cargo->mes_pago <=6)
+                            { 
+                               $cargisficha = FichaInscripcionCargos::create([
+                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
+                                    'ciclo_grado_cargo_id' => $carggrado->id,
+                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
+                                    'estado' => 0
+                                ]);
+                            }
+                           else if(!$primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==1 && $grado_inscribir->grado->es_semestral==1) && $carggrado->cargo->mes_pago >=7){ //salio de un grado semestral a otro semestral y es del segundo bimestre
+                                FichaInscripcionCargos::create([
+                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
+                                    'ciclo_grado_cargo_id' => $carggrado->id,
+                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
+                                    'estado' => 0
+                                ]);
+                           }
+                           else if($primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==1 && $grado_inscribir->grado->es_semestral==0)){ //sale de semestral a un grado normal.
+                                FichaInscripcionCargos::create([
+                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
+                                    'ciclo_grado_cargo_id' => $carggrado->id,
+                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
+                                    'estado' => 0
+                                ]);
+
+                           }
+                           else if($primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==0 && $grado_inscribir->grado->es_semestral==1) && $carggrado->cargo->mes_pago <=6){ //sale de un grado normal y se inscribe en uno fin de semana por madurez 
+                                FichaInscripcionCargos::create([
+                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
+                                    'ciclo_grado_cargo_id' => $carggrado->id,
+                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
+                                    'estado' => 0
+                                ]);
+
+                           }
+                           else if($grado_salio->grado->es_semestral == 0 && $grado_inscribir->grado->es_semestral==0){
+                                 FichaInscripcionCargos::create([
+                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
+                                    'ciclo_grado_cargo_id' => $carggrado->id,
+                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
+                                    'estado' => 0
+                                ]);
+
+                           }
+
+                        
+                        /**/
+                         /*else if($grado_salio->grado->es_semestral==0) {
+                            $cargisficha = FichaInscripcionCargos::create([
+                                'ficha_inscripcion_id' => $nuevaInscripcion->id,
+                                'ciclo_grado_cargo_id' => $carggrado->id,
+                                'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
+                                'estado' => 0
+                            ]);
+                        }*/
+                    }
+                }
+            }
+
+            
+            $fichatraslado = FichaTraslados::create([
+                'ficha_inscripcion_id_origen' => $ficha->id,
+                'ficha_inscripcion_id_destino' => $nuevaInscripcion->id,
+                'user_id' => Auth::user()->id
+            ]);
+
+            $docentecursos = DocenteCursos::where('ciclo_grado_id',$request['ciclo_grado_id'])
+                                            ->where('estado',1)
+                                            ->get();
+                    
+            if(count($docentecursos) > 0)
+            {
+                foreach ($docentecursos as $doc => $curso)
+                {
+                    $nota  = Notas::create([
+                        'ficha_inscripcion_id' => $nuevaInscripcion->id,
+                        'docente_curso_id'=> $curso->id
+                    ]);
+                 }
+            }
+
+            
+            $datosficha->update([
+                'estado' => 4
+            ]);
+
+            $no_estudiantes_grado_salio = $grado_salio->cant_estudiantes-1;
+            $grado_salio->update([
+                'cant_estudiantes' => $no_estudiantes_grado_salio
+            ]);
+            $no_estudiante_grado_inscribir = $grado_inscribir->cant_estudiantes + 1;
+
+            $grado_inscribir->update([
+                'cant_estudiantes' => $no_estudiante_grado_inscribir
+            ]);
+
+            if($fichatraslado)
+            {
+                return true;
+            }
+            else{
+                $this->message_editarficha = "No se pudo cambiar de grado al estudiante.";
+                return false;     
+            }
+
 
 
 
