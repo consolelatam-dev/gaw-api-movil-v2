@@ -305,7 +305,7 @@ class FichaInscripcionesController extends Controller
                         $this->result = false;
                         $this->statusCode = 200;   
                     }
-                    else if($grado_inscribir->grado->acepta_menores == 0 && $estudiante->edad < 19 )
+                    else if($grado_inscribir->grado->acepta_menores == 0 && $estudiante->edad < 18 )
                     {
                         \DB::rollback();
                         $this->message = "No se puede inscribir porque el grado no acepta menores de edad.";
