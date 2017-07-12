@@ -199,7 +199,7 @@ class ApiMovilController extends Controller
                         $this->result = true;
                         $this->message = "Se guardo la falta exitosamente !.";
                         $this->statusCode = 200;
-                        $this->records = array($faltacreada);
+                        $this->records = $faltacreada; //array($faltacreada);
                     }else{
                         \DB::rollback();
                         $this->result = false;
@@ -230,7 +230,7 @@ class ApiMovilController extends Controller
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
-                'records' => $this->records
+                'records' => !empty($this->records) ? $this->records : (object) array()
             ];
             return response()->json($response, $this->statusCode);
         }
@@ -286,7 +286,6 @@ class ApiMovilController extends Controller
                                             'fechahora' => !empty($falta->fechahora) ?  Carbon::parse($falta->fechahora)->format('d-m-Y H:i:s') : Carbon::parse($falta->created_at)->format('d-m-Y H:i:s'),
                                         ];
                                         $collectionfaltas->push($arr);
-                                        //array_push($collectionfaltas,$arr);
                                     }
                                 }
                             }
