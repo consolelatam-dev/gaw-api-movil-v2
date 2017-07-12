@@ -97,6 +97,11 @@ Route::group(['middleware' => 'auth'], function(){
 		});
 	});
 
+	Route::group(['prefix' => 'message'],function(){
+		
+		Route::post("sendsmsinsolventes",'ApiMessagesController@smsCobranza');
+	});
+
 	Route::group(['prefix' => 'ws/web'], function(){
 		Route::group(['middleware' => ['admin']],function(){
 			Route::get('estadocaja','CajasController@estadoCaja');

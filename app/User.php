@@ -130,4 +130,10 @@ class User extends Authenticatable
     {
         $this->attributes['direccion'] = ucfirst(strtolower($value));
     }
+
+
+
+    public function routeNotificationForNexmo(){
+        return "50244792274";//$this->telefonos;
+    }
 }

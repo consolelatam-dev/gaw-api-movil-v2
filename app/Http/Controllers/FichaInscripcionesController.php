@@ -78,7 +78,7 @@ class FichaInscripcionesController extends Controller
                                     $this->message = "Este grado no esta activo.";
                                     $permitir_inscripcion = false;
                                 }
-                                else if($grado_inscribir->grado->acepta_menores == 0 && $estudiante->edad < 19 )
+                                else if($grado_inscribir->grado->acepta_menores == 0 && $estudiante->edad < 18 )
                                 {
                                     $this->message = "No se puede inscribir porque el grado no acepta menores de edad.";
                                     $permitir_inscripcion = false;
@@ -680,7 +680,7 @@ class FichaInscripcionesController extends Controller
             $mensajeerror = "El numero de carnet debe ser diferente al carnet anterior.".$carnet.'  =  '.$existecarnet[0]->carnet;
             throw new \Exception($mensajeerror);
         }
-        else if($grado_inscribir->grado->acepta_menores == 0 && $ficha->solo_estudiante->edad < 19 )
+        else if($grado_inscribir->grado->acepta_menores == 0 && $ficha->solo_estudiante->edad < 18 )
         {
             $mensajeerror = "No se puede inscribir porque el grado no acepta menores de edad.";
             throw new \Exception($mensajeerror);

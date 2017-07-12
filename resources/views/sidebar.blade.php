@@ -121,9 +121,9 @@
                             <li>
                                 <a href="#/solvencia">Solvencia<span class="label label-success">Nuevo</span> </a>
                             </li>
-                           <!-- <li>
+                           <li>
                                 <a href="#/cobrossms">Cobros por sms</a>
-                            </li>-->
+                            </li>
                           @endcan
                          @can('content-usuariosregistradores')
                             <li>
@@ -150,13 +150,13 @@
                             </li>
                         </ul>
                     </li>
-                    <!--<li id="side-li-graficas"><a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-list-alt"></i><span class="sidebar-mini-hide">Graficas</span></a>
+                    <li id="side-li-graficas"><a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-list-alt"></i><span class="sidebar-mini-hide">Graficas</span></a>
                         <ul>
                             <li>
                                 <a href="#/graficacuadrodehonor" id="">Cuadros de honor</a>
                             </li>
                         </ul>
-                    </li>-->
+                    </li>
                     @endcan
                 </ul>
             </div>
