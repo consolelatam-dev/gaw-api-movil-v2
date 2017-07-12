@@ -138,14 +138,14 @@ function ObtenerDatosAplicacion(datos)
     });*/
 
     jsondatos = {
-        'nombre' : 'José Ernesto Monzon',
-        'establecimiento' : ' Instituto privado mixto "José Ernesto Monzon"',
-        'telefono' : '7871 8805',
-        'direccion' : '2 da. avenida final norte 1-27 zona 110001 Mazatenango',
-        'correo' : '',
-        'pagina' : 'institutojem.edu.gt',
-        'logo'  : 'assets/css/pdf/logojem.png',
-        'piepagina' : 'JEM'
+        'nombre' : 'GAW',
+        'establecimiento' : 'GAW',
+        'telefono' : '48784545',
+        'direccion' : '5TA AVS 23',
+        'correo' : 'xecasoft@gmail.com',
+        'pagina' : 'www.xecasoft.com',
+        'logo'  : 'assets/css/pdf/logoxeca.png',
+        'piepagina' : 'GAW'
     }
 
 

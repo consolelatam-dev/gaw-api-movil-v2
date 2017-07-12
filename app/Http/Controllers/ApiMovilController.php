@@ -67,7 +67,7 @@ class ApiMovilController extends Controller
                 [
                     'result'    =>  $this->result,
                     'message'   =>  $this->message,
-                    'records'   =>  json_encode(json_decode("{}")),
+                    'records'   =>  (object) array()
                 ];
 
                 return response()->json($response, $statusCode);             
@@ -84,7 +84,7 @@ class ApiMovilController extends Controller
             [
                 'result'    =>  $this->result,
                 'message'   =>  $this->message,
-                'records'   =>  json_encode(json_decode("{}")),
+                'records'   =>  (object) array()
             ];
 
             return response()->json($response, $statusCode);  

@@ -14,8 +14,11 @@ class CobrosMensajeriaController extends Controller
 	protected $statusCode = 200;
     public function ConsultarAlumnosDeudoresPorMesPago(Request $Request){
     	try
-    	{
-    		
+    	{ 
+            $grados = CicloGrados::with('grado','seccion','fichas')->where('ciclo_id', 1)->get();	
+            $this->result = true;
+            $this->message ="se consultaron correctamente";
+            $this->records = $grados;
     	}	
     	catch(\Exception $e)
     	{

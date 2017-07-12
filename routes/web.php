@@ -98,7 +98,7 @@ Route::group(['middleware' => 'auth'], function(){
 	});
 
 	Route::group(['prefix' => 'message'],function(){
-		
+		Route::get('consultaralumnosinsolventespormes','CobrosMensajeriaController@ConsultarAlumnosDeudoresPorMesPago');
 		Route::post("sendsmsinsolventes",'ApiMessagesController@smsCobranza');
 	});
 
