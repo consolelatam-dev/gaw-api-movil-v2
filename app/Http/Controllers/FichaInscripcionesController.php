@@ -521,11 +521,16 @@ class FichaInscripcionesController extends Controller
                     }
                     else
                     {
-                        \DB::commit();
                         if($this->cambioGrado($request->all(), $ficha))
                         {
+                            \DB::commit();
                             $this->message = "Se cambio de grado correctamente a la ficha.";
                             $this->result = true;
+                            $this->statusCode = 200;
+                        }else{
+                            \DB::rollback();
+                            $this->message = "No se  pudo cambiar de grado.";
+                            $this->result = false;
                             $this->statusCode = 200;
                         }
                     }
@@ -545,11 +550,6 @@ class FichaInscripcionesController extends Controller
                 $this->result = false;
                 $this->statusCode = 200;
             } 
-
-
-            /*$this->message = "cosnultado correctamente";
-            $this->records = Hashids::decode($request->idficha)[0];
-            $this->result = true;*/
 
         }
         catch (\Exception $e) 
@@ -692,171 +692,11 @@ class FichaInscripcionesController extends Controller
         }
         else
         {
-
-            $cargospagados = [];
-            if(count($consoultarcargos) > 0)
-            {
-                foreach ($consoultarcargos as $key => $value) 
-                {
-                    $cargo = (!empty($value->cargo) ? $value->cargo : $value->cargo_grado->cargo);
-
-                    if($value->estado == 1)
-                    {
-                        array_push($cargospagados,array(
-                            'ciclo_grado_cargo_id' => $value->ciclo_grado_cargo_id,
-                            'cargo_id' => $value->cargo_id, 
-                            'mes_pago' => $cargo->mes_pago,
-                            'tipo_cargo' => $cargo->tipo_cargo
-                        ));
-                    }
-                    else 
-                    { 
-                        $eliminar = FichaInscripcionCargos::find($value->id)->delete();
-                    }
-                }
-            }
-
-            $nuevaInscripcion = new FichaInscripciones();
-            $nuevaInscripcion->estudiante_id = $ficha->solo_estudiante->id;
-            $nuevaInscripcion->user_id = Auth::user()->id;
-            $nuevaInscripcion->ciclo_grado_id = $grado_inscribir->id;
-            $nuevaInscripcion->es_becado = (!empty($request['es_becado']) ? $request['es_becado'] : 0);
-            $nuevaInscripcion->carnet = !empty($carnet) ? $carnet : "";
-            $nuevaInscripcion->estado = 1;
-            $nuevaInscripcion->save();
-
-            $cargosGrado = CicloGradoCargos::whereRaw('ciclo_id = ? AND grado_id = ? AND estado = ?', [$grado_inscribir->ciclo_id, $grado_inscribir->grado_id,1])->with('cargo')->get();
-
-            if(count($cargosGrado)>0)
-            {
-                   
-
-                foreach ($cargosGrado as $key => $carggrado) 
-                {
-                    
-                    $coincidencia = false;
-                    if(count($cargospagados)> 0)
-                    {
-                        foreach ($cargospagados as $pagados) 
-                        {
-                            if($carggrado->cargo->mes_pago == $pagados['mes_pago'] && $carggrado->cargo->tipo_cargo == 1 && $carggrado->cargo->tipo_cargo == $pagados['tipo_cargo'])
-                            {
-                                    $coincidencia = true;
-                                    break;
-                            }
-                        }
-                    }
-                    if(!$coincidencia)
-                    {
-                          if($primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==1 && $grado_inscribir->grado->es_semestral==1 )  && $carggrado->cargo->mes_pago <=6)
-                            { 
-                               $cargisficha = FichaInscripcionCargos::create([
-                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
-                                    'ciclo_grado_cargo_id' => $carggrado->id,
-                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
-                                    'estado' => 0
-                                ]);
-                            }
-                           else if(!$primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==1 && $grado_inscribir->grado->es_semestral==1) && $carggrado->cargo->mes_pago >=7){ //salio de un grado semestral a otro semestral y es del segundo bimestre
-                                FichaInscripcionCargos::create([
-                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
-                                    'ciclo_grado_cargo_id' => $carggrado->id,
-                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
-                                    'estado' => 0
-                                ]);
-                           }
-                           else if($primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==1 && $grado_inscribir->grado->es_semestral==0)){ //sale de semestral a un grado normal.
-                                FichaInscripcionCargos::create([
-                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
-                                    'ciclo_grado_cargo_id' => $carggrado->id,
-                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
-                                    'estado' => 0
-                                ]);
-
-                           }
-                           else if($primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==0 && $grado_inscribir->grado->es_semestral==1) && $carggrado->cargo->mes_pago <=6){ //sale de un grado normal y se inscribe en uno fin de semana por madurez 
-                                FichaInscripcionCargos::create([
-                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
-                                    'ciclo_grado_cargo_id' => $carggrado->id,
-                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
-                                    'estado' => 0
-                                ]);
-
-                           }
-                           else if($grado_salio->grado->es_semestral == 0 && $grado_inscribir->grado->es_semestral==0){
-                                 FichaInscripcionCargos::create([
-                                    'ficha_inscripcion_id' => $nuevaInscripcion->id,
-                                    'ciclo_grado_cargo_id' => $carggrado->id,
-                                    'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
-                                    'estado' => 0
-                                ]);
-
-                           }
-
-                        
-                        /**/
-                         /*else if($grado_salio->grado->es_semestral==0) {
-                            $cargisficha = FichaInscripcionCargos::create([
-                                'ficha_inscripcion_id' => $nuevaInscripcion->id,
-                                'ciclo_grado_cargo_id' => $carggrado->id,
-                                'monto' => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
-                                'estado' => 0
-                            ]);
-                        }*/
-                    }
-                }
-            }
-
-            
-            $fichatraslado = FichaTraslados::create([
-                'ficha_inscripcion_id_origen' => $ficha->id,
-                'ficha_inscripcion_id_destino' => $nuevaInscripcion->id,
-                'user_id' => Auth::user()->id
-            ]);
-
-            $docentecursos = DocenteCursos::where('ciclo_grado_id',$request['ciclo_grado_id'])
-                                            ->where('estado',1)
-                                            ->get();
-                    
-            if(count($docentecursos) > 0)
-            {
-                foreach ($docentecursos as $doc => $curso)
-                {
-                    $nota  = Notas::create([
-                        'ficha_inscripcion_id' => $nuevaInscripcion->id,
-                        'docente_curso_id'=> $curso->id
-                    ]);
-                 }
-            }
-
-            
-            $datosficha->update([
-                'estado' => 4
-            ]);
-
-            $no_estudiantes_grado_salio = $grado_salio->cant_estudiantes-1;
-            $grado_salio->update([
-                'cant_estudiantes' => $no_estudiantes_grado_salio
-            ]);
-            $no_estudiante_grado_inscribir = $grado_inscribir->cant_estudiantes + 1;
-
-            $grado_inscribir->update([
-                'cant_estudiantes' => $no_estudiante_grado_inscribir
-            ]);
-
-            if($fichatraslado)
-            {
-                return true;
-            }
-            else{
-                throw new \Exception("No se pudo cambiar de grado al estudiante.");               
-            }
-
+            return true;
 
 
 
         }
-       
         
     }
 
