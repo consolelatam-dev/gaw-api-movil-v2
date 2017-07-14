@@ -35,7 +35,7 @@ if(!(session()->has('usardecimalesenreportes')))
                     <h3 class="block-title">Notificaciones</h3>
                 </div>
                 <div class="block-content">
-                    <p>...</p>
+                    <p class="text-danger"><small>* Sujeto al cambio del día de Euro a Quetzal</small></p>
                 </div>
             </div>
             <!-- END Block -->

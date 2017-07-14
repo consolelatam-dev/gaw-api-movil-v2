@@ -121,9 +121,9 @@
                             <li>
                                 <a href="#/solvencia">Solvencia<span class="label label-success">Nuevo</span> </a>
                             </li>
-                           <!--<li>
+                           <li>
                                 <a href="#/cobrossms">Cobros por sms</a>
-                            </li>-->
+                            </li>
                           @endcan
                          @can('content-usuariosregistradores')
                             <li>

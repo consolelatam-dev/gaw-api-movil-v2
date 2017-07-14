@@ -33,14 +33,14 @@
         </div>
         <div class="block-content">
 	        <div class="alert alert-info">
-	        	<h4><strong>Información:</strong></h4><h5>Los mensajes tienen un costo de Q 0.89 c/u , y sera cobrados en la factura.</h5>
+	        	<h4><strong>Información:</strong></h4><h5>Costo por sms *Q.0.90 c/u .</h5>
 	        </div>
             <div class="row">
                     <div class="col-sm-6">
                         <div class="form-group">
                           <div class="col-md-12">
                            <div class="input-group-lg has-info">
-                                <select class="form-control col-lg-12 col-sm-12 col-md-12" name="ciclo_id" id="ciclo_id" style="width:100%">
+                                <select class="form-control col-lg-12 col-sm-12 col-md-12" name="meslimite" id="meslimite" style="width:100%">
                                     <option>Seleccione un mes</option>
                                     <option value="1">Enero</option>
                                     <option value="2">Febrero</option>
@@ -76,43 +76,33 @@
                 <div class="block-content" id="container">
                         <div class="row">
                             <div class="col-sm-4">
-                                
-                                <ul class="list-unstyled">
-                                    <li>
-                                        <a class="text-danger">Todas las mensualidades</a>
-                                    </li>
-                                    <li>
-                                        <a class="text-warning">La mitad de mensualidades</a>
-                                    </li>
-                                    <li>
-                                                                               <a class="text-info">El mes seleccionado</a>
-                                    </li>
-                                </ul>
+                            
                             </div>
                             <div class="col-sm-4"></div>
 
                             <div class="col-sm-4">
-                                <h3 class="text-right" style="border-bottom: 2px solid black;">Total : Q.8802</h3>
+                                <h3 class="text-right" style="border-bottom: 4px solid black;">Total : <span id="total-monto-dinero-cobrar">Q.0</span> </h3>
+                                <button class="btn btn-success  btn-lg col-lg-12" disabled="" id="boton-enviar-mensajes">Enviar <span id="cantidad-mensajes-enviar">0</span> SMS</button>
                             </div>
                         </div>
                         <table class="table table-hover table-borderless">
                             <thead>
                                 <tr>
                                     <th style="width:5%;">#</th>
-                                    <th style="width:10%;">Carnet</th>
-                                    <th style="width:20%;">Nombre</th>
-                                    <th style="width:30%;">Grado</th>
-                                    <th style="width:30%;">Deuda</th>
-                                    <th style="width:30%">
+                                    <th style="width:20%;">Estudiante</th>
+                                    <th style="width:20%;">Encargado</th>
+                                    <th style="width:20%;">Teléfono encargado</th>
+                                    <th style="width:10%;">Deuda</th>
+                                    <th style="width:10%">
                                         <label class="css-input css-checkbox css-checkbox-info">
-                                            <input type="checkbox" name="aplica_becados" disabled="" value="1" data-add="aplica_becado" class="agregarcontenidosdinamicos"><span></span>
+                                            <input type="checkbox"  disabled="" value="1" id="checkseleccionartodoslosdeudores"><span></span>
                                         </label>
                                     </th>
                                 </tr>
                             </thead>
                         </table>
                         <div id="contenido-overflow">
-                            <table class="table table-hover table-borderless" id="tabla-alumnos-solvencia"  width="100%">
+                            <table class="table table-hover table-borderless" id="tabla-alumnos-cobros-sms"  width="100%">
                                 <tbody>
                                    
                                 </tbody>
@@ -123,3 +113,5 @@
         </div>
     </div>
 </div>
+
+<script src="{{ asset('app/js/gestion/cobrosmensajeria.js') }}"></script>

@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\CicloGrados;
-
+use App\FichaInscripcionCargos;
+use Hashids;
 
 class CobrosMensajeriaController extends Controller
 {
@@ -12,13 +13,60 @@ class CobrosMensajeriaController extends Controller
 	protected $message = "";
 	protected $records = array();
 	protected $statusCode = 200;
-    public function ConsultarAlumnosDeudoresPorMesPago(Request $Request){
+    public function ConsultarAlumnosDeudoresPorMesPago(Request $request){
     	try
     	{ 
-            $grados = CicloGrados::with('grado','seccion','fichas')->where('ciclo_id', 1)->get();	
-            $this->result = true;
-            $this->message ="se consultaron correctamente";
-            $this->records = $grados;
+            $array_fichas = array();
+            $grados = CicloGrados::with('grado','seccion','fichas')->where('ciclo_id', 1)->get();
+            foreach ($grados as $grado) {
+                if(count($grado->fichas) > 0){
+                    foreach ($grado->fichas as $key => $ficha) {
+                       if($ficha->estado == 1){ 
+                            $totalDeuda = 0;
+                            $cantidaddepagos = 0;
+                            $verificaridebepago = FichaInscripcionCargos::with('cargo_grado','cargo')->where('ficha_inscripcion_id',$ficha->id)->where('estado',0)->get();
+                            if(count($verificaridebepago) > 0){
+                                foreach ($verificaridebepago as $key => $pago) {
+                                    $pagocargo = (!empty($pago->cargo_grado) ? $pago->cargo_grado->cargo : $pago->cargo);
+                                    if($pagocargo->mes_pago <= $request->meslimite){
+                                        $totalDeuda += (int)$pago->monto;
+                                        $cantidaddepagos++;
+                                    }
+                                }
+                            }
+                            if($totalDeuda >0){
+                                $botontelefono = '';
+                                if(!empty($ficha->estudiante->encargado) && !empty($ficha->estudiante->encargado->telefonos)){
+                                    $botontelefono = '<button class="btn btn-success col-lg-12" class="botoncambiarnumerotelefono" value="'.$ficha->estudiante->encargado->id.'">'.$ficha->estudiante->encargado->telefonos.'</button>'; 
+                                }else{
+                                    if(!empty($ficha->estudiante->encargado))
+                                    $botontelefono = '<button class="btn btn-danger col-lg-12" class="botoncambiarnumerotelefono" value="'.$ficha->estudiante->encargado->id.'">N/T</button>'; 
+                                    else
+                                        $botontelefono = '<button class="btn btn-danger col-lg-12" class="botoncambiarnumerotelefono" value="null">N/T</button>'; 
+                                }
+                                $telefono_encargado = (!empty($ficha->estudiante->encargado) ? $ficha->estudiante->telefonos : 'N/T');
+                                array_push($array_fichas, array(
+                                    'ficha_id' => $ficha->id,
+                                    'estudiante' => $ficha->estudiante->nombrecompleto,
+                                    'encargado' => (!empty($ficha->estudiante->encargado) ? $ficha->estudiante->encargado->nombrecompleto : "N/T"),
+                                    'telefono_encargado' =>$botontelefono,
+                                    'total_deuda' => (int)$totalDeuda
+                                ));
+                            }
+                        }
+                    }
+                }   
+                
+            }
+            if(count($array_fichas) > 0){
+                $coll = collect($array_fichas)->sortByDesc('total_deuda');
+                $this->result = true;
+                $this->message ="se consultaron correctamente";
+                $this->records = $coll->values()->all();
+            }else{
+                $this->result = false;
+                $this->message ="No se encontraron registros";
+            }
     	}	
     	catch(\Exception $e)
     	{
