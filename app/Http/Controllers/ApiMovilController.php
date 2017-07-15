@@ -340,9 +340,9 @@ class ApiMovilController extends Controller
             
             $msg = [
             
-            'title' => 'App Demo !',
+            'title' => 'App Demo !!',
             
-            'body' => 'Tienes una nueva tarea disponible.'
+            'body' => 'Tienes una nueva falta disponible.'
             
             ];
             
@@ -409,7 +409,7 @@ class ApiMovilController extends Controller
 //                ];
 //                return response()->json($response, $statusCode);
         }
-        }
+    }
 }
 
 
