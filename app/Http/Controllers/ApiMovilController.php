@@ -332,7 +332,7 @@ class ApiMovilController extends Controller
         try
         {
             
-            $API_ACCESS_KEY='AAAABw9_k50:APA91bHgfTlj6TBjaoRDrcCZd5olqxuPB7b3oKkfmXaCTTf2YYUa_8H7yWp_EHMIrUJqUlrkjG-                                        kLq6HUcpCeDHMuiw6wn9GFueLcqYS7OadW-1swd_mofbupu-IcR-641RXHJljrWg7';
+            $API_ACCESS_KEY='XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
             
             $registrationIds = array('caKMyGmImH8:APA91bE10ic9p26dEI8LodZChUJKZMhRSxL1mDFTWQW4tjErS4pccy3TQqsn8CfCym5GEsJqg9A-WOVAnGuuoHUAn8nMPuhcpqNOoz26uLfNm_SLHPuAAoSg8J3UqIwDUKyoZKVBGS4F'
             );
