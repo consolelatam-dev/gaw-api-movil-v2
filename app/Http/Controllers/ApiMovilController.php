@@ -196,6 +196,7 @@ class ApiMovilController extends Controller
                         }
                         $faltacreada = Faltas::with('detalles')->find($nuevafalta->id);
                         \DB::commit();
+                        $this->Notificaciones();
                         $this->result = true;
                         $this->message = "Se guardo la falta exitosamente !.";
                         $this->statusCode = 200;
@@ -350,7 +351,7 @@ class ApiMovilController extends Controller
             
             $msg = [
             
-            'title' => 'App Demo !!',
+            'title' => 'LS21 Disciplina',
             
             'body' => 'Tienes una nueva falta disponible.'
             
