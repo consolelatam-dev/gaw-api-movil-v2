@@ -136,6 +136,6 @@
         </div>
     </div>
 </div>
-
+@include('layouts.encargados.edit')
 
 <script src="{{ asset('app/js/gestion/cobrosmensajeria.js') }}"></script>
