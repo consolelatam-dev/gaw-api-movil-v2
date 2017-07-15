@@ -334,8 +334,18 @@ class ApiMovilController extends Controller
             
             $API_ACCESS_KEY='XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
             
-            $registrationIds = array('caKMyGmImH8:APA91bE10ic9p26dEI8LodZChUJKZMhRSxL1mDFTWQW4tjErS4pccy3TQqsn8CfCym5GEsJqg9A-WOVAnGuuoHUAn8nMPuhcpqNOoz26uLfNm_SLHPuAAoSg8J3UqIwDUKyoZKVBGS4F'
-            );
+            $userswithtoken = User::whereNotNull('token')->get();
+
+            /*$registrationIds = array('caKMyGmImH8:APA91bE10ic9p26dEI8LodZChUJKZMhRSxL1mDFTWQW4tjErS4pccy3TQqsn8CfCym5GEsJqg9A-WOVAnGuuoHUAn8nMPuhcpqNOoz26uLfNm_SLHPuAAoSg8J3UqIwDUKyoZKVBGS4F'
+            );*/
+            $registrationIds = array();
+            if(count($userswithtoken) > 0){
+                foreach ($userswithtoken as $key => $value) {
+                    array_push($registrationIds, $value->token);
+                }
+            }
+
+            
             
             
             $msg = [

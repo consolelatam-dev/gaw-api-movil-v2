@@ -41,6 +41,7 @@ $(document).ready(function(){
 
 
 	 $('#tabla-alumnos-cobros-sms tbody').on('click','.botoncambiarnumerotelefono',function(){
+	 	console.log("hola");
 	 	//$('#modal-add-edit-phone').modal("show");
 	 });
 

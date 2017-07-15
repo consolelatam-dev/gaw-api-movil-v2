@@ -40,16 +40,17 @@ class CobrosMensajeriaController extends Controller
                                 $tienetelefono = false;
                                 if(!empty($ficha->estudiante->encargado) && !empty($ficha->estudiante->encargado->telefonos)){
                                     $tienetelefono = true;
-                                    $botontelefono = '<button class="btn btn-success col-lg-12" class="botoncambiarnumerotelefono" value="'.$ficha->estudiante->encargado->id.'">'.$ficha->estudiante->encargado->telefonos.'</button>'; 
+                                    //data-encargado="'.utf8_encode(json_encode(array('nombre' => (!empty($ficha->estudiante->encargado) ? $ficha->estudiante->encargado->nombrecompleto : 'N/T')))).'"
+                                    $botontelefono = '<button class="btn btn-success col-lg-12 botoncambiarnumerotelefono" value="'.$ficha->estudiante->encargado->id.'">'.$ficha->estudiante->encargado->telefonos.'</button>'; 
 
                                     $checkboxtienetelefono = '<label class="css-input css-checkbox css-checkbox-info">'.
                                    '<input type="checkbox"  disabled="" data-deuda="'.(int)$totalDeuda.'" class="agregarcontenidosdinamicos" data-idencargado="'.Hashids::encode($ficha->estudiante->encargado->id).'"><span></span>'.
                                     '</label>';
                                 }else{
                                     if(!empty($ficha->estudiante->encargado))
-                                    $botontelefono = '<button class="btn btn-danger col-lg-12" class="botoncambiarnumerotelefono" value="'.$ficha->estudiante->encargado->id.'">N/T</button>'; 
+                                    $botontelefono = '<button class="btn btn-danger col-lg-12 botoncambiarnumerotelefono"  value="'.$ficha->estudiante->encargado->id.'">N/T</button>'; 
                                     else
-                                        $botontelefono = '<button class="btn btn-danger col-lg-12" class="botoncambiarnumerotelefono" value="null">N/T</button>'; 
+                                        $botontelefono = '<button class="btn btn-danger col-lg-12 botoncambiarnumerotelefono" value="null">N/T</button>'; 
                                     
                                     $checkboxtienetelefono = '<span class="text-danger"><i class="fa fa-remove "></i></span>';
                                 }
