@@ -82,7 +82,7 @@
 
                             <div class="col-sm-4">
                                 <h3 class="text-right" style="border-bottom: 4px solid black;">Total : <span id="total-monto-dinero-cobrar">Q.0</span> </h3>
-                                <button class="btn btn-success  btn-lg col-lg-12" disabled="" id="boton-enviar-mensajes">Enviar <span id="cantidad-mensajes-enviar">0</span> SMS</button>
+                                <button class="btn btn-success  btn-lg col-lg-12" disabled="" data-loading-text="Enviando mensajes ..." id="boton-enviar-mensajes">Enviar <span id="cantidad-mensajes-enviar">0</span> SMS</button>
                             </div>
                         </div>
                         <table class="table table-hover table-borderless">
@@ -113,5 +113,29 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="modal-add-edit-phone" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="block block-themed block-transparent remove-margin-b">
+                <div class="block-header bg-danger">
+                    <ul class="block-options">
+                        <li>
+                            <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
+                        </li>
+                    </ul>
+                    <h3 class="block-title text-center">Editar o agregar número de télefono</h3>
+                </div>
+                <div class="block-content">
+                    
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
+                <button id="btn-eliminar" class="btn btn-sm btn-danger" type="submit" aria-hidden="true" form="form-add-edit-phone" ><i class="fa fa-check"></i> Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <script src="{{ asset('app/js/gestion/cobrosmensajeria.js') }}"></script>

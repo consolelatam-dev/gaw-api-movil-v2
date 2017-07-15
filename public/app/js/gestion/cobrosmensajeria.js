@@ -1,4 +1,6 @@
 $(document).ready(function(){
+	var enviodemensajesenproceso = false;
+
 	$('#meslimite').on('change',function(){
 		var meslimite = $(this).val();
 		consultarestudiantesquedeben(meslimite);
@@ -24,25 +26,23 @@ $(document).ready(function(){
 		var cont = 0;
 		$.each(datos,function(index,value){
 			cont++;
-			innertr += '<tr data-idficha='+value.ficha_id+' class="filasestudiantes" data-busquedaxnombre='+value.estudiante+'>';
+			innertr += '<tr data-idficha='+value.ficha_id+' class="filasestudiantes" data-busquedaxnombre="'+value.estudiante+'">';
 				innertr += '<td style="width:5%;">'+cont+'</td>';
 				innertr += '<td style="width:20%;">'+value.estudiante+'</td>';
 				innertr += '<td style="width:20%;">'+value.encargado+'</td>';
 				innertr += '<td style="width:20%;">'+value.telefono_encargado+'</td>';
 				innertr += '<td style="width:20%;" class="text-center"><strong>Q.'+parseInt(value.total_deuda)+'</strong></td>';
-				innertr += '<td style="width:10%">';
-					if(!(isNaN(value.telefono_encargado))){
-	                 	innertr += '<label class="css-input css-checkbox css-checkbox-info">';
-		                   innertr  += '<input type="checkbox"  disabled="" data-deuda="'+value.total_deuda+'" class="agregarcontenidosdinamicos" id="idficha'+value.ficha_id+'"><span></span>';
-						innertr += '  </label>';
-					}
-				innertr += '</td>';
+				innertr += '<td style="width:10%">'+value.checkbox_seleccionar+'</td>';
 			innertr += '</tr>';
 		});
 		$('#tabla-alumnos-cobros-sms tbody').html(innertr);
 		VerificarSiExistenRegistrosEnTabla();
 	}
 
+
+	 $('#tabla-alumnos-cobros-sms tbody').on('click','.botoncambiarnumerotelefono',function(){
+	 	//$('#modal-add-edit-phone').modal("show");
+	 });
 
 	$('#tabla-alumnos-cobros-sms tbody').on('change','.agregarcontenidosdinamicos',function(){
 		if($(this).is(":checked")){
@@ -109,7 +109,7 @@ $(document).ready(function(){
 
 	 $('#input-buscar-estudiante').on('keyup',function(){
         var filter = $(this).val().toUpperCase();
-        $.each($('#tabla-alumnos-cobros-sms  .filasestudiantes'),function(){
+        $.each($('#tabla-alumnos-cobros-sms .filasestudiantes'),function(){
             var coindicencia = $(this).data("busquedaxnombre").toUpperCase().indexOf(filter);
             if(coindicencia > -1){
                 $(this).show();
@@ -131,13 +131,39 @@ $(document).ready(function(){
 	 $('#boton-enviar-mensajes').on('click',function(){
 		 	var arreglo_mensajes_enviar = [];
 		 	$('.agregarcontenidosdinamicos').each(function(){
-		 		var telefono = $(this).data('telefono');
+		 		var telefono = $(this).data('idencargado');
 		 		var deuda = $(this).data('deuda');
 		 		if($(this).is(":checked")){
-		 			arreglo_mensajes_enviar.push({"telefono" : telefono, "deuda" : deuda});
+		 			arreglo_mensajes_enviar.push({"ididencargado" : telefono, "deuda" : deuda});
 		 		}	
 	 		});
-
-	 		console.log(arreglo_mensajes_enviar);
+	 		if(arreglo_mensajes_enviar.length > 0){
+	 			EnviarMensajesSms(arreglo_mensajes_enviar);
+	 		}else{
+	 			$.notify({icon: "fa fa-times" , message: "Información: Seleccione algún registro."},{type: "info", z_index: 10000, delay: 5000});		
+	 		}
 	 });
+
+	 var EnviarMensajesSms = function(datos){
+	 	if(!enviodemensajesenproceso){
+	 		$('#boton-enviar-mensajes').button("loading");
+	 		enviodemensajesenproceso = true;
+		 	$.post("message/enviarsmscobranzaencargados",{destinatarios: JSON.stringify(datos)} ,function(result){
+		 		if(result.result){
+					consultarestudiantesquedeben($('#meslimite').val());
+					console.log(result.records);
+					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+		 		}else{
+
+					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+		 		}
+
+		 		$('#boton-enviar-mensajes').button("reset");
+		 		enviodemensajesenproceso = false;
+		 	})
+	 	}else{
+			$.notify({icon: "fa fa-times" , message: "Información:Se esta procesando el envio de sms, por favor espere"},{type: "info", z_index: 10000, delay: 5000});
+	 	}
+	 }
+
 });

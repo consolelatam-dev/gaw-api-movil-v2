@@ -16,7 +16,6 @@ class ApiMessagesController extends Controller
     {
     	try
     	{
-
 	    	$sendmessage = 	Nexmo::message()->send([
 			    'to' => '50244792274',
 			    'from' => 'NEXMO',

@@ -325,6 +325,91 @@ class ApiMovilController extends Controller
         }
 
     }
+
+
+    public function Notificaciones()
+    {
+        try
+        {
+            
+            $API_ACCESS_KEY='AAAABw9_k50:APA91bHgfTlj6TBjaoRDrcCZd5olqxuPB7b3oKkfmXaCTTf2YYUa_8H7yWp_EHMIrUJqUlrkjG-                                        kLq6HUcpCeDHMuiw6wn9GFueLcqYS7OadW-1swd_mofbupu-IcR-641RXHJljrWg7';
+            
+            $registrationIds = array('caKMyGmImH8:APA91bE10ic9p26dEI8LodZChUJKZMhRSxL1mDFTWQW4tjErS4pccy3TQqsn8CfCym5GEsJqg9A-WOVAnGuuoHUAn8nMPuhcpqNOoz26uLfNm_SLHPuAAoSg8J3UqIwDUKyoZKVBGS4F'
+            );
+            
+            
+            $msg = [
+            
+            'title' => 'App Demo !',
+            
+            'body' => 'Tienes una nueva tarea disponible.'
+            
+            ];
+            
+            
+            $fields = [
+            
+            'registration_ids' => $registrationIds,
+            
+            'notification' => $msg,
+            //'to' => ''
+            
+            ];
+            
+            
+            $headers = [
+            
+            'Authorization: key=' . $API_ACCESS_KEY,
+            
+            'Content-Type: application/json'
+            
+            ];
+            
+            $fields2 = json_encode( $fields );
+                        
+            $ch = curl_init();
+            
+            curl_setopt( $ch,CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send' );
+            
+            curl_setopt( $ch,CURLOPT_POST, true );
+            
+            curl_setopt( $ch,CURLOPT_HTTPHEADER, $headers );
+            
+            curl_setopt( $ch,CURLOPT_RETURNTRANSFER, true );
+            
+            curl_setopt( $ch,CURLOPT_SSL_VERIFYPEER, false );
+            
+            curl_setopt( $ch,CURLOPT_POSTFIELDS, $fields2);
+            
+            $result = curl_exec($ch );
+            
+            curl_close( $ch );
+            
+            return $result;
+            echo $result;
+            
+            
+            
+//                $statusCode = 200;
+//                $this->message = result;//"El registro se elimino correctamente";
+//                $this->result = true;
+        }
+        catch (\Exception $e) 
+        {
+            $statusCode = 200;
+            $this->message = "La push NO se envio correctamente";
+            $this-> result  = true;
+        }
+        finally
+        {
+//                $response =
+//                [
+//                'message' => $this->message,
+//                'result'  => $this->result,
+//                ];
+//                return response()->json($response, $statusCode);
+        }
+        }
 }
 
 
