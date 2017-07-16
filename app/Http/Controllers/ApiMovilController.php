@@ -23,6 +23,7 @@ class ApiMovilController extends Controller
 	private $result = false;
 	private $records = array();
 	private $statusCode = 200;
+    private $descripcion = "";
 
 	public function login(Request $request)
 	{
@@ -196,7 +197,9 @@ class ApiMovilController extends Controller
                         }
                         $faltacreada = Faltas::with('detalles')->find($nuevafalta->id);
                         \DB::commit();
+                        $this->descripcion = $faltacreada->descripcion;
                         $this->Notificaciones();
+
                         $this->result = true;
                         $this->message = "Se guardo la falta exitosamente !.";
                         $this->statusCode = 200;
@@ -336,6 +339,20 @@ class ApiMovilController extends Controller
             /*$registrationIds = array('caKMyGmImH8:APA91bE10ic9p26dEI8LodZChUJKZMhRSxL1mDFTWQW4tjErS4pccy3TQqsn8CfCym5GEsJqg9A-WOVAnGuuoHUAn8nMPuhcpqNOoz26uLfNm_SLHPuAAoSg8J3UqIwDUKyoZKVBGS4F'
             );*/
 
+            $descripcionexp = explode(" ",$this->descripcion);
+            $descripcion = "";
+            if(count($descripcion) > 0){
+
+                foreach ($descripcionexp as $key => $value) {
+                   if($key <= 9){
+                        $descripcion .= $value." ";
+                    }
+                }
+                $descripcion .= "...";
+            }else{
+                $descripcion = "Tienes una nueva falta disponible.";
+            }
+
             $userswithtoken = User::where("token","!=", "")->whereNotNull('token')->get();
             $registrationIds = array();
             if(count($userswithtoken) > 0){
@@ -348,7 +365,7 @@ class ApiMovilController extends Controller
             
             'title' => 'LS21 Disciplina',
             
-            'body' => 'Tienes una nueva falta disponible.'
+            'body' => $descripcion
             
             ];
             

@@ -93,7 +93,7 @@ Route::group(['middleware' => 'auth'], function(){
 
 	Route::group(['prefix' => 'graficas'],function(){
 		Route::group(['middleware' => ['usuariosregistradores']],function(){
-			//Route::get('graficacuadrodehonor','GraficasCuadroDeHonorController@ConsultarProbableCuadroDeHonor');
+			Route::get('graficacuadrodehonor','GraficasCuadroDeHonorController@ConsultarProbableCuadroDeHonor');
 		});
 	});
 

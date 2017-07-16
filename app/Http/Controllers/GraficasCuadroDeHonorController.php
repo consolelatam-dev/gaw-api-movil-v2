@@ -3,18 +3,19 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
+use Hashids;
+use App\CicloGrados;
 class GraficasCuadroDeHonorController extends Controller
 {
 	protected $result = false;
 	protected $message = "";
 	protected $records = array();
 	protected $statusCode = 200;
-    public function ConsultarProbableCuadroDeHonor(Request $Request){
+    public function ConsultarProbableCuadroDeHonor(Request $request){
     	try 
     	{
     		$arrayCuadroDehonor = array();
-    		$arrayCuadroDehonor = $this->FiltrosCuadroDeHonor($reqquest);
+    		$arrayCuadroDehonor = $this->FiltrosCuadroDeHonor($request);
     		if(count($arrayCuadroDehonor) > 0)
     		{
     			$this->result = true;
@@ -45,10 +46,30 @@ class GraficasCuadroDeHonorController extends Controller
     	}
     }
 
-    public function FiltrosCuadroDeHonor($reqquest){
-    	 $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
-         $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
-         $nivel = ($request->nivel === 0 || empty($request->nivel)) ?  0 : $request->nivel;
+    public function FiltrosCuadroDeHonor($request){
+    	 $ciclo =  ($request['ciclo'] === 0 || empty($request['ciclo'])) ? 0 : Hashids::decode($request['ciclo'])[0];       
+         $grado = ($request['grado'] === 0 || empty($request['grado'])) ? 0 : Hashids::decode($request['grado'])[0];
+         $nivel = ($request['nivel'] === 0 || empty($request['nivel'])) ?  0 : $request['nivel'];
+    
+         if($ciclo != 0 && $grado == 0 && $nivel == 0){
+            return $this->FiltrarCuadroDeHonorPorCiclo($ciclo);
+          }
+    }
 
+    public function FiltrarCuadroDeHonorPorCiclo($ciclo){
+         /*$grados = CicloGrados::with('grado','seccion','graficascuadrodehonoralumnosdestacados')->where('ciclo_id', $ciclo)->get();
+         $array_estudiantes = array();
+
+         if(count($grados) > 0){
+            foreach ($grados as $key => $grado) {
+                if(count($grado->fichas) > 0){
+                    foreach ($grado->graficascuadrodehonoralumnosdestacados as $key => $ficha) {
+                        array_push($array_estudiantes,$ficha);
+                    }
+                }
+            }
+         }
+
+         return $array_estudiantes;*/
     }
 }

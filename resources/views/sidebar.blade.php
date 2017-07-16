@@ -103,7 +103,7 @@
                         </li>
                     @endcan                  
                     <li>
-                        <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="si si-grid"></i><span class="sidebar-mini-hide"> Gestión</span><span class="label label-success">1 Nuevo</span></a>
+                        <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="si si-grid"></i><span class="sidebar-mini-hide"> Gestión</span><span class="label label-success">2 Nuevos</span></a>
                         <ul>
                         
                         <li>
@@ -122,7 +122,7 @@
                                 <a href="#/solvencia">Solvencia<span class="label label-success">Nuevo</span> </a>
                             </li>
                            <li>
-                                <a href="#/cobrossms">Cobros por sms</a>
+                                <a href="#/cobrossms">Cobros por sms <span class="label label-success">Nuevo</span></a>
                             </li>
                           @endcan
                          @can('content-usuariosregistradores')

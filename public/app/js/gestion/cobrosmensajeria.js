@@ -1,5 +1,6 @@
 $(document).ready(function(){
 	var enviodemensajesenproceso = false;
+	uuidEditar = '';
 
 	$('#meslimite').on('change',function(){
 		var meslimite = $(this).val();
@@ -41,10 +42,60 @@ $(document).ready(function(){
 
 
 	 $('#tabla-alumnos-cobros-sms tbody').on('click','.botoncambiarnumerotelefono',function(){
-	 	console.log($(this).val());
-	 	//$('#modal-add-edit-phone').modal("show");
+	 	uuidEditar = $(this).val();
+        $("#form-edit-encargado")[0].reset();
+        $("#form-edit-encargado").validate().resetForm();
+        $("#form-edit-encargado").find('div').removeClass('has-error');
+
+        genericAjax("GET", "crud/users/"+uuidEditar, false, function(result){
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-encargado").modal('show');
+                $.each(result.records, function(index, el) {
+                    $("#form-edit-encargado #"+index+"_edit").val(el);
+                });
+                
+
+                $('#municipio_id_edit').val(result.records.municipio_id).trigger("change");
+                if(result.records.genero == 0)
+                    $("#form-edit-encargado #femenino_edit").prop('checked', true);
+                else if(result.records.genero == 1)
+                    $("#form-edit-encargado #masculino_edit").prop('checked', true);
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+        e.preventDefault();
 	 	$('#modal-edit-encargado').modal("show");
 	 });
+
+
+	$('#form-edit-encargado').on('submit', editar);
+	function editar(e)
+	{
+		e.preventDefault();
+
+		genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
+		{
+            if(result.result)
+            {
+    		    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-encargado").modal("hide");
+               
+                //$('#encargados-table').DataTable().ajax.reload();	
+                consultarestudiantesquedeben($('#meslimite').val());
+		    }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+	}
+
+	
 
 	$('#tabla-alumnos-cobros-sms tbody').on('change','.agregarcontenidosdinamicos',function(){
 		if($(this).is(":checked")){

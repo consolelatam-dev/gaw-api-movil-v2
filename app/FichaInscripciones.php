@@ -107,6 +107,12 @@ class FichaInscripciones extends Model
         return $this->hasMany('App\Notas','ficha_inscripcion_id','id')->with('docentecurso');
     }
 
+    public function notasgraficascuadrodehonor(){
+        return $this->hasMany('App\Notas','ficha_inscripcion_id','id');   
+    }
+
+
+
     public function faltas(){
         return $this->hasMany('App\Faltas','ficha_inscripcion_id','id')->orderBy('created_at','DESC')->with('registro','resolvio');
     }
