@@ -196,7 +196,7 @@ class ApiMovilController extends Controller
                         }
                         $faltacreada = Faltas::with('detalles')->find($nuevafalta->id);
                         \DB::commit();
-                        $this->Notificaciones($request->user_id);
+                        $this->Notificaciones();
                         $this->result = true;
                         $this->message = "Se guardo la falta exitosamente !.";
                         $this->statusCode = 200;
@@ -328,24 +328,22 @@ class ApiMovilController extends Controller
     }
 
 
-    public function Notificaciones($iduser)
+    public function Notificaciones()
     {
         try{
             $API_ACCESS_KEY='XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
             
-            $registrationIds = array('caKMyGmImH8:APA91bE10ic9p26dEI8LodZChUJKZMhRSxL1mDFTWQW4tjErS4pccy3TQqsn8CfCym5GEsJqg9A-WOVAnGuuoHUAn8nMPuhcpqNOoz26uLfNm_SLHPuAAoSg8J3UqIwDUKyoZKVBGS4F'
-            );
-            /*$userswithtoken = User::whereNotNull('token')->get();
+            /*$registrationIds = array('caKMyGmImH8:APA91bE10ic9p26dEI8LodZChUJKZMhRSxL1mDFTWQW4tjErS4pccy3TQqsn8CfCym5GEsJqg9A-WOVAnGuuoHUAn8nMPuhcpqNOoz26uLfNm_SLHPuAAoSg8J3UqIwDUKyoZKVBGS4F'
+            );*/
+
+            $userswithtoken = User::where("token","!=", "")->whereNotNull('token')->get();
             $registrationIds = array();
             if(count($userswithtoken) > 0){
                 foreach ($userswithtoken as $key => $value) {
                     array_push($registrationIds, $value->token);
                 }
-            }*/
+            }
 
-            
-            
-            
             $msg = [
             
             'title' => 'LS21 Disciplina',
@@ -395,6 +393,8 @@ class ApiMovilController extends Controller
             
             return $result;
             echo $result;
+            
+           
             
             
             
