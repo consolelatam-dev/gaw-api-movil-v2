@@ -53,23 +53,176 @@ class GraficasCuadroDeHonorController extends Controller
     
          if($ciclo != 0 && $grado == 0 && $nivel == 0){
             return $this->FiltrarCuadroDeHonorPorCiclo($ciclo);
+          }else if($ciclo != 0 && $grado == 0 && $nivel != 0){
+            return $this->FiltrarCuadroDeHonorPorCicloYNivel($ciclo,$nivel);
+          }else if($grado != 0){
+            return $this->FiltrarCuadroDeHonorPorGrado($grado);
           }
     }
 
     public function FiltrarCuadroDeHonorPorCiclo($ciclo){
-         /*$grados = CicloGrados::with('grado','seccion','graficascuadrodehonoralumnosdestacados')->where('ciclo_id', $ciclo)->get();
-         $array_estudiantes = array();
+         ini_set('memory_limit', '300M');
+          //ini_set("max_execution_time", 70);
+         $grados = CicloGrados::with('grado','seccion','graficascuadrodehonoralumnosdestacados')->where('ciclo_id', $ciclo)->get();
+         $array_cuadrodehonorporgrado = array();
 
          if(count($grados) > 0){
-            foreach ($grados as $key => $grado) {
-                if(count($grado->fichas) > 0){
-                    foreach ($grado->graficascuadrodehonoralumnosdestacados as $key => $ficha) {
-                        array_push($array_estudiantes,$ficha);
+            foreach ($grados as  $grado) {
+                if(count($grado->graficascuadrodehonoralumnosdestacados) > 0){
+                    $array_estudiantes_delgrado = array();
+                    foreach ($grado->graficascuadrodehonoralumnosdestacados as  $ficha) {
+                        $numerocursos = count($ficha->notasgraficascuadrodehonor);
+                        $promediocuadrodehonor = 0;
+
+                        if(count($ficha->notasgraficascuadrodehonor)){
+                            $sumatorianota1 = 0;
+                            $sumatorianota2 = 0;
+                            $sumatorianota3 = 0;
+                            $sumatorianota4 = 0;
+                            foreach ($ficha->notasgraficascuadrodehonor as  $nota) {
+                                $sumatorianota1 += $this->validarNulos($nota->nota1);
+                                $sumatorianota2 += $this->validarNulos($nota->nota2);
+                                $sumatorianota3 += $this->validarNulos($nota->nota3);
+                                $sumatorianota4 += $this->validarNulos($nota->nota4);
+                            }
+                            $promedionota1 = $sumatorianota1 / $numerocursos;
+                            $promedionota2 = $sumatorianota2 / $numerocursos;
+                            $promedionota3 = $sumatorianota3 / $numerocursos;
+                            $promedionota4 = $sumatorianota4 / $numerocursos;
+
+                            $promediocuadrodehonor = ($promedionota1 +$promedionota2 + $promedionota3)/3;
+                        }
+                        array_push($array_estudiantes_delgrado,array(
+                            'id' => $ficha->id,
+                            'nombre' => $ficha->solo_estudiante->nombrecompleto,
+                            'promedio' => round($promediocuadrodehonor,2)
+                        ));
+                    }
+
+                    if(count($array_estudiantes_delgrado) > 0){
+                        $filtrarpromediomasalto = collect($array_estudiantes_delgrado)->sortByDesc('promedio')->take(3);
+                        array_push($array_cuadrodehonorporgrado,array(
+                            'id' => $grado->id,
+                            'nombre' => $grado->gradocompleto,
+                            'alumnos' => $filtrarpromediomasalto->values()->all()
+                        ));
                     }
                 }
             }
          }
 
-         return $array_estudiantes;*/
+         return $array_cuadrodehonorporgrado;
+    }
+
+    public function FiltrarCuadroDeHonorPorCicloYNivel($ciclo,$nivel){
+                 ini_set('memory_limit', '300M');
+          //ini_set("max_execution_time", 70);
+         $grados = CicloGrados::with('grado','seccion','graficascuadrodehonoralumnosdestacados')->where('ciclo_id', $ciclo)->get();
+         $array_cuadrodehonorporgrado = array();
+
+         if(count($grados) > 0){
+            foreach ($grados as  $grado) {
+               if($grado->grado->nivel == $nivel){ 
+                    if(count($grado->graficascuadrodehonoralumnosdestacados) > 0){
+                        $array_estudiantes_delgrado = array();
+                        foreach ($grado->graficascuadrodehonoralumnosdestacados as  $ficha) {
+                            $numerocursos = count($ficha->notasgraficascuadrodehonor);
+                            $promediocuadrodehonor = 0;
+
+                            if(count($ficha->notasgraficascuadrodehonor)){
+                                $sumatorianota1 = 0;
+                                $sumatorianota2 = 0;
+                                $sumatorianota3 = 0;
+                                $sumatorianota4 = 0;
+                                foreach ($ficha->notasgraficascuadrodehonor as  $nota) {
+                                    $sumatorianota1 += $this->validarNulos($nota->nota1);
+                                    $sumatorianota2 += $this->validarNulos($nota->nota2);
+                                    $sumatorianota3 += $this->validarNulos($nota->nota3);
+                                    $sumatorianota4 += $this->validarNulos($nota->nota4);
+                                }
+                                $promedionota1 = $sumatorianota1 / $numerocursos;
+                                $promedionota2 = $sumatorianota2 / $numerocursos;
+                                $promedionota3 = $sumatorianota3 / $numerocursos;
+                                $promedionota4 = $sumatorianota4 / $numerocursos;
+
+                                $promediocuadrodehonor = ($promedionota1 +$promedionota2 + $promedionota3)/3;
+                            }
+                            array_push($array_estudiantes_delgrado,array(
+                                'id' => $ficha->id,
+                                'nombre' => $ficha->solo_estudiante->nombrecompleto,
+                                'promedio' => round($promediocuadrodehonor,2)
+                            ));
+                        }
+
+                        if(count($array_estudiantes_delgrado) > 0){
+                            $filtrarpromediomasalto = collect($array_estudiantes_delgrado)->sortByDesc('promedio')->take(3);
+                            array_push($array_cuadrodehonorporgrado,array(
+                                'id' => $grado->id,
+                                'nombre' => $grado->gradocompleto,
+                                'alumnos' => $filtrarpromediomasalto->values()->all()
+                            ));
+                        }
+                    }
+                }
+            }
+         }
+
+         return $array_cuadrodehonorporgrado;
+    }
+    public function FiltrarCuadroDeHonorPorGrado($grado){
+          ini_set('memory_limit', '300M');
+         $grados = CicloGrados::with('grado','seccion','graficascuadrodehonoralumnosdestacados')->find($grado);
+         $array_cuadrodehonorporgrado = array();
+
+         if(count($grados) > 0){
+            if(count($grados->graficascuadrodehonoralumnosdestacados) > 0){
+                $array_estudiantes_delgrado = array();
+                foreach ($grados->graficascuadrodehonoralumnosdestacados as  $ficha) {
+                    $numerocursos = count($ficha->notasgraficascuadrodehonor);
+                    $promediocuadrodehonor = 0;
+
+                    if(count($ficha->notasgraficascuadrodehonor)){
+                        $sumatorianota1 = 0;
+                        $sumatorianota2 = 0;
+                        $sumatorianota3 = 0;
+                        $sumatorianota4 = 0;
+                        foreach ($ficha->notasgraficascuadrodehonor as  $nota) {
+                            $sumatorianota1 += $this->validarNulos($nota->nota1);
+                            $sumatorianota2 += $this->validarNulos($nota->nota2);
+                            $sumatorianota3 += $this->validarNulos($nota->nota3);
+                            $sumatorianota4 += $this->validarNulos($nota->nota4);
+                        }
+                        $promedionota1 = $sumatorianota1 / $numerocursos;
+                        $promedionota2 = $sumatorianota2 / $numerocursos;
+                        $promedionota3 = $sumatorianota3 / $numerocursos;
+                        $promedionota4 = $sumatorianota4 / $numerocursos;
+
+                        $promediocuadrodehonor = ($promedionota1 +$promedionota2 + $promedionota3)/3;
+                    }
+                    array_push($array_estudiantes_delgrado,array(
+                        'id' => $ficha->id,
+                        'nombre' => $ficha->solo_estudiante->nombrecompleto,
+                        'promedio' => round($promediocuadrodehonor,2)
+                    ));
+                }
+
+                if(count($array_estudiantes_delgrado) > 0){
+                    $filtrarpromediomasalto = collect($array_estudiantes_delgrado)->sortByDesc('promedio')->take(3);
+                    array_push($array_cuadrodehonorporgrado,array(
+                        'id' => $grados->id,
+                        'nombre' => $grados->gradocompleto,
+                        'alumnos' => $filtrarpromediomasalto->values()->all()
+                    ));
+                }
+            }
+         }
+
+         return $array_cuadrodehonorporgrado;
+    }
+
+
+    public function validarNulos($nota){
+            return  (is_null($nota) ? 0 : $nota );
     }
 }
+
