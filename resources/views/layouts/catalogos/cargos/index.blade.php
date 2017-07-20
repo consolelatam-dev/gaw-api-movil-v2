@@ -40,7 +40,7 @@
             	<thead>
             		<tr>
             			<th class="text-center hidden-xs">#</th>
-            			<th class="hidden-xs">Descripción</th >
+            			<th class="hidden-xs">Descripción</th>
             			<th class="hidden-xs">Monto</th>
                         <th class="hidden-xs">Aplica becados</th>
             			<th class="text-center hidden-xs">Acciones</th>

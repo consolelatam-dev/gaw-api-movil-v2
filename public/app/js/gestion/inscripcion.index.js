@@ -1059,6 +1059,7 @@ $(document).ready(function() {
 				$(estudiantepago+'ciclo').text("");
 
 				
+				listacargosenprocesodepago = [];
 				listacargos = [];
 				$('#tabla-cargos-pago tbody').html("");
 				$('#cargos-alumno-pago').html("");

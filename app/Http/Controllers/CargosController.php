@@ -15,6 +15,7 @@ use Hashids;
 
 
 
+use Illuminate\Support\Collection;
 class CargosController extends Controller
 {
     /**
@@ -438,18 +439,24 @@ class CargosController extends Controller
                 'nivel_aplica'
             )->orderBy('mes_pago','asc')->get();
 
-        $datatables =  Datatables::of($cargos)
-            ->addColumn('descripconconnivel',function($cargo){
-                return $cargo->descripcion ." ".$this->ConvertirNiveles($cargo->nivel_aplica);
-            })
-            ->addColumn('colmonto',function($monto){
-                return "Q.".$monto->monto;
-            })
-            ->addColumn('colaplica_becados',function($aplicabecados){
-                return $aplicabecados->aplica_becados == 1 ? "Si" : "No";
-            })
+
+        $colect = new Collection;
+
+        foreach ($cargos as $key => $value) {
+            $colect->push([
+                'rownum' => $value->rownum,
+                'id' => $value->id,
+                'descripcion' => $value->descripcion,
+                'colmonto' => "Q.".$value->monto,
+                'colaplica_becados' => $value->aplica_becados == 1 ? "Si" : "No",
+                'nivel_aplica' => $value->nivel_aplica,
+                'descripconconnivel' => $value->descripcion ." ".$this->ConvertirNiveles($value->nivel_aplica),
+            ]);   
+        }
+
+        $datatables =  Datatables::of($colect->values())
             ->addColumn('action', function($admin){
-                $uuid = Hashids::encode($admin->id);
+                $uuid = Hashids::encode($admin['id']);
                 $editar = '<a class="btn btn-info push-5-r push-10 btn-editar"   data-idregistro="'.$uuid.'"><i class="fa fa-pencil"></i></a>';
                 $eliminar = '<a class="btn btn-danger push-5-r push-10 btn-eliminar" href="#modal-eliminar" data-toggle="modal" data-idregistro="'.$uuid.'"><i class="fa fa-times"></i></a>';
                 return $editar." ".$eliminar;
