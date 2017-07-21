@@ -1358,7 +1358,7 @@ class FichaInscripcionesController extends Controller
                             'es_becado' =>$ficha->es_becado,
                             'gradoestudiante' => $value->gradocompleto,
                             'estudiante' => array(
-                                'nombrecompleto' => $ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name, 
+                                'nombrecompleto' => $ficha->solo_estudiante->nombrecompleto /*$ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name*/, 
                             )
                         ));
                     }

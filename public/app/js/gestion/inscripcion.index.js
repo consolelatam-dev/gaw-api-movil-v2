@@ -637,12 +637,12 @@ $(document).ready(function() {
 									                        listarecibosficha += '<p class="h4 font-w400 push-5">'+datosestablecimiento.establecimiento+'</p>';
 									                        listarecibosficha += '<address>';
 									                            listarecibosficha += '<i class="fa fa-map-marker"></i>';
-									                            listarecibosficha += datosestablecimiento.direccion;
+									                            listarecibosficha += " "+datosestablecimiento.direccion;
 									                            listarecibosficha += '<br>';
 									                            listarecibosficha += '<i class="si si-link"></i>';
-									                            listarecibosficha += datosestablecimiento.pagina+'<br>';
+									                            listarecibosficha += " "+datosestablecimiento.pagina+'<br>';
 									                           listarecibosficha +=  '<i class="si si-envelope"></i>';
-									                            listarecibosficha += datosestablecimiento.correo+'<br>';
+									                            listarecibosficha += " "+datosestablecimiento.correo+'<br>';
 									                            listarecibosficha += '<i class="si si-call-end"></i>'+datosestablecimiento.telefono;
 									                        listarecibosficha += '</address>';
 									                    listarecibosficha += '</div>';
