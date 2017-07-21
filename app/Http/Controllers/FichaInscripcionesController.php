@@ -1351,14 +1351,17 @@ class FichaInscripcionesController extends Controller
          foreach ($grados as $key => $value) {
             if(count($value->fichasimple) > 0){
                 foreach ($value->fichasimple as  $ficha) {
-                    array_push($estudiantes, array(
-                        'id' =>  Hashids::encode($ficha->id),
-                        'carnet' => $ficha->carnet,
-                        'es_becado' =>$ficha->es_becado,
-                        'estudiante' => array(
-                            'nombrecompleto' => $ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name, 
-                        )
-                    ));
+                    if($ficha->estado == 1){
+                        array_push($estudiantes, array(
+                            'id' =>  Hashids::encode($ficha->id),
+                            'carnet' => $ficha->carnet,
+                            'es_becado' =>$ficha->es_becado,
+                            'gradoestudiante' => $value->gradocompleto,
+                            'estudiante' => array(
+                                'nombrecompleto' => $ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name, 
+                            )
+                        ));
+                    }
                 }
             }
          }
