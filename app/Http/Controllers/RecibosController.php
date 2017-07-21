@@ -246,7 +246,7 @@ class RecibosController extends Controller
         $nombreEncargado = empty($ficha->estudiante->encargado->first_name) ? "" : $ficha->estudiante->encargado->first_name;
         $apellidoEncargado = empty($ficha->estudiante->encargado->last_name) ? "" : $ficha->estudiante->encargado->last_name;
 
-        $estudiante = $nombreEstudiante." ".$apellidoEstudiante;
+        $estudiante =  $ficha->estudiante->nombrecompleto; //$nombreEstudiante." ".$apellidoEstudiante;
         $direccion = empty($ficha->estudiante->direccion) ? "" : $ficha->estudiante->direccion;
         $telefonos = empty($ficha->estudiante->telefonos) ? "" : $ficha->estudiante->telefonos;
         $encargado = $nombreEncargado." ".$apellidoEncargado;
@@ -294,6 +294,7 @@ class RecibosController extends Controller
         ];
 
         $datos = [
+            'carnet' => $ficha->carnet,
             'estudiante' => $estudiante,
             'direccion' => $direccion,
             'telefonos' => $telefonos,
@@ -302,7 +303,7 @@ class RecibosController extends Controller
             'grado' => $grado,
             'atendido_por' => $cajero,
             'no_recibo' => $noRecibo,
-            'sumatoriasubtotal' =>  $moneda->formatCurrency($this->total,'GTQ'),
+            'sumatoriasubtotal' => $moneda->formatCurrency($this->total,'GTQ'),
             'vuelto' => $moneda->formatCurrency($reciboDetalle->vuelto,'GTQ'),
             'total' => $moneda->formatCurrency(($reciboDetalle->vuelto-$this->total),'GTQ'),
             'fecha_hora' => $fechaHora,

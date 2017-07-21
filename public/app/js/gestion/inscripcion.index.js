@@ -538,6 +538,7 @@ $(document).ready(function() {
 				});
 			}
 			function AgregarInformacionInscripcionYHistorialRecibosXFicha(datos){
+				console.log(datos);
 				var datosestablecimiento =  JSON.parse(localStorage.getItem("datosestablecimiento")); 
 
 				var content = '#content-historialestudiante';
@@ -625,8 +626,10 @@ $(document).ready(function() {
 									            listarecibosficha += '<div class="block-content block-content-narrow" id="Contenido-impresion-boleta-recibo'+value.no_recibo+'">';
 									                listarecibosficha += '<div class="row items-push-2x">';
 														listarecibosficha += '<div clas="col-sm-12 col-md-12 col-lg-12">';
-															listarecibosficha += '<p class="h5 font-w400 push-5 text-left">No. '+value.no_recibo+'</p>';
-									                		listarecibosficha += '<div class="h1 text-center push-30-t push-30">Recibo</div>';
+															listarecibosficha += '<p class="h5 font-w400 push-5 text-left">Recibo No. '+value.no_recibo+'</p>';
+									                		listarecibosficha +=  '<div class="logo">';
+									                            listarecibosficha += '<img src="'+datosestablecimiento.logo+'">';
+									                        listarecibosficha +=  '</div>';
 														listarecibosficha += '</div>';
 									                listarecibosficha += '</div>';
 									                listarecibosficha += '<div class="row items-push-2x">';
@@ -646,11 +649,18 @@ $(document).ready(function() {
 									                    listarecibosficha += '<div class="col-xs-6 col-sm-4 col-sm-offset-4 col-lg-3 col-lg-offset-5 text-right">';
 									                        listarecibosficha += '<p class="h4 font-w400 push-5" id="estudiante-nombre">'+value.estudiante+'</p>';
 									                        listarecibosficha += '<address>';
-									                            listarecibosficha += '<i class="fa fa-map-marker"></i>';
+									                        	listarecibosficha += value.carnet;
+									                        	listarecibosficha += '<i class="fa fa-barcode"></i>';
+									                        	listarecibosficha += '<br>';
+									                        	listarecibosficha += value.grado;
+									                        	listarecibosficha += '<i class="fa fa-home"></i>';
+									                        	listarecibosficha += '<br>';
 									                            listarecibosficha += '<span id="estudiante-direccion">'+value.estudiantedireccion+'</span>';
+									                            listarecibosficha += '<i class="fa fa-map-marker"></i>';
 									                            listarecibosficha += '<br>';
-									                            listarecibosficha += '<i class="si si-call-end"></i>';
 									                            listarecibosficha += '<span id="estudiante-telefono">'+value.estudiantetelefono+'</span>';
+									                            listarecibosficha += '<i class="si si-call-end"></i>';
+									                            listarecibosficha += '<br>';
 									                        listarecibosficha += '</address>';
 									                    listarecibosficha += '</div>';
 									                listarecibosficha += '</div>';
@@ -1425,9 +1435,12 @@ $(document).ready(function() {
 		/** fin botones accion**/
 		function MostrarBoletaPago(datos)
 		{
+			console.log(datos)
 			$('#content-boletapago #estudiante-nombre').text("");
 			$('#content-boletapago #estudiante-direccion').text("");
 			$('#content-boletapago #estudiante-telefono').text("");
+			$('#content-boletapago #estudiante-carnet').text("");
+			$('#content-boletapago #estudiante-grado').text("");
 			$('#content-boletapago #recibo-numero').text("");
 			$('#content-boletapago #tabla-cargos-boletapago tbody').html("");
 			$('#content-boletapago #usuario-nombre-cajero').text("");
@@ -1436,6 +1449,8 @@ $(document).ready(function() {
 			$('#content-boletapago #estudiante-nombre').text(datos.estudiante);
 			$('#content-boletapago #estudiante-direccion').text(datos.direccion);
 			$('#content-boletapago #estudiante-telefono').text(datos.telefonos);
+			$('#content-boletapago #estudiante-carnet').text(datos.carnet);
+			$('#content-boletapago #estudiante-grado').text(datos.grado);
 			$('#content-boletapago #usuario-nombre-cajero').text(datos.atendido_por);
 			$('#content-boletapago #recibo-fecha').text(datos.fecha_hora);
 			var detcargo = ''; 

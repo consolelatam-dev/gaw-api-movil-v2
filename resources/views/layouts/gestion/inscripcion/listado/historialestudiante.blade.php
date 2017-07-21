@@ -59,6 +59,15 @@
 	    display: block;
 	    padding: 30px; 
 	  }
+	   
+	  #boletasrecibos .logo {
+		  text-align: center;
+		  margin-bottom: 10px;
+	  }
+
+	 #boletasrecibos .logo img {
+		  width: 60px;
+	  }
 
 </style>
 

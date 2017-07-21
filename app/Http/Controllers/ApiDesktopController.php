@@ -256,7 +256,7 @@ class ApiDesktopController extends Controller
 
                     $idficha = Hashids::encode($ficha->id);
                     $ciclo = $ficha->gradoa->ciclo->ciclo;
-                    $grado = $ficha->gradoa->grado->nombre;
+                    $grado = $ficha->gradoa->grado->nombre." ".$ficha->gradoa->seccion->letra." ".$ficha->gradoa->grado->descripcion_nivel;
                     $seccion = $ficha->gradoa->seccion->letra;
                     $jornada = $ficha->gradoa->grado->descripcion_nivel;
 
@@ -297,8 +297,9 @@ class ApiDesktopController extends Controller
 
                     $arreglo = [
                         'idficha' => $idficha,
-                        'first_name' => $estudiante->first_name,
-                        'last_name' => $estudiante->last_name,
+                        'nombrecompleto' => $estudiante->nombrecompleto,
+                        //'first_name' => $estudiante->first_name,
+                        //'last_name' => $estudiante->last_name,
                         'ciclo' => $ciclo,
                         'grado' => $grado,
                         'seccion' => $seccion,

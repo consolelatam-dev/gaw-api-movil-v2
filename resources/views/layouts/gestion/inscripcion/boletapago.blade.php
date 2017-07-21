@@ -1,4 +1,13 @@
+<style type="text/css">
+    #logo {
+  text-align: center;
+  margin-bottom: 10px;
+}
 
+#logo img {
+  width: 60px;
+}
+</style>
 <div class="block-content" id="content-boletapago" hidden>
     <!--<div class="row items-push hidden-print"> 
 	     <div class="form-group col-sm-12 col-md-6 col-lg-2">
@@ -21,8 +30,10 @@
             <div class="block-content block-content-narrow" id="Contenido-impresion-boletapago">
                 <div class="row items-push-2x">
                     <div clas="col-sm-12 col-md-12 col-lg-12">
-                        <p class="h5 font-w400 push-5 text-left">No. <span id="recibo-numero"></span></p>
-                        <div class="h1 text-center push-30-t push-30">Recibo</div>
+                        <p class="h5 font-w400 push-5 text-left">Recibo No. <span id="recibo-numero"></span></p>
+                        <div id="logo">
+                            <img src="{{Session::get('datosestablecimiento')['logo']}}">
+                          </div>
                     </div>
                 </div>
                 <hr class="hidden-print">
@@ -44,11 +55,10 @@
                     <div class="col-xs-6 col-sm-4 col-sm-offset-4 col-lg-3 col-lg-offset-5 text-right">
                         <p class="h4 font-w400 push-5" id="estudiante-nombre"></p>
                         <address>
-                            <i class="fa fa-map-marker"></i>
-                            <span id="estudiante-direccion"></span>
-                            <br>
-                            <i class="si si-call-end"></i>
-                            <span id="estudiante-telefono"></span>
+                            <span id="estudiante-carnet"></span> <i class="fa fa-barcode"></i><br>
+                            <span  id="estudiante-grado"></span> <i class="fa fa-home"></i><br>
+                            <span id="estudiante-direccion"></span> <i class="fa fa-map-marker"></i><br>
+                            <span id="estudiante-telefono"></span> <i class="si si-call-end"></i>
                         </address>
                     </div>
                 </div>

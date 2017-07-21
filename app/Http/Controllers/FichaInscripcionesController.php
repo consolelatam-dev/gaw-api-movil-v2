@@ -913,7 +913,7 @@ class FichaInscripcionesController extends Controller
                         array_push($cargosestudiante,
                             array(
                                   'cargo' => $value->cargo_grado->cargo->descripcion,
-                                  'monto' => $moneda->formatCurrency($value->monto,'GTQ'))); 
+                                  'monto' => $moneda->formatCurrency($value->monto,'GTQ')));
                 else if($value->cargo != null)
                     if($nivelgrado == $value->cargo->nivel_aplica) 
                     array_push($cargosestudiante, array(
@@ -938,14 +938,16 @@ class FichaInscripcionesController extends Controller
                             'cargo' =>  (!is_null($valor['ficha_cargo']['cargo_grado']) ? $valor['ficha_cargo']['cargo_grado']['cargo']['descripcion'] : $valor['ficha_cargo']['cargo']['descripcion']),
                             'monto' => $moneda->formatCurrency($valor['monto'],'GTQ'),
                             'cantidad' => $valor['cantidad'],
-                            'subtotal' => $moneda->formatCurrency(($valor['monto']*$valor['cantidad']),'GTQ')
+                            'subtotal' =>  $moneda->formatCurrency(($valor['monto']*$valor['cantidad']),'GTQ')
                         );
                     array_push($detalle, $arrdetalle);
                 }
                 $arrayrec = array(
+                        'carnet' => $ficha->carnet,
+                        'grado' => $ciclogrado->grado->nombre." ".$ciclogrado->seccion->letra." ".$ciclogrado->grado->descripcion_nivel,
                         'no_recibo' => $value->no_recibo,
                         'cajero' => $cajero,
-                        'estudiante' => $estudiante->first_name . " ". $estudiante->last_name,
+                        'estudiante' => $estudiante->nombrecompleto, //$estudiante->first_name . " ". $estudiante->last_name,
                         'estudiantedireccion' => $estudiante->direccion,
                         'estudiantetelefono' => $estudiante->telefonos, 
                         'caja_sesion_id' => $value->caja_sesion_id,
@@ -961,7 +963,7 @@ class FichaInscripcionesController extends Controller
             
             $datos = array(
                     'estudiante' => array(
-                    'nombre_completo' => $estudiante->first_name . " ". $estudiante->last_name,
+                    'nombre_completo' => $estudiante->nombrecompleto,
                     'telefonos'  =>  $estudiante->telefonos,
                     'direccion' => $estudiante->direccion,
                     'nombre_completo_encargado' => $estudiante->encargado->first_name ." ".$estudiante->encargado->last_name,
