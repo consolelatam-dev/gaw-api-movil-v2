@@ -207,7 +207,7 @@ class UserController extends Controller
                 $registro->user_id = $request->input('user_id', $registro->user_id);
                 $registro->first_name = $request->input('first_name', $registro->first_name);
                 $registro->last_name = $request->input('last_name', $registro->last_name);
-                $registro->email = (empty($request->email) || $request->email == "") ? NULL : $request->email;//$request->input('email', ((!empty($registro->email ) || $registro->email == "")  ? $registro->email : NULL));
+                $registro->email = $request->input('email', $registro->email);//$request->input('email', ((!empty($registro->email ) || $registro->email == "")  ? $registro->email : NULL));
                 if($request->has('password') && $request->password != "")
                     $registro->password = \Hash::make($request->password);
                 $registro->fecha_nacimiento = $fecha_nacimiento;

@@ -137,7 +137,7 @@ function ObtenerDatosAplicacion(datos)
         }
     });*/
 
-  jsondatos = {
+    jsondatos = {
         'nombre' : 'GAW',
         'establecimiento' : 'GAW',
         'telefono' : '48784545',
