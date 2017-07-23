@@ -30,7 +30,7 @@ class UserRequestUpdate extends FormRequest
             'municipio_id' => 'sometimes|required|numeric',
             'first_name' => 'sometimes|required|alpha_spaces|min:2|max:50', 
             'last_name' => 'sometimes|required|alpha_spaces|min:2|max:50',
-            'email' => 'sometimes|required_with:role,1,2|email', 
+            'email' => 'sometimes|required_with:role,1,2|email|nullable', 
             'password' => 'sometimes|required_with:role,1,2|string|between:6,64|confirmed',
             'fecha_nacimiento' => 'sometimes|required|date_format:"d-m-Y"',
             'telefonos' => 'sometimes|digits_between:8,16',
