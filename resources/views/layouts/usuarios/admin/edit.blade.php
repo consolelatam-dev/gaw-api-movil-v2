@@ -39,6 +39,14 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="form-group">
+                            <div class="col-sm-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese el correo electronico.">
+                                    <label for="email">Email</label>
+                                </div>
+                            </div>
+                        </div>
                         <div class="form-group col-md-6">
                                 <div class="form-material form-material-info">
                                     <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
@@ -146,7 +154,6 @@
                 maxlength: 50
             },
             'email': {
-                required: true,
                 email: true
             },
             'password': {
@@ -168,7 +175,6 @@
                 maxlength: 75
             },
             'cui': {
-                required: true,
                 number: true
             },
             'no_igss': {
@@ -194,7 +200,6 @@
                 maxlength: 'Su apellido no debe tener mas de 50 letras.'
             },
             'email': {
-                required: 'El correo es obligatorio',
                 email: 'Por favor ingrese un correo valido.'
             },
             'password': {
@@ -219,7 +224,6 @@
                 maxlength: 'Su direccion no debe tener mas de 75 letras.'
             },
             'cui': {
-                required: 'Por favor ingrese su número de de DPI.',
                 number: 'Su DPI debe ser numerico.'
             },
             'no_igss': {

@@ -55,6 +55,12 @@
                                     <label for="fecha_nacimiento">Fecha de nacimiento</label>
                                 </div>
                             </div>
+                        <div class="form-group col-sm-6">
+                            <div class="form-material form-material-info">
+                                <input class="form-control" type="email" id="email_edit" name="email" placeholder="Ingrese el correo electronico...">
+                                <label for="email">Email</label>
+                            </div>
+                        </div>
                             <div class="form-group col-sm-6">
                                 <div class="form-material form-material-info">
                                     <input class="js-masked-phone form-control" type="text" id="telefonos_edit" name="telefonos" placeholder="99999999">
