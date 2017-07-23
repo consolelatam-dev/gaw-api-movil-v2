@@ -11,7 +11,7 @@
 					<h2 class="block-title text-center">Notas del grado <span id="notas-nombreciclogrado"></span> Curso <span id="notas-nombredocentecurso"></span> </h2>
 				</div>
 				<div class="block-content">
-					<div class="row">
+					<!--<div class="row">
 						<div class="col-sm-offset-10">
 							<div class="btn-group">
 								<button class="btn btn-success" id="boton-formatoexcelnotas">
@@ -19,7 +19,7 @@
 								</button>
 							</div>
 						</div>
-					</div>
+					</div>-->
 					<div id="Contenido-tabla-nota">
 							<table class="table table-hover table-bordered" id="Table-notas-alumnos">
 								<thead></thead>

@@ -938,23 +938,23 @@ $(document).ready(function(){
                         case 1 : //se puede crear nota ..
                             printbuttonactions += '<input type="file" id="inputfileexcel'+acciones.nota+'"  style="display:none;">';
                             printbuttonactions += '<button class="btn btn-warning btn-xs botonhabilitaringresonota" data-nota='+acciones.nota+' data-estado="deshabilitado"><i class="fa fa-check"></i></button> &nbsp;' ;
-                            printbuttonactions +=  '<button class="btn btn-xs btn-success botonsubirnotasconexcel" data-nota='+acciones.nota+'><i class="fa fa-file-excel-o"></i></button> &nbsp;';
+                            //printbuttonactions +=  '<button class="btn btn-xs btn-success botonsubirnotasconexcel" data-nota='+acciones.nota+'><i class="fa fa-file-excel-o"></i></button> &nbsp;';
                             printbuttonactions += '<button class="btn  btn-success btn-xs botoncrearnotas" data-nota='+acciones.nota+'> <i class="fa fa-send"></i></button> &nbsp;';
                         break;
                         case 2 : //no se puede crear nota por que aun no se da en el anterior
                             printbuttonactions += '<button class="btn btn-warning btn-xs disabled"><i class="fa fa-check"></i></button> &nbsp;' ;
-                            printbuttonactions +=  '<button class="btn btn-xs btn-success disabled"><i class="fa fa-file-excel-o"></i></button> &nbsp;';
+                            //printbuttonactions +=  '<button class="btn btn-xs btn-success disabled"><i class="fa fa-file-excel-o"></i></button> &nbsp;';
                             printbuttonactions += '<button class="btn  btn-success btn-xs disabled"> <i class="fa fa-send"></i></button> &nbsp;';
                         break;
                         case 3: //se puede editar nota 
                             printbuttonactions += '<input type="file" id="inputfileexcel'+acciones.nota+'"  style="display:none;">';
                             printbuttonactions += '<button class="btn btn-warning btn-xs botonhabilitaringresonota" data-nota='+acciones.nota+' data-estado="deshabilitado"><i class="fa fa-check"></i></button> &nbsp;' ;               
-                            printbuttonactions +=  '<button class="btn btn-xs btn-success botonsubirnotasconexcel" data-nota='+acciones.nota+'><i class="fa fa-file-excel-o"></i></button> &nbsp;';
+                            //printbuttonactions +=  '<button class="btn btn-xs btn-success botonsubirnotasconexcel" data-nota='+acciones.nota+'><i class="fa fa-file-excel-o"></i></button> &nbsp;';
                             printbuttonactions += '<button class="btn btn-xs btn-info botoneditarnotas" data-nota='+acciones.nota+'><i class="fa fa-send"></i></button> &nbsp;'; 
                         break;
                         case 4 : //no se pudede editar nota , por que el anterior ya tiene notas.
                             printbuttonactions += '<button class="btn btn-warning btn-xs disabled"><i class="fa fa-check"></i></button> &nbsp;' ;
-                            printbuttonactions +=  '<button class="btn btn-xs btn-success disabled"><i class="fa fa-file-excel-o"></i></button> &nbsp;';
+                            //printbuttonactions +=  '<button class="btn btn-xs btn-success disabled"><i class="fa fa-file-excel-o"></i></button> &nbsp;';
                             printbuttonactions += '<button class="btn btn-xs btn-info disabled"><i class="fa fa-send"></i></button> &nbsp;';                
                         break;
                         case 5:

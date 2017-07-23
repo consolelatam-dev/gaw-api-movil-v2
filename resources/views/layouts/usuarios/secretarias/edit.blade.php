@@ -38,6 +38,14 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="form-group">
+                            <div class="col-sm-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="email" id="email_edit" name="email" placeholder="Ingrese el correo electronico..">
+                                    <label for="email">Email</label>
+                                </div>
+                            </div>
+                        </div>
                         <div class="form-group col-md-6">
                             <div class="form-material form-material-info">
                                 <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
