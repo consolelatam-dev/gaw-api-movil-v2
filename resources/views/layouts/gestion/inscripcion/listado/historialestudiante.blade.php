@@ -66,7 +66,8 @@
 	  }
 
 	 #boletasrecibos .logo img {
-		  width: 60px;
+		  width: 120px;
+	  	  float: center;
 	  }
 
 </style>

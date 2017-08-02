@@ -33,7 +33,7 @@ class GradosRequestUpdate extends FormRequest
             'activo' => 'sometimes|numeric|between:0,1',
             'acepta_menores' => 'sometimes|numeric|between:0,1',
             'es_semestral' => 'sometimes|numeric|between:0,1',
-            'min_cursos_perder' => 'numeric|between:4,12|required',
+            'min_cursos_perder' => 'numeric|between:1,12|required',
             'cantidad_ingreso_notas' => 'numeric|between:1,4|required'
         ];
     }

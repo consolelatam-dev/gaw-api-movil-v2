@@ -23,6 +23,7 @@ $(document).ready(function(){
     datosdeldocentecursoactivo = {};
     /* fin variable para ntas*/
 
+
     $.getJSON("crud/ciclos",function(result){
         $('#ciclo_id').html("");
         if(result.result)
@@ -126,9 +127,11 @@ $(document).ready(function(){
     function ConsultarPaginateCicloGradosXciclo(id){
         $('#gradosdelciclodisponible').html("");
         $.getJSON("ws/web/consultarpaginateciclosgradosxciclo/"+id,function(result){
+            console.log(result)
             if(result.result){
                 var gradblock = '';
                 $.each(result.records.grados,function(index,value){
+                var es_semestral = (value.grado.es_semestral == 1 ? true : false);
                   gradblock += '<div class="col-xs-12 col-lg-4 col-md-4 bloquesdegrado" data-busqueda="'+value.grado.nombre+'">';
                       gradblock +='<div class="block block-themed block-rounded block-bordered">';
                           gradblock += '<div class="block-header bg-flat-light">';
@@ -142,36 +145,114 @@ $(document).ready(function(){
                               gradblock+=  '<h3 class="block-title">'+value.grado.nombre+'</h3>';
                           gradblock += '</div>';
                           gradblock += '<div class="block-content">';
-                             gradblock += '<div class="panel-group">';
-                               gradblock += '<div class="panel panel-info">'; 
-                                    gradblock += '<div class="panel-heading">';
-                                      gradblock+= '<h4 class="panel-title text-center">';
-                                           gradblock += '<a data-toggle="collapse" href="#cursos-grado'+value.id+'">Cursos</a>';
-                                      gradblock += '</h4>';
+                          if(es_semestral){
+                               gradblock += '<ul class="nav nav-tabs  nav-tabs-alt" data-toggle="tabs">';
+                                   gradblock += '<li class="active">';
+                                   gradblock += '<a href="#semestreI-cursos'+value.id+'">I Semestre</a>';
+                                   gradblock += '</li>';
+                                   gradblock += '<li class="">';
+                                       gradblock += '<a href="#semestreII-cursos'+value.id+'">II Semestre</a>';
+                                   gradblock += '</li>';
+                               gradblock += '</ul>';
+                               gradblock += '<div class="tab-content">';
+                                    gradblock += '<div class="tab-pane active" id="semestreI-cursos'+value.id+'">';
+                                        gradblock += '<div class="panel-group">';
+                                           gradblock += '<div class="panel panel-info">'; 
+                                                gradblock += '<div class="panel-heading">';
+                                                  gradblock+= '<h4 class="panel-title text-center">';
+                                                       gradblock += '<a data-toggle="collapse" href="#cursos-gradoIsemestre'+value.id+'">Cursos</a>';
+                                                  gradblock += '</h4>';
+                                                gradblock += '</div>';
+                                                gradblock +='<div id="cursos-gradoIsemestre'+value.id+'" class="panel-collapse collapse">';
+                                                   if(value.cursos.length > 5)
+                                                   gradblock += '<input type="text" class="form-control busquedalistadecursosasignadosalgrado" placeholder="buscar curso" data-idgrado='+value.id+'><br>'; 
+                                                   gradblock +='<ul class="list-group '+(value.cursos.length > 5 ? "listadocursosdelgrado" : "")+'">';
+                                                         if(value.cursos.length > 0)
+                                                          { 
+                                                            $.each(value.cursos, function (indice, valor) { 
+                                                                if(valor.periodo == 1){
+                                                                    gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'
+                                                                    +valor.curso.nombre+valor.boton+'</a>'; 
+                                                                }
+                                                            });
+                                                          }
+                                                          else{
+                                                            gradblock += '<a class="list-group-item">No tiene ningun curso</a>';
+                                                          }
+                                                   gradblock +='</ul>'; 
+                                                gradblock +='</div>';
+                                           gradblock += '</div>';
+                                        gradblock += '</div>';
                                     gradblock += '</div>';
-                                    gradblock +='<div id="cursos-grado'+value.id+'" class="panel-collapse collapse">';
-                                       if(value.cursos.length > 5)
-                                       gradblock += '<input type="text" class="form-control busquedalistadecursosasignadosalgrado" placeholder="buscar curso" data-idgrado='+value.id+'><br>'; 
-                                       gradblock +='<ul class="list-group '+(value.cursos.length > 5 ? "listadocursosdelgrado" : "")+'">';
-                                             if(value.cursos.length > 0)
-                                              { 
-                                                $.each(value.cursos, function (indice, valor) { 
-                                                    gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'
-                                                        +valor.curso.nombre+valor.boton+'</a>'; 
-                                                });
-                                              }
-                                              else{
-                                                gradblock += '<a class="list-group-item">No tiene ningun curso</a>';
-                                              }
-                                       gradblock +='</ul>'; 
-                                    gradblock +='</div>';
-                               gradblock += '</div>';     
+                                    gradblock += '<div class="tab-pane" id="semestreII-cursos'+value.id+'">';
+                                        gradblock += '<div class="panel-group">';
+                                           gradblock += '<div class="panel panel-info">'; 
+                                                gradblock += '<div class="panel-heading">';
+                                                  gradblock+= '<h4 class="panel-title text-center">';
+                                                       gradblock += '<a data-toggle="collapse" href="#cursos-gradoIIsemestre'+value.id+'">Cursos</a>';
+                                                  gradblock += '</h4>';
+                                                gradblock += '</div>';
+                                                gradblock +='<div id="cursos-gradoIIsemestre'+value.id+'" class="panel-collapse collapse">';
+                                                   if(value.cursos.length > 5)
+                                                   gradblock += '<input type="text" class="form-control busquedalistadecursosasignadosalgrado" placeholder="buscar curso" data-idgrado='+value.id+'><br>'; 
+                                                   gradblock +='<ul class="list-group '+(value.cursos.length > 5 ? "listadocursosdelgrado" : "")+'">';
+                                                         if(value.cursos.length > 0)
+                                                          { 
+                                                            $.each(value.cursos, function (indice, valor) { 
+                                                                if(valor.periodo == 2){
+                                                                    gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'
+                                                                    +valor.curso.nombre+valor.boton+'</a>'; 
+                                                                }
+                                                            });
+                                                          }
+                                                          else{
+                                                            gradblock += '<a class="list-group-item">No tiene ningun curso</a>';
+                                                          }
+                                                   gradblock +='</ul>'; 
+                                                gradblock +='</div>';
+                                           gradblock += '</div>';
+                                        gradblock += '</div>';
+                                    gradblock += '</div>';
+                                gradblock += '</div>';
+                          }else{
+                                gradblock += '<div class="panel-group">';
+                                   gradblock += '<div class="panel panel-info">'; 
+                                        gradblock += '<div class="panel-heading">';
+                                          gradblock+= '<h4 class="panel-title text-center">';
+                                               gradblock += '<a data-toggle="collapse" href="#cursos-grado'+value.id+'">Cursos</a>';
+                                          gradblock += '</h4>';
+                                        gradblock += '</div>';
+                                        gradblock +='<div id="cursos-grado'+value.id+'" class="panel-collapse collapse">';
+                                           if(value.cursos.length > 5)
+                                           gradblock += '<input type="text" class="form-control busquedalistadecursosasignadosalgrado" placeholder="buscar curso" data-idgrado='+value.id+'><br>'; 
+                                           gradblock +='<ul class="list-group '+(value.cursos.length > 5 ? "listadocursosdelgrado" : "")+'">';
+                                                 if(value.cursos.length > 0)
+                                                  { 
+                                                    $.each(value.cursos, function (indice, valor) { 
+                                                        gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'
+                                                            +valor.curso.nombre+valor.boton+'</a>'; 
+                                                    });
+                                                  }
+                                                  else{
+                                                    gradblock += '<a class="list-group-item">No tiene ningun curso</a>';
+                                                  }
+                                           gradblock +='</ul>'; 
+                                        gradblock +='</div>';
+                                   gradblock += '</div>';
+                                gradblock += '</div>';
+                          }
+                                  
                             gradblock += '</div>';        
                           gradblock += '</div>';
                       gradblock += '</div>';
                    gradblock += '</div>';
                 });
                 $('#gradosdelciclodisponible').html(gradblock);
+                    $('[data-toggle="tabs"] a, .js-tabs a').click(function(e){
+                        e.preventDefault();
+                        console.log("clickeado")
+                        $(this).tab('show');
+                    });
             }else{
                  $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
             }
@@ -341,7 +422,13 @@ $(document).ready(function(){
         $('.administrar-nombregrado').html(informaciongrado.datosgrado.nombre);
         if(ciclos.sinasignar.length > 0){
             $.each(ciclos.sinasignar,function(indice,valor){
-                  var appendcursosactivos = '<a href="javascript:void(0);" class="list-group-item busquedacursossinasignar" data-estado="0" data-idcurso='+valor.id+' data-busqueda="'+valor.nombre+'">'+valor.nombre+'</a>';
+                if(informaciongrado.datosgrado.es_semestral == 1)
+                  var appendcursosactivos = '<a href="javascript:void(0);" class="list-group-item busquedacursossinasignar" data-estado="0" data-semestre="1" data-idcurso='+valor.id+' data-busqueda="'+valor.nombre+'" id="idcurso_lista'+valor.id+'">'+
+                                            '<button class="badge btn btn-success elegirsemestreparaelcurso"  data-idcurso='+valor.id+'>Semestre</button>'+
+                                            valor.nombre+
+                                            '</a>';
+                 else
+                    var appendcursosactivos = '<a href="javascript:void(0);" class="list-group-item busquedacursossinasignar" data-estado="0" data-idcurso='+valor.id+' data-busqueda="'+valor.nombre+'">'+valor.nombre+'</a>'; 
                   $('#cursosactivos').append(appendcursosactivos) 
             })
         }
@@ -349,10 +436,11 @@ $(document).ready(function(){
             
             $.each(ciclos.asignadosagrado,function(indice,valor){
                   var appendcursosactivos = '<a href="javascript:void(0);" class="list-group-item busquedacursosdelgrado" data-estado="1" data-idcurso='+valor.id+' data-busqueda="'+valor.nombre+'">'+valor.nombre+
+                                                '<button class="badge btn btn-danger btn-eliminar-curso" data-idcurso='+valor.id+'><i class="fa fa-trash"></i></button>'+                               
                                                 '<button class="badge btn '+(valor.estado == 1 ? "btn-success" : "btn-warning")+' btn-habilitarodeshabilitarcurso" data-estado='+valor.estado+' data-idcurso='+valor.id+'>'+
                                                     '<i class="fa fa-eye"></i>'+
                                                 '</button>'+
-                                                '<button class="badge btn btn-danger btn-eliminar-curso" data-idcurso='+valor.id+'><i class="fa fa-trash"></i></button>'+
+                                                ((informaciongrado.datosgrado.es_semestral == 1)  ? '<button class="badge badge-info editarsemestrecurso" data-idcurso='+valor.id+'>'+valor.periodo+' Semestre</button>' : '')+
                                                 '</a>';
                   $('#cursosdelgrado').append(appendcursosactivos) 
             })       
@@ -361,7 +449,20 @@ $(document).ready(function(){
          AgregarContenidoASessionStorage("#content-asignacioncursosagrado",JSON.stringify({idgrado:informaciongrado.idgrado,datosgrado:informaciongrado.datosgrado})) 
     }
 
+    $('#cursosactivos').on('click','.elegirsemestreparaelcurso',function(){
+        var idcurso = $(this).data('idcurso')
+        var semestre = window.prompt("Ingrese el semestre");
+        if(semestre >= 3 || isNaN(semestre) || semestre == null){
+            $.notify({icon: "fa fa-times" , message: "el semestre debe ser menor a 6 ó debe contener solo números de 1-9"},{type: "info", z_index: 10000, delay: 5000});
+        }else{
+            $('#idcurso_lista'+idcurso).removeData("semestre");
+            $('#idcurso_lista'+idcurso).data("semestre")
+            $('#idcurso_lista'+idcurso).data("semestre",semestre)
+            $(this).text("");
+            $(this).text(semestre+" Semestre");
+        }
 
+    });
     $('#cursosdelgrado').on('click','.btn-habilitarodeshabilitarcurso',function(){
         var estado = $(this).data("estado");
         idcursodeshabilitarohabilitar = $(this).data('idcurso');
@@ -444,6 +545,26 @@ $(document).ready(function(){
         });
     }
 
+    $('#cursosdelgrado').on('click','.editarsemestrecurso',function(){
+        var idcurso = $(this).data('idcurso')
+        var semestre = window.prompt("Ingrese el semestre");
+        if(semestre >= 3 || isNaN(semestre) || semestre == null){
+            $.notify({icon: "fa fa-times" , message: "el semestre debe ser menor a 6 ó debe contener solo números de 1-9"},{type: "info", z_index: 10000, delay: 5000});
+        }else{
+            genericAjax("PUT", "crud/docentecursos/"+idcurso ,{semestre : semestre} , function(result){
+            if(result.result)
+            {
+               $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                ConsultarArregloCursosParaAsignacionAlGrado(datosdelgradoactivo);  
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+        }
+    })
+
 
     dragula([document.querySelector('#cursosactivos'),document.querySelector('#cursosdelgrado')],{ //plugin dragula facilita el uso de drag and droop
             isContainer: function (el) {
@@ -475,17 +596,25 @@ $(document).ready(function(){
     .on('drop',function(el,target,source,sibling){
         var contenido = $(target).data("contenido");
         var idcurso = $(el).data("idcurso");
+        var semestre = $(el).data("semestre");
+        console.log($(el).data())
+        //console.log($(el));
+
         if(contenido == "cursosactivos")
         {   
+
+            $('#cursosactivos .elegirsemestreparaelcurso').prop("disabled",false);
             var nuevalista = [];
             nuevalista = listadecursospararegistraraciclogrados.filter(function(valores){
                 return valores.id != idcurso;
             });
             listadecursospararegistraraciclogrados = nuevalista;      
         }else if(contenido == "cursosdelgrado"){         
+            $('#cursosdelgrado .elegirsemestreparaelcurso').prop("disabled",true);
 
-            listadecursospararegistraraciclogrados.push({id:idcurso});     
+            listadecursospararegistraraciclogrados.push({id:idcurso,semestre:semestre});     
         }
+        console.log(listadecursospararegistraraciclogrados);
         MostrarContenidoBotonSiExistenCursosEnContenidoCursoGrados();
     });
 
@@ -499,6 +628,7 @@ $(document).ready(function(){
 
 
     $('#boton-guardarcursosdelgrado').on('click',function(){
+        console.log(JSON.stringify(listadecursospararegistraraciclogrados))
         genericAjax("POST", "crud/docentecursos" ,{idgrado : idgradoactivo ,cursos : JSON.stringify(listadecursospararegistraraciclogrados)} , function(result){
             if(result.result)
             {
@@ -1000,8 +1130,7 @@ $(document).ready(function(){
             var valornota = parseInt($(this).val());
             var idAlumno = $(this).data('idfichaestudiante');
             var elemento = $(this);
-            var elementoformgroup = elemento.parent().parent();
-
+            var elementoformgroup = elemento.parent().parent(); 
             if(e.keyCode == 32)
             {
                 $(this).val("");

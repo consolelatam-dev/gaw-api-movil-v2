@@ -34,7 +34,7 @@ class GradosRequestStore extends FormRequest
             'activo' => 'numeric|between:0,1',
             'acepta_menores' => 'numeric|between:0,1',
             'es_semestral' => 'numeric|between:0,1' ,
-            'min_cursos_perder' => 'numeric|between:4,12|required',
+            'min_cursos_perder' => 'numeric|between:1,12|required',
             'cantidad_ingreso_notas' => 'numeric|between:1,4|required'
         ];
     }

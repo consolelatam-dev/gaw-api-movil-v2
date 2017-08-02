@@ -127,45 +127,53 @@ class CicloGradoCargosController extends Controller
                     $ciclogrado = CicloGrados::with('fichasreportexciclo')
                          ->where('ciclo_id',$ciclo_id)
                          ->where('grado_id',$grado_id)
-                         ->first();
-                    if(count($ciclogrado->fichasreportexciclo) > 0){
-                        $arr = 0;
-                        foreach ($ciclogrado->fichasreportexciclo as $value){
-                            $fichapagos = FichaInscripcionCargos::create([
-                                'ficha_inscripcion_id' => $value->id,
-                                'ciclo_grado_cargo_id' => $nuevociclogrados->id,
-                                'cargo_id' => NULL,
-                                'monto' => $nuevociclogrados->monto,
-                            ]);
-                            if($fichapagos){
-                                $arr++;
+                         ->get();
+
+                    if(count($ciclogrado) > 0){
+                            foreach($ciclogrado as $grado)
+                            {
+                                if(count($grado->fichasreportexciclo) > 0){
+                                    $arr = 0;
+                                    foreach ($grado->fichasreportexciclo as $value){
+                                        if($value->estado == 1){
+                                            $fichapagos = FichaInscripcionCargos::create([
+                                                'ficha_inscripcion_id' => $value->id,
+                                                'ciclo_grado_cargo_id' => $nuevociclogrados->id,
+                                                'cargo_id' => NULL,
+                                                'monto' => $nuevociclogrados->monto,
+                                            ]);
+                                            if($fichapagos){
+                                                $arr++;
+                                            }
+                                        }
+                                    }
+                                    if($arr > 0){
+                                        \DB::commit();
+                                        $this->message = "Se registro correctamente al grado y a los estudiantes del grado.";
+                                        $this->result = true;
+                                        $this->records = $nuevociclogrados;
+                                        $this->statusCode = 200;
+                                    }else{
+                                        \DB::rollback();
+                                        $this->message = "No se pudieron asignarle los cargos a los estudiantes.";
+                                        $this->result = false;
+                                        $this->statusCode = 200;
+                                    }
+                                }else{
+                                    if($nuevociclogrados){
+                                        \DB::commit();
+                                        $this->message = "Se asigno correctamente al grado.";
+                                        $this->result = true;
+                                        $this->records = $nuevociclogrados;
+                                        $this->statusCode = 200;
+                                    }else{
+                                        \DB::rollback();
+                                        $this->message = "No se pudieron asignarle los cargos a los estudiantes.";
+                                        $this->result = false;
+                                        $this->statusCode = 200;
+                                    }
+                                }
                             }
-                        }
-                        if($arr > 0){
-                            \DB::commit();
-                            $this->message = "Se registro correctamente al grado y a los estudiatnes del grado.";
-                            $this->result = true;
-                            $this->records = $nuevociclogrados;
-                            $this->statusCode = 200;
-                        }else{
-                            \DB::rollback();
-                            $this->message = "No se pudieron asignarle los cargos a los estudiantes.";
-                            $this->result = false;
-                            $this->statusCode = 200;
-                        }
-                    }else{
-                        if($nuevociclogrados){
-                            \DB::commit();
-                            $this->message = "Se asigno correctamente al grado.";
-                            $this->result = true;
-                            $this->records = $nuevociclogrados;
-                            $this->statusCode = 200;
-                        }else{
-                            \DB::rollback();
-                            $this->message = "No se pudieron asignarle los cargos a los estudiantes.";
-                            $this->result = false;
-                            $this->statusCode = 200;
-                        }
                     }
                }
         } 
@@ -235,12 +243,43 @@ class CicloGradoCargosController extends Controller
                 $registro->update([
                         'monto' => $request->monto
                 ]);
+
+                $ciclogrado = CicloGrados::with('fichasreportexciclo')
+                         ->where('ciclo_id',$registro->ciclo_id)
+                         ->where('grado_id',$registro->grado_id)
+                         ->get();
+
+                    $arrayestudiantes = array();
+
+                    if(count($ciclogrado) > 0){
+                        
+                       foreach($ciclogrado as $grado){ 
+                            if(count($grado->fichasreportexciclo) > 0){
+                                foreach ($grado->fichasreportexciclo as $value){
+                                    if($value->estado == 1){
+                                        $existecargoenestudiatne = FichaInscripcionCargos::where('ficha_inscripcion_id',$value->id)->where('ciclo_grado_cargo_id',$registro->id)->count();
+                                        if($existecargoenestudiatne <= 0){
+                                            $fichapagos = FichaInscripcionCargos::create([
+                                                'ficha_inscripcion_id' => $value->id,
+                                                'ciclo_grado_cargo_id' => $registro->id,
+                                                'cargo_id' => NULL,
+                                                'monto' => $registro->monto,
+                                            ]);
+
+                                            array_push($arrayestudiantes, $fichapagos);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        
+                    }
                 
-                \DB::commit();
-                $this->message = "El monto se edito existosamente";
-                $this->result = true;
-                $this->records = $registro;
-                $this->statusCode = 200;
+                        \DB::commit();
+                        $this->message = "El monto se edito correctamente";
+                        $this->result = true;
+                        $this->records = $arrayestudiantes;
+                        $this->statusCode = 200;
             }
             else
             {   

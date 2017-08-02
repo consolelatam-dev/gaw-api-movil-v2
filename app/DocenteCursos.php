@@ -13,7 +13,7 @@ class DocenteCursos extends Model
 
     protected $table = 'docente_cursos';
 
-   	protected $fillable = ['user_id','ciclo_grado_id','curso_id','estado'];
+   	protected $fillable = ['user_id','ciclo_grado_id','curso_id','estado','periodo'];
 
    	public function ciclogrado()
    	{

@@ -77,6 +77,7 @@ class DocenteCursosController extends Controller
                         $nuevodocentecursos = DocenteCursos::create([
                             'curso_id' => $idcurso,
                             'ciclo_grado_id' => $idgrado,
+                            'periodo' => (!empty($value['semestre']) ? $value['semestre'] : 1)
                         ]);
 
                         if($nuevodocentecursos) {
@@ -235,7 +236,8 @@ class DocenteCursosController extends Controller
                                 array_push($arreglocursos['asignadosagrado'],array(
                                     'id' => Hashids::encode($cursosgrado->id),
                                     'nombre' => $cursosgrado->curso->nombre,
-                                    'estado' => $cursosgrado->estado ,
+                                    'estado' => $cursosgrado->estado,
+                                    'periodo' => $cursosgrado->periodo
                                 ));
                                 $seencontro = true;
                                 break;
@@ -398,6 +400,61 @@ class DocenteCursosController extends Controller
 
     }
 
+
+    public function update(Request $request,$id)
+    {
+        try 
+        {
+            \DB::beginTransaction();
+
+            $registro = DocenteCursos::find(Hashids::decode($id))[0];
+            if(empty($registro))
+            {
+                $this->message = 'No existe el registro.';
+                $this->result = false;
+                $this->statusCode = 200;
+            }
+            else
+            {
+                $registro->update([
+                    'periodo' => $request->semestre
+                ]);
+
+                if($registro){
+                    \DB::commit();
+                    $this->result = true;
+                    $this->message = "Los registros se consultaron correctamente.";
+                    $this->statusCode = 200;
+                    $this->records = $registro;
+                }
+                else{
+                    $this->message = 'No se pudo editar.';
+                    $this->result = false;
+                    $this->statusCode = 200;
+
+                }
+            }
+
+
+        } 
+        catch (\Exception $e) 
+        {
+            \DB::rollback();
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 200;
+
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
 
     
 
