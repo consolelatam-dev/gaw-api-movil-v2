@@ -269,7 +269,7 @@ class RecibosController extends Controller
             {
                 $cargo = [
                     'descripcion' => $detalle->ficha_cargo->cargo_grado->cargo->descripcion,
-                    'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),
+                    'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),//$moneda->formatCurrency($detalle->monto, 'GTQ'),
                     'cantidad' => $detalle->cantidad, 
                     'subtotal' => $moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ')
                 ];

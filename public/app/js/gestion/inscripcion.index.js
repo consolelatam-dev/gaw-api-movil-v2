@@ -1204,6 +1204,7 @@ $(document).ready(function() {
 
 
 		   	$('#cargos-alumno-pago').on('change','.checkseleccionarcargo',function(){
+
 				var indice = $(this).data("indice_c");
 		    	if($(this).is(":checked"))
 		    	{
@@ -1225,31 +1226,37 @@ $(document).ready(function() {
 
 		    function AgregarCargoATabla(elemento)
 		    {
-				var datos = elemento.data("informacioncargo");
-				var indice = elemento.data("indice_c");
-				if(!validarSiExisteElCargoEnLaTabla(indice))
-				{
+		    	if($('#tabla-cargos-pago tbody tr').length <=7)
+		    	{
+					var datos = elemento.data("informacioncargo");
+					var indice = elemento.data("indice_c");
+					if(!validarSiExisteElCargoEnLaTabla(indice))
+					{
 
-					var addtr = "<tr id='filaCargoTabla"+indice+"' data-idcargo="+indice+" class='cargosdetabla'>";
-							addtr += "<td>"+datos.descripcion+"</td>";
-								addtr += "<td>";
-								if(elemento.data("tipo") && elemento.data("tipo") == "varios"){
-									addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
-										addtr += "<div class='form-material'>";
-											addtr += "<input type='text' class='form-control inputcargovariocantidad' value='1' data-idcargo="+indice+">";
+						var addtr = "<tr id='filaCargoTabla"+indice+"' data-idcargo="+indice+" class='cargosdetabla'>";
+								addtr += "<td>"+datos.descripcion+"</td>";
+									addtr += "<td>";
+									if(elemento.data("tipo") && elemento.data("tipo") == "varios"){
+										addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
+											addtr += "<div class='form-material'>";
+												addtr += "<input type='text' class='form-control inputcargovariocantidad' value='1' data-idcargo="+indice+">";
+											addtr += "</div>";
 										addtr += "</div>";
-									addtr += "</div>";
-								}else
-								addtr += 1;
-								addtr += "</td>";
-							addtr += "<td id='montocargo"+indice+"'>Q."+datos.monto+"</td>";
-								addtr += "<td class='Subtotal' id='subtotalcargo"+indice+"'>Q."+(1*parseFloat(datos.monto))+"</td>";	
-							addtr += "<td><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo="+indice+" id='botoneliminarfilaentabla"+indice+"'><i class='fa fa-trash'></i></a></td>";
-						addtr += "</tr>";
-					$('#tabla-cargos-pago tbody').append(addtr);
-					CalcularTotalCargos();	
-					listacargosenprocesodepago.push({id : indice, cargo_id : datos.cargo_id , ficha_inscripcion_cargo_id : datos.ficha_inscripcion_cargo_id, nombre : datos.descripcion, cantidad : 1 });
-					MostrarFooterTablaSiHayCargos();
+									}else
+									addtr += 1;
+									addtr += "</td>";
+								addtr += "<td id='montocargo"+indice+"'>Q."+datos.monto+"</td>";
+									addtr += "<td class='Subtotal' id='subtotalcargo"+indice+"'>Q."+(1*parseFloat(datos.monto))+"</td>";	
+								addtr += "<td><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo="+indice+" id='botoneliminarfilaentabla"+indice+"'><i class='fa fa-trash'></i></a></td>";
+							addtr += "</tr>";
+						$('#tabla-cargos-pago tbody').append(addtr);
+						CalcularTotalCargos();	
+						listacargosenprocesodepago.push({id : indice, cargo_id : datos.cargo_id , ficha_inscripcion_cargo_id : datos.ficha_inscripcion_cargo_id, nombre : datos.descripcion, cantidad : 1 });
+						MostrarFooterTablaSiHayCargos();
+					}
+				}else{
+					elemento.attr("checked",false)
+					$.notify({icon: "fa fa-times" , message: "Ya alcanzo el limite(8) de pagos en el recibo. Realize el recibo , luego genere otro ."},{type: "info", z_index: 10000, delay: 5000});
 				}
 			}
 

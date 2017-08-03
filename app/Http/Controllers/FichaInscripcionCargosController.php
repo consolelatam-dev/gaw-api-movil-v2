@@ -77,7 +77,7 @@ class FichaInscripcionCargosController extends Controller
                                     $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$ficha->id)->first();
                                     if(count($tienefichatraslado)>0){
 
-                                        $inscripcionPagada = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionPromo->id,$inscripcionPromo->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
+                                        $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionPromo->id,$inscripcionPromo->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
                                      }
 
                                     
@@ -98,14 +98,14 @@ class FichaInscripcionCargosController extends Controller
                                 }
                                 else{
 
-                                    $inscripcionPagada = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionNormal->id,$inscripcionNormal->id,$ficha->id])->get();
+                                    $inscripcionPagada = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ? ',[$inscripcionNormal->id,$inscripcionNormal->id,$ficha->id])->get();
 
 
                                     $inscripcionpagadafichatraslado = array();
                                     $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$ficha->id)->first();
                                     if(count($tienefichatraslado) > 0){
 
-                                        $inscripcionPagada = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionNormal->id,$inscripcionNormal->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
+                                        $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionNormal->id,$inscripcionNormal->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
                                     }
 
                                     if(count($inscripcionPagada) <= 0 && count($inscripcionpagadafichatraslado) <= 0)
