@@ -132,26 +132,26 @@ $(document).ready(function(){
 
 
 	function DibujarGrafica(datos){
+				console.log(datos)
 				var nodes = [];
 				var edges = [];
-
-
-
 				$.each(datos,function(index,value){
 					var cont=0;
-					nodes.push({id:value.id,label:value.nombre,shapes:'box',color : "#7BE141" });
+					nodes.push({id:value.id+"g",label:value.nombre,shapes:'box',color : "#7BE141" });
 					$.each(value.alumnos,function(indice,valor){
 						cont++;
 						if(indice == 0){
 
-						nodes.push({id:valor.id,label:cont+") "+valor.promedio+" "+valor.nombre, color :'yellow' });
+						nodes.push({id:valor.id+"a",label:cont+") "+valor.promedio+" "+valor.nombre, color :'yellow' });
 						}else{
 
-						nodes.push({id:valor.id,label:cont+") "+valor.promedio+" "+valor.nombre, });
+						nodes.push({id:valor.id+"a",label:cont+") "+valor.promedio+" "+valor.nombre, });
 						}
-						edges.push({from:value.id, to:valor.id});
+						edges.push({from:value.id+"g", to:valor.id+"a"});
 					})
 				})
+				console.log(nodes);
+				console.log(edges);
 				var nodes_dt = new vis.DataSet(nodes);
 				var edges_dt = new vis.DataSet(edges);
 
@@ -172,10 +172,6 @@ $(document).ready(function(){
 			    };
 
 			    var network = new vis.Network(container, data, options);
-			    network.on( 'click', function(properties) {
-				    console.log(properties)
-				    //var ids = properties.nodes;
-				});
 	}
 
 	$('#graficacuadrodehonor-imprimir-grafica').on('click',function(){

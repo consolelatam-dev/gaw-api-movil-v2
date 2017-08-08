@@ -432,9 +432,52 @@ $(document).ready(function() {
 
 	/*.. acciones de pagina listado estudiantes inscritos...*/
 
+		$('#input-buscar-estudiante').focus();
+		$('#form-busqueda-estudiante').on('submit',function(e){
+			e.preventDefault();
+			var spinner = new Spinner().spin()
+			$('#listado-inscripciones-table tbody').html(spinner.el)
+			
+			$('#tabla-alumnos-solvencia tbody').html("");
+			$.get("paginate/inscripciones",$(this).serialize(),function(result){
+				if(result.result){
+					InnerHtmlEstudiantes(result.records);
+				}else{
+		           $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+					$('#listado-inscripciones-table tbody').html("")
+				}
+
+			});
+		})
+
+
+		var InnerHtmlEstudiantes = function(data){
+			
+				$('#listado-inscripciones-table tbody').html("")
+			if(data.length > 0){
+				var innerhtml = "";
+				var cont = 0;
+				$.each(data,function(index,value){
+					++cont;
+					innerhtml +=  '<tr>';
+	                   innerhtml += '<td style="width:5%;">'+cont+'</td>';
+	                    innerhtml += '<td style="width:10%;">'+value.carnet+'</td>';
+	                    innerhtml += '<td style="width:20%;">'+value.estudiante+'</td>';
+	                    innerhtml += '<td style="width:30%;">'+value.grado+'</td>';
+	                    innerhtml += '<td style="width:5%;">'+value.es_becado+'</td>';
+	                    innerhtml += '<td style="width:7%;">'+value.estado+'</td>';
+	                    innerhtml += '<td style="width:20%;"><div class="btn btn-group">'+value.accion+'</div></td>';
+	                innerhtml += '</tr>';
+	 			})
+				$('#listado-inscripciones-table tbody').html(innerhtml);
+			}
+		}
+
+
+
 	    function TablaIndexListado()
 	    {
-	        designtable  = '#listado-inscripciones-table';
+	        /*designtable  = '#listado-inscripciones-table';
 	        ajax = "paginate/inscripciones";
         	//jsonpositionorder = [1,"asc"];
         	ordering = false;
@@ -466,7 +509,8 @@ $(document).ready(function() {
 	        $.getScript( "assets/js/pages/base_tables_datatables.js",function(){
 				   AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
 				   iniciocompletado = function(){};			     
-	        });
+	        });*/
+	        AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
 	    }
 
 

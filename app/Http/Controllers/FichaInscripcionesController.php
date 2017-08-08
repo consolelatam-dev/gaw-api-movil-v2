@@ -1076,114 +1076,149 @@ class FichaInscripcionesController extends Controller
 
     public function getFichaInscripciones(Request $request)
     {
-        
-
-        $grados = CicloGrados::with('grado','seccion','fichas')->where('ciclo_id', session()->get('ciclo')->id)->get();
-        //$fichas = new Collection;
-        $fichas = array();
-        $rownum = 0;
-        foreach ($grados as $key => $grado) 
+           
+        try 
         {
 
-            if(count($grado->fichas)>0)
-            {
-                foreach ($grado->fichas as $key => $ficha) 
-                {
+         $id = session()->get('ciclo')->id;//$request->idciclogrado;
+         $estudiantes = array();
+         switch ($request->tipobusqueda) {
+            case 1:
+             $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
+                $query->whereHas('solo_estudiante',function($con) use ($request){
+                    $con->where(\DB::raw("CONCAT(last_name,' ',first_name)"),"LIKE","%".$request->busqueda."%");
+                });
+             }])->where('ciclo_id', $id)->get();
+            break;
+            case 2:
+                 $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
+                    $query->where('carnet' ,"=",$request->busqueda);
+                    //$query->where('carnet' ,"LIKE","%".$request->busqueda."%");
+                 }])->where('ciclo_id', $id)->get();
+            break;
+         }
+        
 
-                    $encargado = empty($ficha->estudiante->encargado) ? "" : (empty($ficha->estudiante->encargado->last_name) ? $ficha->estudiante->encargado->first_name : $ficha->estudiante->encargado->first_name." ".$ficha->estudiante->encargado->last_name );
+         foreach ($grados as $key => $value) {
+            if(count($value->fichasimple) > 0){
+                foreach ($value->fichasimple as  $ficha) {
 
-                    $inscribio = empty($ficha->registro) ? "" : ( empty($ficha->registro->last_name) ? $ficha->registro->first_name : $ficha->registro->first_name." ".$ficha->registro->last_name   );
+                    $idficha = Hashids::encode($ficha->id);
+                    $botonesaccion = '';
+                    $spanesbecado = '';
+                    $textoestado = '';
+                    //botones acciones 
+                    if($ficha->estado == 4)
+                        $editar = '<a class="btn btn-info push-5-r push-10 disabled"><i class="fa fa-pencil"></i></a>';
+                    else
+                        $editar = '<a class="btn btn-info push-5-r push-10 btn-editar-inscripcion" href="#modal-editar" data-toggle="modal" data-idficha="'.$idficha.'"><i class="fa fa-pencil"></i></a>';
+                    
+                    if($ficha->estado == 2 || $ficha->estado == 3 || $ficha->estado == 4)   
+                        $pagos = '<a class="btn btn-success push-5-r push-10 disabled"><i class="fa fa-money"></i></a>';
+                    else
+                        $pagos = '<a class="btn btn-success push-5-r push-10 btn-cobrar"  data-idestudiante="'.$idficha.'"><i class="fa fa-money"></i></a>';
+    
+                        $datos = '<a class="btn btn-warning push-5-r push-10 btn-datos-inscripcion" href="#modal-eliminar" data-toggle="modal" data-idficha="'.$idficha.'"><i class="fa fa-eye"></i></a>';
 
-                    $textoEstado = "";
+                        $cargos = '<a class="btn btn-primary  push-5-r push-10 btn-cargos-inscripcion" data-idficha="'.$idficha.'"><i class="si si-basket"></i></a>';
+        
+                        if(Session()->has('cajero') && Session()->get('cajero')->caja != null )
+                        {
+                            if( session()->get('cajero')->caja->sesion->estado == 2)            
+                                $botonesaccion =  $editar." ". $pagos ." ".$datos." ".$cargos;
+                            else
+                                $botonesaccion =  $editar." ".$datos." ".$cargos;
+                        }
+                    else
+                     $botonesaccion =  $editar." ".$datos." ".$cargos; 
+                    //fin botones acción
 
-                    if($ficha->estado == 1)
-                        $textoEstado = "Habilitado";
-                    else if($ficha->estado == 2)
-                        $textoEstado = "Baja";
-                    else if($ficha->estado == 3)
-                        $textoEstado = "Expulsado";
 
-                    $Item = [
-                        'rownum' => ++$rownum,
+                    //span es becado
+                    switch ($ficha->es_becado){
+                        case 1:
+                            $spanesbecado = '<span style="border-bottom:2px #46c37b dashed;">Si</span>';
+                        break;
+                        case 0:
+                             $spanesbecado = '<span style="border-bottom:2px #efa231 dashed;">No</span>';
+                        break;
+                    }
+                    //fin es becado
+
+                    //texto estado
+                    switch($ficha->estado) {
+                        case 1:
+                            $textoestado =  "<label class='label label-success'>Activo</label>";
+                        break;
+                        case 2:
+                            $textoestado =  "<label class='label label-warning'>De baja</label>";
+                        break;
+                        case 3:
+                            $textoestado =  "<label class='label label-danger'>Expulsado</label>";
+                        break;
+                        case 4:
+                            $textoestado =  "<label class='label label-primary'>Cambio grado</label>";
+                        break;
+                    
+                    }//fin texto estado.
+
+                    array_push($estudiantes, array(
                         'carnet' => $ficha->carnet,
                         'es_becado' => $ficha->es_becado,
                         'estudiante_id' => Hashids::encode($ficha->estudiante_id),
                         'ficha_id' => Hashids::encode($ficha->id),
                         'estudiante' => (!empty($ficha->estudiante) ? $ficha->estudiante->nombrecompleto : ''),
-                        'grado' => $grado->grado->nombre." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel,
-                        'encargado' => $encargado,
-                        'inscribio' => $inscribio,
-                        'estado' => $ficha->estado,
-                        'texto_estado' => $textoEstado,
-                        'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString(),
-                    ];
-                    //$fichas->push($Item);
-                    array_push($fichas, $Item);
+                        'grado' => $value->gradocompleto,
+                        'es_becado' => $spanesbecado,
+                        'estado' => $textoestado,
+                        'accion' => $botonesaccion,
+                        //'encargado' => $encargado,
+                        //'inscribio' => $inscribio,
+                        //'estado' => $ficha->estado,
+
+                    ));
+   
+
+
+
+
+
+                    /*array_push($estudiantes, array(
+                        'id' =>  Hashids::encode($ficha->id),
+                        'carnet' => $ficha->carnet,
+                        'es_becado' =>$ficha->es_becado,
+                        'gradoestudiante' => $value->gradocompleto,
+                    ));*/
                 }
-            }    
+            }
+         }
+
+         if(count($estudiantes) > 0) {
+                $this->result = true;
+                $this->message = "Las fichas se consultaron .";
+                $this->statusCode = 200;
+                $this->records = $estudiantes;  
+         }else{
+                $this->result = false;
+                $this->message = "No se encontraron estudiantes.";
+                $this->statusCode = 200;   
+            }
+        } 
+        catch (\Exception $e) 
+        {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 500;
         }
-
-        $order = collect($fichas)->sortByDesc('fecha');
-        $datos =  $order->values()->all();
-
-
-        $datatables =  Datatables::of(collect($datos))
-            ->addColumn('action', function($ficha){
-                    if($ficha['estado'] == 4)
-                        $editar = '<a class="btn btn-info push-5-r push-10 disabled"><i class="fa fa-pencil"></i></a>';
-                    else
-                        $editar = '<a class="btn btn-info push-5-r push-10 btn-editar-inscripcion" href="#modal-editar" data-toggle="modal" data-idficha="'.$ficha['ficha_id'].'"><i class="fa fa-pencil"></i></a>';
-                    
-                    if($ficha['estado'] == 2 || $ficha['estado'] == 3 || $ficha['estado'] == 4)   
-                        $pagos = '<a class="btn btn-success push-5-r push-10 disabled"><i class="fa fa-money"></i></a>';
-                    else
-                        $pagos = '<a class="btn btn-success push-5-r push-10 btn-cobrar"  data-idestudiante="'.$ficha['ficha_id'].'"><i class="fa fa-money"></i></a>';
-    
-                        $datos = '<a class="btn btn-warning push-5-r push-10 btn-datos-inscripcion" href="#modal-eliminar" data-toggle="modal" data-idficha="'.$ficha['ficha_id'].'"><i class="fa fa-eye"></i></a>';
-
-                        $cargos = '<a class="btn btn-primary  push-5-r push-10 btn-cargos-inscripcion" data-idficha="'.$ficha['ficha_id'].'"><i class="si si-basket"></i></a>';
-        
-                if(Session()->has('cajero') && Session()->get('cajero')->caja != null )
-                {
-                    if( session()->get('cajero')->caja->sesion->estado == 2)            
-                        return $editar." ". $pagos ." ".$datos." ".$cargos;
-                    else
-                        return $editar." ".$datos." ".$cargos;
-                }
-                else
-                 return $editar." ".$datos." ".$cargos;   
-            })
-            ->addColumn('estadoficha',function($ficha){
-                switch($ficha['estado']) {
-                        case 1:
-                            return "<label class='label label-success'>Activo</label>";
-                        break;
-                        case 2:
-                            return "<label class='label label-warning'>De baja</label>";
-                        break;
-                        case 3:
-                            return "<label class='label label-danger'>Expulsado</label>";
-                        break;
-                        case 4:
-                            return "<label class='label label-primary'>Cambio grado</label>";
-                        break;
-                }
-            })
-            ->addColumn('becado',function($ficha){
-                switch ($ficha['es_becado']){
-                    case 1:
-                        return '<span style="border-bottom:2px #46c37b dashed;">Si</span>';
-                    break;
-                    case 0:
-                         return '<span style="border-bottom:2px #efa231 dashed;">No</span>';
-                    break;
-                }
-            });
-        if ($keyword = $request->get('search')['value']) {
-            $datatables->filterColumn('rownum', 'whereRaw', '{{$rownum}}  + 1 like ?', ["%{$keyword}%"]);
-        }
-        return $datatables->make(true);
-            
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        } 
         
     }
 

@@ -34,6 +34,7 @@
 <script src="{{asset('assets/js/plugins/bootstrap-wizard/jquery.bootstrap.wizard.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/jquery.bootpag.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/vis.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/spin.js')}}"></script>
 <!-- Page JS Code -->
 
 <script src="{{asset('assets/js/pages/base_forms_wizard.js')}}"></script>
