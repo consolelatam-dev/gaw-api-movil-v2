@@ -2,6 +2,7 @@
 if(!(session()->has('usardecimalesenreportes')))
 {
     Session::put('usardecimalesenreportes', array('es_decimal' => 0));
+    Session::put('encabezadosenreportes',array('ver_encabezado' => 0));
 }
 
 ?>
@@ -34,9 +35,11 @@ if(!(session()->has('usardecimalesenreportes')))
                     </ul>
                     <h3 class="block-title">Notificaciones</h3>
                 </div>
-                <div class="block-content">
-                    <p class="text-danger"><small>* Sujeto al cambio del día de Euro a Quetzal</small></p>
-                </div>
+                @can('content-usuariosregistradores')
+                    <div class="block-content">
+                        <p class="text-danger"><small>* Sujeto al cambio del día de Euro a Quetzal</small></p>
+                    </div>
+                @endcan
             </div>
             <!-- END Block -->
             <div class="block pull-r-l">
@@ -74,7 +77,33 @@ if(!(session()->has('usardecimalesenreportes')))
                     <h3 class="block-title">Ajustes</h3>
                 </div>
                 <div class="block-content">
-                    
+                    @can('content-usuariosregistradores')
+                        @if(Session('encabezadosenreportes')['ver_encabezado'] == 1)
+                            <div class="row">
+                                <div class="col-xs-8">
+                                    <div class="font-s13 font-w600">Encabezados en reportes</div>
+                                    <div class="font-s13 font-w400 text-muted">Los reportes, tendran encabezado del establecimiento.</div>
+                                </div>
+                                <div class="col-xs-4 text-right">
+                                    <label class="css-input switch switch-sm switch-primary push-10-t">
+                                        <input type="checkbox" checked="" class="cambiarestadodelencabezado"><span></span>
+                                    </label>
+                                </div>
+                            </div>
+                            @else
+                                <div class="row">
+                                    <div class="col-xs-8">
+                                        <div class="font-s13 font-w600">Encabezados en reportes</div>
+                                        <div class="font-s13 font-w400 text-muted">Los reportes no tendrán encabezado del establecimiento.</div>
+                                    </div>
+                                    <div class="col-xs-4 text-right">
+                                        <label class="css-input switch switch-sm switch-primary push-10-t">
+                                            <input type="checkbox"  class="cambiarestadodelencabezado"><span></span>
+                                        </label>
+                                    </div>
+                                </div>
+                        @endif
+                    @endcan
                     @if(Session('usardecimalesenreportes')['es_decimal'] == 1)
                     <div class="row">
                         <div class="col-xs-8">

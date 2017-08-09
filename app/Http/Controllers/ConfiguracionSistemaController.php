@@ -88,4 +88,45 @@ class ConfiguracionSistemaController extends Controller
             return response()->json($response,$this->statusCode);
         }
     }
+
+    public function obtenerSesionImprimirEncabezadosRecibosPago(Request $request){
+        try{
+            if($request->session()->has('encabezadosenreportes'))
+            {
+                $request->session()->forget('encabezadosenreportes');
+            }
+            $request->session()->put('encabezadosenreportes',array('ver_encabezado' => $request->ver_encabezado));
+            
+            if($request->session()->has('encabezadosenreportes'))
+            {
+                $this->result = true;
+                $this->message = "Se cambio la configuración correctamente.";
+                $this->statusCode = 200;
+                $this->records = $request->session()->get('encabezadosenreportes');
+            }
+            else
+            {
+                $this->message = "No fue posible cambiar la configuración.";
+                $this->result = false;
+                $this->statusCode = 200;
+            }
+            
+        } 
+        catch (Exception $e) 
+        {
+              $this->message = $e->getMessage(); 
+              $this->result = false;
+              $this->statusCode = 200; 
+        }
+        finally {
+            $response = [
+                'message' => $this->message,
+                'records' => $this->records,
+                'result'  => $this->result
+            ];
+
+            return response()->json($response,$this->statusCode);
+        }
+        
+    }
 }

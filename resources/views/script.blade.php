@@ -64,9 +64,6 @@
                     }
                })
         }
-    
-
-
         $('.botonescambiarsesiondecimales').on('click',function(){
             if($(this).is(":checked")){
                $.post("ws/web/obtenersesionusardecimales",{es_decimal : 1},function(result){
@@ -97,5 +94,49 @@
             }
         });
 
-    });
+
+    if(!localStorage.getItem("encabezadosenreportes")){
+        $.post("ws/web/obtenersesionencabezadosreportes",{ver_encabezado : 0},function(result){
+            if(result.result){
+                if(localStorage.getItem("encabezadosenreportes")){
+                    localStorage.removeItem("encabezadosenreportes");
+                }
+                localStorage.setItem("encabezadosenreportes",JSON.stringify({ver_encabezado:result.records.ver_encabezado}));
+            }else{
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+            }
+        })
+    }
+    
+        $('.cambiarestadodelencabezado').on('click',function(){
+            if($(this).is(":checked")){
+               $.post("ws/web/obtenersesionencabezadosreportes",{ver_encabezado : 1},function(result){
+                    if(result.result){
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"}); 
+                        if(localStorage.getItem("encabezadosenreportes")){
+                            localStorage.removeItem("encabezadosenreportes");
+                        }
+                        localStorage.setItem("encabezadosenreportes",  JSON.stringify({ver_encabezado:result.records.ver_encabezado}));
+                        window.location.reload();
+                    }else{
+                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                    }
+               })
+            }else{
+                 $.post("ws/web/obtenersesionencabezadosreportes",{ver_encabezado : 0},function(result){
+                    if(result.result){
+
+                        if(localStorage.getItem("encabezadosenreportes")){
+                            localStorage.removeItem("encabezadosenreportes");
+                        }
+                        localStorage.setItem("encabezadosenreportes",  JSON.stringify({ver_encabezado:result.records.ver_encabezado}));
+                        window.location.reload();
+                    }else{
+                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                    }
+               })
+            }
+        });
+
+});
 </script>

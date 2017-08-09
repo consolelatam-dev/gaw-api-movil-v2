@@ -186,6 +186,7 @@ Route::group(['middleware' => 'auth'], function(){
 		Route::get('fichasinscripcionesporciclodisciplina','FichaInscripcionesController@getFichasinscripcionesXCicloDisciplina');
 
 		Route::post('obtenersesionusardecimales','ConfiguracionSistemaController@obtenerSesionUsarDecimales');
+		Route::post('obtenersesionencabezadosreportes','ConfiguracionSistemaController@obtenerSesionImprimirEncabezadosRecibosPago');
 		Route::post('obtenersesiondatosestablecimiento','ConfiguracionSistemaController@obtenerSesionDatosEstablecimiento');
 
 		Route::get('consultarpaginateciclosgradosxciclo/{id}','CicloGradosController@ConsultarPaginateCicloGradosXciclo');

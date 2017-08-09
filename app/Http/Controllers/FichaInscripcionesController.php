@@ -411,7 +411,7 @@ class FichaInscripcionesController extends Controller
 
                         $datosFicha = FichaInscripciones::with('estudiante','registro','grado','cargos')->find($inscripcion->id);
 
-                        //$moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+                        $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
 
                         $cargos = array();
                         if(!empty($datosFicha->cargos) && count($datosFicha->cargos)>0){
