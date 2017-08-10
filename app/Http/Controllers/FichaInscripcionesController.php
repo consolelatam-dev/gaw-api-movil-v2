@@ -696,6 +696,10 @@ class FichaInscripcionesController extends Controller
         $existecarnet = FichaInscripciones::whereRaw("carnet like ?", ["%{$request['carnet']}%"])->get();
 
 
+        //while(!) algoritmo para recorrer los pagos realizddos, mientras la ficha anterior exista en cambio grado , ir recorriendo los pagos . hasta que termine el hilo.
+        
+
+
 
         $consoultarcargos = FichaInscripcionCargos::with('cargo','cargo_grado')->where('ficha_inscripcion_id',$ficha->id)->get();
         /*$primercargodelgradoeseneroofrebrero = false; //sirve para saber si el alumno esta en el semestre o segundo

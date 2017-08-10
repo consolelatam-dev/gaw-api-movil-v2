@@ -136,7 +136,7 @@ class FichaInscripcionCargosController extends Controller
                             ];
                             array_push($arregloMeses, $meses);
                         }
-                        else if($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica)
+                        else if(($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica) && ($cargo->cargo_grado->cargo->tipo_cargo==0))
                         {
                             $otros = [
                                 'ficha_inscripcion_cargo_id' => Hashids::encode($cargo->id),
