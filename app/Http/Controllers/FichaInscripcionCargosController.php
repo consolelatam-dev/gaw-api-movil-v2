@@ -74,11 +74,21 @@ class FichaInscripcionCargosController extends Controller
 
                                     
                                     $inscripcionpagadafichatraslado = array();
-                                    $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$ficha->id)->first();
-                                    if(count($tienefichatraslado)>0){
+                                    $fichaparaverificartraslado = $ficha->id;
+                                    $existefichatraslado = false;
+                                     do{
+                                        $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$fichaparaverificartraslado)->first();
+                                        if(count($tienefichatraslado)>0){
+                                            $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionPromo->id,$inscripcionPromo->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
 
-                                        $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionPromo->id,$inscripcionPromo->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
-                                     }
+                                                $fichaparaverificartraslado = $tienefichatraslado->ficha_inscripcion_id_origen;
+                                                $existefichatraslado = true;
+
+                                         }else{
+                                            $existefichatraslado = false;
+                                         }
+
+                                     }while($existefichatraslado);
 
                                     
 
@@ -102,11 +112,23 @@ class FichaInscripcionCargosController extends Controller
 
 
                                     $inscripcionpagadafichatraslado = array();
-                                    $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$ficha->id)->first();
-                                    if(count($tienefichatraslado) > 0){
+                                    $fichaparaverificartraslado = $ficha->id;
+                                    $existefichatraslado = false;
+                                    
+                                    do{
 
-                                        $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionNormal->id,$inscripcionNormal->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
-                                    }
+                                        $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$fichaparaverificartraslado)->first();
+                                        if(count($tienefichatraslado) > 0){
+
+                                            $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionNormal->id,$inscripcionNormal->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
+                                            $fichaparaverificartraslado = $tienefichatraslado->ficha_inscripcion_id_origen;
+                                            $existefichatraslado = true;
+                                        }else{
+                                            $existefichatraslado = false;
+                                        }
+
+                                    }while($existefichatraslado);
+                                    
 
                                     if(count($inscripcionPagada) <= 0 && count($inscripcionpagadafichatraslado) <= 0)
                                     {

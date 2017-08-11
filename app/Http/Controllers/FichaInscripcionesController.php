@@ -698,22 +698,6 @@ class FichaInscripcionesController extends Controller
 
         //while(!) algoritmo para recorrer los pagos realizddos, mientras la ficha anterior exista en cambio grado , ir recorriendo los pagos . hasta que termine el hilo.
         
-
-
-
-        $consoultarcargos = FichaInscripcionCargos::with('cargo','cargo_grado')->where('ficha_inscripcion_id',$ficha->id)->get();
-        /*$primercargodelgradoeseneroofrebrero = false; //sirve para saber si el alumno esta en el semestre o segundo
-        if(count($consoultarcargos) > 0){ 
-            $cargopr1 = (!empty($consoultarcargos[0]->cargo) ? $consoultarcargos[0]->cargo : $consoultarcargos[0]->cargo_grado->cargo);
-            $cargopr2 = (!empty($consoultarcargos[1]->cargo) ? $consoultarcargos[1]->cargo : $consoultarcargos[1]->cargo_grado->cargo);
-
-            if(($cargopr1->mes_pago <=6 && $cargopr1->tipo_cargo != 2)||($cargopr2->mes_pago <=6 && $cargopr1->tipo_cargo != 2 )) {
-                $primercargodelgradoeseneroofrebrero = true;
-            }else{
-                $primercargodelgradoeseneroofrebrero = false;
-            }
-        }*/
-
         
         $permitir_inscripcion = false;
         if($grado_inscribir->cant_estudiantes >= $grado_inscribir->limite_estudiantes)
@@ -743,29 +727,42 @@ class FichaInscripcionesController extends Controller
         else
         {
 
+            $verificarfichacambiodegrado = $ficha->id;
             $cargospagados = [];
-            if(count($consoultarcargos) > 0)
-            {
-                foreach ($consoultarcargos as $key => $value) 
-                {
-                    $cargo = (!empty($value->cargo) ? $value->cargo : $value->cargo_grado->cargo);
+            $sihayficha = false;
+            do{  
+                $consoultarcargos = FichaInscripcionCargos::with('cargo','cargo_grado')->where('ficha_inscripcion_id',$verificarfichacambiodegrado)->get();
 
-                    if($value->estado == 1)
+                    if(count($consoultarcargos) > 0)
                     {
-                        array_push($cargospagados,array(
-                            'ciclo_grado_cargo_id' => $value->ciclo_grado_cargo_id,
-                            'cargo_id' => $value->cargo_id, 
-                            'mes_pago' => $cargo->mes_pago,
-                            'tipo_cargo' => $cargo->tipo_cargo
-                        ));
-                    }
-                    else 
-                    { 
-                        $eliminar = FichaInscripcionCargos::find($value->id)->delete();
-                    }
-                }
-            }
+                        foreach ($consoultarcargos as $key => $value) 
+                        {
+                            $cargo = (!empty($value->cargo) ? $value->cargo : $value->cargo_grado->cargo);
 
+                            if($value->estado == 1)
+                            {
+                                array_push($cargospagados,array(
+                                    'ciclo_grado_cargo_id' => $value->ciclo_grado_cargo_id,
+                                    'cargo_id' => $value->cargo_id, 
+                                    'mes_pago' => $cargo->mes_pago,
+                                    'tipo_cargo' => $cargo->tipo_cargo
+                                ));
+                            }
+                            else 
+                            { 
+                                $eliminar = FichaInscripcionCargos::find($value->id)->delete();
+                            }
+                        }
+                    }
+                    $habiacambiadogrado = FichaTraslados::where('ficha_inscripcion_id_destino',$verificarfichacambiodegrado)->first();
+                    if($habiacambiadogrado){
+                        $verificarfichacambiodegrado = $habiacambiadogrado->ficha_inscripcion_id_origen;
+                        $sihayficha = true;
+                    }else{
+                        $sihayficha = false;
+                    }
+
+            }while ($sihayficha);
             $nuevaInscripcion = new FichaInscripciones();
             $nuevaInscripcion->estudiante_id = $ficha->solo_estudiante->id;
             $nuevaInscripcion->user_id = Auth::user()->id;
@@ -903,10 +900,6 @@ class FichaInscripcionesController extends Controller
                 $this->message_editarficha = "No se pudo cambiar de grado al estudiante.";
                 return false;     
             }
-
-
-
-
         }
         
     }

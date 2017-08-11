@@ -543,7 +543,7 @@ $(document).ready(function() {
 	            {
 	                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
 	                $('#modal-edit-inscripcion-estudiante').modal("hide");
-	                $('#listado-inscripciones-table').DataTable().ajax.reload(); 
+	                //$('#listado-inscripciones-table').DataTable().ajax.reload(); 
 	                $("#form-edit-inscripcion-estudiante")[0].reset();
 	                $("#form-edit-inscripcion-estudiante").validate().resetForm();
 	                $("#form-edit-inscripcion-estudiante").find('div').removeClass('has-error');
