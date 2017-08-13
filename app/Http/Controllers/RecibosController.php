@@ -234,7 +234,7 @@ class RecibosController extends Controller
         $detalle = array();
         $cargos = array();
         $cargosVarios = array();
-        //$moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+        $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
     
 
         $ficha = FichaInscripciones::with('estudiante','grado')->find($recibo->ficha_inscripcion_id);
@@ -269,9 +269,9 @@ class RecibosController extends Controller
             {
                 $cargo = [
                     'descripcion' => $detalle->ficha_cargo->cargo_grado->cargo->descripcion,
-                    'monto' => $detalle->monto,//$moneda->formatCurrency($detalle->monto, 'GTQ'),//$moneda->formatCurrency($detalle->monto, 'GTQ'),
+                    'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),//$moneda->formatCurrency($detalle->monto, 'GTQ'),
                     'cantidad' => $detalle->cantidad, 
-                    'subtotal' => $detalle->monto*$detalle->cantidad//$moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ')
+                    'subtotal' => $moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ')
                 ];
                 //array_push($cargos, $cargo);
             }
@@ -279,9 +279,9 @@ class RecibosController extends Controller
             {
                 $cargo = [
                     'descripcion' => $detalle->ficha_cargo->cargo->descripcion,
-                    'monto' => $detalle->monto,//$moneda->formatCurrency($detalle->monto, 'GTQ'),
+                    'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),
                     'cantidad' => $detalle->cantidad,
-                    'subtotal' => $detalle->monto*$detalle->cantidad,//$moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ') 
+                    'subtotal' => $moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ') 
                 ];
                 //array_push($cargosVarios, $varios);
             }
@@ -303,9 +303,9 @@ class RecibosController extends Controller
             'grado' => $grado,
             'atendido_por' => $cajero,
             'no_recibo' => $noRecibo,
-            'sumatoriasubtotal' => $this->total,//$moneda->formatCurrency($this->total,'GTQ'),
-            'vuelto' => $reciboDetalle->vuelto,//$moneda->formatCurrency($reciboDetalle->vuelto,'GTQ'),
-            'total' => $reciboDetalle->vuelto-$this->total,//$moneda->formatCurrency(($reciboDetalle->vuelto-$this->total),'GTQ'),
+            'sumatoriasubtotal' =>$moneda->formatCurrency($this->total,'GTQ'),
+            'vuelto' => $moneda->formatCurrency($reciboDetalle->vuelto,'GTQ'),
+            'total' => $moneda->formatCurrency(($reciboDetalle->vuelto-$this->total),'GTQ'),
             'fecha_hora' => $fechaHora,
             'detalle' => $detalle
         ];
