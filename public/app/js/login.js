@@ -138,15 +138,16 @@ function ObtenerDatosAplicacion(datos)
     });*/
 
   jsondatos = {
-        'nombre' : 'GAW',
-        'establecimiento' : 'GAW',
-        'telefono' : '48784545',
-        'direccion' : '5TA AVS 23',
-        'correo' : 'xecasoft@gmail.com',
-        'pagina' : 'www.xecasoft.com',
-        'logo'  : 'assets/css/pdf/logoxeca.png',
-        'piepagina' : 'GAW'
+        'nombre' : 'José Ernesto Monzon',
+        'establecimiento' : ' Instituto Privado Mixto "José Ernesto Monzón"',
+        'telefono' : '7871 8805',
+        'direccion' : '2da. Avenida final Norte 1-27 zona 1 Mazatenango, Such.',
+        'correo' : '',
+        'pagina' : 'institutojem.edu.gt',
+        'logo'  : 'assets/css/pdf/logojem.png',
+        'piepagina' : 'JEM'
     }
+
 
 
 CrearLocalStorageDatosAplicacion(jsondatos);
