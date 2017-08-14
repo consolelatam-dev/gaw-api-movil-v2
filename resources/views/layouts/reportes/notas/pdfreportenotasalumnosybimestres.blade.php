@@ -66,6 +66,8 @@
   <body>
  @foreach($arraynew as $estudiante)
     <?php $noessemestral =  ($estudiante['grado']['es_semestral'] != 1 && ($estudiante['grado']['nivel'] !=9 && $estudiante['grado']['nivel'] !=10 ))  ?>
+
+    <?php $cantidadingresonotas = ($estudiante['grado']['cantidad_ingreso_notas']); ?>
     
      <?php $promediocuadrodehonor = 0; ?>
       <header>
@@ -112,14 +114,20 @@
                   <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>
                   <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>
                   
-                  <th colspan=" {{ $noessemestral ? '4' : '2'}}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>
+                  <th colspan=" {{ $cantidadingresonotas }}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>
                   <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>
                 </tr>
                 <tr>
-                  <th style="text-align: center;" class="colorsecundario">I</th>
-                  <th style="text-align: center;" class="colorsecundario">II</th>
-                  @if($noessemestral)
-                    <th style="text-align: center;" class="colorsecundario">III</th>
+                  @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
+                    <th style="text-align: center;" class="colorsecundario">I</th>
+                  @endif
+                  @if($cantidadingresonotas ==2  || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
+                    <th style="text-align: center;" class="colorsecundario">II</th>
+                  @endif
+                  @if($cantidadingresonotas == 3 || $cantidadingresonotas == 4)
+                   <th style="text-align: center;" class="colorsecundario">III</th>
+                  @endif
+                  @if($cantidadingresonotas == 4)
                     <th style="text-align: center;" class="colorsecundario">IV</th>
                   @endif
                 </tr>
@@ -142,12 +150,21 @@
                       $nota3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota3'],2) : round($nota['nota3']));
                       $nota4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota4'],2) : round($nota['nota4']));
 
-                      if($noessemestral){
-                          $promedio = ($nota1+$nota2 +$nota3+$nota4)/4;
+                      switch ($cantidadingresonotas) {
+                        case 1:
+                          $promedio = ($nota1)/1;
+                        break;
+                        case 2:
+                          $promedio = ($nota1 + $nota2) /2;
+                        break;
+                        case 3:
+                          $promedio = ($nota1 + $nota2 + $nota3) /3;
+                        break;
+                        case 4:
+                          $promedio = ($nota1 + $nota2 + $nota3 + $nota4)/4;
+                        break;
                       }
-                      else{
-                          $promedio = ($nota1+$nota2)/2;
-                      }
+
                       if(Session('usardecimalesenreportes')['es_decimal'] == 0){
                          $promedio =  round($promedio);
                       }else{
@@ -163,10 +180,17 @@
                     <tr>
                       <td>{{ $cont++ }}</td>
                       <td>{{ $nota['curso']}}</td>
-                      <td style="color : {{ ($nota1) < 60 ? "#d26a5c" : "#46c37b" }}">{{$nota1}}</td>
+                      @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
+                        <td style="color : {{ ($nota1) < 60 ? "#d26a5c" : "#46c37b" }}">{{$nota1}}</td>
+                      @endif
+                      @if($cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
                       <td style="color : {{ ($nota2) < 60 ? "#d26a5c" : "#46c37b" }}">{{$nota2}}</td>
-                      @if($noessemestral)
+                      @endif
+                      @if($cantidadingresonotas == 3 || $cantidadingresonotas == 4)
                         <td style="color : {{ ($nota3) < 60 ? "#d26a5c" : "#46c37b" }}">{{$nota3}}</td>
+
+                      @endif
+                      @if($cantidadingresonotas == 4)
                         <td style="color : {{ ($nota4) < 60 ? "#d26a5c" : "#46c37b" }}">{{$nota4}}</td> 
                       @endif
                       <td style="color : {{ ($promedio) < 60 ? "#d26a5c" : "#46c37b" }}">{{$promedio}}</td>
@@ -178,7 +202,7 @@
                     $prom3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  round(($sumatorianota3/$cantidadcursos),2) : round(($sumatorianota3/$cantidadcursos)));
                     $prom4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  round(($sumatorianota4/$cantidadcursos),2) : round(($sumatorianota4/$cantidadcursos)));
 
-                    if($noessemestral){
+                    if($cantidadingresonotas > 3){
                       $promediocuadrodehonor = ($prom1+$prom2+$prom3)/3;
                     }else{
                       $promediocuadrodehonor = ($prom1+$prom2)/2;
@@ -192,10 +216,16 @@
                 ?>
                 <tr>
                    <td colspan="2" style="text-align:center;">Promedio</td>
-                    <td style="color : {{ ($prom1) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom1}}</td>
-                    <td style="color : {{ ($prom2) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom2}}</td>
-                    @if($noessemestral)
+                    @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
+                      <td style="color : {{ ($prom1) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom1}}</td>
+                    @endif
+                    @if($cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
+                      <td style="color : {{ ($prom2) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom2}}</td>
+                    @endif
+                    @if($cantidadingresonotas == 3 || $cantidadingresonotas == 4)
                       <td style="color : {{ ($prom3) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom3}}</td>
+                    @endif
+                    @if($cantidadingresonotas == 4) 
                       <td style="color : {{ ($prom4) < 60 ? "#d26a5c" : "#46c37b" }}">{{$prom4}}</td> 
                     @endif
                     <td></td>

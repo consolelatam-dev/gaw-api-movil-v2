@@ -138,7 +138,7 @@ function ObtenerDatosAplicacion(datos)
     });*/
 
 jsondatos = {      
-        'nombre' : 'Liceo de computación siglo 21',
+        'nombre' : 'Liceo de Computación Siglo 21',
         'establecimiento' : 'Liceo de computación siglo 21',
         'telefono' : '78705377',
         'direccion' : '1a calle y 1a avenida 0-04 zona 1, San Antonio Suchitepéquez',
@@ -147,12 +147,7 @@ jsondatos = {
         'logo'  : 'assets/css/pdf/siglo21.jpg',
         'piepagina' : 'LS21'
     }
-
-
-
-
-
-CrearLocalStorageDatosAplicacion(jsondatos);
+    CrearLocalStorageDatosAplicacion(jsondatos);
 }
 
 
@@ -211,3 +206,5 @@ $("#btn-solicitar-password").on('click', function(e){
     });
     e.preventDefault();
 });
+
+

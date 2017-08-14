@@ -190,6 +190,7 @@
 				$.each(notascursogrado.data,function(indest,valest){
 					
 					var gradonoessemestral = (valest.grado.gradoes_semestral != 1 && valest.grado.gradonivel != 9 && valest.grado.gradonivel != 10);
+					var cantidadingresonotas = (valest.grado.cantidad_ingreso_notas);
 					var promediocuadrodehonor = 0;
 					
 					innerNota += '<div class="block-content block-content-narrow imprimir-boleta-nota" >'
@@ -235,14 +236,20 @@
 												innerNota += '<tr>';
 													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>';
 													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
-													innerNota += '<th colspan='+(gradonoessemestral ? "4" : "2")+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>';
+													innerNota += '<th colspan='+(cantidadingresonotas)+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>';
 													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>';
 												innerNota += '</tr>';
 												innerNota += '<tr>';
-													innerNota += '<th style="text-align: center;" class="colorsecundario">I</th>';
-													innerNota += '<th style="text-align: center;" class="colorsecundario">II</th>';
-													if(gradonoessemestral){
+													if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+														innerNota += '<th style="text-align: center;" class="colorsecundario">I</th>';
+													}
+													if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+														innerNota += '<th style="text-align: center;" class="colorsecundario">II</th>';
+													}
+													if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
 														innerNota += '<th style="text-align: center;" class="colorsecundario">III</th>';
+													}
+													if(cantidadingresonotas == 4){
 														innerNota += '<th style="text-align: center;" class="colorsecundario">IV</th>';
 													}
 												innerNota += '</tr>';

@@ -22,8 +22,8 @@ class ReporteNotasController extends Controller
 		return "hola";
 	}
 	public function ReportePDFNotasAlumnosYBimestres(Request $request){
-		  //ini_set('memory_limit', '256M');
-		  //ini_set("max_execution_time", 70);
+		  ini_set('memory_limit', '256M');
+		  ini_set("max_execution_time", 70);
 		  $arraynotasalumnos = array();
 		  $arraynotasalumnos  = $this->PaginarColecciones($request,$this->FiltrosNotasAlumnoYBimestres($request))->toArray();
 		  $arraynew =  $arraynotasalumnos['data'];
@@ -132,9 +132,10 @@ class ReporteNotasController extends Controller
 														'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 														'nivel' => $grado->grado->nivel,
 														'es_semestral' => $grado->grado->es_semestral,
+														'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 													),
 													'carnet' => $ficha->carnet,
-													'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
+													'nombre' => $ficha->solo_estudiante->nombrecompleto,
 													'notas' => $notas
 												));
 											}
@@ -185,9 +186,10 @@ class ReporteNotasController extends Controller
 														'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 														'nivel' => $grado->grado->nivel,
 														'es_semestral' => $grado->grado->es_semestral,
+														'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 													),
 													'carnet' => $ficha->carnet,
-													'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
+													'nombre' => $ficha->solo_estudiante->nombrecompleto,
 													'notas' => $notas
 												));
 											}
@@ -235,9 +237,10 @@ class ReporteNotasController extends Controller
 													'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 													'nivel' => $grado->grado->nivel,
 													'es_semestral' => $grado->grado->es_semestral,
+													'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 												),
 												'carnet' => $ficha->carnet,
-												'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
+												'nombre' => $ficha->solo_estudiante->nombrecompleto,
 												'notas' => $notas
 											));
 										}
@@ -286,9 +289,10 @@ class ReporteNotasController extends Controller
 																'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 																'nivel' => $grado->grado->nivel,
 																'es_semestral' => $grado->grado->es_semestral,
+																'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 															),
 															'carnet' => $ficha->carnet,
-															'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
+															'nombre' => $ficha->solo_estudiante->nombrecompleto,
 															'notas' => $notas
 														));
 													}
@@ -342,9 +346,10 @@ class ReporteNotasController extends Controller
 														'nombre'=> $ficha->ciclogrado_reporte->grado->nombre ." ".$ficha->ciclogrado_reporte->seccion->letra." ".$ficha->ciclogrado_reporte->grado->descripcion_nivel." ".$ficha->ciclogrado_reporte->ciclo->ciclo,
 														'nivel' => $ficha->ciclogrado_reporte->grado->nivel,
 														'es_semestral' => $ficha->ciclogrado_reporte->grado->es_semestral,
+														'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 													),
 													'carnet' => $ficha->carnet,
-													'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
+													'nombre' => $ficha->solo_estudiante->nombrecompleto,
 													'notas' => $notas
 												));
 											}
@@ -389,10 +394,11 @@ class ReporteNotasController extends Controller
 															'grado' => array(
 																'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 																'nivel' => $grado->grado->nivel,
-																'es_semestral' => $grado->grado->es_semestral
+																'es_semestral' => $grado->grado->es_semestral,
+																'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 															),
 															'carnet' => $ficha->carnet,
-															'nombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
+															'nombre' => $ficha->solo_estudiante->nombrecompleto,
 															'notas' => $notas
 														));
 													}
