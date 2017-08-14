@@ -139,7 +139,7 @@ function ObtenerDatosAplicacion(datos)
 
 jsondatos = {      
         'nombre' : 'Liceo de Computación Siglo 21',
-        'establecimiento' : 'Liceo de computación siglo 21',
+        'establecimiento' : 'Liceo de Computación Siglo 21',
         'telefono' : '78705377',
         'direccion' : '1a calle y 1a avenida 0-04 zona 1, San Antonio Suchitepéquez',
         'correo' : 'info@liceosiglo21.com',
