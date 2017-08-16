@@ -22,8 +22,8 @@ class ReporteNotasController extends Controller
 		return "hola";
 	}
 	public function ReportePDFNotasAlumnosYBimestres(Request $request){
-		  ini_set('memory_limit', '256M');
-		  ini_set("max_execution_time", 70);
+		  //ini_set('memory_limit', '256M');
+		  //ini_set("max_execution_time", 70);
 		  $arraynotasalumnos = array();
 		  $arraynotasalumnos  = $this->PaginarColecciones($request,$this->FiltrosNotasAlumnoYBimestres($request))->toArray();
 		  $arraynew =  $arraynotasalumnos['data'];

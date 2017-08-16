@@ -147,7 +147,7 @@ function ObtenerDatosAplicacion(datos)
         'logo'  : 'assets/css/pdf/siglo21.jpg',
         'piepagina' : 'LS21',
         'configuracionboletanota' : {
-            "colornotaperdio" : "#D26A5C",
+            "colornotaperdio" : "#46C37B",
             "colornotagano" : "#46C37B",
             "colorprimario" : "#46C37B",
             "colorsecundario" :"#F3B760"
