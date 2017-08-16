@@ -2,6 +2,7 @@ $(document).ready(function(){
     
     uuidusuario = 0;
     cerrandocajausuariotransaccion = 0;
+    ventanaimpresionactiva = '';
 
     (function(){
 
@@ -114,9 +115,8 @@ $(document).ready(function(){
                         if(result.result)
                         {
                             $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                           
-                            $("#modal-cerrarcajaporusuario").modal("hide");
-                            document.location.reload();
+                    
+                            MostrarBoletaCierreDeCaja(result.records);
                         }
                         else
                         {
@@ -131,9 +131,68 @@ $(document).ready(function(){
 
         }
         else{
-            $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando la inforacion anterior..."},{type: "info", z_index: 10000, delay: 5000});   
+            $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando la información anterior..."},{type: "info", z_index: 10000, delay: 5000});   
         }
     });
+
+
+    function MostrarBoletaCierreDeCaja(datos){
+        var modal = "#contenido-boleta-sesion-caja";
+        $(modal +' #fechaabrio').text("");
+        $(modal +" #fechacerro").text("")
+        $(modal +" #cantidadtransacciones").text("")
+        $(modal +" #cantidadaccessos").text("")
+        $(modal +" #efectivoabrio").text("")
+        $(modal +" #efectivocerro").text("")
+        $(modal +" #diferenciaefectivo").text("")
+        $(modal +" #observacionesabrio").text("")
+        $(modal +" #observacionescerro").text("")
+        $(modal +" #estadosesion").html("");
+        
+        var resultado = datos;
+        
+        $(modal +' #fechaabrio').text(resultado.fecha_hora_abrio);
+        $(modal +" #fechacerro").text(resultado.fecha_hora_cerro)
+        $(modal +" #cantidadtransacciones").text(resultado.no_transacciones)
+        $(modal +" #cantidadaccessos").text(resultado.cantidad_accesos)
+        $(modal +" #efectivoabrio").text(resultado.efectivo_abrio)
+        $(modal +" #efectivocerro").text(resultado.efectivo_cerro)
+        $(modal +" #diferenciaefectivo").text(resultado.diferencia)
+        $(modal +" #observacionesabrio").text(resultado.observaciones_abrio)
+        $(modal +" #observacionescerro").text(resultado.observaciones_cerro)
+        
+        $('#footer-contenido-cerrarcaja').hide();
+        $('#contenido-ingreso-obseraciones').hide();
+        $('#contenido-boleta-sesion-caja').show();
+        $('#footer-contenido-imprimir-boletacaja').show();
+    }
+
+    $('#btn-imprimir-boleta').on('click',function(){
+        html2canvas($('#contenido-boleta-sesion-caja'), 
+        {
+          onrendered: function(canvas) {
+            var imagen = canvas.toDataURL()
+            var ventana = ventanaimpresionactiva =  window.open('','imprimirboletacierredecaja');                    
+             var img = ventana.document.createElement("img");
+                img.setAttribute("src",imagen);
+                ventana.document.body.appendChild(img);
+                
+                ventana.document.close();
+                
+                ventana.focus();
+                setTimeout(function(){
+                    ventana.window.print();
+                },300);
+            }
+        });
+    });
+
+    $('#btn-salir-boletacaja').on('click',function(){
+        ventanaimpresionactiva.close();
+        $("#modal-cerrarcajaporusuario").modal("hide");
+        document.location.reload();
+   
+    })
 
 
     $("#hibernar").on('change', function( e ){

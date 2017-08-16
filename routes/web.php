@@ -261,7 +261,18 @@ Route::group(['middleware' => 'auth'], function(){
 
 		});
 			Route::get('disciplina', function(){ return view('layouts.gestion.disciplina.index');});
-			Route::get("dashboard", function(){ return view("layouts.dashboard.index"); });	
+			Route::get("dashboard", function(){
+			 	$role = Auth::user()->role;
+				if($role == 1 || $role == 2){
+			 		return view("layouts.dashboard.usuariosregistradores");
+				}else if($role == 3){
+					return view('layouts.dashboard.usuariosdocentes');
+				}else if($role == 4 || $role == 5){
+					return view('layouts.dashboard.usuariosestudiantesoencargados');
+				}
+
+
+			});	
 			Route::get('gestiongrados',function(){ return view('layouts.catalogos.gestiongrados.index'); });
 	});
 

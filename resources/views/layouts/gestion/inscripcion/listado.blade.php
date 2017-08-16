@@ -34,62 +34,33 @@
                             </div>
                         </div>
                     </div>
-                </form>
+        </form>
+        <div class="block-content" id="container">
+                <table class="table table-hover table-borderless">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;" class="text-center hidden-xs">#</th>
+                            <th style="width:10%;" class="hidden-xs">Carnet</th>
+                            <th style="width:20%;" class="hidden-xs">Estudiante</th>
+                            <th style="width:20%;" class="hidden-xs">Grado</th>
+                            <!--<th style="width:10%;" class="hidden-xs">Encargado</th>
+                            <th style="width:10%" class="hidden-xs" class="hidden-xs">Inscribio</th>
+                            -->
+                            <th style="width:5%" class="hidden-xs" class="hidden-xs">becado</th>
+                            <th style="width:7%" class="hidden-xs" class="hidden-xs">Estado</th>
+                            <th style="width:20%;" class="hidden-xs">Acción</th>
+                        </tr>
+                    </thead>
+                </table>
+                <div id="contenido-estudiantes-cargados">
+                    <table class="table table-hover table-borderless" id="listado-inscripciones-table"  width="100%">
+                        <tbody>
+                           
+                        </tbody>
+                    </table>
                 </div>
-                <div class="block-content" id="container">
-                        <table class="table table-hover table-borderless">
-                            <thead>
-                                <tr>
-                                    <th style="width:5%;" class="text-center hidden-xs">#</th>
-                                    <th style="width:10%;" class="hidden-xs">Carnet</th>
-                                    <th style="width:20%;" class="hidden-xs">Estudiante</th>
-                                    <th style="width:20%;" class="hidden-xs">Grado</th>
-                                    <!--<th style="width:10%;" class="hidden-xs">Encargado</th>
-                                    <th style="width:10%" class="hidden-xs" class="hidden-xs">Inscribio</th>
-                                    -->
-                                    <th style="width:5%" class="hidden-xs" class="hidden-xs">becado</th>
-                                    <th style="width:7%" class="hidden-xs" class="hidden-xs">Estado</th>
-                                    <th style="width:20%;" class="hidden-xs">Acción</th>
-                                </tr>
-                            </thead>
-                        </table>
-                        <div id="contenido-estudiantes-cargados">
-                            <table class="table table-hover table-borderless" id="listado-inscripciones-table"  width="100%">
-                                <tbody>
-                                   
-                                </tbody>
-                            </table>
-                        </div>
-                </div>
+        </div>
     </div>
-    <!--<table class="table table-bordered table-striped  display responsive dataTable" width="100%" id="listado-inscripciones-table">
-        <thead>
-            <tr>
-                <th class="text-center hidden-xs">#</th>
-                <th class="hidden-xs" o>Carnet</th>
-                <th class="hidden-xs">Estudiante</th >
-                <th class="hidden-xs">Grado</th>
-                <th class="hidden-xs">Encargado</th>
-                <th class="hidden-xs">Inscribio</th>
-                <th class="hidden-xs">becado</th>
-                <th class="hidden-xs">Estado</th>
-                <th class="text-center hidden-xs">Acciones</th>
-            </tr>
-        </thead>
-        <tfoot>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-        </tfoot>
-    </table>-->
 </div>
 @include('layouts.gestion.inscripcion.listado.addcargoaestudiante')
 @include('layouts.gestion.inscripcion.listado.editcargoaestudiante')

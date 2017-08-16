@@ -268,12 +268,21 @@
 														var nota2 = (es_decimal == 1 ? parseFloat(value.nota2.toFixed(2)) : parseInt(value.nota2.toFixed()));
 														var nota3 = (es_decimal == 1 ? parseFloat(value.nota3.toFixed(2)) : parseInt(value.nota3.toFixed()));
 														var nota4 = (es_decimal == 1 ? parseFloat(value.nota4.toFixed(2)) : parseInt(value.nota4.toFixed()));
-														if(gradonoessemestral){
-															var promedio = (nota1+nota2+nota3+nota4)/4;
-														}else{
-															var promedio = (nota1+nota2)/2;
-														}
-
+													
+														switch (cantidadingresonotas) {
+									                        case 1:
+									                          var promedio = (nota1)/1;
+									                        break;
+									                        case 2:
+									                          var promedio = (nota1 + nota2) /2;
+									                        break;
+									                        case 3:
+									                          var promedio = (nota1 + nota2 + nota3) /3;
+									                        break;
+									                        case 4:
+									                          var promedio = (nota1 + nota2 + nota3 + nota4)/4;
+									                        break;
+								                      	}
 														if(es_decimal == 0){
 															promedio = parseInt(promedio.toFixed());
 														}else{
@@ -289,10 +298,18 @@
 													innerNota += '<tr>';
 														innerNota += '<td>'+(++cont)+'</td>';
 														innerNota += '<td>'+value.curso+'</td>';
-														innerNota += '<td style="color :'+(nota1 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota1+'</td>';
-														innerNota += '<td style="color :'+(nota2 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota2+'</td>';
-														if(gradonoessemestral){
+														if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+															innerNota += '<td style="color :'+(nota1 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota1+'</td>';
+														}
+														if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4)
+														{
+															innerNota += '<td style="color :'+(nota2 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota2+'</td>';
+														}
+														if(cantidadingresonotas == 3 || cantidadingresonotas == 4)
+														{
 															innerNota += '<td style="color :'+(nota3 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota3+'</td> ';
+														}
+														if(cantidadingresonotas == 4){
 															innerNota += '<td style="color :'+(nota4 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota4+'</td>';
 														}
 														innerNota += '<td style="color :'+(promedio < 60 ? "#d26a5c" : "#46c37b")+'">'+promedio+'</td>';
@@ -303,11 +320,13 @@
 													var prom3 = (es_decimal == 1 ?  parseFloat((sumatorianota3/cantidadcursos).toFixed(2)) : parseInt((sumatorianota3/cantidadcursos).toFixed()));
 													var prom4 = (es_decimal == 1 ?  parseFloat((sumatorianota4/cantidadcursos).toFixed(2)) : parseInt((sumatorianota4/cantidadcursos).toFixed()));
 
-													if(gradonoessemestral){
-													promediocuadrodehonor = (prom1+prom2+prom3)/3;
+													if(cantidadingresonotas > 3){
+														promediocuadrodehonor = (prom1+prom2+prom3)/3;
 													}else{
-													promediocuadrodehonor = (prom1+prom2)/2;
+														promediocuadrodehonor = (prom1+prom2)/2;
 													}
+
+
 
 													if(es_decimal == 0){
 														promediocuadrodehonor = parseInt(promediocuadrodehonor.toFixed()); 
@@ -317,10 +336,18 @@
 
 													innerNota += '<tr>';
 														innerNota += '<td colspan="2" style="text-align:center;">Promedio</td>';
-														innerNota += '<td style="color :'+(prom1 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom1+'</td>';
-														innerNota += '<td style="color :'+(prom2 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom2+'</td>';
-														innerNota += '<td style="color :'+(prom3 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom3+'</td>';
-														innerNota += '<td style="color :'+(prom4 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom4+'</td>';
+														if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+															innerNota += '<td style="color :'+(prom1 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom1+'</td>';
+														}
+														if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+															innerNota += '<td style="color :'+(prom2 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom2+'</td>';
+														}
+														if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
+															innerNota += '<td style="color :'+(prom3 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom3+'</td>';
+														}
+														if(cantidadingresonotas == 4){
+															innerNota += '<td style="color :'+(prom4 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom4+'</td>';
+														}
 														innerNota += '<td></td>';
 													innerNota += '</tr>';
 

@@ -583,6 +583,11 @@ $(document).ready(function() {
 			}
 			function AgregarInformacionInscripcionYHistorialRecibosXFicha(datos){
 				var datosestablecimiento =  JSON.parse(localStorage.getItem("datosestablecimiento")); 
+				var colorprimario = datosestablecimiento.configuracionboletanota.colorprimario;
+				var colorsecundario = datosestablecimiento.configuracionboletanota.colorsecundario;
+				var colornotaperdio = datosestablecimiento.configuracionboletanota.colornotaperdio;
+				var colornotagano = datosestablecimiento.configuracionboletanota.colornotagano;
+				
 
 				var content = '#content-historialestudiante';
 				$(content+ ' #boleta-inscripcion-idrecibo').text("");
@@ -788,20 +793,29 @@ $(document).ready(function() {
 					$('#estudiante-boleta-nota-grado').text(datos.nota.gradonombre);
 
 					var gradonoessemestral = (datos.nota.gradoes_semestral != 1 && datos.nota.gradonivel != 9 && datos.nota.gradonivel != 10);
+					var  cantidadingresonotas = datos.nota.cantidad_ingreso_notas;
+
+
 
 						var tablaboletanotas = '<table width="100%;" class="tablahead tablenota">';
 				             tablaboletanotas += '<thead>';
 				               tablaboletanotas += '<tr>';
 				                 tablaboletanotas += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>';
 				                 tablaboletanotas += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
-				                 tablaboletanotas += '<th colspan='+(gradonoessemestral ? "4" : "2")+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Nota</th>';
+				                 tablaboletanotas += '<th colspan='+cantidadingresonotas+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Nota</th>';
 				                 tablaboletanotas += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>';
 				               tablaboletanotas += '</tr>';
 				               tablaboletanotas += '<tr>';
-				                 tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota1</th>';
-				                 tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota2</th>';
-				                 if(gradonoessemestral){
-					                 tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota3</th>';
+				                if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+				                 	tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota1</th>';
+				                }
+				                if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+				                 	tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota2</th>';
+				                }
+				                if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
+				                	tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota3</th>';
+				                }
+				                if(cantidadingresonotas == 4){
 					                 tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota4</th>';
 				               	 }
 				               tablaboletanotas += '</tr>';
@@ -820,15 +834,26 @@ $(document).ready(function() {
 									var nota2 = (es_decimal == 1 ? value.nota2 : parseInt(value.nota2.toFixed()));
 									var nota3 = (es_decimal == 1 ? value.nota3 : parseInt(value.nota3.toFixed()));
 									var nota4 = (es_decimal == 1 ? value.nota4 : parseInt(value.nota4.toFixed()));
-				             		if(gradonoessemestral){
-				             			var promedio = parseFloat((nota1+nota2+nota3+nota4)/4);
-				             		}else{
-				             			var promedio = parseFloat((nota1+nota2)/2);
-				             		}
+				             		switch (cantidadingresonotas) {
+			                        	case 1:
+				                          var promedio = (nota1)/1;
+				                        break;
+				                        case 2:
+				                          var promedio = (nota1 + nota2) /2;
+				                        break;
+				                        case 3:
+				                          var promedio = (nota1 + nota2 + nota3) /3;
+				                        break;
+				                        case 4:
+				                          var promedio = (nota1 + nota2 + nota3 + nota4)/4;
+				                        break;
+			                      	}
 
-				             		if(es_decimal == 0){
-				             			promedio = parseInt(promedio.toFixed());
-				             		}
+									if(es_decimal == 0){
+										promedio = parseInt(promedio.toFixed());
+									}else{
+										promedio = parseFloat(promedio.toFixed(2));
+									}
 
 			                      	sumatorianota1 += 	nota1;
 			                      	sumatorianota2 += 	nota2;
@@ -839,13 +864,19 @@ $(document).ready(function() {
 				                   tablaboletanotas += '<tr>';
 				                     tablaboletanotas += '<td>'+(++cont)+'</td>';
 				                     tablaboletanotas += '<td>'+value.curso+'</td>';
-				                     tablaboletanotas += '<td style="color :'+(nota1 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota1+'</td>';
-				                     tablaboletanotas += '<td style="color :'+(nota2 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota2+'</td>';
-				                     if(gradonoessemestral){
-					                     tablaboletanotas += '<td style="color :'+(nota3 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota3+'</td> ';
-					                     tablaboletanotas += '<td style="color :'+(nota4 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota4+'</td>';
-				                   	  }
-				                   	  tablaboletanotas += '<td style="color :'+(promedio < 60 ? "#d26a5c" : "#46c37b")+'">'+promedio+'</td>';
+				                     if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+				                     	tablaboletanotas += '<td style="color :'+(nota1 < 60 ? colornotaperdio : colornotagano)+'">'+nota1+'</td>';
+				                     }
+				                     if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+				                     	tablaboletanotas += '<td style="color :'+(nota2 < 60 ? colornotaperdio : colornotagano)+'">'+nota2+'</td>';
+				                     }
+				                     if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
+				                     	tablaboletanotas += '<td style="color :'+(nota3 < 60 ? colornotaperdio : colornotagano)+'">'+nota3+'</td> ';
+				                     }
+				                     if(cantidadingresonotas == 4){
+					                     tablaboletanotas += '<td style="color :'+(nota4 < 60 ? colornotaperdio : colornotagano)+'">'+nota4+'</td>';
+				                   	 }
+				                   	  tablaboletanotas += '<td style="color :'+(promedio < 60 ? colornotaperdio : colornotagano)+'">'+promedio+'</td>';
 				                   tablaboletanotas += '</tr>';
 				             	})
 			             	 	var prom1 = (es_decimal == 1 ?  parseFloat(sumatorianota1/cantidadcursos) : parseInt((sumatorianota1/cantidadcursos).toFixed()));
@@ -853,23 +884,33 @@ $(document).ready(function() {
 			                    var prom3 = (es_decimal == 1 ?  parseFloat(sumatorianota3/cantidadcursos) : parseInt((sumatorianota3/cantidadcursos).toFixed()));
 			                    var prom4 = (es_decimal == 1 ?  parseFloat(sumatorianota4/cantidadcursos) : parseInt((sumatorianota4/cantidadcursos).toFixed()));
 
-			                    if(gradonoessemestral){
+			                    if(cantidadingresonotas > 3){
 			                      promediocuadrodehonor = parseFloat((prom1+prom2+prom3)/3);
 			                    }else{
 			                      promediocuadrodehonor = parseFloat((prom1+prom2)/2);
 			                    }
 
-			                    if(es_decimal == 0){
-			                      promediocuadrodehonor = parseInt(promediocuadrodehonor.toFixed());
-			                    }
+								if(es_decimal == 0){
+									promediocuadrodehonor = parseInt(promediocuadrodehonor.toFixed()); 
+								}else{
+									promediocuadrodehonor = parseFloat(promediocuadrodehonor.toFixed(2));
+								}
 
 				                tablaboletanotas += '<tr>';
 				                	 tablaboletanotas += '<td colspan="2"></td>';
-				                     tablaboletanotas += '<td style="color :'+(prom1 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom1+'</td>';
-				                     tablaboletanotas += '<td style="color :'+(prom2 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom2+'</td>';
-				                     tablaboletanotas += '<td style="color :'+(prom3 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom3+'</td>';
-				                     tablaboletanotas += '<td style="color :'+(prom4 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom4+'</td>';
-				                	 tablaboletanotas += '<td></td>';
+				                	 if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+				                     	tablaboletanotas += '<td style="color :'+(prom1 < 60 ? colornotaperdio : colornotagano)+'">'+prom1+'</td>';
+				                     }
+				                     if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
+				                     	tablaboletanotas += '<td style="color :'+(prom2 < 60 ? colornotaperdio : colornotagano)+'">'+prom2+'</td>';
+				                     }
+				                     if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
+				                     	tablaboletanotas += '<td style="color :'+(prom3 < 60 ? colornotaperdio : colornotagano)+'">'+prom3+'</td>';
+				                     }
+				                     if(cantidadingresonotas == 4){
+				                     	tablaboletanotas += '<td style="color :'+(prom4 < 60 ? colornotaperdio : colornotagano)+'">'+prom4+'</td>';
+				                     }
+				                     tablaboletanotas += '<td></td>';
 				                tablaboletanotas += '</tr>';
 
 				             tablaboletanotas += '</tbody>';

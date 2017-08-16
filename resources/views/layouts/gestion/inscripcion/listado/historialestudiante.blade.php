@@ -1,3 +1,11 @@
+<?php 
+	  $colorprimario = Session::get('datosestablecimiento')['configuracionboletanota']['colorprimario'];
+	  $colorsecundario = Session::get('datosestablecimiento')['configuracionboletanota']['colorsecundario'];
+	  $colornotaperdio = Session::get('datosestablecimiento')['configuracionboletanota']['colornotaperdio'];
+	  $colornotagano = Session::get('datosestablecimiento')['configuracionboletanota']['colornotagano'];
+
+?> 
+
 <style type="text/css">
 	#imprimir-boleta-nota{
 		position: relative;
@@ -50,10 +58,10 @@
 	    padding: 5px;   
 	  }
 	  #imprimir-boleta-nota .colorprimario{
-	    background: #46c37b;
+	    background: {{ $colorprimario }};
 	  }
 	  #imprimir-boleta-nota .colorsecundario{
-	    background: #f3b760;
+	    background: {{ $colorsecundario }};
 	  }
 	  #imprimir-boleta-nota section{
 	    display: block;
@@ -71,7 +79,6 @@
 	  }
 
 </style>
-
 <div class="block-content" id="content-historialestudiante" hidden>
     <div class="row items-push"> 
          <div class="form-group col-sm-12 col-md-6 col-lg-2">

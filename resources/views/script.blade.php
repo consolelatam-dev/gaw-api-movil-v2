@@ -29,7 +29,8 @@
 <script src="{{asset('assets/js/plugins/html2canvas.js')}}"></script>
 <script src="{{asset('assets/js/plugins/jquery.PrintArea.js')}}"></script>
 <script src="https://maps.google.com/maps/api/js?key=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX&sensor=true"></script>
-<script src="{{asset('assets/js/plugins/gmaps.js')}}"></script>
+<!--<script src="//maps.google.com/maps/api/js?sensor=true"></script>-->
+<script src="{{asset('assets/js/plugins/gmapsjs/gmaps.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/magnific-popup/magnific-popup.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/bootstrap-wizard/jquery.bootstrap.wizard.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/jquery.bootpag.min.js')}}"></script>

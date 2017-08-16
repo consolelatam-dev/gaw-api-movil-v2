@@ -30,26 +30,26 @@
                                         <div class="col-sm-6">
                                             <fieldset >
                                                 <legend align="center"><span class="text-muted">Duración </span></legend>
-                                                <h5>Abrio : <small id="fechaabrio"> 7/8/206</small></h5><br>
-                                                <h5>Cerro : <small id="fechacerro"> 7/8/206</small></h5><br>
+                                                <h5>Abrio : <small id="fechaabrio"></small></h5><br>
+                                                <h5>Cerro : <small id="fechacerro"></small></h5><br>
                                                 
                                             </fieldset>
                                         </div>
                                         <div class="col-sm-6">
                                             <fieldset >
                                                 <legend align="center"><span class="text-muted"> Movimientos </span></legend>
-                                                <h5>Transacciones: <small id="cantidadtransacciones"> 6</small></h5><br>
-                                                <h5>Accesos: <small id="cantidadaccessos">14</small></h5><br>
+                                                <h5>Transacciones: <small id="cantidadtransacciones"></small></h5><br>
+                                                <h5>Accesos: <small id="cantidadaccessos"></small></h5><br>
                                             </fieldset>
                                         </div>
                                     </div>
                                      <div class="row">
                                         <div class="col-sm-12">
                                             <fieldset >
-                                                <legend align="center"><span class="text-muted"> Dinero </span></legend>
-                                                <h5>Efectivo Abrio: <small id="efectivoabrio"> 0</small></h5><br>
-                                                <h5>Efectivo  Cerro: <small id="efectivocerro">8,000</small></h5><br>
-                                                <h5>Diferencia efectivo <small id="diferenciaefectivo">15.000</small> </h5>
+                                                <legend align="center"><span class="text-muted"></span></legend>
+                                                <h5>Efectivo Abrio: <small id="efectivoabrio"></small></h5><br>
+                                                <h5>Efectivo  Cerro: <small id="efectivocerro"></small></h5><br>
+                                                <h5>Diferencia efectivo <small id="diferenciaefectivo"></small> </h5>
                                             </fieldset>
                                         </div>
                                     </div>
@@ -57,8 +57,8 @@
                                         <div class="col-sm-12">
                                             <fieldset >
                                                 <legend align="center"><span class="text-muted"> Observaciones </span></legend>
-                                                <h5>Abrio : <small id="observacionesabrio"> Nada que hay muchas obsrvaciones</small></h5><br>
-                                                <h5>Cerro: <small id="observacionescerro">simon al admin le valio 20</small></h5><br>
+                                                <h5>Abrio : <small id="observacionesabrio"></small></h5><br>
+                                                <h5>Cerro: <small id="observacionescerro"></small></h5><br>
                                             </fieldset>
                                         </div>
                                     </div>
@@ -74,9 +74,9 @@
                                        <div class="col-sm-12"> 
                                             <fieldset >
                                                 <legend align="center"><span class="text-muted"> Accesos </span></legend>
-                                                <h5>IP Abrio: <small id="ipabrio"> 192.168.1.12</small></h5><br>
-                                                <h5>IP cerro: <small id="ipcerro">163.32.4.5</small></h5><br>
-                                                <h4 class="text-center">Geoposición caja</h4>
+                                                <h5>IP Abrio: <small id="ipabrio"></small></h5><br>
+                                                <h5>IP cerro: <small id="ipcerro"></small></h5><br>
+                                                <h4 class="text-center"></h4>
                                                 <div id="map" >
                                                     
                                                 </div>
@@ -85,59 +85,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <!--<div class="row">
-                                <div class="col-sm-4">
-                                    <fieldset >
-                                        <legend align="center"><span class="text-muted">Duración </span></legend>
-                                        <h5>Fecha abrio : <small id="fechaabrio"> 7/8/206</small></h5><br>
-                                        <h5>Fecha Cerro : <small id="fechacerro"> 7/8/206</small></h5><br>
-                                        
-                                    </fieldset>
-                                </div>
-                                <div class="col-sm-4">
-                                    <fieldset >
-                                        <legend align="center"><span class="text-muted"> Movimientos </span></legend>
-                                        <h5>Cantidad Transacciones: <small id="cantidadtransacciones"> 6</small></h5><br>
-                                        <h5>Cantidad Accesos: <small id="cantidadaccessos">14</small></h5><br>
-                                    </fieldset>
-                                </div>
-
-                                <div class="col-sm-4">
-                                    <fieldset >
-                                        <legend align="center"><span class="text-muted"> Accesos </span></legend>
-                                        <h5>IP Abrio: <small id="ipabrio"> 192.168.1.12</small></h5><br>
-                                        <h5>IP cerro: <small id="ipcerro">163.32.4.5</small></h5><br>
-                                        <div id="mapaubicaciones" >
-                                            
-                                        </div>
-                                    </fieldset>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <fieldset >
-                                        <legend align="center"><span class="text-muted"> Dinero </span></legend>
-                                        <h5>Efectivo Abrio: <small id="efectivoabrio"> 0</small></h5><br>
-                                        <h5>Efectivo  Cerro: <small id="efectivocerro">8,000</small></h5><br>
-                                        <h5>Diferencia efectivo <small id="diferenciaefectivo">15.000</small> </h5>
-                                    </fieldset>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <fieldset >
-                                        <legend align="center"><span class="text-muted"> Observaciones </span></legend>
-                                        <h5>Abrio : <small id="observacionesabrio"> Nada que hay muchas obsrvaciones</small></h5><br>
-                                        <h5>Cerro: <small id="observacionescerro">simon al admin le valio 20</small></h5><br>
-                                    </fieldset>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <br>
-                                <div class="col-sm-12">
-                                    <h1 id="estadosesion"><label class="label label-success">Cierre</label></h1>
-                                </div>
-                            </div>-->
                         </div>
                     </div>
                     <!---->                   

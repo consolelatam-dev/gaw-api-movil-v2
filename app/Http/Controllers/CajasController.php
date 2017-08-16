@@ -299,7 +299,26 @@ class CajasController extends Controller
                     
                     \DB::commit();
                     
-                    $this->records = $sesion;
+                $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+                $arreglorecibos = Recibos::with('detalle','estudiante')->where('caja_sesion_id',$sesion->id)->orderBy('created_at','desc')->get();
+           
+
+                $cajasesion = array(
+                    'cantidad_accesos' => $sesion->cantidad_accesos,
+                    'diferencia' =>     (!is_null($sesion->diferencia) ? $moneda->formatCurrency($sesion->diferencia, 'GTQ') : $moneda->formatCurrency(0,'GTQ')),
+                    'efectivo_abrio' => (!is_null($sesion->efectivo_abrio) ? $moneda->formatCurrency($sesion->efectivo_abrio, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')),
+                    'efectivo_cerro' => (!is_null($sesion->efectivo_cerro) ? $moneda->formatCurrency($sesion->efectivo_cerro, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')), 
+                    'estado' => $sesion->estado,
+                    'fecha_hora_abrio' => Carbon::createFromFormat('Y-m-d H:i:s', $sesion->fecha_hora_abrio)->toDateTimeString(),
+                    'fecha_hora_cerro' => (!is_null($sesion->fecha_hora_cerro) ? Carbon::createFromFormat('Y-m-d H:i:s', $sesion->fecha_hora_cerro)->toDateTimeString() : ''), 
+                    'no_transacciones' => $sesion->no_transacciones,
+                    'observaciones_abrio' => $sesion->observaciones_abrio,
+                    'observaciones_cerro' => $sesion->observaciones_cerro,
+                    'recibos' => $arreglorecibos
+                );
+
+
+                    $this->records = $cajasesion;
                     $this->message = "La Caja se cerro correctamente.";
                     $this->result = true;
                     $this->statusCode = 200;   
@@ -563,27 +582,29 @@ class CajasController extends Controller
             
        try
         {
+               $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
                $cajero = User::where('role','<',3)->with('caja')->find(Auth::user()->id);
                if($cajero)
                {
-                   $arreglousuario =  array('nombrecompleto' => $cajero->first_name.'  '.$cajero->last_name,
+                   $arreglousuario =  array('nombrecompleto' => $cajero->nombrecompleto,
                                             'email' => $cajero->email,
                                             'telefonos' => $cajero->telefonos,
                                             'genero' => $cajero->genero,
                                             'id' => Hashids::encode($cajero->id));
 
-                   $arreglorecibos = Recibos::with('detalle','estudiante')->where('caja_sesion_id',$cajero->caja->sesion->id)->get();
+                   $arreglorecibos = Recibos::with('detalle','estudiante')->where('caja_sesion_id',$cajero->caja->sesion->id)->orderBy('created_at','desc')->get();
 
                         
                    $arreglosesion = array('cantidadaccesos' => $cajero->caja->sesion->cantidad_accesos,
                                           'fechahorainiciosesion' => $cajero->caja->sesion->fecha_hora_abrio,
                                           'numerotransacciones' => $cajero->caja->sesion->no_transacciones,
-                                          'efectivoabrio' => $cajero->caja->sesion->efectivo_abrio,
-                                          'efectivocerro' => $cajero->caja->sesion->efectivo_cerro,
+                                          'efectivoabrio' => $moneda->formatCurrency($cajero->caja->sesion->efectivo_abrio,"GTQ"),
+                                          'efectivocerro' => $moneda->formatCurrency($cajero->caja->sesion->efectivo_cerro,"GTQ"),
                                           'recibos' => $arreglorecibos);
                     $arreglocaja = array('codigo' => $cajero->caja->codigo,'sesionactiva' => $arreglosesion);
                     $arreglofinal = array('usuario' => $arreglousuario,
                                       'caja' => $arreglocaja);
+
 
                     $this->message = "Se consulto correctamente";
                     $this->result = true;

@@ -1021,6 +1021,7 @@ class FichaInscripcionesController extends Controller
                     'gradonombre'=> $ciclogrado->grado->nombre ." ".$ciclogrado->seccion->letra." ".$ciclogrado->grado->descripcion_nivel." ".$ciclogrado->ciclo->ciclo,
                     'gradonivel' => $ciclogrado->grado->nivel,
                     'gradoes_semestral' => $ciclogrado->grado->es_semestral,
+                    'cantidad_ingreso_notas' => $ciclogrado->grado->cantidad_ingreso_notas,
                     'fichacarnet' => $ficha->carnet,
                     'fichanombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
                     'notas' => $notas

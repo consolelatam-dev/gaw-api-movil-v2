@@ -80,7 +80,7 @@
                                             <div class="row">
                                                 <br>
                                                  <div class="col-sm-12">    
-                                                    <button class="btn btn-success btn-lg" id="boton-abrirmodalcerrarcaja"><i class="fa fa-send"></i>Cerrar Caja</button>
+                                                    <button class="btn btn-success col-sm-12 col-lg-12 col-sm-12" id="boton-abrirmodalcerrarcaja"><i class="fa fa-send"></i>Cerrar Caja</button>
                                                  </div>  
                                             </div>
                                              
@@ -92,6 +92,9 @@
                 </div>
                 <table class="js-table-sections table" id="tabla-recibos-usuario-sesion">
                         <thead>
+                            <tr>
+                                <th colspan="4" class="text-center">HISTORIAL DE PAGOS  CON LA CAJA ACTIVA </th>
+                            </tr>
                             <tr>
                                 <th style="width: 30px;">#</th>
                                 <th colspan="2">numero de compra</th>

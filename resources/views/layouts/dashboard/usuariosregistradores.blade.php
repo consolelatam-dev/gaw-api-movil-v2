@@ -198,5 +198,5 @@ $meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto"
 
 <!-- Page JS Code -->
 
-<script src="{{ asset('app/js/dashboard/index.js') }}"></script>
+<script src="{{ asset('app/js/dashboard/usuariosregistradores.js') }}"></script>
             
