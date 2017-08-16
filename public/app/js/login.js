@@ -137,23 +137,23 @@ function ObtenerDatosAplicacion(datos)
         }
     });*/
 
-jsondatos = {
-        'nombre' : 'GAW',
-        'establecimiento' : 'GAW',
-        'telefono' : '48784545',
-        'direccion' : '5TA AVS 23',
-        'correo' : 'xecasoft@gmail.com',
-        'pagina' : 'www.xecasoft.com',
-        'logo'  : 'assets/css/pdf/logoxeca.png',
-        'piepagina' : 'GAW',
-         'configuracionboletanota' : {
+    jsondatos = {      
+        'nombre' : 'Liceo de Computación Siglo 21',
+        'establecimiento' : 'Liceo de Computación Siglo 21',
+        'telefono' : '78705377',
+        'direccion' : '1a calle y 1a avenida 0-04 zona 1, San Antonio Suchitepéquez',
+        'correo' : 'info@liceosiglo21.com',
+        'pagina' : 'www.liceosiglo21.com',
+        'logo'  : 'assets/css/pdf/siglo21.jpg',
+        'piepagina' : 'LS21',
+        'configuracionboletanota' : {
             "colornotaperdio" : "#D26A5C",
-            "colornotagano" : "#000000",
+            "colornotagano" : "#46C37B",
             "colorprimario" : "#46C37B",
-            "colorsecundario" : "#F3B760"
+            "colorsecundario" :"#F3B760"
         },
-
     }
+
 
 
 
