@@ -196,19 +196,19 @@
                       <td>{{ $cont++ }}</td>
                       <td>{{ $nota['curso']}}</td>
                       @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
-                        <td style=" color : {{ ($nota1) < 60 ? "$colornotaperdio" : "#colornotagano" }}">{{$nota1}}</td>
+                        <td style=" color : {{ ($nota1) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$nota1}}</td>
                       @endif
                       @if($cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
-                      <td style="color : {{ ($nota2) < 60 ? "$colornotaperdio" : "#colornotagano" }}">{{$nota2}}</td>
+                      <td style="color : {{ ($nota2) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$nota2}}</td>
                       @endif
                       @if($cantidadingresonotas == 3 || $cantidadingresonotas == 4)
-                        <td style="color : {{ ($nota3) < 60 ? "$colornotaperdio" : "#colornotagano" }}">{{$nota3}}</td>
+                        <td style="color : {{ ($nota3) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$nota3}}</td>
 
                       @endif
                       @if($cantidadingresonotas == 4)
-                        <td style="color : {{ ($nota4) < 60 ? "$colornotaperdio" : "#colornotagano" }}">{{$nota4}}</td> 
+                        <td style="color : {{ ($nota4) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$nota4}}</td> 
                       @endif
-                      <td style="color : {{ ($promedio) < 60 ? "$colornotaperdio" : "#colornotagano" }}">{{$promedio}}</td>
+                      <td style="color : {{ ($promedio) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$promedio}}</td>
                     </tr>
                 @endforeach
                 <?php
@@ -232,16 +232,16 @@
                 <tr>
                    <td colspan="2" style="text-align:center;">Promedio</td>
                     @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
-                      <td style="color : {{ ($prom1) < 60 ? "$colornotaperdio" : "#colornotagano" }}">{{$prom1}}</td>
+                      <td style="color : {{ ($prom1) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$prom1}}</td>
                     @endif
                     @if($cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
-                      <td style="color : {{ ($prom2) < 60 ? "$colornotaperdio" : "#colornotagano" }}">{{$prom2}}</td>
+                      <td style="color : {{ ($prom2) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$prom2}}</td>
                     @endif
                     @if($cantidadingresonotas == 3 || $cantidadingresonotas == 4)
-                      <td style="color : {{ ($prom3) < 60 ? "$colornotaperdio" : "#colornotagano" }}">{{$prom3}}</td>
+                      <td style="color : {{ ($prom3) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$prom3}}</td>
                     @endif
                     @if($cantidadingresonotas == 4) 
-                      <td style="color : {{ ($prom4) < 60 ? "$colornotaperdio" : "#colornotagano" }}">{{$prom4}}</td> 
+                      <td style="color : {{ ($prom4) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$prom4}}</td> 
                     @endif
                     <td></td>
                 </tr>
