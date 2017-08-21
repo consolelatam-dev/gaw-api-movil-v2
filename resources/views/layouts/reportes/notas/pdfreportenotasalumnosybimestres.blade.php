@@ -85,9 +85,9 @@
     </style>
   </head>
   <body>
-  <?php $cont = 1;?> 
+  <?php $correlativoestudiante = 0;?> 
  @foreach($arraynew as $estudiante)
- <?php $cont++; ?> 
+ <?php $correlativoestudiante++; ?> 
     <?php $noessemestral =  ($estudiante['grado']['es_semestral'] != 1 && ($estudiante['grado']['nivel'] !=9 && $estudiante['grado']['nivel'] !=10 ))  ?>
 
     <?php $cantidadingresonotas = ($estudiante['grado']['cantidad_ingreso_notas']); ?>
@@ -101,7 +101,7 @@
           <table>
             <thead>
               <tr>
-                <th style="width:60px;">{{$cont}}</th>
+                <th style="width:60px;">{{$correlativoestudiante}}</th>
               </tr>
             </thead>
             <tbody>
