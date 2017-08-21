@@ -49,6 +49,12 @@
       #logo img {
           width: 90px;
       }
+
+      #leftnum{
+        float: left;
+        text-align: left;
+        margin-bottom: 10px;
+      }
       table{
         border-collapse: collapse;
         border-spacing: 0;
@@ -79,7 +85,9 @@
     </style>
   </head>
   <body>
+  <?php $cont = 1;?> 
  @foreach($arraynew as $estudiante)
+ <?php $cont++; ?> 
     <?php $noessemestral =  ($estudiante['grado']['es_semestral'] != 1 && ($estudiante['grado']['nivel'] !=9 && $estudiante['grado']['nivel'] !=10 ))  ?>
 
     <?php $cantidadingresonotas = ($estudiante['grado']['cantidad_ingreso_notas']); ?>
@@ -89,10 +97,26 @@
         <div id="logo">
           <img src="{{Session::get('datosestablecimiento')['logo']}}">
         </div>
-        <h1 class="textcenter" style="font-family: serif;">{{ Session::get('datosestablecimiento')['establecimiento']}}</h1>
+        <div id="leftnum">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:60px;">{{$cont}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr  style="width:60px;">
+                <td class="colorprimario">No.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="textcenter" style="font-family: serif;">{{ Session::get('datosestablecimiento')['establecimiento']}}</h3>
+        <h5 class="textcenter" style="font-family: serif;">{{Session::get('datosestablecimiento')['direccion']}}</h5>
+        <h5 class="textcenter" style="font-family: serif;">Tel: {{Session::get('datosestablecimiento')['telefono']}}</h5>
       </header>
       <main>
-        <h2 class="textcenter">Boleta de calificaciones</h2>
+        <h2 class="textcenter">BOLETA DE CALIFICACIONES {{ date('Y')}}</h2>
         <section>
           <div>
             <table class="tablahead" width="100%">
@@ -217,7 +241,7 @@
                     $prom3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  round(($sumatorianota3/$cantidadcursos),2) : round(($sumatorianota3/$cantidadcursos)));
                     $prom4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  round(($sumatorianota4/$cantidadcursos),2) : round(($sumatorianota4/$cantidadcursos)));
 
-                    if($cantidadingresonotas > 3){
+                    if($cantidadingresonotas >= 3){
                       $promediocuadrodehonor = ($prom1+$prom2+$prom3)/3;
                     }else{
                       $promediocuadrodehonor = ($prom1+$prom2)/2;

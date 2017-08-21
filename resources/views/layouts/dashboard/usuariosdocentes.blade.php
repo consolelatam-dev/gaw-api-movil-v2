@@ -16,12 +16,12 @@
   	<div class="row items-push text-uppercase">
   		<div class="col-xs-6 col-sm-4">
             <div class="font-w700 text-gray-darker animated fadeIn">Notas</div>
-            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"></span><?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?></small></div>
+            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"><?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?></span></small></div>
             <h1 class="text-info" id="cobros">0</h1>
         </div>
   		<div class="col-xs-6 col-sm-4">
             <div class="font-w700 text-gray-darker animated fadeIn">Inasistencias</div>
-            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"></span><?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?> </small></div>
+            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"><?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?> </span></small></div>
             <h1 class="text-info" id="cobros">0</h1>
         </div>
         <div class="col-xs-6 col-sm-4">
@@ -54,7 +54,7 @@
 	                <i class="si si-grid fa-5x text-success"></i>
 	            </div>
 	            <div class="block-content block-content-full block-content-mini bg-gray-lighter">
-	                <strong id="estudiantes_activos">0</strong> Grados 
+	                <strong id="grados_asignados">0</strong> Grados 
 	            </div>
 	        </a>
     	</div>
@@ -64,7 +64,7 @@
 	                <i class="fa fa-book fa-5x text-info"></i>
 	            </div>
 	            <div class="block-content block-content-full block-content-mini bg-gray-lighter">
-	                <strong id="estudiantes_activos">0</strong> Cursos 
+	                <strong id="cursos_asignados">0</strong> Cursos 
 	            </div>
 	        </a>
     	</div>
@@ -74,7 +74,7 @@
 	                <i class="fa fa-users fa-5x text-warning"></i>
 	            </div>
 	            <div class="block-content block-content-full block-content-mini bg-gray-lighter">
-	                <strong id="estudiantes_activos">0</strong> Alumnos 
+	                <strong id="estudiantes_asignados">0</strong> Estudiantes 
 	            </div>
 	        </a>
     	</div>
@@ -84,10 +84,12 @@
 	                <i class="fa fa-clipboard fa-5x "></i>
 	            </div>
 	            <div class="block-content block-content-full block-content-mini bg-gray-lighter">
-	                <strong id="estudiantes_activos">0</strong> Faltas 
+	                <strong id="faltas_creadas">0</strong> Faltas 
 	            </div>
 	        </a>
     	</div>
     </div>
     
 </div>
+
+<script type="text/javascript" src="{{asset('app/js/dashboard/usuariosdocentescursos.js')}}"></script>

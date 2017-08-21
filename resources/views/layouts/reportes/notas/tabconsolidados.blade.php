@@ -96,6 +96,26 @@
 											</div>
 										</div>
 									</div>
+								</div>
+								<div class="col-sm-6">
+									<div class="block block-bordered">
+										<div class="block-header">
+											<div class="block-title text-center">Semestre <small>(valido para grados por madurez)</small></div>
+										</div>
+										<div class="block-content">	
+											<div class="row">
+												<div class="form-group col-sm-12">
+													<div class="form-material form-material-success">
+														<select class="form-control" style="width:100%;" id="consolidado-resportefiltrosemestre" name="semestre">
+															<option value="1">Primer Semestre</option>
+															<option value="2">Segundo Semestre</option>
+														</select>
+														<label for="fecha_nacimiento">Estudiante</label>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
 								</div>	
 							</div>
 							<br>

@@ -17,13 +17,14 @@ class ReporteNotasController extends Controller
 	protected $result = false;
 	protected $statusCode = 200;
 	protected $records = array();
+	private $semestrereporte = 1;
 
 	public function ReporteExcelNotasAlumnosYBimestres(Request $request){
 		return "hola";
 	}
 	public function ReportePDFNotasAlumnosYBimestres(Request $request){
-		  //ini_set('memory_limit', '256M');
-		  //ini_set("max_execution_time", 70);
+		  ini_set('memory_limit', '256M');
+		  ini_set("max_execution_time", 70);
 		  $arraynotasalumnos = array();
 		  $arraynotasalumnos  = $this->PaginarColecciones($request,$this->FiltrosNotasAlumnoYBimestres($request))->toArray();
 		  $arraynew =  $arraynotasalumnos['data'];
@@ -77,6 +78,8 @@ class ReporteNotasController extends Controller
 		);
 	}
 	public function FiltrosNotasAlumnoYBimestres($request){
+		 $this->semestrereporte = $request->semestre;
+
 		 $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
          $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
          $nivel = ($request->nivel === 0 || empty($request->nivel)) ?  0 : $request->nivel;
@@ -114,7 +117,7 @@ class ReporteNotasController extends Controller
 											if(!empty($ficha->notas) && count($ficha->notas) > 0){
 												
 												foreach ($ficha->notas as  $nota){
-													if($nota->docentecurso->estado == 1){
+													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
 														array_push($notas,array(
 															'curso' => $nota->docentecurso->curso->nombre,
 															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
@@ -168,7 +171,7 @@ class ReporteNotasController extends Controller
 											if(!empty($ficha->notas) && count($ficha->notas) > 0){
 												
 												foreach ($ficha->notas as  $nota){
-													if($nota->docentecurso->estado == 1){
+													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
 														array_push($notas,array(
 															'curso' => $nota->docentecurso->curso->nombre,
 															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
@@ -219,7 +222,7 @@ class ReporteNotasController extends Controller
 										if(!empty($ficha->notas) && count($ficha->notas) > 0){
 											
 											foreach ($ficha->notas as  $nota){
-												if($nota->docentecurso->estado == 1){
+												if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
 													array_push($notas,array(
 														'curso' => $nota->docentecurso->curso->nombre,
 														'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
@@ -271,7 +274,7 @@ class ReporteNotasController extends Controller
 													if(!empty($ficha->notas) && count($ficha->notas) > 0){
 														
 														foreach ($ficha->notas as  $nota){
-															if($nota->docentecurso->estado == 1){
+															if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
 																array_push($notas,array(
 																	'curso' => $nota->docentecurso->curso->nombre,
 																	'docente' => !(empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_nam : 'S/A'),									
@@ -328,7 +331,7 @@ class ReporteNotasController extends Controller
 											if(!empty($ficha->notas) && count($ficha->notas) > 0){
 												
 												foreach ($ficha->notas as  $nota){
-													if($nota->docentecurso->estado == 1){
+													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
 														array_push($notas,array(
 															'curso' => $nota->docentecurso->curso->nombre,
 															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
@@ -377,10 +380,10 @@ class ReporteNotasController extends Controller
 													$notas = array();
 													if(!empty($ficha->notas) && count($ficha->notas) > 0){
 														foreach ($ficha->notas as  $nota){
-															if($nota->docentecurso->estado == 1){
+															if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
 																array_push($notas,array(
 																	'curso' => $nota->docentecurso->curso->nombre,
-																	'docente' => !(empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_nam : 'S/A'),									
+																	'docente' => !(empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
 																	'nota1' => (is_null($nota->nota1) ? 0  : $nota->nota1),
 																	'nota2' => (is_null($nota->nota2) ? 0  : $nota->nota2),
 																	'nota3' => (is_null($nota->nota3) ? 0  : $nota->nota3),

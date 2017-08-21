@@ -79,7 +79,7 @@
 	//Accion botones , consultar, borrar, exportar a excel y pdf
 
 	$('#consolidado-BotonConsultarReporte').on('click',function(){
-		var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val()}
+		var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val() , semestre : $('#consolidado-resportefiltrosemestre').val()}
 		ConsultarReportes(json);
 	});
 
@@ -198,6 +198,7 @@
 		$('#consolidado-resportefiltroporficha').html('<option value="0">Todos</option>').trigger("change");
 		$('#consolidado-reportefiltroporcajero').val("0").trigger("change");
 		$('#consolidado-tabla-reportes tbody').html("");
+		$('#consolidado-resportefiltrosemestre').val("1").trigger('change');
 	}
 
 

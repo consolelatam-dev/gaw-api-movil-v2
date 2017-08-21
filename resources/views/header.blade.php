@@ -13,7 +13,7 @@
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-right">
-                    <li class="dropdown-header">PERFIL</li>
+                    <li class="dropdown-header">{{Auth::user()->first_name}}</li>
                     <!-- <li>
                         <a tabindex="-1" href="base_pages_inbox.html">
                             <i class="si si-envelope-open pull-right"></i>
@@ -39,6 +39,9 @@
                         </a>
                     </li> -->
                     <li>
+                        <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-editar-perfil">
+                            <i class="fa fa-user pull-right"></i>Editar Pefil 
+                        </a>
                         <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-password">
                             <i class="si si-key pull-right"></i>Cambiar Contraseña 
                         </a>
@@ -79,7 +82,7 @@
 </header>
 
 @include('cambiarpass')
-
+@include('editarperfil')
 <div class="modal fade" id="modal-configuracionsistema" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

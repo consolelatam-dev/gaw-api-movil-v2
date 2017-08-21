@@ -21,10 +21,8 @@ class FaltasController extends Controller
     private $records = array();
     private $statusCode = 200;
 
-
     public function getFaltas(Request $request){
-		$ciclogrados = CicloGrados::with('fichas')->where('ciclo_id',session()->get('ciclosesiondisciplina')->id)
-									->get();
+		$ciclogrados = CicloGrados::with('fichas')->where('ciclo_id',session()->get('ciclosesiondisciplina')->id)->get();
 
 
 		$collectionfaltas =array();
@@ -44,8 +42,6 @@ class FaltasController extends Controller
 
 								$registro =  !empty($falta->registro) ? $falta->registro->last_name." ".$falta->registro->first_name : ' ';
 								$resolvio =  !empty($falta->resolvio) ? $falta->resolvio->last_name." ".$falta->resolvio->first_name : ' ';
-
-
 								$arr = [
 									'id' => $falta->id,
 									'rownum' => ++$rownum,
@@ -56,10 +52,12 @@ class FaltasController extends Controller
 									'resolucion' => $falta->resolucion,
 									'resolvio' => $resolvio,
 									'fechahora' => !empty($falta->fechahora) ?  Carbon::createFromFormat('Y-m-d H:i:s', $falta->fechahora)->toDateTimeString() : Carbon::createFromFormat('Y-m-d H:i:s', $falta->created_at)->toDateTimeString(),
-									'estado' => $falta->estado
+									'estado' => $falta->estado,
+									//'created_at' => $falta->created_at 
 								];
-								array_push($collectionfaltas,$arr);
-								//$collectionfaltas->push($arr);
+								if((($falta->user_id == Auth::user()->id && Auth::user()->role == 3) || (Auth::user()->role <3))){
+									array_push($collectionfaltas,$arr);
+								}
 							}
                 		}
                 	}
@@ -67,17 +65,18 @@ class FaltasController extends Controller
             }    
         }
 
-		$coll =  collect($collectionfaltas); 
-
-
-
-	 
-        $datatables =  Datatables::of($coll)
+		$coll =  collect($collectionfaltas)->sortByDesc('fechahora');	 
+        $datatables =  Datatables::of($coll->values())
             ->addColumn('action', function($falta){
                 $uuid = Hashids::encode($falta['id']);
                 switch($falta['estado']){
                 	case 1 :
+                	if(Auth::user()->role <3){
                 		$asignar = '<a class="btn btn-success push-5-r push-10 btn-darseguimieno" data-idregistro="'.$uuid.'"><i class="fa fa-send"></i></a>';
+                	}else{
+                		$asignar = '<h3><label class="label label-info ">En espera a seguimiento</label></h3>';
+                	}
+
                 	break;
                 	case 2 : case 3 :
                 		$asignar = '<a class="btn btn-info push-5-r push-10 btn-verboleta" data-idregistro="'.$uuid.'"><i class="si si-doc"></i></a>';
@@ -86,7 +85,7 @@ class FaltasController extends Controller
                 return $asignar;
             });
         if ($keyword = $request->get('search')['value']) {
-            $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
+            $datatables->filterColumn('estudiante', 'like', "%".$keyword."%");
         }
         return $datatables->make(true);
     }

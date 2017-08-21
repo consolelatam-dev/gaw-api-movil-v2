@@ -35,7 +35,7 @@ $(document).ready(function(){
                 $("#estudiantes_activos").text(result.records.estudiantes_activos);
                 $("#estudiantes_baja").text(result.records.estudiantes_baja);
                 $("#estudiantes_expulsados").text(result.records.estudiantes_expulsados);
-
+                 
             }
             else
             {

@@ -402,6 +402,7 @@
 		$('#notasalumnosbimestres-reportefiltropornivel').val("0").trigger("change");
 		$('#notasalumnosbimestres-reportefiltroporgrado').html('<option value="0">Todos</option>').trigger("change");
 		$('#notasalumnosbimestres-resportefiltroporficha').html('<option value="0">Todos</option>').trigger("change");
+		$('#notasalumnosbimestres-resportefiltrosemestre').val("1").trigger('change');
 		$('#notasalumnosbimestres-reportefiltroporcajero').val("0").trigger("change");
 		$('#notasalumnosbimestres-tabla-reportes').html("");
 		$('#PaginacionEventos').html("");

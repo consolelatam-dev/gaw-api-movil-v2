@@ -173,7 +173,8 @@ $(document).ready(function(){
 			           reader.onload = (function(theFile) {
 			               return function(e) {
 			               	   var img = e.target.result;
-			               		var contenthtml = '<div class="col-sm-6 col-md-6 col-lg-6 animated fadeIn" id="imgfil'+nombrefoto+'">'+
+			               		var contenthtml = '<div id="imgfil'+nombrefoto+'">'+
+			               				'<div class="col-sm-6 col-md-6 col-lg-6 animated fadeIn">'+
 		                                    '<div class="img-container fx-img-rotate-r">'+
 		                                        '<img class="img-responsive" src="'+img+'" alt="" >'+
 		                                        '<div class="img-options">'+
@@ -189,6 +190,7 @@ $(document).ready(function(){
 		                                            '</div>'+
 		                                        '</div>'+
 		                                    '</div>'+
+		                                '</div>'+
 		                                '</div>';
 		                                $('#GaleriaDeFotos').append(contenthtml);
 			               };
@@ -208,7 +210,8 @@ $(document).ready(function(){
 			var id = $(this).data('id');
 			
 			if(confirm("Esta seguro que desea eliminar la imagen")){
-				$('#GaleriaDeFotos #imgfil'+id).remove();
+				var img = 'imgfil'+id;
+				document.getElementById(img).remove();
 			}
 		})
 		$('#GaleriaDeFotos').on('click','.botonverimagen',function(e){
@@ -263,7 +266,7 @@ $(document).ready(function(){
 	function FaltasPendientes(){
 			designtable  = '#sancionespendientes-table';
 	        ajax = "paginate/getfaltas?estado=1";
-	        ordering = true;
+	        ordering = false;
 	        columns = [
 	            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
 	            { data: 'estudiante', name: 'estudiante', class: "font-w600 hidden-xs" },
@@ -617,7 +620,7 @@ $(document).ready(function(){
 	function FaltasResueltas(){
 		designtable  = '#sancionesresueltas-table';
         ajax = "paginate/getfaltas?estado=2";
-	    ordering = true;
+	    ordering = false;
         columns = [
             { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
             { data: 'estudiante', name: 'estudiante', class: "font-w600 hidden-xs" },
@@ -635,7 +638,7 @@ $(document).ready(function(){
 	function FaltasAnuladas(){
 		designtable  = '#sancionesanuladas-table';
         ajax = "paginate/getfaltas?estado=3";
-	    ordering = true;
+	    ordering = false;
         columns = [
             { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
             { data: 'estudiante', name: 'estudiante', class: "font-w600 hidden-xs" },
