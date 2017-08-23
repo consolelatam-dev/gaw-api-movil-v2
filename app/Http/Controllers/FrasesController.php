@@ -260,7 +260,7 @@ class FrasesController extends Controller
                             'usuario' => $frases->user->nombrecompleto
                     ];
                     array_push($array_frase,$arr);
-            }
+             }
 
 			if(count($array_frase) > 0){
     			$this->result = true;
