@@ -39,13 +39,13 @@
         <div class="col-sm-6 col-lg-4 block block-link-hover2 text-center block-bordered" style="border : 2px dashed #46C37B;">
       			
 		    <blockquote class="text-success">
-		    <h3 class="text-justify">
+		    <h3 class="text-justify" id="frase-texto">
 		    	La docencia es la única profesión que crea a todas las otras profesiones.
 		    </h3>
 		    	
 		    </blockquote>
 	    	<footer>
-	    		<em>Autor desconocido</em>
+	    		<em id="frase-autor">Autor desconocido</em>
 	    	</footer>        
         </div>
     	<div class="col-sm-12 col-md-4  col-lg-2">

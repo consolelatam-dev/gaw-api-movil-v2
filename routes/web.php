@@ -64,7 +64,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('getdocentecursos/{id}','DocenteCursosController@getDocenteCursos');	
 			Route::get('gettipofaltas','TipoFaltasController@getTipoFaltas');		
 		});
-
+		Route::get('getfrases','FrasesController@getFrases');
 		Route::get('getfaltas', 'FaltasController@getFaltas');
 		
 	});
@@ -193,6 +193,9 @@ Route::group(['middleware' => 'auth'], function(){
 		Route::get('ciclosactivos','CiclosController@ObtenerCiclosActivos');
 		Route::post('cambiarpassword','UserController@cambiarPassword');
 		Route::get('dashboard','DashboardController@dashboard');	
+		
+		Route::get('mostrarfrasesaleatorios','Frasescontroller@MostrarFrases');
+
 	});
 
 
@@ -222,6 +225,7 @@ Route::group(['middleware' => 'auth'], function(){
 		});
 			Route::resource('faltas','FaltasController');
 			Route::resource('ciclos','CiclosController');
+			Route::resource('frases','FrasesController');
 	});
 
 	Route::group(['prefix' => 'layouts'], function(){
@@ -260,6 +264,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('tipofaltas', function(){ return view('layouts.catalogos.tipofaltas.index');});
 
 		});
+		    Route::get('frases', function() { return view('layouts.gestion.frases.index');});
 			Route::get('disciplina', function(){ return view('layouts.gestion.disciplina.index');});
 			Route::get("dashboard", function(){
 			 	$role = Auth::user()->role;

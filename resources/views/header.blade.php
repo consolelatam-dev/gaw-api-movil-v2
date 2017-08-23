@@ -39,9 +39,9 @@
                         </a>
                     </li> -->
                     <li>
-                        <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-editar-perfil">
+                        <!--<a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-editar-perfil">
                             <i class="fa fa-user pull-right"></i>Editar Pefil 
-                        </a>
+                        </a>-->
                         <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-password">
                             <i class="si si-key pull-right"></i>Cambiar Contraseña 
                         </a>
@@ -81,8 +81,8 @@
     <!-- END Header Navigation Left -->
 </header>
 
-@include('cambiarpass')
 @include('editarperfil')
+@include('cambiarpass')
 <div class="modal fade" id="modal-configuracionsistema" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

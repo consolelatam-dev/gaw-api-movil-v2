@@ -11,20 +11,89 @@
                     <h3 class="block-title text-center">Hola <em> {{Auth::user()->first_name}} {{Auth::user()->first_name}} cambia tu perfil </em> </h3>
                 </div>
                 <div class="block-content block-content-full block-content-narrow">
-                    <form id="form-editar-perfil">
-                         <div class="form-group">
-                            <div class="col-xs-12">
-                                <div class="form-material form-material-primary">
-                                    <input class="form-control" type="text"  name="nombreusuario" id="nombreusuario" placeholder="Ingrese su contraseña anterior." value="{{Auth::user()->first_name}}">
-                                    <label for="nombreusuario">Nombre</label>
+                     <h1 class="h2 font-w600 push-30-t push-5"></h1>
+                    <form class="js-validation-reminder form-horizontal push-30-t push-50" id="form-editar-perfil" action="#" method="POST">
+                       <div class="row">
+                           <div class="col-sm-6">
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                         <div class="form-group">
+                                            <div class="col-xs-12">
+                                                <div class="form-material form-material-primary">
+                                                    <input class="form-control" type="text"  name="nombreusuario" id="nombreusuario" placeholder="Ingrese su nombre anterior." value="{{Auth::user()->first_name}}">
+                                                    <label for="nombreusuario">Nombres</label>
+                                                </div>
+                                            </div>
+                                         </div>
+                                    </div>
+                                    <div class="col-sm-12"> 
+                                        <div class="form-group">
+                                            <div class="col-xs-12">
+                                                <div class="form-material form-material-primary">
+                                                    <input class="form-control" type="text"  name="apellidousuario" id="apellidousuario" placeholder="Ingrese su apellido anterior." value="{{Auth::user()->last_name}}">
+                                                    <label for="nombreusuario">Apellidos</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>     
                                 </div>
-                            </div>
-                        </div>
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="form-group">
+                                            <div class="col-xs-12">
+                                                <div class="form-material form-material-primary">
+                                                    <input class="form-control" type="text"  name="emailusuario" id="emailusuario" placeholder="Ingrese su correo anterior." value="{{Auth::user()->email}}">
+                                                    <label for="nombreusuario">Correo electronico</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group">
+                                            <div class="col-xs-12">
+                                                <div class="form-material form-material-primary">
+                                                    <input class="form-control" type="text"  name="emailusuario" id="emailusuario" placeholder="Ingrese telefono." value="{{Auth::user()->telefonos}}">
+                                                    <label for="nombreusuario">telefonos</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="form-group">
+                                            <div class="col-xs-12">
+                                                <div class="form-material form-material-primary">
+                                                    <textarea class="form-control" id="direccionusuario" name="direccionusuario" placeholder="Ingrese la dirección">{{Auth::user()->direccion}}</textarea>  
+                                                    <label for="nombreusuario">Dirección</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>   
+                           </div>
+                           <div class="col-sm-6">
+                             <div class="row">
+                                 <?php $foto = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "")  ?  Auth::user()->foto :  ( Auth::user()->genero == 1 ?  "images/boy.png" : "images/girl.png")))?>
+                                 <div class="col-sm-12">
+                                 {{Auth::user()->foto}}
+                                    <img class="img-avatar img-avatar96 center-block" src="{{$foto}}" alt=""> 
+                                 </div>
+                              </div>
+                              <div class="row">
+                                <div class="col-sm-12">
+                                    <br><br>
+                                    <input type="file" name="foto" id="subirfoto">  
+                                    <button class="btn btn-info col-xs-12" >Cambiar foto</button>
+                                </div>
+                              </div>
+                           </div>
+                       </div>
                     </form> 
                 </div>                   
                 <div class="modal-footer">
                     <button class="btn  btn-default" type="button" data-dismiss="modal">Cancelar</button>
-                    <button class="btn btn-primary" type="submit" id="btn-cambiar-password">Cambiar contraseña</button>
+                    <button class="btn btn-primary" type="submit" id="btn-cambiar-password">Perfil</button>
                 </div>
              </div>
         </div>

@@ -18,3 +18,10 @@ $(document).ready(function(){
 	});
 
 })
+
+/*$('#subirfoto').on('change',function(){
+    var file = $(this)[0];
+    console.log(file)
+
+
+})*/

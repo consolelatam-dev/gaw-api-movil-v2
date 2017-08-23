@@ -232,6 +232,14 @@ var sammy = $.sammy(function()
 		$('#menu-solvencia').addClass('active');	
 	})
 
+
+	this.get('#/frases',function(context){
+		context.app.swap('');
+		context.$element().load('layouts/frases',function(){});
+		$('#menu').find('.active').removeClass('active');
+		$('#menu-solvencia').addClass('active');	
+	})
+
 	this.get('#/departamentos', function(context)
 	{
 		context.app.swap('');
