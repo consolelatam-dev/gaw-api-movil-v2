@@ -1102,6 +1102,75 @@ class UserController extends Controller
         } 
     }
 
+    public function EditarDatosUsuario(Request $request){
+        try
+        {
+            \DB::beginTransaction();
+            $user = User::find($request->user()->id);
+
+            if($user){
+                $foto = "";
+                if(!is_null($request->foto)){
+
+                    if(!empty($user->foto)){
+                        unlink(public_path()."/usuarios/".$user->foto);
+                    }
+
+                    $temp = $request->foto;
+                    $destino = public_path().'/usuarios';
+                    $foto  = str_random(6).$temp->getClientOriginalName();
+                    $subio = $temp->move($destino, $foto);
+                }
+
+                $actualizado = $user->update([
+                    'first_name' => $request->input("first_name",$user->first_name),
+                    'last_name' => $request->input("last_name",$user->last_name),
+                    'email' => $request->input("email",$user->email),
+                    'telefonos' => $request->input("telefonos",$user->telefonos),
+                    'direccion' => $request->input("direccion",$user->direccion),
+                    'foto' =>  (empty($foto) || $foto == "" ? $user->foto : $foto)
+                ]);
+
+                if($actualizado){
+                    \DB::commit();
+                    $this->result = true;
+                    $this->message = "Su información se actualizo correctamente";
+                    $this->records = $user;
+                    $this->statusCode = 200;
+                }else{
+                    \DB::rollback();
+                    $this->result = false;
+                    $this->message = "No se pudo actualizar su información";
+                    $this->statusCode = 200;
+                }
+            }else{
+                \DB::rollback();
+                $this->result = false;
+                $this->message = "No existe el usuario";
+                $this->statusCode = 200;
+            }
+
+
+
+
+        }
+       catch (\Exception $e) 
+        {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 200;
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        } 
+    }
+
 
     public function solicitarPassword(Request $request)
     {

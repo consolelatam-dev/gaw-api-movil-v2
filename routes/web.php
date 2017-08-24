@@ -193,6 +193,7 @@ Route::group(['middleware' => 'auth'], function(){
 		Route::get('consultarpaginateciclosgradosxciclo/{id}','CicloGradosController@ConsultarPaginateCicloGradosXciclo');
 		Route::get('ciclosactivos','CiclosController@ObtenerCiclosActivos');
 		Route::post('cambiarpassword','UserController@cambiarPassword');
+		Route::post('editarperfil','UserController@EditarDatosUsuario');
 		Route::get('dashboard','DashboardController@dashboard');	
 		
 

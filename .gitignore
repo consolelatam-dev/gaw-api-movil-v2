@@ -1,5 +1,6 @@
 /node_modules
 /public/app/js/scriptsglobales.js
+/public/usuarios
 /public/storage
 /public/.htaccess
 /vendor

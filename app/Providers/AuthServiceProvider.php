@@ -31,7 +31,17 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('content-usuariosregistradores',function($user){
             return $user->role == 1 || $user->role == 2;
         });
-
-        //
+        Gate::define('content-docentes',function($user){
+            return $user->role == 3;
+        });
+        Gate::define('content-estudiantesyencargados',function($user){
+            return $user->role == 5 || $user->role == 6;
+        });
+        Gate::define('content-estudiantes',function($user){
+            return $user->role == 5;
+        });
+        Gate::define('content-encargados',function($user){
+            return $user->role == 6;
+        });
     }
 }

@@ -105,21 +105,42 @@
                     <li>
                         <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="si si-grid"></i><span class="sidebar-mini-hide"> Gestión</span><span class="label label-success">2 Nuevos</span></a>
                         <ul>
-                        
-                        <li>
-                            <a href="#/gestiongrados">Grados <span class="label label-danger">Ultimo</span></a>
-                        </li>
+                         @can('content-usuariosregistradores')
+                            <li>
+                                <a href="#/gestiongrados">Grados <span class="label label-danger">Ultimo</span></a>
+                            </li>
+                         @endcan
+                         @can('content-docentes')
+                            <li>
+                                <a href="#/gestiongrados">Grados <span class="label label-danger">Ultimo</span></a>
+                            </li>
+                         @endcan
                          @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/inscripcion">Estudiante   <span class="label label-danger">Ultimo</span></a>
                             </li>
                          @endcan
+                         @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/disciplina">Disciplina</a>
                             </li>
+                         @endcan
+                         @can('content-docentes')
+                            <li>
+                                <a href="#/disciplina">Disciplina</a>
+                            </li>
+                         @endcan
+
+                         @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/frases">Frases</a>
                             </li>
+                         @endcan
+                         @can('content-docentes')
+                            <li>
+                                <a href="#/frases">Frases</a>
+                            </li>
+                         @endcan
                          @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/solvencia">Solvencia<span class="label label-success">Nuevo</span> </a>

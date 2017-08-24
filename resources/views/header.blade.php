@@ -5,11 +5,10 @@
             <div class="btn-group">
                 <button class="btn btn-default btn-image dropdown-toggle" data-toggle="dropdown" type="button">
                     <!--<img src="{{ url('assets/img/avatars/avatar10.jpg') }}" alt="Avatar">-->
-                    @if(Auth::user()->genero ==0)
-                        <img src="{{ url('images/girl.png') }}" alt="Avatar">
-                    @else
-                        <img src="{{ url('images/boy.png') }}" alt="Avatar">
-                    @endif
+                    <?php $fotopefil = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "")  ?  "usuarios/".Auth::user()->foto :  ( Auth::user()->genero == 1 ?  "images/boy.png" : "images/girl.png")))?>
+
+                    <img src="{{ $fotopefil }}" alt="Avatar">
+                    
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-right">
@@ -39,9 +38,9 @@
                         </a>
                     </li> -->
                     <li>
-                        <!--<a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-editar-perfil">
+                        <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-editar-perfil">
                             <i class="fa fa-user pull-right"></i>Editar Pefil 
-                        </a>-->
+                        </a>
                         <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-password">
                             <i class="si si-key pull-right"></i>Cambiar Contraseña 
                         </a>
