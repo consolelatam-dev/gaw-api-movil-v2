@@ -677,9 +677,7 @@ $(document).ready(function(){
              var nombredocentecurso = $(this).data('nombredocentecurso');
              var datosciclogrado = $(this).data('datosciclogrado');
              var datosdocente = $(this).data('datosdocente');
-             console.log(datosciclogrado)
-             console.log(datosdocente)
-             
+              
              
              var jsondatos = {iddocentecurso : iddocentecurso , nombredocentecurso : nombredocentecurso, datosciclogrado : datosciclogrado , datosdocente : datosdocente };
              ConsultarNotasxCurso(jsondatos);            

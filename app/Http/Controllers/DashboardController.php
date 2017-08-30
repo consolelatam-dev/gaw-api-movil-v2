@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+
 use App\Users;
 use App\FichaInscripciones;
 use App\Cajas;
@@ -13,8 +15,10 @@ use App\CicloGrados;
 use App\Ciclos;
 use App\DocenteCursos;
 use App\Faltas;
+use App\Notas;
 
 use Carbon\Carbon;
+
 use Auth;
 
 class DashboardController extends Controller
@@ -39,9 +43,12 @@ class DashboardController extends Controller
             {
                 $arraydatos = $this->dashboarddocente();
             }
-            else if($role == 5 || $role == 6)
+            else if($role == 5){
+                $arraydatos = $this->dashboardEstudiante();
+            }
+            else if($role == 6)
             {
-                $this->message = "estudiante o encargado";
+                $arraydatos = $this->dashboardEncargado();
             }
 
             if(count($arraydatos) > 0){            
@@ -203,17 +210,212 @@ class DashboardController extends Controller
             'total_estudiantes' => $totalestudiantes,
             'total_faltas' => $totalfaltas
             );
-
-
-
-
     }
 
     private function dashboardEstudiante(){
+        $fecha = empty($this->request->fecha) ? Carbon::now()->format('Y-m-d') : Carbon::createFromFormat('d-m-Y', $this->request->fecha)->format('Y-m-d');
 
+        $ciclo = (empty($this->request->ciclo) || $this->request->ciclo == 0 )? Ciclos::where('ciclo', Carbon::now()->format('Y'))->firstOrFail() : Ciclos::find($this->request->ciclo);
+        $semestrereporte = empty($this->request->semestre) ? 1 : $this->request->semestre;
+        $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+        $decimal = new \NumberFormatter('es_GT', \NumberFormatter::DECIMAL);
+
+        $fechainicio = $fecha." 00:00:00";
+        $fechafin= $fecha." 23:59:59";
+        if($ciclo)
+        {
+            $grados = CicloGrados::with('grado')->where('ciclo_id', $ciclo->id)->get();
+            $datosgrado = array();
+            $ficha = array();
+            foreach ($grados as $key => $grado) 
+            {
+                $estudiantesActivos = FichaInscripciones::with('cargost')->whereRaw('ciclo_grado_id = ? AND estado = ? AND estudiante_id = ?',[$grado->id,1,$this->request->user()->id])->first();
+
+                if($estudiantesActivos){
+                    $datosgrado = $grado;
+                    $ficha = $estudiantesActivos;
+                    break;
+                }
+            }
+            if($ficha){
+                $consultanotas = Notas::with('docentecurso','fichaestudiante')->where('ficha_inscripcion_id',$ficha->id)->get();
+                $consultaasistencia = Asistencias::whereBetween('fechahora',[$fechainicio,$fechafin])->where('ficha_inscripcion_id',$ficha->id)->get();
+                $consultafaltas = Faltas::with('registro','resolvio','detalles','faltassanciones')->where('ficha_inscripcion_id',$ficha->id)->get();
+
+
+                $notas = array();
+                $asistencias = array();
+                $faltas = array();
+                $cargosestudiante = new Collection();
+                
+                if(!empty($consultanotas) && count($consultanotas) > 0){        
+                    foreach ($consultanotas as  $nota){
+                        if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $semestrereporte){
+                            array_push($notas,array(
+                                'curso' => $nota->docentecurso->curso->nombre,
+                                'docente' => ( !empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),                                 
+                                'nota1' => (is_null($nota->nota1) ? 0  : $nota->nota1),
+                                'nota2' => (is_null($nota->nota2) ? 0  : $nota->nota2),
+                                'nota3' => (is_null($nota->nota3) ? 0  : $nota->nota3),
+                                'nota4' => (is_null($nota->nota4) ? 0  : $nota->nota4)
+                            ));
+                        }
+                    }
+                }
+                if(count($ficha->cargost)){
+                    if(count($ficha->cargost) > 0){
+                        foreach ($ficha->cargost as $pago) {
+                            $cargo = !is_null($pago->cargo) ? $pago->cargo : $pago->cargo_grado->cargo;
+                            $array = [
+                                'estado' => $pago->estado,
+                                'descripcion' => $cargo->descripcion,
+                                'mes_pago' => $cargo->mes_pago,
+                                'tipo_cargo' => $cargo->tipo_cargo,
+                            ];
+                            $cargosestudiante->push($array);
+                        }
+                    }
+                }
+                if(count($consultaasistencia)){
+                    foreach ($consultaasistencia as $key => $asistencia){
+                        array_push($asistencias, array(
+                            'id' => $asistencia->id,
+                            'observaciones' => $asistencia->observaciones,
+                            'estado' => $asistencia->estado,
+                            'fechahora' => Carbon::parse($asistencia->fechahora)->format('d-m-Y H:i:s')
+                        ));
+                    }
+                }
+
+                if(count($consultafaltas)){
+                    foreach ($consultafaltas as $key => $falta) {
+                        $registro = (empty($falta->registro) ? "N/T" : $falta->registro->nombrecompleto);
+                        $resolvio = (empty($falta->resolvio) ? "N/T" : $falta->resolvio->nombrecompleto);
+                        array_push($faltas,array(
+                            'descripcion' => (empty($falta->descripcion) ? "N/T" : $falta->descripcion),
+                            'resolucion' => (empty($falta->resolucion) ? "N/T" : $falta->resolucion),
+                            'registro' => $registro,
+                            'resolvio' => $resolvio
+                        ));
+                    }
+                }
+                return array(
+                    'grado' => $datosgrado['gradocompleto'],
+                    'grado_nivel' => $datosgrado['grado']['nivel'],
+                    'gradoes_semestral' => $datosgrado['grado']['es_semestral'],
+                    'cantidad_ingreso_notas' => $datosgrado['grado']['cantidad_ingreso_notas'],
+                    'carnet' => $ficha->carnet,
+                    'notas' => $notas,
+                    'cargos' => $cargosestudiante->sortBy('mes_pago')->values()->all(),
+                    'asistencias' => $asistencias,
+                    'faltas'=> $faltas
+                );
+            }
+        }
     }
 
     private function dashboardEncargado(){
-   
+         $fecha = empty($this->request->fecha) ? Carbon::now()->format('Y-m-d') : Carbon::createFromFormat('d-m-Y', $this->request->fecha)->format('Y-m-d');
+
+        $ciclo = (empty($this->request->ciclo) || $this->request->ciclo == 0 )? Ciclos::where('ciclo', Carbon::now()->format('Y'))->firstOrFail() : Ciclos::find($this->request->ciclo);
+        $semestrereporte = empty($this->request->semestre) ? 1 : $this->request->semestre;
+        $idestudiante = $this->request->idestudiante;
+
+
+        $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+        $decimal = new \NumberFormatter('es_GT', \NumberFormatter::DECIMAL);
+
+        $fechainicio = $fecha." 00:00:00";
+        $fechafin= $fecha." 23:59:59";
+        if($ciclo)
+        {
+            $grados = CicloGrados::with('grado')->where('ciclo_id', $ciclo->id)->get();
+            $datosgrado = array();
+            $ficha = array();
+            foreach ($grados as $key => $grado) 
+            {
+                $estudiantesActivos = FichaInscripciones::with('cargost')->whereRaw('ciclo_grado_id = ? AND estado = ? AND estudiante_id = ?',[$grado->id,1,$idestudiante])->first();
+
+                if($estudiantesActivos){
+                    $datosgrado = $grado;
+                    $ficha = $estudiantesActivos;
+                    break;
+                }
+            }
+            if($ficha){
+                $consultanotas = Notas::with('docentecurso','fichaestudiante')->where('ficha_inscripcion_id',$ficha->id)->get();
+                $consultaasistencia = Asistencias::whereBetween('fechahora',[$fechainicio,$fechafin])->where('ficha_inscripcion_id',$ficha->id)->get();
+                $consultafaltas = Faltas::with('registro','resolvio','detalles','faltassanciones')->where('ficha_inscripcion_id',$ficha->id)->get();
+
+
+                $notas = array();
+                $asistencias = array();
+                $faltas = array();
+                $cargosestudiante = new Collection();
+                
+                if(!empty($consultanotas) && count($consultanotas) > 0){        
+                    foreach ($consultanotas as  $nota){
+                        if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $semestrereporte){
+                            array_push($notas,array(
+                                'curso' => $nota->docentecurso->curso->nombre,
+                                'docente' => ( !empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),                                 
+                                'nota1' => (is_null($nota->nota1) ? 0  : $nota->nota1),
+                                'nota2' => (is_null($nota->nota2) ? 0  : $nota->nota2),
+                                'nota3' => (is_null($nota->nota3) ? 0  : $nota->nota3),
+                                'nota4' => (is_null($nota->nota4) ? 0  : $nota->nota4)
+                            ));
+                        }
+                    }
+                }
+                if(count($ficha->cargost)){
+                    if(count($ficha->cargost) > 0){
+                        foreach ($ficha->cargost as $pago) {
+                            $cargo = !is_null($pago->cargo) ? $pago->cargo : $pago->cargo_grado->cargo;
+                            $array = [
+                                'estado' => $pago->estado,
+                                'descripcion' => $cargo->descripcion,
+                                'mes_pago' => $cargo->mes_pago,
+                                'tipo_cargo' => $cargo->tipo_cargo,
+                            ];
+                            $cargosestudiante->push($array);
+                        }
+                    }
+                }
+                if(count($consultaasistencia)){
+                    foreach ($consultaasistencia as $key => $asistencia){
+                        array_push($asistencias, array(
+                            'id' => $asistencia->id,
+                            'observaciones' => $asistencia->observaciones,
+                            'estado' => $asistencia->estado,
+                            'fechahora' => Carbon::parse($asistencia->fechahora)->format('d-m-Y H:i:s')
+                        ));
+                    }
+                }
+
+                if(count($consultafaltas)){
+                    foreach ($consultafaltas as $key => $falta) {
+                        $registro = (empty($falta->registro) ? "N/T" : $falta->registro->nombrecompleto);
+                        $resolvio = (empty($falta->resolvio) ? "N/T" : $falta->resolvio->nombrecompleto);
+                        array_push($faltas,array(
+                            'descripcion' => (empty($falta->descripcion) ? "N/T" : $falta->descripcion),
+                            'resolucion' => (empty($falta->resolucion) ? "N/T" : $falta->resolucion),
+                            'registro' => $registro,
+                            'resolvio' => $resolvio
+                        ));
+                    }
+                }
+                return array(
+                    'grado' => $datosgrado['gradocompleto'],
+                    'grado_nivel' => $datosgrado['grado']['nivel'],
+                    'gradoes_semestral' => $datosgrado['grado']['es_semestral'],
+                    'cantidad_ingreso_notas' => $datosgrado['grado']['cantidad_ingreso_notas'],
+                    'carnet' => $ficha->carnet,
+                    'notas' => $notas,
+                    'cargos' => $cargosestudiante->sortBy('mes_pago')->values()->all(),
+                    'asistencias' => $asistencias,
+                    'faltas'=> $faltas
+                );
+            }
+        }
     }
 }

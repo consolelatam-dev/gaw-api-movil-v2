@@ -13,6 +13,7 @@ use App\CajaSesionDetalles;
 use App\FichaInscripciones;
 use App\FichaInscripcionCargos;
 use App\Cargos;
+use App\PrintTransacciones;
 use Hashids;
 use Carbon\Carbon;
 
@@ -78,6 +79,14 @@ class RecibosController extends Controller
             
             if($recibo)
             {
+                $printtransacciones = PrintTransacciones::create([
+                    'cod_transaccion' => $recibo->id,
+                    'cod_documento' => 1,
+                    'fecha_recepcion' =>  Carbon::now()->format('Y-m-d'),
+                    'fecha_ejecucion' => CArbon::now()->format('Y-m-d'),
+                    'estado' => 1
+                ]);
+
             	$this->detalle($recibo, $request);            	
             }
             else

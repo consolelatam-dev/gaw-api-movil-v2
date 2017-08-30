@@ -273,11 +273,12 @@ Route::group(['middleware' => 'auth'], function(){
 			 		return view("layouts.dashboard.usuariosregistradores");
 				}else if($role == 3){
 					return view('layouts.dashboard.usuariosdocentes');
-				}else if($role == 4 || $role == 5){
-					return view('layouts.dashboard.usuariosestudiantesoencargados');
+				}else if($role == 5){
+					return view('layouts.dashboard.usuariosestudiantes');
 				}
-
-
+				else if($role == 6){
+					return view('layouts.dashboard.usuariosencargados');
+				}
 			});	
 			Route::get('gestiongrados',function(){ return view('layouts.catalogos.gestiongrados.index'); });
 	});

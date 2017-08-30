@@ -63,6 +63,11 @@ class User extends Authenticatable
         return $apellido." ".$nombre;
     }
 
+    public function hijos(){
+        return $this->hasmany('App\User','user_id','id');        
+    }
+
+
     public function encargado()
     {
         return $this->hasOne('App\User','id','user_id');
