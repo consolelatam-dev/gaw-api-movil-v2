@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PrintTransacciones extends Model
 {
-    protected $table = 'print_transacciones';
+    protected $table = 'PRINT_TRANSACCIONES';
 
     protected $fillable = ['cod_transaccion','cod_documento','fecha_recepcion','fecha_ejecucion','estado','msgError'];
 
