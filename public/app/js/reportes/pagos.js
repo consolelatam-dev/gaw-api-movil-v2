@@ -4,6 +4,7 @@ $(document).ready(function(){
 
 	generandoreporteconsulta = false;
 
+	paginatornumeroseleccionado= 1;
     App.initHelpers(['datepicker']);
 	$('#reportecobrosfiltropornivel').select2();
 	
@@ -195,7 +196,7 @@ $(document).ready(function(){
 			
 
 				
-			$.getJSON("reporte/reportecobrosdatatable",datos,function(result){
+			$.getJSON("reporte/reportecobrosdatatable",datos+"&page="+paginatornumeroseleccionado,function(result){
 				if(result.result)
 				{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
@@ -220,10 +221,31 @@ $(document).ready(function(){
 
 	function DibujarTablaReporte(recibos)
 	{
+		$('#PaginacionEventos').html("");
+		$('#PaginacionEventos').bootpag({
+		total: recibos.last_page,
+		page: recibos.current_page,
+		maxVisible: 10,
+		leaps: true,
+		firstLastUse: true,
+		first: '←',
+		last: '→',
+		wrapClass: 'pagination',
+		activeClass: 'active',
+		disabledClass: 'disabled',
+		nextClass: 'next',
+		prevClass: 'prev',
+		lastClass: 'last',
+		firstClass: 'first'
+		}).on('page', function(event, num){
+		 	paginatornumeroseleccionado = num;
+			 ConsultarReportes($('#formulariodatosconsultareportes').serialize());
+			 $('#PaginacionEventos').of('page');	 
+		});	
 
-        if(recibos.length>0)
+        if(recibos.data.length>0)
         {
-            $.each(recibos, function (index, value) { 
+            $.each(recibos.data, function (index, value) { 
             var innrecibo = '<tbody class="js-table-sections-header">';
                    innrecibo += '<tr class="success filasrecibos" >';
                       innrecibo += '<td class="text-center">';
@@ -291,16 +313,19 @@ $(document).ready(function(){
 		$('#resportecobrosfiltroporficha').html('<option value="0">Todos</option>').trigger("change");
 		$('#reportecobrosfiltroporcajero').val("0").trigger("change");
 		$('#tabla-reportes-recibos tbody').html("");
+		$('#PaginacionEventos').html("");
+
+		paginatornumeroseleccionado = 1;
 	}
 
 
 
 	$('#Botonexportarreporterecibosexcel').on('click',function(){
-		window.location.href = "reporte/reporteexcelrecibos?"+$('#formulariodatosconsultareportes').serialize();
+		window.location.href = "reporte/reporteexcelrecibos?"+$('#formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
 	})
 
 	$('#Botonexportarreporterecibospdf').on('click',function(e){
-		var urlreporte = "reporte/reportepdfrecibos?"+$('#formulariodatosconsultareportes').serialize();
+		var urlreporte = "reporte/reportepdfrecibos?"+$('#formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
 		window.open(urlreporte,'_blank');
 	})
 

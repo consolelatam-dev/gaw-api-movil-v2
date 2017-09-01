@@ -13,6 +13,8 @@ use App\CajaSesiones;
 use Excel;
 use PDF;
 
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Support\Jsonable;
 class ReportesCobrosController extends Controller
 {
     private $messaje = '';
@@ -21,7 +23,7 @@ class ReportesCobrosController extends Controller
     private $statusCode = 200;
 
     public function reporteexcelrecibos(Request $request){
-       $registros = $this->ConsultaReportes($request);
+       $registros = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
            Excel::create('ReporteRecibos ' .date('d - m - Y') , function($excel) use ($registros) {
      
                 $excel->sheet('ReporteRecibos ' .date('d - m - Y') , function($sheet) use ($registros)  {
@@ -31,7 +33,9 @@ class ReportesCobrosController extends Controller
     }
 
     public function reportepdfrecibos(Request $request){
-      $recibos = $this->ConsultaReportes($request);
+      ini_set('memory_limit', '256M');
+      ini_set("max_execution_time", 70);
+      $recibos = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
       $view =  \View::make('layouts.reportes.recibos.pdfreporte', compact('recibos'))->render();
       $pdf = \App::make('dompdf.wrapper');
       $pdf->loadHTML($view);
@@ -44,7 +48,8 @@ class ReportesCobrosController extends Controller
    	{
    		try
    		{
-   			$registros = $this->ConsultaReportes($request);
+        $registros = array();
+   			$registros = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
 
    			if(count($registros)>0)
    			{
@@ -77,6 +82,20 @@ class ReportesCobrosController extends Controller
      }
    	}
 
+    public function PaginarColecciones($request,$colleccion){
+        $page =  (!empty($request['page']) ? $request['page'] : 1);
+        $perPage = 30; //numero de pagina
+        $offset = ($page * $perPage) - $perPage; 
+
+        return new LengthAwarePaginator(
+          array_slice($colleccion, $offset, $perPage, true), 
+          count($colleccion),
+          $perPage, 
+          $page, 
+          ['path' => $request->url(), 'query' => $request->query()] 
+        );
+      }
+
     private function ConsultaReportes($request){
           $fecha_inicio = empty($request->fecha_inicio) ? 0 : Carbon::createFromFormat('d-m-Y', $request->fecha_inicio)->format('Y-m-d')." 00:00:00";
           $fecha_fin = empty($request->fecha_fin) ? 0 : Carbon::createFromFormat('d-m-Y', $request->fecha_fin)->format('Y-m-d')." 23:59:59";
@@ -87,55 +106,50 @@ class ReportesCobrosController extends Controller
           $ficha = ($request->ficha === 0  || empty($request->ficha)) ? 0 : Hashids::decode($request->ficha)[0];
           $cajero = ($request->cajero === 0 || empty($request->cajero)) ? 0 : Hashids::decode($request->cajero)[0];
       
-
-         $registros = array();
-          
           if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo == 0 && $grado == 0 && $ficha == 0 && $cajero == 0){ //todos
-              $registros =  $this->FiltrarTodosLosRecibos();
+              return  $this->FiltrarTodosLosRecibos();
           }
           else if(($fecha_inicio != 0 && $fecha_fin !=0) &&  $ciclo == 0 && $grado == 0 && $ficha == 0 && $cajero == 0){ //solo fecha
-              $registros = $this->FiltrarSoloXFechaInicioYFechaFinRecibos($fecha_inicio,$fecha_fin);    
+              return $this->FiltrarSoloXFechaInicioYFechaFinRecibos($fecha_inicio,$fecha_fin);    
           }
           else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado == 0 && $ficha == 0 && $cajero == 0){ //solo ciclo
-              $registros = $this->FiltrarSoloXCicloRecibos($ciclo);  
+              return $this->FiltrarSoloXCicloRecibos($ciclo);  
           } 
           else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo == 0 && $grado == 0 && $ficha == 0 && $cajero != 0){ //solo cajero
-             $registros = $this->FiltrarSoloXCajeroRecibos($cajero);
+             return $this->FiltrarSoloXCajeroRecibos($cajero);
           }
           else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado != 0 && $ficha == 0 && $cajero == 0){ //solo grado
-             $registros = $this->FiltrarSoloXCicloGrado($grado);
+             return $this->FiltrarSoloXCicloGrado($grado);
           }
 
           else if (($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado != 0 && $ficha != 0 && $cajero == 0){ //solo por ficha
-             $registros = $this->FiltrarSoloXFicha($ficha);
+             return $this->FiltrarSoloXFicha($ficha);
           }
           
           
           //consultas nivel 2 combinaciones entre los tres principales
           else if(($fecha_inicio != 0 && $fecha_fin !=0) &&  $ciclo != 0 && $grado == 0 && $ficha == 0 && $cajero == 0){//fecha venga con ciclo
-             $registros = $this->FiltrarConFechaYCicloRecibos($fecha_inicio,$fecha_fin,$ciclo); //pendiente
+             return $this->FiltrarConFechaYCicloRecibos($fecha_inicio,$fecha_fin,$ciclo); //pendiente
           }
           else if (($fecha_inicio != 0 && $fecha_fin !=0) &&  $ciclo == 0 && $grado == 0 && $ficha == 0 && $cajero != 0){ //fecha venga con cajero
-             $registros= $this->FiltrarConFechaYCajeroRecibos($fecha_inicio,$fecha_fin,$cajero);
+             return $this->FiltrarConFechaYCajeroRecibos($fecha_inicio,$fecha_fin,$cajero);
           }
           else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado == 0 && $ficha == 0 && $cajero != 0){ //ciclo y cajero
-             $registros = $this->FiltrarConCicloYCajero($ciclo,$cajero);
+             return $this->FiltrarConCicloYCajero($ciclo,$cajero);
           }
           else if(($fecha_inicio != 0 && $fecha_fin != 0) &&  $ciclo != 0 && $grado != 0 && $ficha == 0 && $cajero == 0){ //grado con fecha
-             $registros = $this->FiltrarConCicloGradoYFecha($fecha_inicio,$fecha_fin,$grado);
+             return $this->FiltrarConCicloGradoYFecha($fecha_inicio,$fecha_fin,$grado);
           }
           else if (($fecha_inicio == 0 && $fecha_fin == 0) &&  $ciclo != 0 && $grado != 0 && $ficha == 0 && $cajero != 0) { //grado y cajero
-             $registros = $this->FiltrarConCicloGradoYCajero($grado,$cajero);
+             return $this->FiltrarConCicloGradoYCajero($grado,$cajero);
           }
 
           else if (($fecha_inicio == 0 && $fecha_fin == 0) &&  $ciclo != 0 && $grado != 0 && $ficha != 0 && $cajero != 0){ //ficha y cajero
-            $registros = $this->FiltrarConFichaYCajero($ficha,$cajero);
+            return $this->FiltrarConFichaYCajero($ficha,$cajero);
           }
           else if (($fecha_inicio != 0 && $fecha_fin != 0) &&  $ciclo != 0 && $grado != 0 && $ficha != 0 && $cajero == 0){ //ficha y fecha
-            $registros = $this->FiltrarConFichaYFecha($fecha_inicio,$fecha_fin,$ficha);
+            return $this->FiltrarConFichaYFecha($fecha_inicio,$fecha_fin,$ficha);
           }
-
-          return $registros;
     }
 
 
@@ -206,7 +220,7 @@ class ReportesCobrosController extends Controller
           }
        }
 
-       return collect($recibos);
+       return $recibos;
     }
 
     private function FiltrarSoloXFechaInicioYFechaFinRecibos($fechainicio,$fechafin){
@@ -272,7 +286,7 @@ class ReportesCobrosController extends Controller
               }
             }
         }
-        return collect($recibos);
+        return $recibos;
     }
 
     private function FiltrarSoloXCicloRecibos($ciclo){
@@ -344,7 +358,7 @@ class ReportesCobrosController extends Controller
               }
           }
       }
-      return collect($arreglorecibos);
+      return $arreglorecibos;
     }
 
     private function FiltrarSoloXCajeroRecibos($cajero){
@@ -385,7 +399,7 @@ class ReportesCobrosController extends Controller
               }
           }
       }
-      return collect($arreglorecibos);
+      return $arreglorecibos;
     }
 
     private function FiltrarSoloXCicloGrado($grado){
@@ -455,7 +469,7 @@ class ReportesCobrosController extends Controller
                   }
               }
       }                   
-      return collect($arreglorecibos);
+      return $arreglorecibos;
     }
 
     private function FiltrarSoloXFicha($ficha)
@@ -526,7 +540,7 @@ class ReportesCobrosController extends Controller
               }
             }
         }
-        return collect($recibos);
+        return $recibos;
     }
 
     private function FiltrarConFechaYCicloRecibos($fechainicio,$fechafin,$ciclo){ //pendiente , que no se que hacer :V
@@ -576,7 +590,7 @@ class ReportesCobrosController extends Controller
                 }
             }
         }
-        return collect($recibos);
+        return $recibos;
     }
 
     private function FiltrarConCicloYCajero($ciclo,$idcajero){
@@ -625,7 +639,7 @@ class ReportesCobrosController extends Controller
               }
           }
       }
-      return collect($arreglorecibos);
+      return $arreglorecibos;
 
     }
 
@@ -702,7 +716,7 @@ class ReportesCobrosController extends Controller
                   }                  
               }
       }                   
-      return collect($arreglorecibos);
+      return $arreglorecibos;
     }
 
     private function FiltrarConCicloGradoYCajero($grado,$idcajero){
@@ -751,7 +765,7 @@ class ReportesCobrosController extends Controller
                   }                  
               }
       }                   
-      return collect($arreglorecibos);   
+      return $arreglorecibos;   
     }
 
 
@@ -823,7 +837,7 @@ class ReportesCobrosController extends Controller
               }
             }
         }
-        return collect($recibos);
+        return $recibos;
     }
 
     private function FiltrarConFichaYCajero($ficha,$idcajero){
@@ -867,7 +881,7 @@ class ReportesCobrosController extends Controller
               }
            }
         }
-        return collect($recibos);
+        return $recibos;
 
     }
 

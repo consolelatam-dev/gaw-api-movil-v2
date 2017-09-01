@@ -10,6 +10,9 @@ use PDF;
 use Hashids;
 use Carbon\Carbon;
 
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Support\Jsonable;
+
 class ReportesInscripcionesController extends Controller
 {
     private $messaje = '';
@@ -18,7 +21,7 @@ class ReportesInscripcionesController extends Controller
     private $statusCode = 200;
 
 	 public function reporteexcelinscripciones(Request $request){
-       $registros = $this->ConsultaReportes($request);
+       $registros = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
            Excel::create('Reporte ' .date('d - m - Y') , function($excel) use ($registros) {
      
                 $excel->sheet('Reporte ' .date('d - m - Y') , function($sheet) use ($registros)  {
@@ -28,7 +31,7 @@ class ReportesInscripcionesController extends Controller
     }
 
      public function reportepdfinscripciones(Request $request){
-	      $inscripciones  = $this->ConsultaReportes($request);
+	      $inscripciones  = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
 	      $view =  \View::make('layouts.reportes.inscripciones.pdfreporte', compact('inscripciones'))->render();
 	      $pdf = \App::make('dompdf.wrapper');
 	      $pdf->loadHTML($view);
@@ -40,7 +43,7 @@ class ReportesInscripcionesController extends Controller
    	{
    		try
    		{
-   			$registros = $this->ConsultaReportes($request);
+   			$registros = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
 
    			if(count($registros)>0)
    			{
@@ -72,6 +75,22 @@ class ReportesInscripcionesController extends Controller
          return response()->json($response, $this->statusCode);
      }
    	}
+
+
+    public function PaginarColecciones($request,$colleccion){
+        $page =  (!empty($request['page']) ? $request['page'] : 1);
+        $perPage = 20; //numero de pagina
+        $offset = ($page * $perPage) - $perPage; 
+
+        return new LengthAwarePaginator(
+          array_slice($colleccion, $offset, $perPage, true), 
+          count($colleccion),
+          $perPage, 
+          $page, 
+          ['path' => $request->url(), 'query' => $request->query()] 
+        );
+      }
+
 
 
      private function ConsultaReportes($request){
@@ -181,27 +200,27 @@ class ReportesInscripcionesController extends Controller
      }
 
     private function FiltrarTodosLasInscripciones(){
-		$fichas = array();
-		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')->orderBy('created_at','desc') ->get();
-		if($consulta->count() > 0){
-			foreach ($consulta as $inf => $ficha){
-				$estudiante = $ficha->estudiante;
-				$grado  = $ficha->ciclogrado_reporte;
-				$inscribio = $ficha->registro;
-					array_push($fichas,array(
-							'id' => $ficha->id,
-							'carnet' => $ficha->carnet,
-							'esbecado' => $ficha->es_becado,
-							'estado' => $ficha->estado,
-							'estudiante' => $estudiante['nombrecompleto'],//$estudiante['first_name'] ." ".$estudiante['last_name'],
-							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
-							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
-					));		
-			}
-		}
-     	return collect($fichas);
+  		$fichas = array();
+  		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')->orderBy('created_at','desc') ->get();
+  		if($consulta->count() > 0){
+  			foreach ($consulta as $inf => $ficha){
+  				$estudiante = $ficha->estudiante;
+  				$grado  = $ficha->ciclogrado_reporte;
+  				$inscribio = $ficha->registro;
+  					array_push($fichas,array(
+  							'id' => $ficha->id,
+  							'carnet' => $ficha->carnet,
+  							'esbecado' => $ficha->es_becado,
+  							'estado' => $ficha->estado,
+  							'estudiante' => $estudiante['nombrecompleto'],//$estudiante['first_name'] ." ".$estudiante['last_name'],
+  							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+  							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
+  							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+  							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
+  					));		
+  			}
+  		}
+       	return $fichas;
     }
 
     private function FiltrarSoloXFechaInicioYFechaFinInscripciones($fechainicio,$fechafin){
@@ -228,7 +247,7 @@ class ReportesInscripcionesController extends Controller
 					));		
 			}
 		}
-     	return collect($fichas);
+     	return $fichas;
     }
 
     private function FiltrarSoloXCicloInscripciones($ciclo){
@@ -259,7 +278,7 @@ class ReportesInscripcionesController extends Controller
               }
           }
       }
-      return collect($fichas);
+      return $fichas;
     }
 
     private function FiltrarSoloXCicloGradoInscripciones($grado){
@@ -287,7 +306,7 @@ class ReportesInscripcionesController extends Controller
               }
           
       }
-      return collect($fichas);
+      return $fichas;
     }
 
     private function FiltrarSoloXEstudianteInscripciones($idestudiante){
@@ -314,7 +333,7 @@ class ReportesInscripcionesController extends Controller
 					));		
 			}
 		}
-     	return collect($fichas);
+     	return $fichas;
     }
 
     private function FiltrarSoloXInscribioInscripciones($inscribio){
@@ -341,7 +360,7 @@ class ReportesInscripcionesController extends Controller
 					));		
 			}
 		}
-     	return collect($fichas);	
+     	return $fichas;	
     }
 
 	
@@ -369,7 +388,7 @@ class ReportesInscripcionesController extends Controller
 					));		
 			}
 		}
-	 	return collect($fichas);	
+	 	return $fichas;	
 	}
 
 	
@@ -397,7 +416,7 @@ class ReportesInscripcionesController extends Controller
 					));		
 			}
 		}
-	 	return collect($fichas);	
+	 	return $fichas;	
 	}
 
 
@@ -433,7 +452,7 @@ class ReportesInscripcionesController extends Controller
               }
           }
       }
-      return collect($fichas);	
+      return $fichas;	
 	}
 
 	private function FiltrarConInscribioYFechaInscripciones($idinscribio,$fechainicio,$fechafin){
@@ -461,7 +480,7 @@ class ReportesInscripcionesController extends Controller
 					));		
 			}
 		}
-     	return collect($fichas);
+     	return $fichas;
 	}
 	
 
@@ -495,7 +514,7 @@ class ReportesInscripcionesController extends Controller
               }
           
       }
-      return collect($fichas); 	
+      return $fichas; 	
     }
 
     private function FiltrarConCicloGradoYInscribioInscripciones($grado,$idinscribio){
@@ -531,7 +550,7 @@ class ReportesInscripcionesController extends Controller
 	              }
 	          
 	      }
-	      return collect($fichas); 	
+	      return $fichas; 	
     }
 
     private function FiltrarConEstudianteYCicloInscripciones($idestudiante,$ciclo){
@@ -565,7 +584,7 @@ class ReportesInscripcionesController extends Controller
               }
           }
       }
-      return collect($fichas);		
+      return $fichas;		
     }
 
     private function FiltrarConEstudianteYInscribioInscripciones($idestudiante,$idinscribio){
@@ -593,7 +612,7 @@ class ReportesInscripcionesController extends Controller
 					));		
 			}
 		}
-     	return collect($fichas);	
+     	return $fichas;	
     }
 
 
@@ -628,7 +647,7 @@ class ReportesInscripcionesController extends Controller
               }
           }
       }
-      return collect($fichas);	
+      return $fichas;	
     }
 
 
@@ -660,7 +679,7 @@ class ReportesInscripcionesController extends Controller
 					}	   
               }
       }
-      return collect($fichas);	
+      return $fichas;	
     }
 
     private function FiltrarConCicloYestadoInscripciones($ciclo,$estado){
@@ -694,7 +713,7 @@ class ReportesInscripcionesController extends Controller
               }
           }
       }
-      return collect($fichas);	
+      return $fichas;	
     }
 
 
@@ -726,7 +745,7 @@ class ReportesInscripcionesController extends Controller
 					}	   
               }
       }
-      return collect($fichas);	
+      return $fichas;	
     }
 
 
