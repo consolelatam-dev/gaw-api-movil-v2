@@ -188,7 +188,10 @@ $(document).ready(function(){
     });
 
     $('#btn-salir-boletacaja').on('click',function(){
+        if(ventanaimpresionactiva){
         ventanaimpresionactiva.close();
+
+        }
         $("#modal-cerrarcajaporusuario").modal("hide");
         document.location.reload();
    

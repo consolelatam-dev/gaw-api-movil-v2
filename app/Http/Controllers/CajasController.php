@@ -18,6 +18,7 @@ use Mail;
 use Carbon\Carbon;
 use Datatables;
 use Hashids;
+use App\PrintTransacciones;
 
 
 
@@ -296,28 +297,39 @@ class CajasController extends Controller
 
 
                     session()->forget('cajero');
+                
                     
+                    $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+                    $arreglorecibos = Recibos::with('detalle','estudiante')->where('caja_sesion_id',$sesion->id)->orderBy('created_at','desc')->get();
+
+                    if(count($arreglorecibos) > 0){
+                        foreach ($arreglorecibos as $key => $value) {
+                            $updatedStatus = PrintTransacciones::where('cod_transaccion',$value->id)->first();
+                            if($updatedStatus){
+                                $updatedStatus->update([
+                                    'estado' => 1
+                                ]);
+                            }
+                        }
+
+                    }
+                
+
+                    $cajasesion = array(
+                        'cantidad_accesos' => $sesion->cantidad_accesos,
+                        'diferencia' =>     (!is_null($sesion->diferencia) ? $moneda->formatCurrency($sesion->diferencia, 'GTQ') : $moneda->formatCurrency(0,'GTQ')),
+                        'efectivo_abrio' => (!is_null($sesion->efectivo_abrio) ? $moneda->formatCurrency($sesion->efectivo_abrio, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')),
+                        'efectivo_cerro' => (!is_null($sesion->efectivo_cerro) ? $moneda->formatCurrency($sesion->efectivo_cerro, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')), 
+                        'estado' => $sesion->estado,
+                        'fecha_hora_abrio' => Carbon::createFromFormat('Y-m-d H:i:s', $sesion->fecha_hora_abrio)->toDateTimeString(),
+                        'fecha_hora_cerro' => (!is_null($sesion->fecha_hora_cerro) ? Carbon::createFromFormat('Y-m-d H:i:s', $sesion->fecha_hora_cerro)->toDateTimeString() : ''), 
+                        'no_transacciones' => $sesion->no_transacciones,
+                        'observaciones_abrio' => $sesion->observaciones_abrio,
+                        'observaciones_cerro' => $sesion->observaciones_cerro,
+                        'recibos' => $arreglorecibos
+                    );
+
                     \DB::commit();
-                    
-                $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
-                $arreglorecibos = Recibos::with('detalle','estudiante')->where('caja_sesion_id',$sesion->id)->orderBy('created_at','desc')->get();
-           
-
-                $cajasesion = array(
-                    'cantidad_accesos' => $sesion->cantidad_accesos,
-                    'diferencia' =>     (!is_null($sesion->diferencia) ? $moneda->formatCurrency($sesion->diferencia, 'GTQ') : $moneda->formatCurrency(0,'GTQ')),
-                    'efectivo_abrio' => (!is_null($sesion->efectivo_abrio) ? $moneda->formatCurrency($sesion->efectivo_abrio, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')),
-                    'efectivo_cerro' => (!is_null($sesion->efectivo_cerro) ? $moneda->formatCurrency($sesion->efectivo_cerro, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')), 
-                    'estado' => $sesion->estado,
-                    'fecha_hora_abrio' => Carbon::createFromFormat('Y-m-d H:i:s', $sesion->fecha_hora_abrio)->toDateTimeString(),
-                    'fecha_hora_cerro' => (!is_null($sesion->fecha_hora_cerro) ? Carbon::createFromFormat('Y-m-d H:i:s', $sesion->fecha_hora_cerro)->toDateTimeString() : ''), 
-                    'no_transacciones' => $sesion->no_transacciones,
-                    'observaciones_abrio' => $sesion->observaciones_abrio,
-                    'observaciones_cerro' => $sesion->observaciones_cerro,
-                    'recibos' => $arreglorecibos
-                );
-
-
                     $this->records = $cajasesion;
                     $this->message = "La Caja se cerro correctamente.";
                     $this->result = true;
