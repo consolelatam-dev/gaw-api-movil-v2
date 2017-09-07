@@ -1,9 +1,20 @@
 $(document).ready(function()
 {
-    
+    $(window).on('beforeunload',function(e){
+        if(guardandoestudiante){
+            return "Se esta guardando un estudiante, por favor permatezca en la pagina" ;
+        }else if(editandoestudiante){
+            return "Se esta editando un estudiante, por favor permanezca en la pagina";
+        }else if(eliminandoestudiante){
+            return "se esta eliminando un estudiante, por favor permanezca en la pagina";
+        }
+    })
+
     uuiEditar = 0;
 	uuiEliminar = 0;
     guardandoestudiante = false;
+    editandoestudiante = false;
+    eliminandoestudiante = false;
 	datatable =	function(){
 	    designtable  = '#estudiantes-table';
     	ajax = "paginate/estudiantes";
@@ -49,7 +60,7 @@ $(document).ready(function()
                 guardandoestudiante = false;
             });
         }else{
-            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
         }
     }
 
@@ -88,17 +99,26 @@ $(document).ready(function()
 	function editar(e)
 	{
 		e.preventDefault();
-		genericAjax($(this).attr("method") ,$(this).attr("action")+"/"+uuiEditar,$(this).serialize() ,function(result)
-		{
-            if(result.result)
+        if(!editandoestudiante){
+            $('#btn-editar').button("loading");
+            editandoestudiante = true;
+            genericAjax($(this).attr("method") ,$(this).attr("action")+"/"+uuiEditar,$(this).serialize() ,function(result)
             {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-edit-estudiante").modal("hide");
-                $('#estudiantes-table').DataTable().ajax.reload();
-            }else{
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
-            }	
-		});
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-edit-estudiante").modal("hide");
+                    $('#estudiantes-table').DataTable().ajax.reload();
+                }else{
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
+                }  
+
+                $('#btn-editar').button("reset");
+                editandoestudiante = false; 
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
+        }
 	}
 
     $('#estudiantes-table').on('click', 'a.btn-eliminar', function( e ){
@@ -112,19 +132,29 @@ $(document).ready(function()
     $('#form-delete-estudiante').on('submit',eliminar);
     function eliminar( e )
     {
-        genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuiEliminar, $(this).serialize() , function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-delete-estudiante").modal("hide");
-                $('#estudiantes-table').DataTable().ajax.reload(); 
-            }
-            else
-            {
+        if(!eliminandoestudiante){
+            $('#btn-delete').button("loading");
+            eliminandoestudiante = true;
 
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+            genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuiEliminar, $(this).serialize() , function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-delete-estudiante").modal("hide");
+                    $('#estudiantes-table').DataTable().ajax.reload(); 
+                }
+                else
+                {
+
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-delete').button("reset");
+                eliminandoestudiante = false;
+            });
+
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000}); 
+        }
         e.preventDefault();
     }
 

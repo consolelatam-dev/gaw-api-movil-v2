@@ -4,6 +4,7 @@ $(document).ready(function(){
 
 	generandoreporteconsulta = false;
 
+	paginatornumeroseleccionado= 1;
     App.initHelpers(['datepicker']);
 	$('#reporteinscripcionesfiltropornivel').select2();
 	
@@ -210,7 +211,7 @@ $(document).ready(function(){
 			
 
 				
-			$.getJSON("reporte/reporteinscripciones",datos,function(result){
+			$.getJSON("reporte/reporteinscripciones",datos+"&page="+paginatornumeroseleccionado,function(result){
 				if(result.result)
 				{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
@@ -235,9 +236,31 @@ $(document).ready(function(){
 
 	function DibujarTablaReporte(inscripciones)
 	{
+		$('#PaginacionEventos').html("");
+		$('#PaginacionEventos').bootpag({
+		total: inscripciones.last_page,
+		page: inscripciones.current_page,
+		maxVisible: 10,
+		leaps: true,
+		firstLastUse: true,
+		first: '←',
+		last: '→',
+		wrapClass: 'pagination',
+		activeClass: 'active',
+		disabledClass: 'disabled',
+		nextClass: 'next',
+		prevClass: 'prev',
+		lastClass: 'last',
+		firstClass: 'first'
+		}).on('page', function(event, num){
+		 	paginatornumeroseleccionado = num;
+			 ConsultarReportes($('#formulariodatosconsultareportes').serialize());
+			 $('#PaginacionEventos').off('page');	 
+		});	
+
 		var trins = "";
 		var cont = 0;
-		$.each(inscripciones,function(indice,valor){
+		$.each(inscripciones.data,function(indice,valor){
 		   trins += "<tr>";	
 				trins += "<td>"+(++cont)+"</td>";
 				trins += "<td>"+valor.estudiante+"</td>";
@@ -278,18 +301,20 @@ $(document).ready(function(){
 		$('#reporteinscripcionesfiltrosporestudiantes').val("0").trigger("change");
 		$('#reporteinscripcionesfiltroporinscribio').val("0").trigger("change");
 		$('#tabla-reportes-inscripciones tbody').html("");
+		$('#PaginacionEventos').html("");
 
+		paginatornumeroseleccionado = 1;
 		CalcularTotalDeregistrosEnConsulta();
 	}
 
 
 
 	$('#Botonexportarreporteinscripcionessexcel').on('click',function(){
-		window.location.href = "reporte/reporteexcelinscripciones?"+$('#formulariodatosconsultareportes').serialize();
+		window.location.href = "reporte/reporteexcelinscripciones?"+$('#formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
 	})
 
 	$('#Botonexportarreporteinscripcionespdf').on('click',function(e){
-		var urlreporte = "reporte/reportepdfinscripciones?"+$('#formulariodatosconsultareportes').serialize();
+		var urlreporte = "reporte/reportepdfinscripciones?"+$('#formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
 		window.open(urlreporte,'_blank');
 	})
 

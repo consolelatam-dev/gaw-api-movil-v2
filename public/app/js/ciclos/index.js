@@ -4,6 +4,16 @@ $(document).ready(function(){
 	uuidEliminar = 0;
     idCicloGrados = 0;
 
+    guardandociclo = false;
+    editandociclo = false;
+    eliminandociclo = false;
+    $(window).on('beforeunload',function(e){
+        if(guardandociclo || editandociclo || eliminandociclo){
+            return "Se esta guardando, editando o eliminado un encargado, por favor permanezca en la página";
+        }
+
+    })
+
     datatable =	function(){
 		designtable = "#ciclos-table";
         ajax =   "paginate/ciclos";
@@ -22,21 +32,29 @@ $(document).ready(function(){
     function guardar(e)
     {
         e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-add-ciclo").modal("hide");
-                $('#ciclos-table').DataTable().ajax.reload(); 
-                $("#form-add-ciclo")[0].reset();
-                $("#form-add-ciclo").validate().resetForm();
-                $("#form-add-ciclo").find('div').removeClass('has-error');
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+        if(!guardandociclo){
+            $('#btn-guardar').button("loading")
+            guardandociclo = true;
+            genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-add-ciclo").modal("hide");
+                    $('#ciclos-table').DataTable().ajax.reload(); 
+                    $("#form-add-ciclo")[0].reset();
+                    $("#form-add-ciclo").validate().resetForm();
+                    $("#form-add-ciclo").find('div').removeClass('has-error');
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-guardar').button("reset")
+                guardandociclo = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
+        }
     }
     
     $('#ciclos-table').on('click','a.btn-editar', function( e )
@@ -64,19 +82,27 @@ $(document).ready(function(){
     function editar(e)
     {
         e.preventDefault();
-
-        genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
-        {
-
-            if(result.result)
+        if(!editandociclo){
+            $('#btn-editar').button("loading");
+            editandociclo = true;
+            genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
             {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-edit-ciclo").modal("hide");
-                $('#ciclos-table').DataTable().ajax.reload();    
-            }else{
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-edit-ciclo").modal("hide");
+                    $('#ciclos-table').DataTable().ajax.reload();    
+                }else{
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-editar').button("reset");
+                editandociclo = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
+        }
+
     }
 
 
@@ -89,18 +115,26 @@ $(document).ready(function(){
     function eliminar( e )
     {
         e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, null , function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-delete-ciclo").modal("hide");
-               $('#ciclos-table').DataTable().ajax.reload(); 
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+        if(!eliminandociclo){
+            $('#btn-eliminar').button("loading");
+            eliminandociclo = true;
+            genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, null , function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-delete-ciclo").modal("hide");
+                   $('#ciclos-table').DataTable().ajax.reload(); 
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-eliminar').button("reset");
+                eliminandociclo = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
+        }
     }
 
 

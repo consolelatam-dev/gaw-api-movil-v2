@@ -240,7 +240,7 @@ $(document).ready(function(){
 		}).on('page', function(event, num){
 		 	paginatornumeroseleccionado = num;
 			 ConsultarReportes($('#formulariodatosconsultareportes').serialize());
-			 $('#PaginacionEventos').of('page');	 
+			 $('#PaginacionEventos').off('page');	 
 		});	
 
         if(recibos.data.length>0)

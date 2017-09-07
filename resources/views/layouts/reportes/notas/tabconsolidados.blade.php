@@ -118,6 +118,10 @@
 									</div>
 								</div>	
 							</div>
+							<div class="row">
+								<div id="PaginacionConsolidados"></div>
+							</div>
+
 							<br>
 							<br>
 							<br>	

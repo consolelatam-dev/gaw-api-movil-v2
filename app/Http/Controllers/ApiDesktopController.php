@@ -19,6 +19,7 @@ use App\CajaSesiones;
 use App\Recibos;
 use App\ReciboDetalles;
 use App\CajaSesionDetalles;
+use App\PrintTransacciones;
 
 use Auth;
 use Carbon\Carbon;
@@ -498,6 +499,14 @@ class ApiDesktopController extends Controller
                     $detalle = array();
                     $arraysepago = array();
                     $recibo_lineas = json_decode($request->recibo_lineas, true);
+
+                    $printtransacciones = PrintTransacciones::create([
+                        'cod_transaccion' => $recibo->id,
+                        'cod_documento' => 1,
+                        'fecha_recepcion' =>  Carbon::now()->format('Y-m-d'),
+                        'fecha_ejecucion' => CArbon::now()->format('Y-m-d'),
+                        'estado' => 1
+                    ]);
 
                     foreach ($recibo_lineas as $key => $linea) 
                     {

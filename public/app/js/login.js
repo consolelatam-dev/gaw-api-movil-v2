@@ -140,23 +140,24 @@ function ObtenerDatosAplicacion(datos)
    
 
 
-        jsondatos = {
-        'nombre' : 'José Ernesto Monzon',
-        'establecimiento' : ' Instituto Privado Mixto "José Ernesto Monzón"',
-        'telefono' : '7871 8805',
-        'direccion' : '2da. Avenida final Norte 1-27 zona 1 Mazatenango, Such.',
-        'correo' : '',
-        'pagina' : 'institutojem.edu.gt',
-        'logo'  : 'assets/css/pdf/logojem.png',
-        'piepagina' : 'JEM',
+     jsondatos = {
+        'nombre' : 'GAW',
+        'establecimiento' : 'GAW',
+        'telefono' : '48784545',
+        'direccion' : '5TA AVS 23',
+        'correo' : 'xecasoft@gmail.com',
+        'pagina' : 'www.xecasoft.com',
+        'logo'  : 'assets/css/pdf/logoxeca.png',
+        'piepagina' : 'GAW',
          'configuracionboletanota' : {
             "colornotaperdio" : "#D26A5C",
-            "colornotagano" : "#444444",
-            "colorprimario" : "#70B9EB",
-            "colorsecundario" : "#FFFFFF"
+            "colornotagano" : "#46C37B",
+            "colorprimario" : "#46C37B",
+            "colorsecundario" : "#46C37B"
         },
 
     }
+
 
 
 

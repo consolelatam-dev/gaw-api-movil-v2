@@ -27,7 +27,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button id="btn-guardar" class="btn btn-sm btn-success" type="submit" form="form-add-seccion" aria-hidden="true"><i class="fa fa-check"></i> Guardar</button>
+                <button id="btn-guardar" data-loading-text="Guardando seccion..." class="btn btn-sm btn-success" type="submit" form="form-add-seccion" aria-hidden="true"><i class="fa fa-check"></i> Guardar</button>
             </div>
         </div>
     </div>

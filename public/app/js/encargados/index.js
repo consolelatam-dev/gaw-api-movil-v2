@@ -1,8 +1,18 @@
 $(document).ready(function(){
+
 	uuidEditar = 0;
 	uuidEliminar = 0;
     guardandoencargado = false;
-	datatable =	function(){
+    editandoencargado = false;
+    eliminandoencargado = false;
+	
+    $(window).on('beforeunload',function(e){
+        if(guardandoencargado || editandoencargado || eliminandoencargado){
+            return "Se esta guardando, editando o eliminado un encargado, por favor permanezca en la página";
+        }
+
+    })
+    datatable =	function(){
         designtable  = '#encargados-table';
 		ajax =  "paginate/encargados";
         ordering = true;
@@ -42,7 +52,7 @@ $(document).ready(function(){
                 guardandoencargado = false;
             });
         }else{
-            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
         }
     }
 
@@ -81,21 +91,31 @@ $(document).ready(function(){
 	$('#form-edit-encargado').on('submit', editar);
 	function editar(e)
 	{
-		e.preventDefault();
 
-		genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
-		{
-            if(result.result)
+        if(!editandoencargado){
+            e.preventDefault();
+            $('#btn-editar').button("loading");
+            editandoencargado = true;
+
+            genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
             {
-    		    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-edit-encargado").modal("hide");
-                $('#encargados-table').DataTable().ajax.reload();	
-		    }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-edit-encargado").modal("hide");
+                    $('#encargados-table').DataTable().ajax.reload();   
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-editar').button("reset");
+                editandoencargado = false;
+            });
+
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
+        }
 	}
 
     $('#encargados-table').on('click', 'a.btn-eliminar', function( e ){
@@ -107,19 +127,28 @@ $(document).ready(function(){
     $('#form-delete-encargado').on('submit',eliminar);
     function eliminar( e )
     {
-        e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, $(this).serialize() , function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-delete-encargado").modal("hide");
-                $('#encargados-table').DataTable().ajax.reload(); 
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+        if(!eliminandoencargado){
+            e.preventDefault();
+            $('#btn-eliminar').button("loading");
+            eliminandoencargado = true;
+            genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, $(this).serialize() , function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-delete-encargado").modal("hide");
+                    $('#encargados-table').DataTable().ajax.reload(); 
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-eliminar').button("reset");
+                eliminandoencargado = false;
+            });
+        }
+        else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
+        }
     }
 
 

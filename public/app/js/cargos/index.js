@@ -2,6 +2,19 @@ $(document).ready(function(){
 
     uuidEditar = 0;
     uuidEliminar = 0;
+    guardandopago = false;
+    editandopago = false;
+    eliminandopago = false;
+
+     $(window).on('beforeunload',function(e){
+        if(guardandopago || editandopago || eliminandopago){
+            return "Se esta guardando, editando o eliminado un pago, por favor permanezca en la página";
+        }
+
+    })
+
+
+
     datatable = function(){
         ajax =  "paginate/cargos";
         designtable  = '#cargos-table';
@@ -18,56 +31,63 @@ $(document).ready(function(){
     $('#form-add-cargo').on('submit',guardar);
     function guardar(e)
     {
-        e.preventDefault();
-        var form = new FormData($(this)[0]);    
-        
-        $.ajax({ 
-            url: $(this).attr("action"),
-            data: form,
-            processData: false,
-            contentType: false,
-            type: $(this).attr("method"),
-            success: function(result){
-                if(result.result){
-                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                    $("#modal-add-cargo").modal("hide");
-                    $('#cargos-table').DataTable().ajax.reload(); 
-                    $("#form-add-cargo")[0].reset();
-                    $("#form-add-cargo").validate().resetForm();
-                    $("#form-add-cargo").find('div').removeClass('has-error');
-                    $('#Contenidodinamicoaplica_becados').html("");
-                    $('#Contenidodinamocoes_promocion').html("");
-                    $('#contenidocheckboxescargodelestudiante').html("");
-                    $('#Contenidodinamicoes_cargo').html("");
-                    $('#contenidomesdepago').html("");
-                    
-                    ContenidosDinamicosCambioDePromocion();
-                }else{
-                    $.notify({icon: "fa fa-check" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-                    
-                }
+       e.preventDefault();
+       if(!guardandopago){
+            $('#btn-guardar').button("loading")
+            guardandopago = true;
+             var form = new FormData($(this)[0]);   
+            $.ajax({ 
+                url: $(this).attr("action"),
+                data: form,
+                processData: false,
+                contentType: false,
+                type: $(this).attr("method"),
+                success: function(result){
+                    if(result.result){
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                        $("#modal-add-cargo").modal("hide");
+                        $('#cargos-table').DataTable().ajax.reload(); 
+                        $("#form-add-cargo")[0].reset();
+                        $("#form-add-cargo").validate().resetForm();
+                        $("#form-add-cargo").find('div').removeClass('has-error');
+                        $('#Contenidodinamicoaplica_becados').html("");
+                        $('#Contenidodinamocoes_promocion').html("");
+                        $('#contenidocheckboxescargodelestudiante').html("");
+                        $('#Contenidodinamicoes_cargo').html("");
+                        $('#contenidomesdepago').html("");
+                        
+                        ContenidosDinamicosCambioDePromocion();
+                    }else{
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                        
+                    }
+                    $('#btn-guardar').button("reset")
+                    guardandopago = false;
 
-            },
-            error: function(err){
-                    console.error(err);
-            },
-            statusCode: {
-                422: function(xhr){
-                    var errors = $.parseJSON(xhr.responseText);
-                    $.each(errors, function(key, value) {
-                        jQuery.notify({icon: "fa fa-times" , title: 'Error ', message: value},{type: "danger", z_index: 10000, delay: 5000});     
-                    });
+                },
+                error: function(err){
+                        console.error(err);
+                },
+                statusCode: {
+                    422: function(xhr){
+                        var errors = $.parseJSON(xhr.responseText);
+                        $.each(errors, function(key, value) {
+                            jQuery.notify({icon: "fa fa-times" , title: 'Error ', message: value},{type: "danger", z_index: 10000, delay: 5000});     
+                        });
+                    }
+                },
+                complete : function(xhr, status) {
+                    console.log(status);
                 }
-            },
-            complete : function(xhr, status) {
-                console.log(status);
-            }
-        });
+            });
+       }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
+       }
+       
     }
 
 
-     $('#cargos-table').on('click','a.btn-editar', function( e )
-     {
+    $('#cargos-table').on('click','a.btn-editar', function( e ){
         uuidEditar =  $(this).data('idregistro'); 
         $("#form-edit-cargo")[0].reset();
         $("#form-edit-cargo").validate().resetForm();
@@ -156,18 +176,26 @@ $(document).ready(function(){
     function editar(e)
     {
         e.preventDefault();
-        genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
-        {
-            if(result.result)
+        if(!editandopago){
+            $('#btn-editar').button("loading");
+            editandopago = true;
+            genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
             {
+                if(result.result)
+                {
 
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-edit-cargo").modal("hide");
-                $('#cargos-table').DataTable().ajax.reload();   
-           }else{
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});            
-           }
-        });
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-edit-cargo").modal("hide");
+                    $('#cargos-table').DataTable().ajax.reload();   
+                }else{
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});            
+                }
+                $('#btn-editar').button("reset");
+                editandopago = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000}); 
+        }
     }
 
     $('#cargos-table').on('click', 'a.btn-eliminar', function( e ){
@@ -179,17 +207,25 @@ $(document).ready(function(){
     function eliminar( e )
     {
         e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, $(this).serialize() , function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-delete-cargo").modal("hide");
-                $('#cargos-table').DataTable().ajax.reload(); 
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+        if(!eliminandopago){
+             $('#btn-eliminar').button("loading");
+             eliminandopago = true;
+             genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, $(this).serialize() , function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-delete-cargo").modal("hide");
+                    $('#cargos-table').DataTable().ajax.reload(); 
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-eliminar').button("reset");
+                eliminandopago = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});         
+        }
     }
 });

@@ -96,7 +96,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button id="btn-editar" class="btn btn-sm btn-info" type="button" aria-hidden="true"><i class="fa fa-check"></i> Actualizar</button>
+                <button id="btn-editar" class="btn btn-sm btn-info" type="button" aria-hidden="true" data-loading-text="Editando administrador ..."><i class="fa fa-check"></i> Actualizar</button>
             </div>
         </div>
     </div>

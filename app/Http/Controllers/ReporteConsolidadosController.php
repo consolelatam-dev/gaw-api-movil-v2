@@ -10,6 +10,8 @@ use App\FichaInscripciones;
 use App\Ciclos;
 use Excel;
 use Hashids;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Support\Jsonable;
 
 class ReporteConsolidadosController extends Controller
 {
@@ -20,7 +22,7 @@ class ReporteConsolidadosController extends Controller
 	private $semestrereporte = 1;
 	public function reporteexcelconsolidados(Request $request){
 		$nombrereporte = $this->NombreArchivoConsolidado($request); 
-		$arrayconsolidados = $this->consultaconsolidados($request);
+		$arrayconsolidados = $this->PaginarColecciones($request,$this->consultaconsolidados($request));
 		$columnamasgrande = $this->verificarGradoConMasCursos($arrayconsolidados);
 		 Excel::create("Reporte Consolidado".$nombrereporte, function($excel) use ($arrayconsolidados,$columnamasgrande,$nombrereporte) {
      
@@ -32,8 +34,10 @@ class ReporteConsolidadosController extends Controller
 	}
 
 	public function reportepdfconsolidados(Request $request){
+		  ini_set('memory_limit', '256M');
+		  ini_set("max_execution_time", 70);
 		  $nombrereporte = $this->NombreArchivoConsolidado($request); 
-		  $arrayconsolidados  = $this->consultaconsolidados($request);
+		  $arrayconsolidados  = $this->PaginarColecciones($request,$this->consultaconsolidados($request));
 		  $columnamasgrande = $this->verificarGradoConMasCursos($arrayconsolidados);
 	      $view =  \View::make('layouts.reportes.notas.pdfreporteconsolidado', compact('arrayconsolidados','columnamasgrande','nombrereporte'))->render();
 	      $pdf = \App::make('dompdf.wrapper');
@@ -45,7 +49,7 @@ class ReporteConsolidadosController extends Controller
 	public function ConsolidadosNotas(Request $request){
 		try {
 			  $arrayconsolidados = array();
-			  $arrayconsolidados =  $this->consultaconsolidados($request);
+			  $arrayconsolidados =  $this->PaginarColecciones($request,$this->consultaconsolidados($request));
 
 			if(count($arrayconsolidados) > 0){
 				  $this->message = "registros consultados correctamente";
@@ -75,7 +79,7 @@ class ReporteConsolidadosController extends Controller
 
     public function PaginarColecciones($request,$colleccion){
 		$page =  (!empty($request['page']) ? $request['page'] : 1);
-		$perPage = 20; //numero de pagina
+		$perPage = 5; //numero de pagina
 		$offset = ($page * $perPage) - $perPage; 
 
 		return new LengthAwarePaginator(
@@ -91,26 +95,29 @@ class ReporteConsolidadosController extends Controller
 
 
 	public function consultaconsolidados(Request $request){
+		$arraydatos= array();
 		 $this->semestrereporte = $request->semestre;
 		 $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
          $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
          $nivel = ($request->nivel === 0 || empty($request->nivel)) ?  0 : $request->nivel;
          $notas = (count($request->notas) == 0 || empty($request->notas)) ? ["nota1"] : $request->notas;
          if($ciclo == 0 && $grado == 0 && $nivel == 0){
-		 		return $this->FiltrarTodosLosConsolidados($notas);
+		 		$arraydatos =  $this->FiltrarTodosLosConsolidados($notas);
           }
           else if($ciclo != 0 && $grado == 0 && $nivel == 0){
-				return $this->FiltrarSoloXCiclo($ciclo,$notas);
+				$arraydatos =  $this->FiltrarSoloXCiclo($ciclo,$notas);
           }
           else if($ciclo != 0 && $grado != 0){
-				return $this->FiltrarSoloXGrado($grado,$notas);
+				$arraydatos =  $this->FiltrarSoloXGrado($grado,$notas);
           }
 		  else if($ciclo == 0 && $grado==0 && $nivel != 0){
-				return $this->FiltrarSoloXNivel($nivel,$notas);
+				$arraydatos =  $this->FiltrarSoloXNivel($nivel,$notas);
 		  }
 		  else if($ciclo != 0 && $grado == 0 && $nivel != 0){
-				return $this->FiltrarConCicloYNivel($ciclo,$nivel,$notas);
+				$arraydatos =  $this->FiltrarConCicloYNivel($ciclo,$nivel,$notas);
 		  }
+
+		  return $arraydatos;
 	}
 
 	public function FiltrarTodosLosConsolidados($notafront){

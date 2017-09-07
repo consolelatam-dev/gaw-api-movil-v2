@@ -28,7 +28,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrrar</button>
-                <button id="btn-editar" class="btn btn-sm btn-info" type="submit" aria-hidden="true" form="form-edit-jornada"><i class="fa fa-check"></i> Actualizar</button>
+                <button id="btn-editar" data-loading-text="Editando jornada..." class="btn btn-sm btn-info" type="submit" aria-hidden="true" form="form-edit-jornada"><i class="fa fa-check"></i> Actualizar</button>
             </div>
         </div>
     </div>

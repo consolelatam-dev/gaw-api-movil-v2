@@ -46,7 +46,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button id="btn-guardar" class="btn btn-sm btn-info" type="submit" form="form-edit-tipofalta" aria-hidden="true"><i class="fa fa-check"></i> Actualizar</button>
+                <button id="btn-guardar" data-loading-text="Editando tipo falta..." class="btn btn-sm btn-info" type="submit" form="form-edit-tipofalta" aria-hidden="true"><i class="fa fa-check"></i> Actualizar</button>
             </div>
         </div>
     </div>

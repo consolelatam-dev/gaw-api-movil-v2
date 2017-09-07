@@ -1,6 +1,7 @@
-		
 	TotalRegistrosEnTablaReporte = 0;
 	generandoreporteconsulta = false;
+
+	paginatornumeroseleccionado = 1;
     App.initHelpers(['datepicker']);
 	$('#consolidado-reportefiltropornivel').select2();
 	
@@ -79,8 +80,8 @@
 	//Accion botones , consultar, borrar, exportar a excel y pdf
 
 	$('#consolidado-BotonConsultarReporte').on('click',function(){
-		var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val() , semestre : $('#consolidado-resportefiltrosemestre').val()}
-		ConsultarReportes(json);
+		//var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val() , semestre : $('#consolidado-resportefiltrosemestre').val()}
+		ConsultarReportes($('#consolidado-formulariodatosconsultareportes').serialize());
 	});
 
 	function ConsultarReportes(datos)
@@ -97,7 +98,7 @@
 			
 
 				
-			$.getJSON("reporte/reporteconsolidadonotas",datos,function(result){
+			$.getJSON("reporte/reporteconsolidadonotas",datos+"&page="+paginatornumeroseleccionado,function(result){
 				if(result.result)
 				{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
@@ -122,16 +123,34 @@
 
 	function DibujarTablaReporte(notascursogrado)
 	{
+		$('#PaginacionConsolidados').html("");
+			$('#PaginacionConsolidados').bootpag({
+				total: notascursogrado.last_page,
+				page: notascursogrado.current_page,
+				maxVisible: 10,
+				leaps: true,
+				firstLastUse: true,
+				first: '←',
+				last: '→',
+				wrapClass: 'pagination',
+				activeClass: 'active',
+				disabledClass: 'disabled',
+				nextClass: 'next',
+				prevClass: 'prev',
+				lastClass: 'last',
+				firstClass: 'first'
+			}).on('page', function(event, num){
+			 	paginatornumeroseleccionado = num;
+				 ConsultarReportes($('#consolidado-formulariodatosconsultareportes').serialize());
+				 $('#PaginacionConsolidados').off('page');	 
+			});	
 
-        if(notascursogrado.length>0)
-        {
-
-        	var celdaalta = verificarGradoConMasCursos(notascursogrado)+2;
+        	var celdaalta = verificarGradoConMasCursos(notascursogrado.data)+2;
 			
 
         	$('.columnagradostablareportes').attr("colspan",celdaalta);
-            $.each(notascursogrado,function (index, value) { 
-            var innrecibo = '<tbody class="js-table-sections-header">';
+            $.each(notascursogrado.data,function (index, value) { 
+            	var innrecibo = '<tbody class="js-table-sections-header">';
                    innrecibo += '<tr class="success filas" >';
                       innrecibo += '<th class="text-center">';
                          innrecibo +='<i class="fa fa-angle-right"></i>';
@@ -163,8 +182,7 @@
                 $('#consolidado-tabla-reportes').append(innrecibo);
             });
             App.initHelper('table-tools');   
-			CalcularTotalDeregistrosEnConsulta();   
-        }
+			CalcularTotalDeregistrosEnConsulta();  
 	}
 	
 
@@ -199,18 +217,20 @@
 		$('#consolidado-reportefiltroporcajero').val("0").trigger("change");
 		$('#consolidado-tabla-reportes tbody').html("");
 		$('#consolidado-resportefiltrosemestre').val("1").trigger('change');
+		$('#PaginacionConsolidados').html("");
+		paginatornumeroseleccionado = 1;
 	}
 
 
 
 	$('#consolidado-Botonexportarreporteexcel').on('click',function(){
 		var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val()}
-		window.location.href = "reporte/reporteexcelconsolidadonotas?"+$('#consolidado-formulariodatosconsultareportes').serialize();
+		window.location.href = "reporte/reporteexcelconsolidadonotas?"+$('#consolidado-formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
 	})
 
 	$('#consolidado-Botonexportarreportepdf').on('click',function(e){
 		var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val()}
-		var urlpdf = "reporte/reportepdfconsolidados?"+$('#consolidado-formulariodatosconsultareportes').serialize();
+		var urlpdf = "reporte/reportepdfconsolidados?"+$('#consolidado-formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
 		window.open(urlpdf,'_blank');
 	})
 

@@ -3,17 +3,26 @@ $(document).ready(function(){
 	uuidEditar = 0;
 	uuidEliminar = 0;
     idCicloGrados = 0;
-        $.getJSON("crud/ciclos",function(result){
-            $('#id_ciclo').html("");
-            if(result.result)
-            {
-                var optciclo = '<option>Seleccione un ciclo</option>';
-                result.records.forEach(function(valor){
-                     optciclo += '<option value='+valor.id+'>'+valor.ciclo+'</option>';
-                });
-                $('#id_ciclo').html(optciclo);
-            }
-        },$('#id_ciclo').select2());
+    guardandocargoxgrado = false;
+    editandocargoxgrado = false;
+    eliminandocargoxgrado = false;
+
+    $(window).on('beforeunload',function(e){
+        if(guardandocargoxgrado || editandocargoxgrado || eliminandocargoxgrado){
+            return "Se esta guardando, editando o eliminado un encargado, por favor permanezca en la página";
+        }
+    })
+    $.getJSON("crud/ciclos",function(result){
+        $('#id_ciclo').html("");
+        if(result.result)
+        {
+            var optciclo = '<option>Seleccione un ciclo</option>';
+            result.records.forEach(function(valor){
+                 optciclo += '<option value='+valor.id+'>'+valor.ciclo+'</option>';
+            });
+            $('#id_ciclo').html(optciclo);
+        }
+    },$('#id_ciclo').select2());
 
     cargosxgradoxciclo();
     function cargosxgradoxciclo(){
@@ -57,22 +66,30 @@ $(document).ready(function(){
     function guardar(e)
     {
         e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-add-cargosxgradoxciclo").modal("hide");
-                $('#cargosxgradoxciclo-table').DataTable().ajax.reload(); 
-                $("#form-add-cargosxgradoxciclo")[0].reset();
-                $("#form-add-cargosxgradoxciclo").validate().resetForm();
-                $("#form-add-cargosxgradoxciclo").find('div').removeClass('has-error');
+        if(!guardandocargoxgrado){
+            $('#btn-guardar').button("loading")
+            guardandocargoxgrado = true;
+            genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-add-cargosxgradoxciclo").modal("hide");
+                    $('#cargosxgradoxciclo-table').DataTable().ajax.reload(); 
+                    $("#form-add-cargosxgradoxciclo")[0].reset();
+                    $("#form-add-cargosxgradoxciclo").validate().resetForm();
+                    $("#form-add-cargosxgradoxciclo").find('div').removeClass('has-error');
 
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-guardar').button("reset")
+                guardandocargoxgrado = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
+        }
     }
 
 
@@ -105,21 +122,28 @@ $(document).ready(function(){
     function editar(e)
     {
         e.preventDefault();
-        genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
-        {
-            if(result.result)
+        if(!editandocargoxgrado){
+            $('#btn-editar').button("loading");
+            editandocargoxgrado = true;
+            genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuidEditar,$(this).serialize() ,function(result)
             {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-edit-cargosxgradoxciclo").modal("hide");
-                $('#cargosxgradoxciclo-table').DataTable().ajax.reload(); 
-            
-            }
-            else
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-edit-cargosxgradoxciclo").modal("hide");
+                    $('#cargosxgradoxciclo-table').DataTable().ajax.reload(); 
                 
-            }
-        });
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#btn-editar').button("reset");
+                editandocargoxgrado = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
+        }
     }
 
 
@@ -132,19 +156,27 @@ $(document).ready(function(){
     function eliminar( e )
     {
         e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, $(this).serialize() , function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-delete-cargosxgradoxciclo").modal("hide");
-                $('#cargosxgradoxciclo-table').DataTable().ajax.reload(); 
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-                
-            }
-        });
+        if(!eliminandocargoxgrado){
+            $('#btn-eliminar').button("loading");
+            eliminandocargoxgrado = true;
+            genericAjax($(this).attr("method"), $(this).attr("action")+"/"+uuidEliminar, $(this).serialize() , function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-delete-cargosxgradoxciclo").modal("hide");
+                    $('#cargosxgradoxciclo-table').DataTable().ajax.reload(); 
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                    
+                }
+                $('#btn-eliminar').button("reset");
+                eliminandocargoxgrado = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
+        }
     }
 
 

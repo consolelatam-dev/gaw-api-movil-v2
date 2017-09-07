@@ -19,7 +19,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button class="btn btn-sm btn-danger" type="submit"  form="form-delete-estudiante" ><i class="fa fa-check"></i> Eliminar</button>
+                <button class="btn btn-sm btn-danger" id="btn-delete" type="submit"  data-loading-text="Eliminando estudiante.." form="form-delete-estudiante" ><i class="fa fa-check"></i> Eliminar</button>
             </div>
         </div>
     </div>

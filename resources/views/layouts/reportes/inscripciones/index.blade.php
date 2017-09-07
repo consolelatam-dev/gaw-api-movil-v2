@@ -184,6 +184,12 @@
 												</div>
 												</div>
 											</div>
+											<div class="row">
+												<div class="col-sm-12">
+													<div id="PaginacionEventos"></div>
+												</div>
+											</div>
+											
 											<br>
 											<br>
 											<br>	

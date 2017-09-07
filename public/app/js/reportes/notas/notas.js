@@ -181,7 +181,7 @@
 		}).on('page', function(event, num){
 		 	paginatornumeroseleccionado = num;
 			 ConsultarReportes($('#notasalumnosbimestres-formulariodatosconsultareportes').serialize());
-			 $('#PaginacionEventos').of('page');	 
+			 $('#PaginacionEventos').off('page');	 
 		});				
 		/*  esto dibuja el html con las boletas en la parte de abajo, en estas boletas aun no tienen el logo :(*/		    
 			var innerNota = "";

@@ -2,6 +2,14 @@ $(document).ready(function(){
 
     uuidEditar = 0;
     uuidEliminar = 0;
+    $(window).on('beforeunload',function(e){
+        if(guardandoencargado || editandoencargado || eliminandoencargado){
+            return "Se esta guardando, editando o eliminado un encargado, por favor permanezca en la página";
+        }
+
+    })
+
+    
     datatable = function(){
         ajax =  "paginate/departamentos";
         designtable  = '#departamentos-table';
