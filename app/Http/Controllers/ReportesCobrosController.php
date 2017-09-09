@@ -23,7 +23,7 @@ class ReportesCobrosController extends Controller
     private $statusCode = 200;
 
     public function reporteexcelrecibos(Request $request){
-       $registros = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
+       $registros = $this->ConsultaReportes($request);
            Excel::create('ReporteRecibos ' .date('d - m - Y') , function($excel) use ($registros) {
      
                 $excel->sheet('ReporteRecibos ' .date('d - m - Y') , function($sheet) use ($registros)  {
@@ -35,7 +35,7 @@ class ReportesCobrosController extends Controller
     public function reportepdfrecibos(Request $request){
       ini_set('memory_limit', '256M');
       ini_set("max_execution_time", 70);
-      $recibos = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
+      $recibos = $this->ConsultaReportes($request);
       $view =  \View::make('layouts.reportes.recibos.pdfreporte', compact('recibos'))->render();
       $pdf = \App::make('dompdf.wrapper');
       $pdf->loadHTML($view);
@@ -49,7 +49,7 @@ class ReportesCobrosController extends Controller
    		try
    		{
         $registros = array();
-   			$registros = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
+   			$registros = $this->ConsultaReportes($request);
 
    			if(count($registros)>0)
    			{

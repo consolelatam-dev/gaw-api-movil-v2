@@ -221,7 +221,7 @@ $(document).ready(function(){
 
 	function DibujarTablaReporte(recibos)
 	{
-		$('#PaginacionEventos').html("");
+		/*$('#PaginacionEventos').html("");
 		$('#PaginacionEventos').bootpag({
 		total: recibos.last_page,
 		page: recibos.current_page,
@@ -241,11 +241,11 @@ $(document).ready(function(){
 		 	paginatornumeroseleccionado = num;
 			 ConsultarReportes($('#formulariodatosconsultareportes').serialize());
 			 $('#PaginacionEventos').off('page');	 
-		});	
+		});	*/
 
-        if(recibos.data.length>0)
+        if(recibos.length>0)
         {
-            $.each(recibos.data, function (index, value) { 
+            $.each(recibos, function (index, value) { 
             var innrecibo = '<tbody class="js-table-sections-header">';
                    innrecibo += '<tr class="success filasrecibos" >';
                       innrecibo += '<td class="text-center">';
