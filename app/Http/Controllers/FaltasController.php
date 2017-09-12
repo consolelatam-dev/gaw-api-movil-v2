@@ -55,7 +55,7 @@ class FaltasController extends Controller
 									'estado' => $falta->estado,
 									//'created_at' => $falta->created_at 
 								];
-								if((($falta->user_id == Auth::user()->id && Auth::user()->role == 3) || (Auth::user()->role <3))){
+								if((($falta->user_id == Auth::user()->id && Auth::user()->role == 3) || (Auth::user()->role <3) || (Auth::user()->role == 3 && Auth::user()->disciplina_tempt == 1))){
 									array_push($collectionfaltas,$arr);
 								}
 							}
@@ -71,7 +71,7 @@ class FaltasController extends Controller
                 $uuid = Hashids::encode($falta['id']);
                 switch($falta['estado']){
                 	case 1 :
-                	if(Auth::user()->role <3){
+                	if(Auth::user()->role <3 || (Auth::user()->role == 3 && Auth::user()->disciplina_tempt == 1)){
                 		$asignar = '<a class="btn btn-success push-5-r push-10 btn-darseguimieno" data-idregistro="'.$uuid.'"><i class="fa fa-send"></i></a>';
                 	}else{
                 		$asignar = '<h3><label class="label label-info ">En espera a seguimiento</label></h3>';
@@ -278,7 +278,7 @@ class FaltasController extends Controller
 			}
 			$falta->resolucion = $request->resolucion;
 			$falta->estado = $request->estado;
-			$falta->es_reincidente = !empty($request->es_reincidente) ? $request->es_reincidente : 0; 
+			$falta->es_reincidente = (empty($request->input('es_reincidente')) ? 0 : 1); 
 			$falta->usuario_resolvio = Auth::user()->id;
 			$falta->save();
 

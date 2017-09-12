@@ -74,6 +74,8 @@ $(document).ready(function(){
 
                 $('#form-edit-profesor #municipio_idEditar').val(result.records.municipio_id).trigger("change");
                 result.records.genero == 1 ?  $('#form-edit-profesor #Genero_edit_masculino').prop("checked",true) :  $('#form-edit-profesor #Genero_edit_femenino').prop('checked',true);
+                result.records.disciplina_tempt == 1 ? $('#form-edit-profesor #Editar-editar_disciplina_tempt').prop("checked", true) : $('#form-edit-profesor #Editar-editar_disciplina_tempt').prop("checked", false);
+                
             }   
             else
             {

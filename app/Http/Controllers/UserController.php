@@ -220,6 +220,7 @@ class UserController extends Controller
                 $registro->religion = $request->input('religion', $registro->religion);
                 $registro->datos_varios = $request->input('datos_varios', $registro->datos_varios);
                 $registro->role = $request->input('role', $registro->role);
+                $registro->disciplina_tempt = $request->input('disciplina_tempt'); 
                 $registro->save();
 
                 if(!$registro)

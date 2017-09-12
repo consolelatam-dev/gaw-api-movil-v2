@@ -95,6 +95,15 @@
                                 </label>
                             </div>
                         </div>
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-group col-sm-6">
+                                    <label class="css-input css-checkbox css-checkbox-info">
+                                        <input type="checkbox" name="disciplina_tempt" value="1"  id="Editar-editar_disciplina_tempt"><span></span> Comision de disciplina
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
 
                     </form>
                 </div>

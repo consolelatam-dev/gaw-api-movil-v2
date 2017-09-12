@@ -34,7 +34,8 @@ class User extends Authenticatable
         'religion',
         'datos_varios',
         'role',
-        'token'
+        'token',
+        'disciplina_tempt'
     ];
 
     protected $appends = [

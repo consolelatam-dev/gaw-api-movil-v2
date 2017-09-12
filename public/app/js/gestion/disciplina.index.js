@@ -287,7 +287,7 @@ $(document).ready(function(){
 			datosfaltadarseguimiento = {}
 			sessionStorage.removeItem("datosdefaltadarseguimiento");
 			FaltasPendientes();
-
+			
 		})
 
 		$('#sancionespendientes-table').on('click','.btn-darseguimieno',function(){
@@ -442,12 +442,13 @@ $(document).ready(function(){
 	    });
 
 		$('#boton-resolver-falta').on('click',function(e){
-			 e.preventDefault();
+			 var reincidente = ($('#es_reincidente-crear').prop("checked") ? 1 : 0)
+			e.preventDefault();
 			 genericAjax("POST","ws/web/resolverfalta/"+idfaltaactivadarseguimiento, 
 			 {
 			 		sanciones: JSON.stringify(listadodesancionesasignadasalafalta) ,
 			 		resolucion: $('#resolucion-crear').val(),
-			 		es_reincidente :  $('#es_reincidente-crear').val(),
+			 		es_reincidente :   reincidente,
 			 		estado: $('#estado-crear').val()
 			 },
 			 function(result){
@@ -485,6 +486,8 @@ $(document).ready(function(){
 			datosfaltadarseguimiento = {}
 			sessionStorage.removeItem("datosdefaltadarseguimiento");
 			FaltasPendientes();
+			
+			window.location.reload();
 
 		})
 
