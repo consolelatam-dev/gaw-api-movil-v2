@@ -33,7 +33,13 @@
                                         <label for="montocerro">Observaciones</label>
                                     </div>
                                 </div>
+                            </div><div class="form-group">
+                            <div class="col-xs-12">
+                                <label class="css-input css-checkbox css-checkbox-success">
+                                    <input type="checkbox" name="imprimirrecibos" value="1"><span></span> Imprimir Recibos
+                                </label>  
                             </div>
+                        </div>
                         </form>
                     </div>
                     <div id="contenido-boleta-sesion-caja" hidden="">

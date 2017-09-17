@@ -101,6 +101,8 @@
                                     <label class="css-input css-checkbox css-checkbox-info">
                                         <input type="checkbox" name="disciplina_tempt" value="1"  id="Editar-editar_disciplina_tempt"><span></span> Comision de disciplina
                                     </label>
+
+                                    <label for="direccion">Disciplina</label>
                                 </div>
                             </div>
                         </div>

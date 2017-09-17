@@ -301,18 +301,20 @@ class CajasController extends Controller
                     
                     $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
                     $arreglorecibos = Recibos::with('detalle','estudiante')->where('caja_sesion_id',$sesion->id)->orderBy('created_at','desc')->get();
-
-                    /*if(count($arreglorecibos) > 0){
-                        foreach ($arreglorecibos as $key => $value) {
-                            $updatedStatus = PrintTransacciones::where('cod_transaccion',$value->id)->first();
-                            if($updatedStatus){
-                                $updatedStatus->update([
-                                    'estado' => 1
-                                ]);
+                    if(!empty($request->imprimirrecibos)){
+                        if(count($arreglorecibos) > 0){
+                            foreach ($arreglorecibos as $key => $value) {
+                                $updatedStatus = PrintTransacciones::where('cod_transaccion',$value->id)->first();
+                                if($updatedStatus){
+                                    $updatedStatus->update([
+                                        'estado' => 1
+                                    ]);
+                                }
                             }
-                        }
 
-                    }*/
+                        }
+                    }
+                    
                 
 
                     $cajasesion = array(
