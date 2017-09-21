@@ -4,6 +4,9 @@ $(document).ready(function(){
     cerrandocajausuariotransaccion = 0;
     ventanaimpresionactiva = '';
 
+    //var socket = io.connect("http://localhost:9090/cierredecaja");
+
+    //socket.emit("cerrar",3);
     (function(){
 
         $.getJSON("ws/web/obtenerinformacioncajausuario",function(result){
@@ -114,6 +117,7 @@ $(document).ready(function(){
                    genericAjax("POST", "ws/web/cerrarcaja/"+uuidusuario, $('#form-cerrarcajaporusuario').serialize()+"&ip_cerro="+datos.ip+"&latitud_cerro="+datos.latitude+"&longitud_cerro="+datos.longitude, function(result){
                         if(result.result)
                         {
+                            socket.io
                             $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
                     
                             MostrarBoletaCierreDeCaja(result.records);

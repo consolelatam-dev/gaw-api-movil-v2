@@ -176,15 +176,25 @@ class ApiDesktopController extends Controller
                             
                                 if(count($inscripcionPromo)>0){
 
-                                    $inscripcionPagada = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionPromo->id,$inscripcionPromo->id,$ficha->id])->get();
+                                    $inscripcionPagada = FichaInscripcionCargos::whereRaw('(cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionPromo->id,$ficha->id])->get();
 
                                     
                                     $inscripcionpagadafichatraslado = array();
-                                    $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$ficha->id)->first();
-                                    if(count($tienefichatraslado)>0){
+                                    $fichaparaverificartraslado = $ficha->id;
+                                    $existefichatraslado = false;
+                                     do{
+                                        $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$fichaparaverificartraslado)->first();
+                                        if(count($tienefichatraslado)>0){
+                                            $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('(cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionPromo->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
 
-                                        $inscripcionPagada = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionPromo->id,$inscripcionPromo->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
-                                     }
+                                                $fichaparaverificartraslado = $tienefichatraslado->ficha_inscripcion_id_origen;
+                                                $existefichatraslado = true;
+
+                                         }else{
+                                            $existefichatraslado = false;
+                                         }
+
+                                     }while($existefichatraslado);
 
                                     
 
@@ -204,16 +214,27 @@ class ApiDesktopController extends Controller
                                 }
                                 else{
 
-                                    $inscripcionPagada = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionNormal->id,$inscripcionNormal->id,$ficha->id])->get();
+                                    $inscripcionPagada = FichaInscripcionCargos::whereRaw('(cargo_id = ? ) AND ficha_inscripcion_id = ? ',[$inscripcionNormal->id,$ficha->id])->get();
 
 
                                     $inscripcionpagadafichatraslado = array();
-                                    $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$ficha->id)->first();
-                                    if(count($tienefichatraslado) > 0){
+                                    $fichaparaverificartraslado = $ficha->id;
+                                    $existefichatraslado = false;
+                                    
+                                    do{
 
-                                        $inscripcionPagada = FichaInscripcionCargos::whereRaw('(ciclo_grado_cargo_id = ? OR cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionNormal->id,$inscripcionNormal->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
-                                    }
+                                        $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$fichaparaverificartraslado)->first();
+                                        if(count($tienefichatraslado) > 0){
 
+                                            $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('(cargo_id = ? ) AND ficha_inscripcion_id = ?',[$inscripcionNormal->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
+                                            $fichaparaverificartraslado = $tienefichatraslado->ficha_inscripcion_id_origen;
+                                            $existefichatraslado = true;
+                                        }else{
+                                            $existefichatraslado = false;
+                                        }
+
+                                    }while($existefichatraslado);
+                                    
                                     if(count($inscripcionPagada) <= 0 && count($inscripcionpagadafichatraslado) <= 0)
                                     {
                                         if(Carbon::now()->month > $inscripcionNormal->mes_pago)
@@ -242,7 +263,7 @@ class ApiDesktopController extends Controller
                             ];
                             array_push($arregloMeses, $meses);
                         }
-                        else if($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica)
+                        else if(($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica) && ($cargo->cargo_grado->cargo->tipo_cargo==0))
                         {
                             $otros = [
                                 'ficha_inscripcion_cargo_id' => Hashids::encode($cargo->id),

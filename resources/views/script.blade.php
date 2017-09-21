@@ -26,6 +26,8 @@
 <script src="{{asset('assets/js/plugins/dragula.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/handlebars.min.js')}}"></script>
 
+<script src="{{asset('assets/js/plugins/socket.io.js')}}"></script>
+
 <script src="{{asset('assets/js/plugins/html2canvas.js')}}"></script>
 <script src="{{asset('assets/js/plugins/jquery.PrintArea.js')}}"></script>
 <script src="https://maps.google.com/maps/api/js?key=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX&sensor=true"></script>

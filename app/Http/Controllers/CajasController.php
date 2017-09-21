@@ -318,6 +318,7 @@ class CajasController extends Controller
                 
 
                     $cajasesion = array(
+                        'sessionid' => $session->id,
                         'cantidad_accesos' => $sesion->cantidad_accesos,
                         'diferencia' =>     (!is_null($sesion->diferencia) ? $moneda->formatCurrency($sesion->diferencia, 'GTQ') : $moneda->formatCurrency(0,'GTQ')),
                         'efectivo_abrio' => (!is_null($sesion->efectivo_abrio) ? $moneda->formatCurrency($sesion->efectivo_abrio, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')),
