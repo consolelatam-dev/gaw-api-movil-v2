@@ -301,6 +301,8 @@ class CajasController extends Controller
                     
                     $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
                     $arreglorecibos = Recibos::with('detalle','estudiante')->where('caja_sesion_id',$sesion->id)->orderBy('created_at','desc')->get();
+
+
                     if(!empty($request->imprimirrecibos)){
                         if(count($arreglorecibos) > 0){
                             foreach ($arreglorecibos as $key => $value) {
@@ -318,7 +320,7 @@ class CajasController extends Controller
                 
 
                     $cajasesion = array(
-                        'sessionid' => $session->id,
+                        //'sessionid' => $sesion->id,
                         'cantidad_accesos' => $sesion->cantidad_accesos,
                         'diferencia' =>     (!is_null($sesion->diferencia) ? $moneda->formatCurrency($sesion->diferencia, 'GTQ') : $moneda->formatCurrency(0,'GTQ')),
                         'efectivo_abrio' => (!is_null($sesion->efectivo_abrio) ? $moneda->formatCurrency($sesion->efectivo_abrio, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')),

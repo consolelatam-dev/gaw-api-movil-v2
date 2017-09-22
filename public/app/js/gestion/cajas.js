@@ -117,7 +117,6 @@ $(document).ready(function(){
                    genericAjax("POST", "ws/web/cerrarcaja/"+uuidusuario, $('#form-cerrarcajaporusuario').serialize()+"&ip_cerro="+datos.ip+"&latitud_cerro="+datos.latitude+"&longitud_cerro="+datos.longitude, function(result){
                         if(result.result)
                         {
-                            socket.io
                             $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
                     
                             MostrarBoletaCierreDeCaja(result.records);

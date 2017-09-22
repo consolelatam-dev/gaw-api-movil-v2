@@ -156,25 +156,6 @@ function ObtenerDatosAplicacion(datos)
             "colorsecundario" :"#F3B760"
         },
    }
-
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     
     CrearLocalStorageDatosAplicacion(jsondatos);
 }
