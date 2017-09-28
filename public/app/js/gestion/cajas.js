@@ -4,7 +4,7 @@ $(document).ready(function(){
     cerrandocajausuariotransaccion = 0;
     ventanaimpresionactiva = '';
 
-    var socket = io.connect("http://159.203.135.21:8080/cierredecaja");
+    var socket = io.connect("http://159.203.135.21:8081/cierredecaja");
     var canalsocket = JSON.parse(localStorage.getItem("datosestablecimiento")).piepagina;
     (function(){
     
@@ -119,7 +119,7 @@ $(document).ready(function(){
                         {
                             $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
                             
-                            socket.emit("cerrar_LS21",result.records.sessionappconnect);
+                            socket.emit("cerrar_"+canalsocket,result.records.sessionappconnect);
                             
                             MostrarBoletaCierreDeCaja(result.records);
                         }
