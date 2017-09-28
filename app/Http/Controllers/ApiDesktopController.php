@@ -365,6 +365,7 @@ class ApiDesktopController extends Controller
     }
 
 
+
     public function abrirCaja(AbrirCajaRequest $request)
     {
        try
@@ -376,6 +377,7 @@ class ApiDesktopController extends Controller
             $cajero = Cajas::where('codigo','=',$request->codigo)->first();
             if($cajero)
             {
+                
                 if(Crypt::decrypt($cajero->clave) == $request->clave){
                     switch ($cajero->estado) {
                         case 0:
@@ -408,7 +410,8 @@ class ApiDesktopController extends Controller
                                     'nombre' => $cajero->cajero->nombrecompleto,
                                 ),
                                 'sesion' => array(
-                                    'id' => $cajasesion->id,
+                                    'sessionappconnect' =>  env('APP_CLIENT').'_'.Hashids::encode($cajasesion->id),
+                                    'id' => Hashids::encode($cajasesion->id),
                                     'cantidad_accesos' => $cajasesion->cantidad_accesos,
                                     'fecha_hora_abrio' => $cajasesion->fecha_hora_abrio,
                                     'no_transacciones' => $cajasesion->no_transacciones,
@@ -444,7 +447,8 @@ class ApiDesktopController extends Controller
                                     'nombre' => $cajero->cajero->nombrecompleto,
                                 ),
                                 'sesion' => array(
-                                    'id' => $sesionactiva->id,
+                                    'sessionappconnect' =>  env('APP_CLIENT').'_'.Hashids::encode($sesionactiva->id),
+                                    'id' => Hashids::encode($sesionactiva->id),
                                     'cantidad_accesos' => $sesionactiva->cantidad_accesos,
                                     'fecha_hora_abrio' => $sesionactiva->fecha_hora_abrio,
                                     'no_transacciones' => $sesionactiva->no_transacciones,
@@ -500,6 +504,57 @@ class ApiDesktopController extends Controller
     }
 
 
+    public function informacionSesionCaja($idsesion){
+        try 
+        {
+
+            $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+            
+            $id = Hashids::decode($idsesion)[0];
+            $registro = CajaSesiones::find($id);
+            if(empty($registro))
+            {   
+                $this->result = false;
+                $this->message = 'No existe el registro.';
+                $this->statusCode = 200;
+            }
+            else
+            {
+                $cajasesion = array(
+                    
+                    'cantidad_accesos' => $registro->cantidad_accesos,
+                    'diferencia' =>     (!is_null($registro->diferencia) ? $moneda->formatCurrency($registro->diferencia, 'GTQ') : $moneda->formatCurrency(0,'GTQ')),
+                    'efectivo_abrio' => (!is_null($registro->efectivo_abrio) ? $moneda->formatCurrency($registro->efectivo_abrio, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')),
+                    'efectivo_cerro' => (!is_null($registro->efectivo_cerro) ? $moneda->formatCurrency($registro->efectivo_cerro, 'GTQ') : $moneda->formatCurrency(0, 'GTQ')), 
+                    'fecha_hora_abrio' => Carbon::createFromFormat('Y-m-d H:i:s', $registro->fecha_hora_abrio)->toDateTimeString(),
+                    'fecha_hora_cerro' => (!is_null($registro->fecha_hora_cerro) ? Carbon::createFromFormat('Y-m-d H:i:s', $registro->fecha_hora_cerro)->toDateTimeString() : ''), 
+                    'no_transacciones' => $registro->no_transacciones,
+                );
+                 $this->result = true;
+                 $this->message = 'Consulta satisfactoria.';
+                 $this->records = $cajasesion;
+                 $this->statusCode = 200; 
+            }
+        } 
+        catch (\Exception $e) 
+        {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 200;
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+
+    }
+
+
     public function CrearCobro(CrearCobroRequest $request)
     {
         try
@@ -507,10 +562,10 @@ class ApiDesktopController extends Controller
             \DB::beginTransaction();
             $id_ficha = Hashids::decode($request['id_ficha'])[0];
             $no_recibo = count(Recibos::all()) > 0 ? intval(Recibos::all()->last()->no_recibo) + 1 : 1;
-            
+            $cajasesionid = Hashids::decode($request->caja_sesion_id)[0];
             $recibo = Recibos::create([
                 'ficha_inscripcion_id' => $id_ficha,
-                'caja_sesion_id' => $request->caja_sesion_id,
+                'caja_sesion_id' => $cajasesionid,
                 'no_recibo' => $no_recibo,
                 'vuelto' => $request->vuelto,
             ]);
@@ -590,7 +645,7 @@ class ApiDesktopController extends Controller
                     }
                     if($detalle)
                     {   
-                        $cajasesion = CajaSesiones::find($request->caja_sesion_id);
+                        $cajasesion = CajaSesiones::find($cajasesionid);
                         $cajasesion->no_transacciones = $cajasesion->no_transacciones +1;
                         $cajasesion->efectivo_cerro = $cajasesion->efectivo_cerro + ($this->total);
                         $cajasesion->save();
@@ -622,7 +677,7 @@ class ApiDesktopController extends Controller
 
                                 $nombreCajero = ucfirst((empty($datoscajero->first_name) ? "N/T" : $datoscajero->first_name));
                                 $apellidoCajero = ucfirst((empty($datoscajero->last_name) ? "N/T" : $datoscajero->last_name));
-                                $sesionActiva = $request->caja_sesion_id;
+                                $sesionActiva = $cajasesionid;
                                 $cajero = $nombreCajero[0].strtok($apellidoCajero, " ").$sesionActiva;
 
                                 $nombreEstudiante = empty($ficha->estudiante->first_name) ? "N/T" : $ficha->estudiante->first_name;

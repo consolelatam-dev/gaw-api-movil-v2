@@ -1395,42 +1395,52 @@ class FichaInscripcionesController extends Controller
         try 
         {
 
-         $id = $request->idciclogrado;
-         $estudiantes = array();
-         $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
-            $query->whereHas('solo_estudiante',function($con) use ($request){
-                $con->where(\DB::raw("CONCAT(last_name,' ',first_name)"),"LIKE","%".$request->nombreestudiante."%");
-            });
-         }])->where('ciclo_id', $id)->get();
+             $id = $request->idciclo;
+             $estudiantes = array();
+             switch ($request->tipobusqueda) {
+                case 1:
+                 $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
+                    $query->whereHas('solo_estudiante',function($con) use ($request){
+                        $con->where(\DB::raw("CONCAT(last_name,' ',first_name)"),"LIKE","%".$request->busqueda."%");
+                    });
+                 }])->where('ciclo_id', $id)->get();
+                break;
+                case 2:
+                     $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
+                        $query->where('carnet' ,"=",$request->busqueda);
+                        //$query->where('carnet' ,"LIKE","%".$request->busqueda."%");
+                     }])->where('ciclo_id', $id)->get();
+                break;
+             }
 
-         foreach ($grados as $key => $value) {
-            if(count($value->fichasimple) > 0){
-                foreach ($value->fichasimple as  $ficha) {
-                    if($ficha->estado == 1){
-                        array_push($estudiantes, array(
-                            'id' =>  Hashids::encode($ficha->id),
-                            'carnet' => $ficha->carnet,
-                            'es_becado' =>$ficha->es_becado,
-                            'gradoestudiante' => $value->gradocompleto,
-                            'estudiante' => array(
-                                'nombrecompleto' => $ficha->solo_estudiante->nombrecompleto /*$ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name*/, 
-                            )
-                        ));
+             foreach ($grados as $key => $value) {
+                if(count($value->fichasimple) > 0){
+                    foreach ($value->fichasimple as  $ficha) {
+                        if($ficha->estado == 1){
+                            array_push($estudiantes, array(
+                                'id' =>  Hashids::encode($ficha->id),
+                                'carnet' => $ficha->carnet,
+                                'es_becado' =>$ficha->es_becado,
+                                'gradoestudiante' => $value->gradocompleto,
+                                'estudiante' => array(
+                                    'nombrecompleto' => $ficha->solo_estudiante->nombrecompleto /*$ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name*/, 
+                                )
+                            ));
+                        }
                     }
                 }
-            }
-         }
+             }
 
-         if(count($estudiantes) > 0) {
-                $this->result = true;
-                $this->message = "Las fichas se consultaron .";
-                $this->statusCode = 200;
-                $this->records = $estudiantes;  
-         }else{
-                $this->result = false;
-                $this->message = "No se encontraron fichas.";
-                $this->statusCode = 200;   
-            }
+             if(count($estudiantes) > 0) {
+                    $this->result = true;
+                    $this->message = "Las fichas se consultaron .";
+                    $this->statusCode = 200;
+                    $this->records = $estudiantes;  
+             }else{
+                    $this->result = false;
+                    $this->message = "No se encontraron fichas.";
+                    $this->statusCode = 200;   
+             }
         } 
         catch (\Exception $e) 
         {

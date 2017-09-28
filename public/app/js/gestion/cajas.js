@@ -4,10 +4,10 @@ $(document).ready(function(){
     cerrandocajausuariotransaccion = 0;
     ventanaimpresionactiva = '';
 
-    //var socket = io.connect("http://localhost:9090/cierredecaja");
-
-    //socket.emit("cerrar",3);
+    var socket = io.connect("http://159.203.135.21:8080/cierredecaja");
+    var canalsocket = JSON.parse(localStorage.getItem("datosestablecimiento")).piepagina;
     (function(){
+    
 
         $.getJSON("ws/web/obtenerinformacioncajausuario",function(result){
             if(result.result)
@@ -118,7 +118,9 @@ $(document).ready(function(){
                         if(result.result)
                         {
                             $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                    
+                            
+                            socket.emit("cerrar_LS21",result.records.sessionappconnect);
+                            
                             MostrarBoletaCierreDeCaja(result.records);
                         }
                         else

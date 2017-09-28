@@ -12,9 +12,6 @@
          <div class="form-group col-sm-12 col-md-6 col-lg-2">
                 <button class="btn btn btn-success btn-content-listado" type="button"><i class="fa fa-list-ul"> Estudiantes</i></button>    
          </div>
-         <div class=" col-sm-12 col-md-6 col-lg-10 alert alert-info">
-            <strong>Hola <em>{{ Auth::user()->nombrecompleto}}</em> </strong><p> El administrador de estudiantes  sufrio algunas modificaciones , PARA MEJORA DEL USUARIO. Por lo que sus busquedas seran mas rapidas. ¡ :) GRACIAS !</p>
-         </div>
     </div>
     <div class="row items-push">
         <form action="base_forms_elements.html" method="post"  id="form-busqueda-estudiante">
