@@ -137,7 +137,7 @@ function ObtenerDatosAplicacion(datos)
         }
     });*/
    
-    if(window.location() === "http://jem.xecasoft.com"){
+    if(window.document.location.origin === "http://jem.xecasoft.com"){
          jsondatos = {
             'nombre' : 'José Ernesto Monzon',
             'establecimiento' : ' Instituto Privado Mixto "José Ernesto Monzón"',
@@ -154,7 +154,7 @@ function ObtenerDatosAplicacion(datos)
                 "colorsecundario" : "#FFFFFF"
             },
         }
-    }else if(window.location() === "http://admin.liceosiglo21.com" || window.location() === "http://estudiantes.liceosiglo21.com" || window.location() === "http://docentes.liceosiglo21.com"){
+    }else if(window.document.location.origin === "http://admin.liceosiglo21.com" || window.document.location.origin === "http://estudiantes.liceosiglo21.com" || window.document.location.origin === "http://docentes.liceosiglo21.com"){
         jsondatos = {      
             'nombre' : 'Liceo de Computación Siglo 21',
             'establecimiento' : 'Liceo de Computación Siglo 21',
@@ -171,7 +171,7 @@ function ObtenerDatosAplicacion(datos)
                 "colorsecundario" :"#F3B760"
             },
        }
-    }else if(window.location() === "http://qagaw.xecasoft.com" || window.location() === "http://gaw.xecasoft.com"){
+    }else if(window.document.location.origin === "http://qagaw.xecasoft.com" || window.document.location.origin === "http://gaw.xecasoft.com"){
         jsondatos = {
             'nombre' : 'GAW',
             'establecimiento' : 'GAW',
