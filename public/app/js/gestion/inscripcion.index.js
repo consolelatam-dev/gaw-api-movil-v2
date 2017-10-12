@@ -7,6 +7,8 @@ $(document).ready(function() {
 			return "Se esta inscribiendo un alumno, por favor permanezca en la pagina";
 		}else if(anulacionreciboenproceso){
 			return "se esta anulando un recibo, por favor permanezca en la pagina";
+		}else if(editandoestudiante || editandoencargado){
+			return "se esta editando un estudiante o un encargado, por favor permanezca en la pagina";
 		}
 	})
 
@@ -25,8 +27,16 @@ $(document).ready(function() {
 
     anulacionreciboenproceso = false;
 
+    //acciones estudiante...
+    uuiEditarEstudiante = '';
     guardandoestudiante = false;
+    editandoestudiante = false;
 
+
+    //acciones padre de familia
+
+    uuiEditarEncargado = '';
+    editandoencargado = false;
 
 	$.getJSON("crud/ciclos",function(result){
         $('#id_ciclo').html("");
@@ -157,8 +167,12 @@ $(document).ready(function() {
 
 	$('#fichas-inscripciones-table').on('click','.btn-inscribir',function()
 	{
-		 idregistroinscripcion = $(this).data('idregistro');
-		 $.get("ws/web/datosestudiante/"+idregistroinscripcion,function(result)
+		idregistroinscripcion = $(this).data('idregistro');
+		ConsultarDatosEstudiante(idregistroinscripcion);
+	});
+
+	function ConsultarDatosEstudiante(id){
+		 $.get("ws/web/datosestudiante/"+id,function(result)
 		 {
 			if(result.result)
 			{
@@ -170,7 +184,9 @@ $(document).ready(function() {
 			}
                                                      
 		 });
-	});
+	}
+
+
 
 	function AgregarInformacionAlumnoParaInscripcion(datos)
 	{
@@ -185,6 +201,7 @@ $(document).ready(function() {
 		$(informacionalumno + "email").text("");
 		$(informacionalumno + "sexo").text("");
 		$(informacionalumno + "foto").attr("src","");
+		$(informacionalumno + "id").val("");
 
 		$(informacionencargado + "nombrecompleto").text("");
 		$(informacionencargado + "edad").text("");
@@ -192,6 +209,7 @@ $(document).ready(function() {
 		$(informacionencargado + "direccion").text("");
 		$(informacionencargado + "telefonos").text("");
 		$(informacionencargado + "email").text("");
+		$(informacionencargado + "id").val("");
 		var resultado = datos;
 		var  encargado = resultado.encargado;
 		var sexoalumno = "";
@@ -208,7 +226,8 @@ $(document).ready(function() {
 		resultado.genero == 1 ? sexoalumno = "Masculino" : sexoalumno = "Femenino";
 		$(informacionalumno + "sexo").text(sexoalumno);
 		resultado.genero == 0 ? $(informacionalumno + "foto").attr("src",urlfoto+"/girl.png") : $(informacionalumno + "foto").attr("src",urlfoto+"/boy.png")
-	
+		$(informacionalumno + "id").val(resultado.id);
+
 
 		$(informacionencargado + "nombrecompleto").text(encargado.first_name + " "+ encargado.last_name);
 		$(informacionencargado + "edad").text(encargado.edad + " años");
@@ -218,7 +237,7 @@ $(document).ready(function() {
 		$(informacionencargado + "direccion").text(encargado.direccion);
 		$(informacionencargado + "telefonos").text(encargado.telefonos);
 		$(informacionencargado + "email").text(encargado.email);
-		
+		$(informacionencargado + "id").val(resultado.user_id);
 		
 
 		if(datos.historialfichasestudiante.length > 0){
@@ -399,6 +418,12 @@ $(document).ready(function() {
 
 	
 
+
+
+
+
+
+
     $('#form-add-estudiante').on('submit',NuevoEstudiante);
     function NuevoEstudiante( e )
     {
@@ -428,6 +453,127 @@ $(document).ready(function() {
             $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
     	}
     }
+
+
+
+    $('#informacion-alumno-id').on('click',function( e ){
+        uuiEditarEstudiante =  $(this).val();
+        $("#form-edit-estudiante")[0].reset();
+        $("#form-edit-estudiante").validate().resetForm();
+        $("#form-edit-estudiante").find('div').removeClass('has-error');
+        $('#form-edit-estudiante #user_id_edit').val("").trigger("change");
+        
+        genericAjax("GET", "ws/web/estudiantepadre/"+uuiEditarEstudiante, false, function(result){
+        	if(result.result)
+            {
+                jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-estudiante").modal('show');
+                $.each(result.records, function(index, el) {
+                    $("#form-edit-estudiante #"+index+"_edit").val(el);
+                });
+
+                
+                $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
+
+                result.records.encargado != null ? $('#form-edit-estudiante #user_id_edit').val(result.records.encargado.id).trigger("change") :$('#form-edit-estudiante #user_id_edit').val("").trigger("change") ;
+                result.records.genero == 1 ? $('#masculino_edit').prop("checked",true) : $('#femenino_edit').prop("checked",true);
+            }
+            else
+            {
+                jQuery.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+        e.preventDefault();
+	});	
+
+	$('#form-edit-estudiante').on('submit', editarDatosEstudiante);
+	function editarDatosEstudiante(e)
+	{
+		e.preventDefault();
+        if(!editandoestudiante){
+            $('#modal-edit-estudiante #btn-editar').button("loading");
+            editandoestudiante = true;
+            genericAjax($(this).attr("method") ,$(this).attr("action")+"/"+uuiEditarEstudiante,$(this).serialize() ,function(result)
+            {
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-edit-estudiante").modal("hide");
+                    ConsultarDatosEstudiante(idregistroinscripcion);
+                }else{
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
+                }  
+
+                $('#modal-edit-estudiante#btn-editar').button("reset");
+                editandoestudiante = false; 
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
+        }
+	}
+
+
+
+	$('#informacion-encargado-id').on('click',function( e ){
+        uuiEditarEncargado = $(this).val();
+        $("#form-edit-encargado")[0].reset();
+        $("#form-edit-encargado").validate().resetForm();
+        $("#form-edit-encargado").find('div').removeClass('has-error');
+
+        genericAjax("GET", "crud/users/"+uuiEditarEncargado, false, function(result){
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $("#modal-edit-encargado").modal('show');
+                $.each(result.records, function(index, el) {
+                    $("#form-edit-encargado #"+index+"_edit").val(el);
+                });
+                
+
+                $('#municipio_id_edit').val(result.records.municipio_id).trigger("change");
+                if(result.records.genero == 0)
+                    $("#form-edit-encargado #femenino_edit").prop('checked', true);
+                else if(result.records.genero == 1)
+                    $("#form-edit-encargado #masculino_edit").prop('checked', true);
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+            }
+        });
+        e.preventDefault();
+	});	
+
+	$('#form-edit-encargado').on('submit', editarDatosEncargado);
+	function editarDatosEncargado(e){
+
+        if(!editandoencargado){
+            e.preventDefault();
+            $('#modal-edit-encargado #btn-editar').button("loading");
+            editandoencargado = true;
+
+            genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuiEditarEncargado,$(this).serialize() ,function(result)
+            {
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-edit-encargado").modal("hide");
+                    ConsultarDatosEstudiante(idregistroinscripcion);
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+                $('#modal-edit-encargado #btn-editar').button("reset");
+                editandoencargado = false;
+            });
+
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
+        }
+	}
+
+
 
 
 	/*.. acciones de pagina listado estudiantes inscritos...*/

@@ -104,7 +104,7 @@ class FaltasController extends Controller
 				$estudiante = $falta->ficha->estudiante;
 				$arrestudiante = [
 					'estudiante' => [
-						'carnet' => !empty($falta->ficha->carnet) ? $falta->ficha->carnet : 'N/T',
+						'carnet' =>  is_null($estudiante->carnet) ? "N/T" : $estudiante->carnet, //!empty($falta->ficha->carnet) ? $falta->ficha->carnet : 'N/T',
 						'nombres' => $estudiante->last_name ." ".$estudiante->first_name,
 						'direccion' => !empty($estudiante->direccion) ? $estudiante->direccion : 'N/T' ,
 						'telefonos' => !empty($estudiante->telefonos) ? $estudiante->telefonos : 'N/T',

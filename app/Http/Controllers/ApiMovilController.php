@@ -159,62 +159,91 @@ class ApiMovilController extends Controller
                 'archivos' => 'image'
             ]);
 
+            $fichainscripciones = array();
+
             if(!($validator->fails())) {
-                $fichabuscar = FichaInscripciones::where('carnet',$request->carnet)->first();
-                if($fichabuscar){
-                    $nuevafalta = Faltas::create([
-                        'ficha_inscripcion_id' => $fichabuscar->id,
-                        'user_id' => $request->user_id,
-                        'descripcion' => $request->descripcion,
-                        //'fechahora' => Carbon::createFromFormat('d-m-Y', $request->fechahora)->format('Y-m-d'),
-                    ]);
-                    if($nuevafalta){
-                        /*if(count($request->archivos) > 0 ){
-                            $cantidadsubidos = 0;
-                            foreach ($request->archivos as $value) {
-                                if($cantidadsubidos <=2){
-                                    ++$cantidadsubidos;
-                                    $temp = $value;
-                                    $destino = public_path().'/disciplina';
-                                    $nombre = str_random(6).$temp->getClientOriginalName();
-                                    $subio = $temp->move($destino, $nombre);
-                                    $detalles = FaltaDetalles::create([
-                                        'falta_id' => $nuevafalta->id,
-                                        'archivo' => $nombre
-                                    ]);
+                $ciclo = Ciclos::where('ciclo',Carbon::now()->format('Y'))->first();
+
+                if($ciclo){
+                    $grados = CicloGrados::with('grado','fichasimple')->where('ciclo_id',$ciclo->id)->get();
+
+                    foreach ($grados as $key => $value) {
+                        if(count($value->fichasimple) > 0){
+                            foreach ($value->fichasimple as  $ficha) {
+                                if($ficha->estado == 1){
+                                    array_push($fichainscripciones,array(
+                                        'id' => $ficha->id,
+                                        'carnet' => $ficha->solo_estudiante->carnet
+
+                                    ));
                                 }
                             }
-                        }*/
-                        if($request->hasFile('archivos')){
-                            $temp = $request->archivos;
-                            $destino = public_path().'/disciplina';
-                            $nombre = str_random(6).$temp->getClientOriginalName();
-                            $subio = $temp->move($destino, $nombre);
-                            $detalles = FaltaDetalles::create([
-                                'falta_id' => $nuevafalta->id,
-                                'archivo' => $nombre
-                            ]);
                         }
-                        $faltacreada = Faltas::with('detalles')->find($nuevafalta->id);
-                        \DB::commit();
-                        $this->descripcion = $faltacreada->descripcion;
-                        $this->Notificaciones();
+                    }
+                    $colecciones = collect($fichainscripciones)->where('carnet',$request->carnet);
+                    $colls = $colecciones->values(); 
 
-                        $this->result = true;
-                        $this->message = "Se guardo la falta exitosamente !.";
-                        $this->statusCode = 200;
-                        $this->records =  $faltacreada; //array($faltacreada);
+                    //$fichabuscar = FichaInscripciones::where('carnet',$request->carnet)->first();
+                    if(count($colls) >0){
+                        $nuevafalta = Faltas::create([
+                            'ficha_inscripcion_id' => $colls[0]['id'],
+                            'user_id' => $request->user_id,
+                            'descripcion' => $request->descripcion,
+                            //'fechahora' => Carbon::createFromFormat('d-m-Y', $request->fechahora)->format('Y-m-d'),
+                        ]);
+                        if($nuevafalta){
+                            /*if(count($request->archivos) > 0 ){
+                                $cantidadsubidos = 0;
+                                foreach ($request->archivos as $value) {
+                                    if($cantidadsubidos <=2){
+                                        ++$cantidadsubidos;
+                                        $temp = $value;
+                                        $destino = public_path().'/disciplina';
+                                        $nombre = str_random(6).$temp->getClientOriginalName();
+                                        $subio = $temp->move($destino, $nombre);
+                                        $detalles = FaltaDetalles::create([
+                                            'falta_id' => $nuevafalta->id,
+                                            'archivo' => $nombre
+                                        ]);
+                                    }
+                                }
+                            }*/
+                            if($request->hasFile('archivos')){
+                                $temp = $request->archivos;
+                                $destino = public_path().'/disciplina';
+                                $nombre = str_random(6).$temp->getClientOriginalName();
+                                $subio = $temp->move($destino, $nombre);
+                                $detalles = FaltaDetalles::create([
+                                    'falta_id' => $nuevafalta->id,
+                                    'archivo' => $nombre
+                                ]);
+                            }
+                            $faltacreada = Faltas::with('detalles')->find($nuevafalta->id);
+                            \DB::commit();
+                            $this->descripcion = $faltacreada->descripcion;
+                            $this->Notificaciones();
+
+                            $this->result = true;
+                            $this->message = "Se guardo la falta exitosamente !.";
+                            $this->statusCode = 200;
+                            $this->records =  $faltacreada; //array($faltacreada);
+                        }else{
+                            \DB::rollback();
+                            $this->result = false;
+                            $this->message = "No se pudo crear la falta ! .";
+                            $this->statusCode = 200;
+                        }
+                            
                     }else{
                         \DB::rollback();
                         $this->result = false;
-                        $this->message = "No se pudo crear la falta ! .";
+                        $this->message = "No existe el estudiante o quizá ingreso mal el carnet.";
                         $this->statusCode = 200;
                     }
-                        
+
                 }else{
-                    \DB::rollback();
                     $this->result = false;
-                    $this->message = "No existe el estudiante o quizá ingreso mal el carnet.";
+                    $this->message = "No existe ningún ciclo";
                     $this->statusCode = 200;
                 }
             }else{

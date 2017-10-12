@@ -29,7 +29,6 @@ class InscribirEstudianteRequest extends FormRequest
         return [
             'estudiante_id' => 'required|string',
             'ciclo_grado_id' => 'required|numeric',
-            'carnet' => 'required|alpha_dash',
             'es_becado' => 'numeric|between:0,1'
         ];
     }

@@ -127,9 +127,21 @@ class FichaInscripcionesController extends Controller
                                 $inscripcion->user_id = Auth::user()->id;
                                 $inscripcion->ciclo_grado_id = $request->ciclo_grado_id;
                                 $inscripcion->es_becado = $request->input('es_becado', 0);
-                                $inscripcion->carnet = $request->carnet;
                                 $inscripcion->estado = 1;
                                 $inscripcion->save();
+
+                                $anioc = Carbon::now()->format('Y');
+                                $mesc = Carbon::now()->format('m');
+                                $diac = Carbon::now()->format('d');
+
+
+                                $concatcarnet = $anioc."-".$mesc."-".$diac."-".$estudiante->id;
+                                if(is_null($estudiante->carnet)){
+                                    $estudiante->update([
+                                        'carnet' => $concatcarnet,
+                                    ]);
+                                }
+                                
 
                                 $docentecursos = DocenteCursos::where('ciclo_grado_id',$request->ciclo_grado_id)
                                                                 ->where('estado',1)
@@ -156,74 +168,6 @@ class FichaInscripcionesController extends Controller
                                         $cargosFicha->estado = 0;
                                         $cargosFicha->save();
                                 }
-                                /*if($grado_inscribir->grado->es_semestral == 1 && ($grado_inscribir->grado->nivel == 9 || $grado_inscribir->grado->nivel == 10)){
-                                        if($cantidadinscripcionxciclofichasemestral <= 0){
-                                            $cantidaddecargossemestrales = 1;
-                                            $arraymostrar = array();
-                                          if(count($cargosGrado) > 0){ 
-                                            foreach ($cargosGrado as $key => $value) 
-                                            {
-                                                if($value->cargo->tipo_cargo == 1 && $cantidaddecargossemestrales <=6 )
-                                                {
-                                                    $cargosFicha = new FichaInscripcionCargos();
-                                                    $cargosFicha->ficha_inscripcion_id = $inscripcion->id;
-                                                    $cargosFicha->ciclo_grado_cargo_id = $value->id;
-                                                    $cargosFicha->monto = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
-                                                    $cargosFicha->estado = 0;
-                                                    $cargosFicha->save();
-                                                    $cantidaddecargossemestrales++;
-                                                }else if($value->cargo->tipo_cargo != 1){
-                                                    $cargosFicha = new FichaInscripcionCargos();
-                                                    $cargosFicha->ficha_inscripcion_id = $inscripcion->id;
-                                                    $cargosFicha->ciclo_grado_cargo_id = $value->id;
-                                                    $cargosFicha->monto = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
-                                                    $cargosFicha->estado = 0;
-                                                    $cargosFicha->save();
-                                                }
-                                            } 
-                                          }      
-                                        }else if($cantidadinscripcionxciclofichasemestral){
-                                            $cantidaddecargossemestrales = 7;
-                                            $arraymostrar = array();
-                                           if(count($cargosGrado) > 0){
-                                                foreach ($cargosGrado as $key => $value) 
-                                                {
-                                                    if($value->cargo->tipo_cargo == 1 &&  $value->cargo->mes_pago>6 && $cantidaddecargossemestrales <=10)
-                                                    {
-                                                        $cargosFicha = new FichaInscripcionCargos();
-                                                        $cargosFicha->ficha_inscripcion_id = $inscripcion->id;
-                                                        $cargosFicha->ciclo_grado_cargo_id = $value->id;
-                                                        $cargosFicha->monto = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
-                                                        $cargosFicha->estado = 0;
-                                                        $cargosFicha->save();
-                                                        $cantidaddecargossemestrales++;
-                                                    }else if($value->cargo->tipo_cargo != 1){
-                                                        $cargosFicha = new FichaInscripcionCargos();
-                                                        $cargosFicha->ficha_inscripcion_id = $inscripcion->id;
-                                                        $cargosFicha->ciclo_grado_cargo_id = $value->id;
-                                                        $cargosFicha->monto = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
-                                                        $cargosFicha->estado = 0;
-                                                        $cargosFicha->save();
-                                                    }
-                                                }
-                                            }
-                                        }
-                                }
-                                else if($grado_inscribir->grado->es_semestral == 0 && ($grado_inscribir->grado->nivel != 9 && $grado_inscribir->grado->nivel != 10)){
-                                   if(count($cargosGrado) > 0){
-                                        foreach ($cargosGrado as $key => $value) 
-                                        {
-                                            
-                                                $cargosFicha = new FichaInscripcionCargos();
-                                                $cargosFicha->ficha_inscripcion_id = $inscripcion->id;
-                                                $cargosFicha->ciclo_grado_cargo_id = $value->id;
-                                                $cargosFicha->monto = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
-                                                $cargosFicha->estado = 0;
-                                                $cargosFicha->save();
-                                        }
-                                    }
-                                }*/
-
                                 $no_estudiante = $grado_inscribir->cant_estudiantes + 1;
 
                                
@@ -329,11 +273,20 @@ class FichaInscripcionesController extends Controller
                         $inscripcion->user_id = Auth::user()->id;
                         $inscripcion->ciclo_grado_id = $request->ciclo_grado_id;
                         $inscripcion->es_becado = $request->input('es_becado', 0);
-                        $inscripcion->carnet = $request->carnet;
                         $inscripcion->estado = 1;
                         $inscripcion->save();
 
-                    
+                        $anioc = Carbon::now()->format('Y');
+                        $mesc = Carbon::now()->format('m');
+                        $diac = Carbon::now()->format('d');
+                
+                        $concatcarnet = $anioc."-".$mesc."-".$diac."-".$estudiante->id;
+                        if(is_null($estudiante->carnet)){
+                            $estudiante->update([
+                                'carnet' => $concatcarnet,
+                            ]);
+                        }
+                        
                         $docentecursos = DocenteCursos::where('ciclo_grado_id',$request->ciclo_grado_id)
                                                         ->where('estado',1)
                                                         ->get();
@@ -362,46 +315,6 @@ class FichaInscripcionesController extends Controller
                                     $cargosFicha->save();
                             }
                         }
-                        /*if($grado_inscribir->grado->es_semestral == 1 && ($grado_inscribir->grado->nivel == 9 || $grado_inscribir->grado->nivel == 10)){
-                            $cantidaddecargossemestrales = 1;
-                            $arraymostrar = array();
-                            if(count($cargosGrado) > 0){
-                                foreach ($cargosGrado as $key => $value) 
-                                {
-                                    if($value->cargo->tipo_cargo == 1 && $cantidaddecargossemestrales <=6 )
-                                    {
-                                        $cargosFicha = new FichaInscripcionCargos();
-                                        $cargosFicha->ficha_inscripcion_id = $inscripcion->id;
-                                        $cargosFicha->ciclo_grado_cargo_id = $value->id;
-                                        $cargosFicha->monto = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
-                                        $cargosFicha->estado = 0;
-                                        $cargosFicha->save();
-                                        $cantidaddecargossemestrales++;
-                                    }else if($value->cargo->tipo_cargo != 1){
-                                        $cargosFicha = new FichaInscripcionCargos();
-                                        $cargosFicha->ficha_inscripcion_id = $inscripcion->id;
-                                        $cargosFicha->ciclo_grado_cargo_id = $value->id;
-                                        $cargosFicha->monto = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
-                                        $cargosFicha->estado = 0;
-                                        $cargosFicha->save();
-                                    }
-                                }
-                            }
-                            
-                        }else if($grado_inscribir->grado->es_semestral == 0 && ($grado_inscribir->grado->nivel != 9 && $grado_inscribir->grado->nivel != 10)){
-                            if(count($cargosGrado) > 0){
-                                foreach ($cargosGrado as $key => $value) 
-                                {
-                                    
-                                        $cargosFicha = new FichaInscripcionCargos();
-                                        $cargosFicha->ficha_inscripcion_id = $inscripcion->id;
-                                        $cargosFicha->ciclo_grado_cargo_id = $value->id;
-                                        $cargosFicha->monto = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
-                                        $cargosFicha->estado = 0;
-                                        $cargosFicha->save();
-                                }
-                            }
-                        }*/
                         
 
                         $no_estudiante = $grado_inscribir->cant_estudiantes + 1;
@@ -550,7 +463,6 @@ class FichaInscripcionesController extends Controller
                             }
                             else
                             {
-                                $ficha->carnet = $request->input('carnet', $ficha->carnet);
                                 $ficha->estado = $request->input('estado', $ficha->estado);
                                 $ficha->save();
                                 \DB::commit();
@@ -687,13 +599,11 @@ class FichaInscripcionesController extends Controller
 
     private function cambioGrado($request, $ficha)
     {
-        $mensajeerror = '';   
-        $carnet = $request['carnet']; 
+        $mensajeerror = '';    
         $grado_inscribir = CicloGrados::with('grado','seccion','ciclo')->find($request['ciclo_grado_id']);
         $grado_salio = CicloGrados::with('grado','seccion','ciclo')->find($ficha->ciclo_grado_id);
 
         $datosficha = FichaInscripciones::find($ficha->id);
-        $existecarnet = FichaInscripciones::whereRaw("carnet like ?", ["%{$request['carnet']}%"])->get();
 
 
         //while(!) algoritmo para recorrer los pagos realizddos, mientras la ficha anterior exista en cambio grado , ir recorriendo los pagos . hasta que termine el hilo.
@@ -711,19 +621,11 @@ class FichaInscripcionesController extends Controller
             return false;
         
         }
-        else if(count($existecarnet) > 0){
-            $this->message_editarficha = "El numero de carnet debe ser diferente al carnet anterior.".$carnet.'  =  '.$existecarnet[0]->carnet;
-            return false;
-        }
         else if($grado_inscribir->grado->acepta_menores == 0 && $ficha->solo_estudiante->edad < 18 )
         {
             $this->message_editarficha = "No se puede inscribir porque el grado no acepta menores de edad.";
             return false;
         }
-        /*else if(!$primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==1 && $grado_inscribir->grado->es_semestral==0 )){
-            $this->message_editarficha = "No se puede inscribir porque el alumno esta intentando inscribirse a un grado que 'NO ES SEMESTRAL'.";
-            return false;
-        }*/
         else
         {
 
@@ -768,7 +670,6 @@ class FichaInscripcionesController extends Controller
             $nuevaInscripcion->user_id = Auth::user()->id;
             $nuevaInscripcion->ciclo_grado_id = $grado_inscribir->id;
             $nuevaInscripcion->es_becado = (!empty($request['es_becado']) ? $request['es_becado'] : 0);
-            $nuevaInscripcion->carnet = !empty($carnet) ? $carnet : "";
             $nuevaInscripcion->estado = 1;
             $nuevaInscripcion->save();
 
@@ -962,7 +863,7 @@ class FichaInscripcionesController extends Controller
                     array_push($detalle, $arrdetalle);
                 }
                 $arrayrec = array(
-                        'carnet' => $ficha->carnet,
+                        'carnet' => $estudiante->carnet,
                         'grado' => $ciclogrado->grado->nombre." ".$ciclogrado->seccion->letra." ".$ciclogrado->grado->descripcion_nivel,
                         'no_recibo' => $value->no_recibo,
                         'cajero' => $cajero,
@@ -1022,7 +923,7 @@ class FichaInscripcionesController extends Controller
                     'gradonivel' => $ciclogrado->grado->nivel,
                     'gradoes_semestral' => $ciclogrado->grado->es_semestral,
                     'cantidad_ingreso_notas' => $ciclogrado->grado->cantidad_ingreso_notas,
-                    'fichacarnet' => $ficha->carnet,
+                    'fichacarnet' => $ficha->solo_estudiante->carnet,
                     'fichanombre' => $ficha->solo_estudiante->first_name." ".$ficha->solo_estudiante->last_name,
                     'notas' => $notas
                 );
@@ -1082,16 +983,17 @@ class FichaInscripcionesController extends Controller
          $estudiantes = array();
          switch ($request->tipobusqueda) {
             case 1:
-             $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
-                $query->whereHas('solo_estudiante',function($con) use ($request){
-                    $con->where(\DB::raw("CONCAT(last_name,' ',first_name)"),"LIKE","%".$request->busqueda."%");
-                });
-             }])->where('ciclo_id', $id)->get();
+                 $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
+                    $query->whereHas('solo_estudiante',function($con) use ($request){
+                        $con->where(\DB::raw("CONCAT(last_name,' ',first_name)"),"LIKE","%".$request->busqueda."%");
+                    });
+                 }])->where('ciclo_id', $id)->get();
             break;
             case 2:
                  $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
-                    $query->where('carnet' ,"=",$request->busqueda);
-                    //$query->where('carnet' ,"LIKE","%".$request->busqueda."%");
+                    $query->whereHas('solo_estudiante',function($con) use ($request){
+                        $con->where("carnet","=",$request->busqueda);
+                    });
                  }])->where('ciclo_id', $id)->get();
             break;
          }
@@ -1161,7 +1063,7 @@ class FichaInscripcionesController extends Controller
                     }//fin texto estado.
 
                     array_push($estudiantes, array(
-                        'carnet' => $ficha->carnet,
+                        'carnet' => (!empty($ficha->estudiante)  ? $ficha->estudiante->carnet : 'N/T'),
                         'es_becado' => $ficha->es_becado,
                         'estudiante_id' => Hashids::encode($ficha->estudiante_id),
                         'ficha_id' => Hashids::encode($ficha->id),
@@ -1169,11 +1071,7 @@ class FichaInscripcionesController extends Controller
                         'grado' => $value->gradocompleto,
                         'es_becado' => $spanesbecado,
                         'estado' => $textoestado,
-                        'accion' => $botonesaccion,
-                        //'encargado' => $encargado,
-                        //'inscribio' => $inscribio,
-                        //'estado' => $ficha->estado,
-
+                        'accion' => $botonesaccion
                     ));
    
 
@@ -1246,7 +1144,7 @@ class FichaInscripcionesController extends Controller
 
                             
                             $Item = [
-                                'carnet' => $ficha->carnet,
+                                'carnet' => $ficha->estudiante->carnet,
                                 'estudiante_id' => Hashids::encode($ficha->estudiante_id),
                                 'ficha_id' => Hashids::encode($ficha->id),
                                 'estudiante' =>  $last_name." ".$first_name,
@@ -1296,8 +1194,6 @@ class FichaInscripcionesController extends Controller
     {
         try 
         {
-            
-            //$id = $id;
             $id = Hashids::decode($id)[0];
             $registro = FichaInscripciones::with('solo_estudiante')->find($id);
             
@@ -1407,8 +1303,9 @@ class FichaInscripcionesController extends Controller
                 break;
                 case 2:
                      $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
-                        $query->where('carnet' ,"=",$request->busqueda);
-                        //$query->where('carnet' ,"LIKE","%".$request->busqueda."%");
+                       $query->whereHas('solo_estudiante',function($con) use ($request){
+                            $con->where('carnet' ,"=",$request->busqueda);
+                        }); 
                      }])->where('ciclo_id', $id)->get();
                 break;
              }
@@ -1419,7 +1316,7 @@ class FichaInscripcionesController extends Controller
                         if($ficha->estado == 1){
                             array_push($estudiantes, array(
                                 'id' =>  Hashids::encode($ficha->id),
-                                'carnet' => $ficha->carnet,
+                                'carnet' => $ficha->solo_estudiante->carnet,
                                 'es_becado' =>$ficha->es_becado,
                                 'gradoestudiante' => $value->gradocompleto,
                                 'estudiante' => array(

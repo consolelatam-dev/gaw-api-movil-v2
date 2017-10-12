@@ -303,7 +303,7 @@ class RecibosController extends Controller
         ];
 
         $datos = [
-            'carnet' => $ficha->carnet,
+            'carnet' => $ficha->estudiante->carnet,
             'estudiante' => $estudiante,
             'direccion' => $direccion,
             'telefonos' => $telefonos,

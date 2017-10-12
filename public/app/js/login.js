@@ -1,8 +1,3 @@
-/*
- *  Document   : login.js
- *  Author     : Genaro Lapoyeu
- *  Description: Custom JS code used in Login Page
- */
 
 var Login = function() {
     // Init Login Form Validation, for more examples you can check out https://github.com/jzaefferer/jquery-validation
@@ -49,8 +44,7 @@ var Login = function() {
     };
 }();
 
-// Initialize when page loads
-jQuery(function(){ Login.init(); });
+
 
 
 $("#form-login").on('submit', function(e){
@@ -138,7 +132,7 @@ function ObtenerDatosAplicacion(datos)
     });*/
    
     if(window.document.location.origin === "http://jem.xecasoft.com"){
-         jsondatos = {
+        jsondatos = {
             'nombre' : 'José Ernesto Monzon',
             'establecimiento' : ' Instituto Privado Mixto "José Ernesto Monzón"',
             'telefono' : '7871 8805',
@@ -154,7 +148,8 @@ function ObtenerDatosAplicacion(datos)
                 "colorsecundario" : "#FFFFFF"
             },
         }
-    }else if(window.document.location.origin === "http://admin.liceosiglo21.com" || window.document.location.origin === "http://estudiantes.liceosiglo21.com" || window.document.location.origin === "http://docentes.liceosiglo21.com"){
+    }
+    else if(window.document.location.origin === "http://admin.liceosiglo21.com" || window.document.location.origin === "http://estudiantes.liceosiglo21.com" || window.document.location.origin === "http://docentes.liceosiglo21.com"){
         jsondatos = {      
             'nombre' : 'Liceo de Computación Siglo 21',
             'establecimiento' : 'Liceo de Computación Siglo 21',
@@ -171,7 +166,8 @@ function ObtenerDatosAplicacion(datos)
                 "colorsecundario" :"#F3B760"
             },
        }
-    }else if(window.document.location.origin === "http://qagaw.xecasoft.com" || window.document.location.origin === "http://gaw.xecasoft.com"){
+    }
+    else if(window.document.location.origin === "http://qagaw.xecasoft.com" || window.document.location.origin === "http://gaw.xecasoft.com"){
         jsondatos = {
             'nombre' : 'GAW',
             'establecimiento' : 'GAW',
@@ -187,8 +183,25 @@ function ObtenerDatosAplicacion(datos)
                 "colorprimario" : "#46C37B",
                 "colorsecundario" : "#46C37B"
             },
-      }
-
+        }
+    }
+    else{
+        jsondatos = {
+            'nombre' : 'GAW',
+            'establecimiento' : 'GAW',
+            'telefono' : '48784545',
+            'direccion' : '5TA AVS 23',
+            'correo' : 'xecasoft@gmail.com',
+            'pagina' : 'www.xecasoft.com',
+            'logo'  : 'assets/css/pdf/logoxeca.png',
+            'piepagina' : 'GAW',
+             'configuracionboletanota' : {
+                "colornotaperdio" : "#D26A5C",
+                "colornotagano" : "#46C37B",
+                "colorprimario" : "#46C37B",
+                "colorsecundario" : "#46C37B"
+            } 
+        }
     }    
     CrearLocalStorageDatosAplicacion(jsondatos);
 }
@@ -251,3 +264,5 @@ $("#btn-solicitar-password").on('click', function(e){
 });
 
 
+// Initialize when page loads
+jQuery(function(){ Login.init(); });

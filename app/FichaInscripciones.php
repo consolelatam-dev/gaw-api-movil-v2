@@ -17,15 +17,15 @@ class FichaInscripciones extends Model
     	'estudiante_id',
     	'user_id',
     	'ciclo_grado_id',
-        'carnet',
+        //'carnet',
     	'es_becado',
     	'estado'
     ];
 
-    public function setCarnetAttribute($value)
+    /*public function setCarnetAttribute($value)
     {
         $this->attributes['carnet'] = strtoupper($value);
-    }
+    }*/
 
 
 

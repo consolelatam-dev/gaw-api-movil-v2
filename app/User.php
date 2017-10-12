@@ -29,6 +29,7 @@ class User extends Authenticatable
         'direccion',
         'cui',
         'no_igss',
+        'carnet',
         'foto',
         'genero',
         'religion',
@@ -51,6 +52,12 @@ class User extends Authenticatable
     protected $hidden = [
         'password', 'remember_token',
     ];
+
+    public function setCarnetAttribute($value)
+    {
+        $this->attributes['carnet'] = strtoupper($value);
+    }
+
 
     public function getCajeroAttribute()
     {

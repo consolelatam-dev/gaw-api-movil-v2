@@ -901,7 +901,25 @@ class UserController extends Controller
             }
             else
             {
-                $this->records = $registro;
+                $arrayn = array(
+                    'carnet' => $registro->carnet,
+                    'direccion' => $registro->dreccion,
+                    'edad' => $registro->edad,
+                    'email' => $registro->email,
+                    'first_name' => $registro->first_name,
+                    'foto' => $registro->foto,
+                    'genero' => $registro->genero,
+                    'last_name' => $registro->last_name,
+                    'municipio_id' => $registro->municipio_id,
+                    'nombre_completo' => $registro->nombrecompleto,
+                    'telefonos' => $registro->telefonos,
+                    'encargado' => $registro->encargado,
+                    'historialfichasestudiante' => $registro->historialfichasestudiante,
+                    'id' => Hashids::encode($registro->id),
+                    'user_id' => Hashids::encode($registro->user_id)
+                );
+                //$registro->encargado->id = Hashids::encode($registro->encargado->id);
+                $this->records = $arrayn;
                 $this->message = 'Consulta satisfactoria.';
                 $this->result = true;
                 $this->statusCode = 200; 

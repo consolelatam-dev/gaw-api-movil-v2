@@ -77,12 +77,6 @@
                                 </div>
                         </div>
                         <div class="form-group">
-                            <div class="form-material form-material-success">
-                                <input class="form-control" type="text" id="carnet" name="carnet" placeholder="Ingrese el carnet del estudiante..">
-                                <label for="carnet">Carné</label>
-                            </div>
-                        </div>
-                        <div class="form-group">
                             <label class="css-input css-checkbox css-checkbox-success">
                                 <input type="checkbox" name="es_becado" value="1"><span></span> Es becado
                             </label>
@@ -90,8 +84,12 @@
                         <div class="form-group">
                             <h1><span class="text-danger"> Ciclo  {{ session()->get('ciclo')->ciclo }}</span></h1>
                         </div>
-                        <div class="form-group">
-                            <button class="btn btn-success btn" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ...">Inscribir</button>
+                        <div class="btn-group">
+
+                            <button class="btn btn-info" type="button" id="informacion-alumno-id">Editar datos estudiante</button>
+                            <button class="btn btn-warning" type="button" data-toggle="modal" data-target="#modal-edit-encargado" id="informacion-encargado-id">Editar datos Encargados</button>
+                            <button class="btn btn-success btn" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ...">Inscribir <i class="fa fa-send"></i></button>
+
                         </div>
                   </form>
 

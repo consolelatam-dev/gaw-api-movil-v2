@@ -20,7 +20,8 @@ use App\Recibos;
 use App\ReciboDetalles;
 use App\CajaSesionDetalles;
 use App\PrintTransacciones;
-
+use App\Ciclos;
+use App\CicloGrados;
 use Auth;
 use Carbon\Carbon;
 use Hashids;
@@ -45,69 +46,83 @@ class ApiDesktopController extends Controller
 	        $password = $request->input('password');        
 	        $seCompletoTransferencia = false;
 
-	        if(Auth::attempt(['email' => $email, 'password' => $password]))
-	        {   
-	        	if($request->asistencias)	
-	        	{
-	        		$asistencias = json_decode($request->asistencias, true);
+            $ciclo = Ciclos::where('ciclo',Carbon::now()->format('Y'))->first();
+	        if($ciclo){
+                if(Auth::attempt(['email' => $email, 'password' => $password]))
+                {   
+                    if($request->asistencias)   
+                    {
+                        $asistencias = json_decode($request->asistencias, true);
+                        $fichainscripciones = array();
 
-	        		foreach ($asistencias as $key => $asistencia) 
-	        		{
-	        			$existeFicha = FichaInscripciones::where('carnet', $asistencia['carnet'])->first();
+                        $grados = CicloGrados::with('grado','fichasimple')->where('ciclo_id',$ciclo->id)->get();
 
-	        			if($existeFicha)
-	        			{
-	        				$nuevaAsistencia = new Asistencias();
-	        				$nuevaAsistencia->ficha_inscripcion_id = $existeFicha->id;
-	        				$nuevaAsistencia->observaciones = "Ingreso al establecimiento.";
-	        				$nuevaAsistencia->estado = 1;
-	        				$nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
-	        				$nuevaAsistencia->save();
+                        foreach ($grados as $key => $value) {
+                            if(count($value->fichasimple) > 0){
+                                foreach ($value->fichasimple as  $ficha) {
+                                    if($ficha->estado == 1){
+                                        array_push($fichainscripciones,array(
+                                            'id' => $ficha->id,
+                                            'carnet' => $ficha->solo_estudiante->carnet
 
-	        				if($nuevaAsistencia)
-	        				{
-	        					$seCompletoTransferencia = true;
-	        				}
-	        				else
-	        				{
-	        					\DB::rollback();
-				        		$this->message = "No se completo la transferencia.";
-					          	$this->result = false;
-				            	$this->statusCode = 200;
-	        				}
-	        			}
-	        		}
+                                        ));
+                                    }
+                                }
+                            }
+                        }
 
-	        		if($seCompletoTransferencia)
-	        		{
-	        			\DB::commit();
-		        		$this->message = "Se completo la transferencia de las asistencias exitosamente.";
-			          	$this->result = true;
-		            	$this->statusCode = 200;	
-	        		}
-	        		else
-	        		{
-	        			\DB::rollback();
-		        		$this->message = "No fue posible realizar la transferencia.";
-			          	$this->result = false;
-		            	$this->statusCode = 200;
-	        		}
-	        	}
-	        	else
-	        	{
-	        		\DB::rollback();
-	        		$this->message = "No se esta enviando el paquete de asistencias.";
-		          	$this->result = false;
-	            	$this->statusCode = 200;
-	        	}
-	        }
-	        else
-	        {
-	        	\DB::rollback();
-	            $this->message = "Sus  credenciales son incorrectas.";
-	          	$this->result = false;
-            	$this->statusCode = 200;          
-	        }
+                        $guardados  = array();
+                        foreach ($asistencias as $key => $asistencia) 
+                        {
+                            $colecciones = collect($fichainscripciones)->where('carnet',$asistencia['carnet']);
+                            $colls = $colecciones->values(); 
+
+                            if(count($colls) > 0 ){
+                                $nuevaAsistencia = new Asistencias();
+                                $nuevaAsistencia->ficha_inscripcion_id = $colls[0]['id'];
+                                $nuevaAsistencia->observaciones = "Ingreso al establecimiento.";
+                                $nuevaAsistencia->estado = 1;
+                                $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
+                                $nuevaAsistencia->save();
+                                array_push($guardados, $colls);
+                            }
+                        }
+                        if(count($guardados) > 0)
+                        {
+                            \DB::commit();
+                            $this->message = "Se completo la transferencia de las asistencias exitosamente.";
+                            $this->result = true;
+                            $this->statusCode = 200;  
+                            $this->records = $guardados;  
+                        }
+                        else
+                        {
+                            \DB::rollback();
+                            $this->message = "No fue posible realizar la transferencia.";
+                            $this->result = false;
+                            $this->statusCode = 200;
+                        }
+                    }
+                    else
+                    {
+                        \DB::rollback();
+                        $this->message = "No se esta enviando el paquete de asistencias.";
+                        $this->result = false;
+                        $this->statusCode = 200;
+                    }
+                }
+                else
+                {
+                    \DB::rollback();
+                    $this->message = "Sus  credenciales son incorrectas.";
+                    $this->result = false;
+                    $this->statusCode = 200;          
+                }
+            }else{
+                $this->result = false;
+                $this->message = "No existe un ciclo";
+                $this->statusCode = 200;
+            }
 		}
 		catch (\Exception $e) 
         {

@@ -35,39 +35,41 @@ class SolvenciasController extends Controller
                     foreach ($value->fichasimple as  $ficha){
                         //$coleccion = collect($ficha->cargost);
                         //$coleccion->where('')
-                        $esta_solvente = false;
-                        $arreglopago = new Collection;
-                        if(count($ficha->cargost) > 0){
-                            foreach ($ficha->cargost as $pago) {
-                                $cargo = !is_null($pago->cargo) ? $pago->cargo : $pago->cargo_grado->cargo;
-                                $array = [
-                                    'estado' => $pago->estado,
-                                    'descripcion' => $cargo->descripcion,
-                                    'mes_pago' => $cargo->mes_pago,
-                                    'tipo_cargo' => $cargo->tipo_cargo,
-                                ];
-                                $arreglopago->push($array);
+                        if($ficha->estado == 1){
+                            $esta_solvente = false;
+                            $arreglopago = new Collection;
+                            if(count($ficha->cargost) > 0){
+                                foreach ($ficha->cargost as $pago) {
+                                    $cargo = !is_null($pago->cargo) ? $pago->cargo : $pago->cargo_grado->cargo;
+                                    $array = [
+                                        'estado' => $pago->estado,
+                                        'descripcion' => $cargo->descripcion,
+                                        'mes_pago' => $cargo->mes_pago,
+                                        'tipo_cargo' => $cargo->tipo_cargo,
+                                    ];
+                                    $arreglopago->push($array);
+                                }
                             }
+
+                            $pagosordenados = $arreglopago->where('tipo_cargo',1)->sortBy('mes_pago');
+
+                            $filtro = $arreglopago->where('mes_pago',Carbon::now()->month)->where('estado',1)->where('tipo_cargo',1);
+                            $esta_solvente = ((count($filtro) > 0) ? true : false);
+
+                            array_push($estudiantes, array(
+                                'id' =>  Hashids::encode($ficha->id),
+                                'carnet' => $ficha->solo_estudiante->carnet,
+                                'es_becado' =>$ficha->es_becado,                                   
+                                'esta_solvente' => $esta_solvente,
+                                'grado' => array(
+                                    'nombre' => $value->gradocompleto
+                                ),
+                                'estudiante' => array(
+                                    'nombrecompleto' => $ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name, 
+                                ),
+                                'pagos' => $pagosordenados->values()->all() 
+                            ));
                         }
-
-                        $pagosordenados = $arreglopago->where('tipo_cargo',1)->sortBy('mes_pago');
-
-                        $filtro = $arreglopago->where('mes_pago',Carbon::now()->month)->where('estado',1)->where('tipo_cargo',1);
-                        $esta_solvente = ((count($filtro) > 0) ? true : false);
-
-                        array_push($estudiantes, array(
-                            'id' =>  Hashids::encode($ficha->id),
-                            'carnet' => $ficha->carnet,
-                            'es_becado' =>$ficha->es_becado,                                   
-                            'esta_solvente' => $esta_solvente,
-                            'grado' => array(
-                                'nombre' => $value->gradocompleto
-                            ),
-                            'estudiante' => array(
-                                'nombrecompleto' => $ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name, 
-                            ),
-                            'pagos' => $pagosordenados->values()->all() 
-                        ));
                         
                     }
                 }

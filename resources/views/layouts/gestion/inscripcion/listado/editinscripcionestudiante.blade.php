@@ -26,14 +26,6 @@
 						<div class="form-group">
 							<div class="col-xs-12">
 								<div class="form-material success-material">
-									<input type="text" name="carnet" id="editar_inscripcion_carnet" class="form-control">
-									<label for="carnet">Carnet del estudiante</label>
-								</div>
-							</div>
-						</div>
-						<div class="form-group">
-							<div class="col-xs-12">
-								<div class="form-material success-material">
 									<select class="form-control"  name="estado" id="editar_inscripcion_estado" style="width: 100%;" data-placeholder="Seleccione un municipio">   
 										<option value="1">Activo</option>
 										<option value="2">De baja</option>

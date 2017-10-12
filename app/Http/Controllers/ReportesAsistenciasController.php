@@ -141,7 +141,7 @@ class ReportesAsistenciasController extends Controller
 							'id' => $asistencia->id,
 							'estado' => $asistencia->estado,
 							'observaciones' => $asistencia->observaciones,
-							'carnet' => $asistencia->fichareporte->carnet,
+							'carnet' => $estudiante['carnet'],
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $asistencia->fechahora)->toDateTimeString()
@@ -164,7 +164,7 @@ class ReportesAsistenciasController extends Controller
 							'id' => $asistencia->id,
 							'estado' => $asistencia->estado,
 							'observaciones' => $asistencia->observaciones,
-							'carnet' => $asistencia->fichareporte->carnet,
+							'carnet' => $estudiante['carnet'],
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $asistencia->fechahora)->toDateTimeString()
@@ -256,7 +256,7 @@ class ReportesAsistenciasController extends Controller
 							'id' => $asistencia->id,
 							'estado' => $asistencia->estado,
 							'observaciones' => $asistencia->observaciones,
-							'carnet' => $asistencia->fichareporte->carnet,
+							'carnet' => $estudiante['carnet'],
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $asistencia->fechahora)->toDateTimeString()
@@ -294,7 +294,7 @@ class ReportesAsistenciasController extends Controller
 										'id' => $asistencia->id,
 										'estado' => $asistencia->estado,
 										'observaciones' => $asistencia->observaciones,
-										'carnet' => $asistencia->fichareporte->carnet,
+										'carnet' => $estudiante['carnet'],
 										'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
 										'grado' => $grado,
 										'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $asistencia->fechahora)->toDateTimeString()
@@ -322,7 +322,7 @@ class ReportesAsistenciasController extends Controller
 							'id' => $asistencia->id,
 							'estado' => $asistencia->estado,
 							'observaciones' => $asistencia->observaciones,
-							'carnet' => $asistencia->fichareporte->carnet,
+							'carnet' => $estudiante['carnet'],
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $asistencia->fechahora)->toDateTimeString()
