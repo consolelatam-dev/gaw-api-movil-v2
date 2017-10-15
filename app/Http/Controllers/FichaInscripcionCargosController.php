@@ -40,6 +40,8 @@ class FichaInscripcionCargosController extends Controller
                 $arregloCargosFicha = array();
                 $es_becado = 0;
 
+                //$array_pagopromocion = array();
+
 
                 
                 if(!(is_null($ficha->gradoa)))
@@ -59,9 +61,13 @@ class FichaInscripcionCargosController extends Controller
 
                         $inscripcionNormal = Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ? ',[$ficha->gradoa->grado->nivel])->first();
                         
+
                         if(count($inscripcionNormal) > 0)
                         {
-                            $inscripcionPromo = Cargos::whereRaw('activo = 1 AND id_cargo_sin_promo = ? AND fecha_fin_promo <= ?  ',[$inscripcionNormal->id, Carbon::now()->format('Y-m-d')." 23.59.59"])->first();
+                            $inscripcionPromo = Cargos::whereRaw('activo = 1 AND id_cargo_sin_promo = ? AND fecha_fin_promo >= ?  ',[$inscripcionNormal->id, Carbon::now()->format('Y-m-d')." 23.59.59"])->first();
+
+
+                            //array_push($array_pagopromocion, $inscripcionPromo);
 
                             $vencioPromo = 0;
                             $vencioNormal = 0;
@@ -222,7 +228,8 @@ class FichaInscripcionCargosController extends Controller
                         'inscripcion' => $inscripcion,
                         'mensualidades' => $mesesordenados->values()->all(),
                         'otros' => $arregloOtros,
-                        'varios' => $arregloVarios
+                        'varios' => $arregloVarios,
+                        //'promociones' => $array_pagopromocion
                     ];
 
 
