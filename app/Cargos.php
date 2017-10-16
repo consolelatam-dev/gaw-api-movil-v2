@@ -26,6 +26,7 @@ class Cargos extends Model
         'fecha_fin_promo',
         'id_cargo_sin_promo',
         'nivel_aplica',
+        //'ciclo_aplica_promocion',
         'es_cargo'
     ];
 

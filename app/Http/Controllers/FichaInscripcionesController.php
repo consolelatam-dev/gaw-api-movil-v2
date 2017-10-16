@@ -408,6 +408,20 @@ class FichaInscripcionesController extends Controller
                 $ficha = FichaInscripciones::with('solo_estudiante')->find($id);
                 if($ficha)
                 {
+                    $estudiante = User::find($ficha->estudiante_id);
+                    $anioc = Carbon::now()->format('Y');
+                    $mesc = Carbon::now()->format('m');
+                    $diac = Carbon::now()->format('d');
+
+
+                    $concatcarnet = $anioc."-".$mesc."-".$diac."-".$estudiante->id;
+                                
+                    if(is_null($estudiante->carnet) || empty($estudiante->carnet) || $estudiante->carnet == ""){
+                        $estudiante->update([
+                            'carnet' => $concatcarnet,
+                        ]);
+                    }
+                    
                     if($request->ciclo_grado_id == $ficha->ciclo_grado_id)
                     {
                         if($request->estado == 3)

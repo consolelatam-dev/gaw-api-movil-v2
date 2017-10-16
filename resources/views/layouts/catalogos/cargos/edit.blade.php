@@ -245,7 +245,17 @@
             }
         }
 
-        
+        $.getJSON("crud/ciclos",function(result){
+        $('#ciclo_aplica_promocion').html("");
+        if(result.result)
+        {
+            var optciclo = '<option></option>';
+            result.records.forEach(function(valor){
+                 optciclo += '<option value='+valor.id+'>'+valor.ciclo+'</option>';
+            });
+            $('#ciclo_aplica_promocion').html(optciclo);
+        }
+        },$('#ciclo_aplica_promocion').select2());
 
         $('#Contenidodinamocoes_promocion_edit').on('change','#fecha_fin_promo_edit, #fecha_inicia_promo_edit',function(){
             ValidarFechas();

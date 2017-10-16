@@ -37,6 +37,7 @@ class CargosRequestStore extends FormRequest
             'es_promocion' => 'numeric|between:0,1',
             'fecha_inicia_promo' => 'required_if:es_promocion,1|date_format:"d-m-Y"',
             'fecha_fin_promo' => 'required_if:es_promocion,1|date_format:"d-m-Y"',
+            //'ciclo_aplica_promocion' => 'required_if:es_promocion,1'
             //'id_cargo_sin_promo' => 'required_if:es_promocion,1|numeric'
         ];
     }
