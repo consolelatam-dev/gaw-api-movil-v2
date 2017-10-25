@@ -134,11 +134,11 @@ class RecibosController extends Controller
                     $id_ficha = Hashids::decode($request['id_ficha'])[0];
 
                     $nuevoCargoFicha = $this->crearCargoFicha($cargo_id, $id_ficha);
-
+                    $monto = ($linea['es_precio_editable'] ? $linea['monto'] : $nuevoCargoFicha->monto);
                     $detalle = ReciboDetalles::create([
                         'recibo_id' => $recibo->id,
                         'ficha_inscripcion_cargo_id' => $nuevoCargoFicha->id,
-                        'monto' => $nuevoCargoFicha->monto,
+                        'monto' => $monto,
                         'cantidad' => $linea['cantidad'],
                         'estado' => 1
                     ]); 
@@ -392,6 +392,54 @@ class RecibosController extends Controller
         }  
     }
 
+
+    public function ConsultarRecibosXSesionCaja($idsesion){
+        try{
+            //$id = Hashids::decode($idsesion)[0];
+             $recibos = Recibos::with('estudiante')->where('caja_sesion_id',$idsesion)->orderBy('id','desc')->get();
+             $arr_recibos = array();
+             if(count($recibos) > 0){
+                foreach ($recibos as $key => $value) {
+                    array_push($arr_recibos, array(
+                        'id' => Hashids::encode($value->id),
+                        'no' => $value->no_recibo,
+                        'estudiante' => $value->estudiante->solo_estudiante->nombrecompleto,
+                        'grado' => $value->estudiante->ciclogrado_reporte->gradocompleto,
+                        'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->toDateTimeString()
+                    ));
+                }
+             }
+
+             if(count($arr_recibos) > 0){
+                $this->result = true;
+                $this->message = "Se consultaron correctamente los recibos";
+                $this->records = $arr_recibos;
+                $this->statusCode = 200;
+             } else{
+                $this->result = false;
+                $this->message = "No existen recibos !";
+                $this->statusCode = 200;
+             } 
+        }
+        catch (\Exception $e) 
+        {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 200;
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }  
+
+
+    }
+
     public function RecibosXFicha($idficha){
         try
         {
@@ -529,6 +577,57 @@ class RecibosController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
+    }
+
+
+    public function imprimirRecibosXSesion(Request $request){
+        try
+        {
+            $recibos = json_decode($request->recibos,true);
+            $arr_imprimio = array();
+            foreach ($recibos as $key => $value) {
+                $id = Hashids::decode($value['id'])[0];
+                $updatedStatus = PrintTransacciones::where('cod_transaccion',$id)
+                                ->first();
+                if($updatedStatus){
+                    $updatedStatus->update([
+                        'estado' => 1
+                    ]);
+
+                    if($updatedStatus){
+                        array_push($arr_imprimio, $id);
+                    }
+                }
+            }
+
+            if(count($arr_imprimio) > 0){
+                $this->result = true;
+                $this->message = "Se imprimieron correctamente los recibos";
+                $this->statusCode = 200;
+            }else{
+                $this->result = false;
+                $this->message = "No se imprimieron los recibos";
+                $this->statusCode = 200;
+            }
+
+        }
+        catch (\Exception $e) 
+        {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 200;
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }   
+
+
     }
 
 

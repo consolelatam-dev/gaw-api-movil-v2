@@ -128,6 +128,8 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('showciclos/{id}','AsignacionMasivaController@showCiclos');
 			Route::post('abrircaja','CajaSesionesController@abrirCaja');
 			Route::get('hibernarsesioncaja','CajaSesionesController@hibernarSesionCaja');
+			Route::get('paginatesesionesxcajero','CajaSesionesController@paginateSesionesPorCajero');
+
 			Route::post('cerrarcaja/{id}','CajasController@cerrarCaja');
 			Route::post('cambiarclave','CajasController@cambiarClave');
 			Route::get('obtenerinformacioncajausuario','CajasController@ObtenerInformacionCajaDeUsuario');
@@ -164,16 +166,17 @@ Route::group(['middleware' => 'auth'], function(){
 
 			Route::get('consultarrecibosxfichaestudiante/{id}','RecibosController@RecibosXFicha');
 			Route::get('anularrecibo/{id}','RecibosController@AnularRecibo');
+			Route::get('consultarrecibosxsesioncaja/{id}','RecibosController@ConsultarRecibosXSesionCaja');
 
 			Route::get('buscarestudiantessolventes','SolvenciasController@ConsultarAlumnosSolventesActual');
-
-
+			Route::post('imprimirrecibosxsesion','RecibosController@imprimirRecibosXSesion');
 		});
 
 		Route::group(['middleware' => ['docente']],function(){
 			Route::post('asignarnotas','NotasController@AsignarNotas');
 			Route::post('finalizaringresonotasbimestres','NotasController@FinalizarIngresoBimestres');
-			Route::get('formatoexcelnotas/{id}','NotasController@FormatoExcelNotas');			
+			Route::get('formatoexcelnotas/{id}','NotasController@FormatoExcelNotas');	
+			Route::get('consultarrecuperacionesxgradoycurso','RecuperacionesController@ConsultarRecuperacionesGradoYCurso');		
 		});
 		
 		Route::get('buscarestudiante','FichaInscripcionesController@BuscarFichasPorCiclosGrado');

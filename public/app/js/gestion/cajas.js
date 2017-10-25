@@ -4,6 +4,9 @@ $(document).ready(function(){
     cerrandocajausuariotransaccion = 0;
     ventanaimpresionactiva = '';
 
+    envioderecibosenproceso = false;
+    paginatornumeroseleccionado = 1;
+
     var socket = io.connect("http://159.203.135.21:8081/cierredecaja");
     var canalsocket = JSON.parse(localStorage.getItem("datosestablecimiento")).piepagina;
     (function(){
@@ -96,8 +99,267 @@ $(document).ready(function(){
             }
         });  
     
-
     }());
+   sessionActivaContenido = function(){
+        if (sessionStorage.getItem("contenidoactivo_cajas")){
+           $('#content-caja,#content-historial-sesiones').hide();
+           
+            var jsonobtenido = JSON.parse(sessionStorage.getItem("contenidoactivo_cajas"));
+            var contenido = jsonobtenido.contenido;
+            var datos = $.parseJSON(jsonobtenido.datos);
+
+            switch(contenido)
+            {
+                case '#content-caja':
+                    ContenidoCaja();
+                break;
+                case '#content-historial-sesiones':
+                    ConsultarHistorialSesiones();
+                break;
+                default:
+                    ContenidoCaja();
+            }
+        }
+        else
+        {
+            ContenidoCaja();    
+        }
+    }();
+
+
+    function AgregarContenidoASessionStorage(contenido,datos)
+    {
+        $('#content-caja,#content-historial-sesiones').hide();
+        sessionStorage.removeItem("contenidoactivo_cajas");
+        var jsoncontenido = {
+            contenido : contenido,
+            datos : datos
+        }
+
+        sessionStorage.setItem("contenidoactivo_cajas",JSON.stringify(jsoncontenido));
+        $(contenido).show();     
+    }
+
+    function ContenidoCaja(){
+        AgregarContenidoASessionStorage("#content-caja",JSON.stringify("_"));
+    }
+
+    $('#btn-ver-historial-sesiones').on('click',function(){
+        ConsultarHistorialSesiones();
+    })
+
+    function ConsultarHistorialSesiones(){
+        $.getJSON("ws/web/paginatesesionesxcajero?page="+paginatornumeroseleccionado,function(result){
+            if(result.result){
+                console.log(result.records)
+                dibujarListaSesiones(result.records);
+                //console.log(result)
+            }else{
+                 $.notify({icon: "fa fa-times" , message : result.message},{type: "error", z_index: 10000, delay: 5000});
+            }
+        })
+
+    }
+
+
+    function dibujarListaSesiones(datos){
+        $('#paginate_sesiones').html("");
+        $('#sesiones-cajero').html("");
+        $('#paginate_sesiones').bootpag({
+        total: datos.last_page,
+        page: datos.current_page,
+        maxVisible: 10,
+        leaps: true,
+        firstLastUse: true,
+        first: '←',
+        last: '→',
+        wrapClass: 'pagination',
+        activeClass: 'active',
+        disabledClass: 'disabled',
+        nextClass: 'next',
+        prevClass: 'prev',
+        lastClass: 'last',
+        firstClass: 'first'
+        }).on('page', function(event, num){
+            paginatornumeroseleccionado = num;
+             ConsultarHistorialSesiones();
+             //ConsultarReportes($('#notasalumnosbimestres-formulariodatosconsultareportes').serialize());
+             $('#paginate_sesiones').off('page');    
+        }); 
+        var innerhtml = "";
+        $.each(datos.data,function(index,value){
+            innerhtml += '<a class="list-group-item listasesiones buscarsesionesporid" data-busqueda='+value.id+' href="javascript:void(0);" data-id='+value.id+'><strong style="color:red">No.'+value.id+'</strong> | Fecha abrio :  <time>'+value.fecha_hora_abrio+' <strong>  | Fecha cerro : </strong>'+value.fecha_hora_cerro+'</time></a>';
+        })
+
+        $('#sesiones-cajero').html(innerhtml)
+
+        AgregarContenidoASessionStorage("#content-historial-sesiones",JSON.stringify("_"));
+
+    }
+
+
+    $('#sesiones-cajero').on('click','.listasesiones',function(){
+        var id = $(this).data('id');
+        consultarRecibosXSesion(id);
+    })
+
+
+    function consultarRecibosXSesion(id){
+        $.getJSON("ws/web/consultarrecibosxsesioncaja/"+id,function(result){
+            if(result.result){
+                console.log(result);
+                dibujarTablaRecibos(result.records)
+            }else{
+                 $.notify({icon: "fa fa-times" , message : result.message},{type: "info", z_index: 10000, delay: 5000});
+            }
+        })
+    }
+
+
+    function dibujarTablaRecibos(datos){
+        $('#tabla-recibos-por-sesion tbody').html("");
+        var innerHtml = "";
+        $.each(datos,function(index,value){
+               innerHtml += '<tr class="buscarreciboxnumero" data-busqueda='+value.no+'>'; 
+                innerHtml += '<td>'+value.no+'</td>';
+                innerHtml += '<td>'+value.estudiante+'</td>';
+                innerHtml += '<td>'+value.grado+'</td>';
+                innerHtml += '<td><time>'+value.fecha+'</time></td>';
+                innerHtml += '<td><input type="checkbox" name="recibo" class="agregarreciboalistadeimpresion" data-idrecibo='+value.id+'></td>';
+           innerHtml += '</tr>';
+        });
+        $('#tabla-recibos-por-sesion tbody').html(innerHtml);
+    }
+
+
+
+
+    $('#tabla-recibos-por-sesion tbody').on('change','.agregarreciboalistadeimpresion',function(){
+        if($(this).is(":checked")){
+            $(this).prop("checked",true);
+            //CalcularEfectivoCobrar($(this),"+");
+            SumarORestarMensajes("+");
+        }else{
+            $(this).prop("checked",false);
+            //CalcularEfectivoCobrar($(this),"-");
+            SumarORestarMensajes("-");
+        }
+    });
+    
+
+    $('#checkseleccionartodoslosrecibos').on('change',function(){
+        $('#cantidad-mensajes-enviar').text("0")
+        $('#tabla-recibos-por-sesion .agregarreciboalistadeimpresion').each(function() {
+            $(this).prop("checked",false);
+        });
+        if($(this).is(":checked")){
+            DejarTodosLosCheckEnActivo();
+        }else{  
+            QuitarTolosLosCheckActivos();
+        }
+    })
+
+    var DejarTodosLosCheckEnActivo = function(){
+        $('#tabla-recibos-por-sesion .agregarreciboalistadeimpresion').each(function() {
+            $(this).prop("checked",true);
+            //CalcularEfectivoCobrar($(this),"+");
+            SumarORestarMensajes("+");
+        });
+    }
+    var QuitarTolosLosCheckActivos = function(){
+        $('#tabla-recibos-por-sesion .agregarreciboalistadeimpresion').each(function() {
+            $(this).prop("checked",false);
+            SumarORestarMensajes("-");
+            //CalcularEfectivoCobrar($(this),"-");        
+        });
+    }
+
+
+    function SumarORestarMensajes(signo){
+        var cantidadactual = parseInt($('#cantidad-mensajes-enviar').text());
+        (signo == "+" ? cantidadactual++ : (cantidadactual > 0 ? cantidadactual--  : 0));
+        (cantidadactual > 0 ? $('#cantidad-mensajes-enviar').parent().removeAttr('disabled') : $('#cantidad-mensajes-enviar').parent().attr('disabled',true));
+        $('#cantidad-mensajes-enviar').text(cantidadactual)
+    }
+
+
+    $('#boton-enviar-mensajes').on('click',function(){
+            var arreglo_recibos_imprimir = [];
+            $('.agregarreciboalistadeimpresion').each(function(){
+                var idrecibo = $(this).data('idrecibo');
+                if($(this).is(":checked")){
+                    arreglo_recibos_imprimir.push({"id" : idrecibo});
+                }   
+            });
+            if(arreglo_recibos_imprimir.length > 0){
+                EnviarRecibosImprimir(arreglo_recibos_imprimir);
+            }else{
+                $.notify({icon: "fa fa-times" , message: "Información: Seleccione algún registro."},{type: "info", z_index: 10000, delay: 5000});       
+            }
+    });
+
+    var EnviarRecibosImprimir = function(datos){
+        if(!envioderecibosenproceso){
+            $('#boton-enviar-mensajes').button("loading");
+            envioderecibosenproceso = true;
+            $.post("ws/web/imprimirrecibosxsesion",{recibos: JSON.stringify(datos)} ,function(result){
+                if(result.result){
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                }else{
+
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+
+                $('#boton-enviar-mensajes').button("reset");
+                envioderecibosenproceso = false;
+            })
+        }else{
+            $.notify({icon: "fa fa-times" , message: "Información:Se esta procesando el envio de sms, por favor espere"},{type: "info", z_index: 10000, delay: 5000});
+        }
+     }
+
+    $('#textobusquedasesion').on('keyup',function(){
+            var filter = $(this).val().toString().toUpperCase();
+            $.each($('#sesiones-cajero .buscarsesionesporid'),function(){
+                var coindicencia = $(this).data("busqueda").toString().toUpperCase().indexOf(filter);
+                
+                if(coindicencia > -1){
+                    $(this).show();
+                }
+                else{
+                    $(this).hide();
+                }
+            });
+    });
+
+    $('#textobusquedarecibo').on('keyup',function(){
+            var filter = $(this).val().toString().toUpperCase();
+            $.each($('#tabla-recibos-por-sesion tbody .buscarreciboxnumero'),function(){
+                var coindicencia = $(this).data("busqueda").toString().toUpperCase().indexOf(filter);
+                
+                if(coindicencia > -1){
+                    $(this).show();
+                }
+                else{
+                    $(this).hide();
+                }
+            });
+    });
+
+
+
+     $('#boton-retornar-caja').on('click',function(){
+        ContenidoCaja();
+     })
+
+
+
+
+
+
+
+
+
 
 
     $('#boton-abrirmodalcerrarcaja').on('click',function(){
@@ -108,10 +370,10 @@ $(document).ready(function(){
     })
     
     $('#btn-cerrarcajadeusuario').on('click',function(){
-          if(!cerrandocajausuariotransaccion){
-           cerrandocajausuariotransaccion = true;
-           var boton = $(this).button('loading');
-            $.getJSON('//freegeoip.net/json/?callback=?', function(data) {
+        if(!cerrandocajausuariotransaccion){
+                cerrandocajausuariotransaccion = true;
+                var boton = $(this).button('loading');
+                $.getJSON('//freegeoip.net/json/?callback=?', function(data) {
               var datos = {ip: data.ip , latitude : data.latitude, longitude : data.longitude};
 
                    genericAjax("POST", "ws/web/cerrarcaja/"+uuidusuario, $('#form-cerrarcajaporusuario').serialize()+"&ip_cerro="+datos.ip+"&latitud_cerro="+datos.latitude+"&longitud_cerro="+datos.longitude, function(result){
@@ -132,8 +394,6 @@ $(document).ready(function(){
                     });
 
                 });
-
-
         }
         else{
             $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando la información anterior..."},{type: "info", z_index: 10000, delay: 5000});   

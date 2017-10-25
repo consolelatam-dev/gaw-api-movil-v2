@@ -70,6 +70,8 @@
             @include('layouts.catalogos.gestiongrados.asignacioncursosagrado')
 
             @include('layouts.catalogos.gestiongrados.asignacionnotasaestudiantes')
+
+            @include('layouts.catalogos.gestiongrados.asignacionrecuperacionesaestudiantes')
     </div>
 </div>
 

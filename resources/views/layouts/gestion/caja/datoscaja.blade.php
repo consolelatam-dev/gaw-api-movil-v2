@@ -8,7 +8,7 @@
             </ul>
             <h3 class="block-title text-center">Caja</h3>
         </div>
-        <div class="block-content">
+        <div class="block-content" id="content-caja" hidden="">
                 <div class="row">
                     <div class="col-sm-12 col-lg-6 col-md-6">
                         <div class="block block-bordered" href="javascript:void(0);">
@@ -28,6 +28,11 @@
                                       </center>
                                     </div>
                                     <br>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-12 col-lg-12">
+                                        <button class="btn btn-info col-sm-12" title="Historial de sesiones e imprimir recibos" id="btn-ver-historial-sesiones">Historial Sesiones <i class="fa fa-list"></i></button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -88,7 +93,6 @@
                                 </div>
                       </div>
                     </div>
-
                 </div>
                 <table class="js-table-sections table" id="tabla-recibos-usuario-sesion">
                         <thead>
@@ -103,6 +107,76 @@
                             </tr>
                         </thead>
                 </table>
+        </div>
+        <div class="block-content" id="content-historial-sesiones" hidden="">
+            <div class="row items-push">
+                 <div class="btn-group">
+                    <button class="btn  btn-info" type="button" id="boton-retornar-caja"><i class="fa fa-list"></i> Caja</button> 
+                </div>
+            </div>
+            <div class="row">
+                    <div class="row items-push">
+                        <div class="col-sm-12 col-lg-6 col-md-6">
+                            <div class="block block-bordered block-themed">
+                                <div class="block-header bg-flat-light">
+                                    <h2 class="block-title text-center">Sesiones</h2>
+                                </div>
+                                <div class="block-content">
+                                   <div class="block-content block-content-narrow"> 
+                                        <div class="form-group">
+                                            <input type="text" class="form-control" placeholder="Busque una sesión por NO." id="textobusquedasesion">    
+                                        </div>
+                                        <ul class="list-group" id="sesiones-cajero" >
+                                            
+                                            
+                                        </ul>
+                                        <div id="paginate_sesiones"></div>
+                                   </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-lg-6 col-md-6">
+                          <div class="row"> 
+                            <div class="block block-bordered block-themed">
+                                <div class="block-header bg-flat-light">
+                                    <h2 class="block-title text-center">Recibo</h2>
+                                </div>
+                                <div class="block-content"> 
+                                    <div class="block-content block-content-narrow" >
+                                          
+                                          <div class="form-group row">
+                                            <div class="col-xs-8">
+                                                <input type="search" class="form-control has-success" placeholder="Busque un recibo por NO" id="textobusquedarecibo">
+                                            </div>
+                                            <div class="col-xs-4">
+                                                
+                                            <button class="btn btn-success  btn-md col-lg-12" disabled="" data-loading-text="imprimi." id="boton-enviar-mensajes"><span id="cantidad-mensajes-enviar">0 </span><i class="fa fa-print"></i></button>
+                                            </div>
+                                          </div>
+                                          <table class="table table-hover" id="tabla-recibos-por-sesion">
+                                              <thead>
+                                                  <tr>
+                                                      <th>No.</th>
+                                                      <th>Estudiante</th>
+                                                      <th>Grado</th>
+                                                      <th>Fecha</th>
+                                                      <th>
+                                                        <input type="checkbox" name=""  id="checkseleccionartodoslosrecibos">
+                                                      </th>
+                                                  </tr>
+                                              </thead>
+                                              <tbody>
+                                              </tbody>
+                                          </table>
+
+                                    </div> 
+
+                                </div>
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+            </div>
         </div>
     </div>
 </div>

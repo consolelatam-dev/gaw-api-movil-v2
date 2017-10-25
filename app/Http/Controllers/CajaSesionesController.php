@@ -16,6 +16,8 @@ use App\User;
 use Hashids;
 
 
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Support\Jsonable;
 class CajaSesionesController extends Controller
 {
     private $message = '';
@@ -29,7 +31,7 @@ class CajaSesionesController extends Controller
      */
     public function index()
     {
-        //
+        
     }
 
     /**
@@ -312,5 +314,57 @@ class CajaSesionesController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
+    }
+
+
+    public function paginateSesionesPorCajero(Request $request){
+        try {
+            
+                $sesiones = CajaSesiones::where('caja_user_id',$request->user()->id)
+                                         ->orderBy('id','desc')
+                                         ->select(['id','fecha_hora_abrio','fecha_hora_cerro','no_transacciones','estado'])
+                                         ->get();
+
+                $arr_return = $this->PaginarColecciones($request,collect($sesiones)->toArray());
+                if(count($arr_return) > 0){
+                    $this->result = true;
+                    $this->message = "Sesiones consultadas con exito !";
+                    $this->records = $arr_return;
+                    $this->statusCode = 200;
+                }else{
+                    $this->result = false;
+                    $this->message = "No se pudo consultar las sesiones !";
+                }
+        } catch (\Exception $e) {
+            $this->result = false;
+            $this->message = env('APP_DEBUG') ?  $e->getMessage() : 'Ocurrio un error' ;
+            $this->statusCode = 200;
+        }
+        finally {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+
+            return response()->json($response,$this->statusCode);
+        }
+
+    }
+
+
+
+    public function PaginarColecciones($request,$colleccion){
+        $page =  (!empty($request['page']) ? $request['page'] : 1);
+        $perPage = 10; //numero de pagina
+        $offset = ($page * $perPage) - $perPage; 
+
+        return new LengthAwarePaginator(
+            array_slice($colleccion, $offset, $perPage, true), 
+            count($colleccion),
+            $perPage, 
+            $page, 
+            ['path' => $request->url(), 'query' => $request->query()] 
+        );
     }
 }

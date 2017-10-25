@@ -15,12 +15,20 @@ use App\Cargos;
 use App\Http\Requests\CicloGradosRequest;
 use Auth;
 use Illuminate\Support\Collection;
+
+use App\repositories\RecuperacionesRepository;
 class CicloGradosController extends Controller
 {
     private $message = '';
     private $result = false;
     private $records = array();
     private $statusCode = 500;
+
+    private $recuperacionesRepository;
+
+    public function __construct(RecuperacionesRepository $recuperacionesRepository){
+        $this->recuperacionesRepository = $recuperacionesRepository;
+    }
 
     public function index()
     {
@@ -495,14 +503,26 @@ class CicloGradosController extends Controller
                                 if(count($docentecursos) > 0){
                                     foreach ($docentecursos as $cursos){
                                       if($cursos->estado == 1){
-                                            array_push($arraycursos,array(
-                                                'id' => Hashids::encode($cursos->id),
-                                                'docente' => $cursos->user_id,
-                                                'curso' => $cursos->curso,
-                                                'periodo' => $cursos->periodo,
-                                                'estado' => $cursos->estado,
-                                                'boton' => "<button class='badge btn btn-success btn-darnota' data-nombredocentecurso='".$cursos->curso->nombre."' data-datosdocente='".utf8_encode(json_encode(array('nombre' => (!empty($cursos->docente) ? $cursos->docente->nombrecompleto : 'Aun no se define docente'), 'puedever' => true)))."' data-datosciclogrado='".utf8_encode(json_encode(array('nombre' => $grado->grado->nombre." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel,'nivel'  => $grado->grado->nivel,'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas)))."' value=".Hashids::encode($cursos->id)."><i class='si si-notebook'></i></button>"
-                                            ));       
+                                            $botonNotas = "<button class='badge btn btn-success btn-darnota' title='Dar Notas' data-nombredocentecurso='".$cursos->curso->nombre."' data-datosdocente='".utf8_encode(json_encode(array('nombre' => (!empty($cursos->docente) ? $cursos->docente->nombrecompleto : 'Aun no se define docente'), 'puedever' => true)))."' data-datosciclogrado='".utf8_encode(json_encode(array('nombre' => $grado->grado->nombre." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel,'nivel'  => $grado->grado->nivel,'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas)))."' value=".Hashids::encode($cursos->id)."><i class='si si-notebook'></i></button>";
+
+                                                $consultarrecuperaciones = $this->recuperacionesRepository->GradoYCursosConRecuperaciones($value->id,$cursos->id);
+
+                                                $existeperdieron = count($consultarrecuperaciones['perdieron']);
+                                                $existerecuperan = count($consultarrecuperaciones['recuperacion']);
+
+                                                $botonRecuperacion = '';
+                                                /*if($existeperdieron > 0 || $existerecuperan > 0){
+                                                         $botonRecuperacion = "<button  title='Dar recuperaciones total ".($existeperdieron + $existerecuperan)."' class='badge btn btn-danger btn-darrecuperacion'  data-nombredocentecurso='".$cursos->curso->nombre."' data-datosdocente='".utf8_encode(json_encode(array('nombre' => (!empty($cursos->docente) ? $cursos->docente->nombrecompleto : 'Aun no se define docente'), 'puedever' => true)))."' data-datosciclogrado='".utf8_encode(json_encode(array('id' => Hashids::encode($grado->id),'nombre' => $grado->grado->nombre." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel,'nivel'  => $grado->grado->nivel,'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas)))."' value=".Hashids::encode($cursos->id)."><i class='si si-notebook'></i></button>";
+                                                }*/
+
+                                                array_push($arraycursos,array(
+                                                    'id' => Hashids::encode($cursos->id),
+                                                    'docente' => $cursos->user_id,
+                                                    'curso' => $cursos->curso,
+                                                    'periodo' => $cursos->periodo,
+                                                    'estado' => $cursos->estado,
+                                                    'boton' => $botonRecuperacion." ".$botonNotas,
+                                                ));       
                                       } 
                                     }
                                 }
