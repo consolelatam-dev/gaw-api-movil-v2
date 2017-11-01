@@ -20,7 +20,7 @@ use App\Http\Requests\UserRequestStoreAdmin;
 use App\Http\Requests\UserRequestStoreStudent;
 use App\Http\Requests\UserRequestStoreParent;
 use App\Http\Requests\LoginRequest;
-
+use App\repositories\RecuperacionesRepository;
 class UserController extends Controller
 {
     /**
@@ -33,6 +33,13 @@ class UserController extends Controller
     private $result = false;
     private $records = array();
     private $statusCode = 500;
+    private $RecuperacionesRepository;
+
+
+    public function __construct(RecuperacionesRepository $recuperaciones){
+        $this->RecuperacionesRepository = $recuperaciones;
+    }
+
 
     public function index()
     {
@@ -901,25 +908,68 @@ class UserController extends Controller
             }
             else
             {
-                $arrayn = array(
-                    'carnet' => $registro->carnet,
-                    'direccion' => $registro->dreccion,
-                    'edad' => $registro->edad,
-                    'email' => $registro->email,
-                    'first_name' => $registro->first_name,
-                    'foto' => $registro->foto,
-                    'genero' => $registro->genero,
-                    'last_name' => $registro->last_name,
-                    'municipio_id' => $registro->municipio_id,
-                    'nombre_completo' => $registro->nombrecompleto,
-                    'telefonos' => $registro->telefonos,
-                    'encargado' => $registro->encargado,
-                    'historialfichasestudiante' => $registro->historialfichasestudiante,
+
+                $array_historialEstudiante = array();
+
+                if(count($registro->historialfichasestudiante) >0 ){
+                    foreach ($registro->historialfichasestudiante as $key => $value) {
+                        $tieneRecuperacion = false;
+                        $array_datosRecuperacioenes = array();
+                        $existeRecuperacion = $this->RecuperacionesRepository->CursosPerdidosPorEstudiante($value->id);
+
+                        if(count($existeRecuperacion) > 0){
+                            $recuperaciones = $existeRecuperacion[0];
+                            $tieneRecuperacion = true;
+                            $ganoMinimoCursosAPerder = (($recuperaciones['cantidad_notasperdidas'] > $value->ciclogrado_reporte->grado->min_cursos_perder) ? false : true);
+
+                            $array_datosRecuperacioenes = [
+                                'gano_min_cursos_a_perder' => $ganoMinimoCursosAPerder,
+                                'cantidad_notasperdidas' => $recuperaciones['cantidad_notasperdidas'],
+                                'cursos_recuperacion' => $recuperaciones['notas']
+                            ];
+                        }
+                                      
+                        array_push($array_historialEstudiante,array(
+                            'id' => Hashids::encode($value->id),
+                            'es_becado' => $value->es_becado,
+                            'grado' => $value->ciclogrado_reporte->gradocompleto,
+                            'min_cursos_perder' => $value->ciclogrado_reporte->grado->min_cursos_perder,
+                            'estado' => $value->estado,
+                            'tiene_recuperacion' => $tieneRecuperacion,
+                            'datos_recuperacion' => $array_datosRecuperacioenes
+
+                        ));
+                    }
+                }
+
+
+
+                $array_datosEstudiante = array(
                     'id' => Hashids::encode($registro->id),
-                    'user_id' => Hashids::encode($registro->user_id)
+                    'user_id' => Hashids::encode($registro->user_id),
+                    'municipio_id' => $registro->municipio_id,
+                    'carnet' => (!empty($registro->carnet) ? $registro->carnet : 'N/T'),
+                    'nombre_completo' => $registro->nombrecompleto,
+                    'direccion' => (!empty($registro->dreccion) ?  $registro->direccion :"N/T"),
+                    'edad' => (!empty($registro->edad) ? $registro->edad : 'N/T'),
+                    'email' => (!empty($registro->email) ? $registro->email : 'N/T'),
+                    'telefonos' => (!empty($registro->telefonos) ? $registro->telefonos : 'N/T'),
+                    'genero' => $registro->genero,
+                    'foto' => $registro->foto,
+                    'encargado' => (!empty($registro->encargado) ? 
+                            array(
+                                'id' => Hashids::encode($registro->id),
+                                'nombre_completo' => (!empty($registro->encargado->nombre_completo) ? $registro->encargado->nombrecompleto : 'N/T'),
+                                'direccion' => (!empty($registro->encargado->direccion) ? $registro->encargado->direccion : 'N/T'),
+                                'edad' => (!empty($registro->encargado->edad) ? $registro->encargado->edad : 'N/T'),
+                                'email' => (!empty($registro->encargado->email) ? $registro->encargado->email : 'N/T'),
+                                'telefonos' => (!empty($registro->encargado->telefonos) ? $registro->encargado->telefonos : 'N/T'),
+                                'genero' => $registro->encargado->genero
+                            ):'N/T'),
+                    'historialfichasestudiante' => $array_historialEstudiante,
                 );
                 //$registro->encargado->id = Hashids::encode($registro->encargado->id);
-                $this->records = $arrayn;
+                $this->records = $array_datosEstudiante;
                 $this->message = 'Consulta satisfactoria.';
                 $this->result = true;
                 $this->statusCode = 200; 

@@ -35,6 +35,12 @@
 </div>
 <div class="content">
     <div class="row">
+        <div class="alert alert-danger">
+            <h4 class="text-center">Ahora puedes dar nota de recuperación a los estudiantes que reprobaron un curso. Dirigete a grados y verifica la lista de cursos que tienes asignado.</h4>
+        </div>
+    </div>
+    <div class="row">
+
     	
         <div class="col-sm-6 col-lg-4 block block-link-hover2 text-center block-bordered" style="border : 2px dashed #46C37B;">
       			

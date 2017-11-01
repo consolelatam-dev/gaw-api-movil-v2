@@ -511,9 +511,9 @@ class CicloGradosController extends Controller
                                                 $existerecuperan = count($consultarrecuperaciones['recuperacion']);
 
                                                 $botonRecuperacion = '';
-                                                /*if($existeperdieron > 0 || $existerecuperan > 0){
+                                                if($existeperdieron > 0 || $existerecuperan > 0){
                                                          $botonRecuperacion = "<button  title='Dar recuperaciones total ".($existeperdieron + $existerecuperan)."' class='badge btn btn-danger btn-darrecuperacion'  data-nombredocentecurso='".$cursos->curso->nombre."' data-datosdocente='".utf8_encode(json_encode(array('nombre' => (!empty($cursos->docente) ? $cursos->docente->nombrecompleto : 'Aun no se define docente'), 'puedever' => true)))."' data-datosciclogrado='".utf8_encode(json_encode(array('id' => Hashids::encode($grado->id),'nombre' => $grado->grado->nombre." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel,'nivel'  => $grado->grado->nivel,'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas)))."' value=".Hashids::encode($cursos->id)."><i class='si si-notebook'></i></button>";
-                                                }*/
+                                                }
 
                                                 array_push($arraycursos,array(
                                                     'id' => Hashids::encode($cursos->id),

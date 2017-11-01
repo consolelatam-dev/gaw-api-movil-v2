@@ -165,12 +165,17 @@ class RecibosController extends Controller
     	return \DB::transaction( function() use ($cargo_id, $id_ficha){
             $cargo = Cargos::find($cargo_id);
             $ficha = FichaInscripciones::find($id_ficha);
-            $nuevoCargoFicha = FichaInscripcionCargos::create([
-                'ficha_inscripcion_id' => $id_ficha,
-                'cargo_id' => $cargo_id,
-                'monto' => $ficha->es_becado == 1 && $cargo->aplica_becados == 1 ? $cargo->monto_becado : $cargo->monto,
-                'estado' => 0
-            ]);
+            $verificarSiExisteElPago = FichaInscripcionCargos::where('ficha_inscripcion_id',$id_ficha)->where('cargo_id',$cargo_id)->where('estado',0)->first();
+            if($verificarSiExisteElPago){
+                $nuevoCargoFicha = $verificarSiExisteElPago;
+            }else{
+                $nuevoCargoFicha = FichaInscripcionCargos::create([
+                    'ficha_inscripcion_id' => $id_ficha,
+                    'cargo_id' => $cargo_id,
+                    'monto' => $ficha->es_becado == 1 && $cargo->aplica_becados == 1 ? $cargo->monto_becado : $cargo->monto,
+                    'estado' => 0
+                ]);
+            }
 
             if($nuevoCargoFicha)
             {
@@ -444,7 +449,9 @@ class RecibosController extends Controller
         try
         {
             $id = Hashids::decode($idficha)[0];
-            $recibos = Recibos::where('ficha_inscripcion_id',$id)->get(['id','no_recibo','estado']);
+            $recibos = Recibos::where('ficha_inscripcion_id',$id)
+                                ->orderBy('id','desc')
+                                ->get(['id','no_recibo','estado']);
             if(count($recibos)> 0){
                 $this->result =true;
                 $this->message = "Los se consultaron correctamente";

@@ -16,10 +16,10 @@
                             <img class="img-avatar img-avatar96"  id="informacion-alumno-foto">
                         </div>
                         <div class="col-sm-9 col-md-9 col-lg-9">
-                            <h4 id="informacion-alumno-codigo"></h4><br>
-                            <h4 id="informacion-alumno-nombrecompleto"></h4><br>
-                            <h4 id="informacion-alumno-edad"></h4>
-                            <h4 id="informacion-alumno-sexo"></h4>
+                            <!--<h4>Código<small id="informacion-alumno-codigo"></small></h4><br>-->
+                            <h4>Nombre : <small id="informacion-alumno-nombrecompleto"></small></h4><br>
+                            <h4>Edad :<small id="informacion-alumno-edad"></small></h4>
+                            <h4>Sexo : <small id="informacion-alumno-sexo"></small></h4>
                         </div>
                         <div class="col-sm"></div>
                     </div>
@@ -28,9 +28,9 @@
                         <br>
                         <div class="col-sm-12">
                             <address class="text-left">
-                                <strong><span id="informacion-alumno-direccion"></span></strong><br>
-                                <span id="informacion-alumno-telefonos"></span><br>
-                                <span id="informacion-alumno-email"></span>
+                                <h5>Dirección : <small id="informacion-alumno-direccion"></small></h5>
+                                <h5>Teléfonos: <small id="informacion-alumno-telefonos"></small></h5>
+                                <h5>Email : <small id="informacion-alumno-email"></small>
                             </address>
                         </div> 
                     </div>
@@ -41,16 +41,16 @@
                             </div>
                             <div class="block-content">
                                 <div class="row">
-                                        <div  class="col-sm-6">
-                                            <h4 id="informacion-encargado-nombrecompleto"></h4>
-                                            <h4 id="informacion-encargado-edad"></h4>
-                                            <h4 id="informacion-encargado-sexo"></h4>
+                                        <div  class="col-sm-8">
+                                            <h4>Nombre : <small id="informacion-encargado-nombrecompleto"></small></h4>
+                                            <h4>Edad : <small id="informacion-encargado-edad"></small></h4>
+                                            <h4>Sexo<small id="informacion-encargado-sexo"></small></h4>
                                         </div>
-                                        <div class="col-sm-6">
-                                            <address class="text-right">
-                                                    <strong><span id="informacion-encargado-direccion"></span></strong><br>
-                                                    <span id="informacion-encargado-telefonos"></span><br>
-                                                    <span id="informacion-encargado-email"></span>
+                                        <div class="col-sm-4">
+                                            <address class="text-left">
+                                                    <h5>Dirección : <small id="informacion-encargado-direccion"></small></h5>
+                                                    <h5>Teléfonos : <small id="informacion-encargado-telefonos"></small></h5>
+                                                    <h5>Email : <small id="informacion-encargado-email"></small></h5>
                                             </address>
                                         </div>
                                 </div>  
@@ -104,9 +104,11 @@
                                         <table id="Tabla-historial-inscripciones" class="table">
                                             <thead>
                                                 <tr>
+                                                    <th>No.</th>
                                                     <th>Grado</th>
+                                                    <th>Cursos Perdidos</th>
+                                                    <th>Es becado</th>
                                                     <th>Estado</th>
-                                                    <th>Promedio</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -120,6 +122,58 @@
             </div>
         </div>
 	</div>
+</div>
+
+<div class="modal fade" id="modal-ver-cursosperdidos" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="block block-themed block-transparent remove-margin-b">
+                <div class="block-header bg-danger">
+                    <ul class="block-options">
+                        <li>
+                            <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
+                        </li>
+                    </ul>
+                    <h3 class="block-title text-center">Cursos perdidos del estudiante</h3>
+                </div>
+                <div class="block-content">
+                    <div class="block block-bordered">
+                        <div class="block-content">
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <i class="fa fa-check"></i> Curso minimo a perder del grado : <strong id="minimo_cursos_perder_grado"></strong>
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fa fa-check"></i> Cantidad Cursos perdio el estudiante : <strong id="cantidad_cursos_perdio_estudiante">4</strong>
+                                </li>
+                            </ul>
+                            <!--<p class="text-danger"><em>Si el estudiante no  gano la cantidad minima de cursos a perder, el sistema optara por perdido el ciclo escolar del estudiante. Queda a disposición del establecimiento y del usuario <strong>{{Auth::user()->nombrecompleto}} </strong> permitir que el estudiante ingrese a un grado de alto nivel. </em><br>
+                            <em>Si el estudiante perdio la cantidad minima de cursos , el sistema permite el ingreso de notas de los cursos asignados a los docentes, usted puede visualizar en la tabla de abajo los cursos y si el maestro ya ingreso las notas de recuperaciones y un estado si ya se finalizo el ingreso de la nota.</em>
+                            </p>-->
+
+                        </div>
+                    </div>
+                    <div class="table-responsive" >
+                        <table class="table table-striped" id="Tabla-ver-cursos-perdidos">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Curso</th>
+                                    <th>Ingreso de nota finalizada</th>
+                                    <th>Nota de Recuperación</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>

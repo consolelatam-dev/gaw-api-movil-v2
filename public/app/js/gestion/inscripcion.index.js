@@ -190,6 +190,7 @@ $(document).ready(function() {
 
 	function AgregarInformacionAlumnoParaInscripcion(datos)
 	{
+		console.log(datos)
 		var informacionalumno = "#informacion-alumno-";
 		var informacionencargado = "#informacion-encargado-";
 		var urlfoto = "images/";
@@ -218,7 +219,7 @@ $(document).ready(function() {
 		//$('#form-add-inscripcion-id').val(resultado.id)
 		
 		$(informacionalumno +"codigo").text("");
-		$(informacionalumno + "nombrecompleto").text(resultado.first_name +" " + resultado.last_name);
+		$(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
 		$(informacionalumno + "edad").text(resultado.edad +" años");
 		$(informacionalumno + "direccion").text(resultado.direccion);
 		$(informacionalumno + "telefonos").text(resultado.telefonos);
@@ -229,7 +230,7 @@ $(document).ready(function() {
 		$(informacionalumno + "id").val(resultado.id);
 
 
-		$(informacionencargado + "nombrecompleto").text(encargado.first_name + " "+ encargado.last_name);
+		$(informacionencargado + "nombrecompleto").text(encargado.nombre_completo);
 		$(informacionencargado + "edad").text(encargado.edad + " años");
 
 		encargado.genero == 1 ? sexoencargado = "Masculino" : sexoencargado = "Femenino";
@@ -262,19 +263,24 @@ $(document).ready(function() {
 								estado = "<label class='label label-primary'>Cambio grado</label>";
 							break;
 						}
-						var gradonoessemestral = (grado.grado.es_semestral != 1 && grado.grado.nivel != 9 && grado.grado.nivel != 10);
+						/*var gradonoessemestral = (grado.grado.es_semestral != 1 && grado.grado.nivel != 9 && grado.grado.nivel != 10);
 						var promediototal = CalcularPromedioNotaHistorial(gradonoessemestral,valor.notas);
 						if(promediototal < 60){
 							ganoOperdio = "<label class='label label-danger'>"+promediototal.toFixed(2)+"</label>";
 						}else{
 							ganoOperdio = "<label class='label label-success'>"+promediototal.toFixed(2)+"</label>";
-						}
+						}*/
 
-											
+						var	contenidoRecuperacion = (valor.tiene_recuperacion ? '<button class="btn btn-danger botonvercursosperdidos" data-datosalumno=\''+(JSON.stringify(valor).replace(/\\'/g,"'"))+'\'>'+valor.datos_recuperacion.cantidad_notasperdidas+' Cursos <i class="fa fa-eye"></i></button>':
+													'N/T'
+													);
+					
 						historyestudiante += '<tr>';
-							historyestudiante += '<td><em>'+grado.grado.nombre+" "+grado.seccion.letra+" "+grado.grado.descripcion_nivel+" "+grado.ciclo.ciclo+'</em></td>';
+							historyestudiante += '<td>'+(++indice)+'</td>';
+							historyestudiante += '<td><em>'+valor.grado+'</em></td>';
+							historyestudiante += '<td>'+contenidoRecuperacion+'</td>';
+							historyestudiante += '<td>'+(valor.es_becado == 1 ? "SI" : "NO")+'</td>';
 							historyestudiante += '<td>'+estado+'</td>';
-							historyestudiante += '<td>'+ganoOperdio+'</td>';
 						historyestudiante+= '</tr>';
 							
 					});
@@ -290,8 +296,7 @@ $(document).ready(function() {
 		}
 		sessionStorage.setItem("idregistroinscripcionstorage",idregistroinscripcion);
 		AgregarContenidoASessionStorage("#content-addinscripcion",JSON.stringify(datos))
-		$('#form-add-inscripcion-id').val(idregistroinscripcion)		
-
+		$('#form-add-inscripcion-id').val(idregistroinscripcion)
 	}
 
 	function CalcularPromedioNotaHistorial(gradonoessemestral,notas){
@@ -306,6 +311,32 @@ $(document).ready(function() {
 
 		return totalnota / cantidadcursos;
 	}
+
+	$('#Tabla-historial-inscripciones tbody').on('click','.botonvercursosperdidos',function(){
+
+		var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
+        
+        $('#minimo_cursos_perder_grado').text("");
+        $('#cantidad_cursos_perdio_estudiante').text("");   
+		$('#Tabla-ver-cursos-perdidos tbody').html("");
+
+		var datosalumno = $(this).data('datosalumno');
+		$('#minimo_cursos_perder_grado').text(datosalumno.min_cursos_perder);
+		$('#cantidad_cursos_perdio_estudiante').text(datosalumno.datos_recuperacion.cantidad_notasperdidas);
+		var innerHtmlTB = '';
+		$.each(datosalumno.datos_recuperacion.cursos_recuperacion,function(index,value){
+			var recuperacion = (value.nota_recuperacion  === null || value.nota_recuperacion === "null" ? 0 : value.nota_recuperacion );
+			var nota_recuperacion = es_decimal == 1 ? recuperacion : parseInt(recuperacion).toFixed();
+			innerHtmlTB += '<tr>'+
+							 '<td>'+(++index)+'</td>'+
+							 '<td>'+value.curso+'</td>'+
+							 '<td>'+(value.finalizar_ingreso_recuperaciones == 1 ? "<i class='fa fa-check'></i>" : "<i class='fa fa-remove'></i>")+'</td>'+
+							 '<td style='+(nota_recuperacion >= 60 ? "color:#46c37b" : "color:#d26a5c")+'>'+(nota_recuperacion)+'</td>'+
+						   '</tr>';
+		});
+		$('#Tabla-ver-cursos-perdidos tbody').html(innerHtmlTB);
+		$('#modal-ver-cursosperdidos').modal("show");
+	});
 
 	
 	$('#form-add-inscripcion').on('submit',function(e){

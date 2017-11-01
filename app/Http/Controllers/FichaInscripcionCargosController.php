@@ -43,14 +43,14 @@ class FichaInscripcionCargosController extends Controller
 
                 $inscripcion_pagada = false;
                 foreach ($array_cargos_inscripciones as $key => $value) {
-                        $inscripcionPagada = FichaInscripcionCargos::whereRaw('cargo_id = ?  AND ficha_inscripcion_id = ?',[$value->id,$ficha->id])->get();          
+                        $inscripcionPagada = FichaInscripcionCargos::whereRaw('cargo_id = ?  AND estado = 1 AND ficha_inscripcion_id = ?',[$value->id,$ficha->id])->get();          
                         $inscripcionpagadafichatraslado = array();
                         $fichaparaverificartraslado = $ficha->id;
                         $existefichatraslado = false;
                         do{
                             $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$fichaparaverificartraslado)->first();
                             if(count($tienefichatraslado)>0){
-                                $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('cargo_id = ?  AND ficha_inscripcion_id = ?',[$value->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
+                                $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('cargo_id = ?  AND activo = 1 AND ficha_inscripcion_id = ?',[$value->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
     
                                     $fichaparaverificartraslado = $tienefichatraslado->ficha_inscripcion_id_origen;
                                     $existefichatraslado = true;
@@ -116,39 +116,41 @@ class FichaInscripcionCargosController extends Controller
                 {
                     foreach ($ficha->cargos as $key => $cargo) 
                     {
-                        $vencio = 0;
+                        if(!empty($cargo->ciclo_grado_cargo_id)){
+                            $vencio = 0;
 
-                        $cargoItem = [
-                            $cargo->cargo_grado->cargo_id
-                        ];
-
-                        array_push($arregloCargosFicha, $cargoItem);
-
-                        if(Carbon::now()->month > $cargo->cargo_grado->cargo->mes_pago)
-                            $vencio = 1;
-
-
-                        if($cargo->cargo_grado->cargo->tipo_cargo == 1 && ($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica))
-                        {
-                            $meses = [
-                                'ficha_inscripcion_cargo_id' => Hashids::encode($cargo->id),
-                                'monto' => ($ficha->es_becado == 1 ? ($cargo->aplica_becados == 1 ? $cargo->monto_becado : $cargo->monto) : $cargo->monto),//$cargo->monto,
-                                'descripcion' => $cargo->cargo_grado->cargo->descripcion,
-                                'mes_pago' => $cargo->cargo_grado->cargo->mes_pago,
-                                'vencio' => $vencio
+                            $cargoItem = [
+                                $cargo->cargo_grado->cargo_id
                             ];
-                            array_push($arregloMeses, $meses);
-                        }
-                        else if(($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica) && ($cargo->cargo_grado->cargo->tipo_cargo==0))
-                        {
-                            $otros = [
-                                'ficha_inscripcion_cargo_id' => Hashids::encode($cargo->id),
-                                'monto' => ($ficha->es_becado == 1 ? ($cargo->aplica_becados == 1 ? $cargo->monto_becado : $cargo->monto) : $cargo->monto),//$cargo->monto,
-                                'descripcion' => $cargo->cargo_grado->cargo->descripcion,
-                                'mes_pago' => $cargo->cargo_grado->cargo->mes_pago,
-                                'vencio' => $vencio
-                            ];
-                            array_push($arregloOtros, $otros);
+
+                            array_push($arregloCargosFicha, $cargoItem);
+
+                            if(Carbon::now()->month > $cargo->cargo_grado->cargo->mes_pago)
+                                $vencio = 1;
+
+
+                            if($cargo->cargo_grado->cargo->tipo_cargo == 1 && ($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica))
+                            {
+                                $meses = [
+                                    'ficha_inscripcion_cargo_id' => Hashids::encode($cargo->id),
+                                    'monto' => ($ficha->es_becado == 1 ? ($cargo->aplica_becados == 1 ? $cargo->monto_becado : $cargo->monto) : $cargo->monto),//$cargo->monto,
+                                    'descripcion' => $cargo->cargo_grado->cargo->descripcion,
+                                    'mes_pago' => $cargo->cargo_grado->cargo->mes_pago,
+                                    'vencio' => $vencio
+                                ];
+                                array_push($arregloMeses, $meses);
+                            }
+                            else if(($ficha->gradoa->grado->nivel == $cargo->cargo_grado->cargo->nivel_aplica) && ($cargo->cargo_grado->cargo->tipo_cargo==0))
+                            {
+                                $otros = [
+                                    'ficha_inscripcion_cargo_id' => Hashids::encode($cargo->id),
+                                    'monto' => ($ficha->es_becado == 1 ? ($cargo->aplica_becados == 1 ? $cargo->monto_becado : $cargo->monto) : $cargo->monto),//$cargo->monto,
+                                    'descripcion' => $cargo->cargo_grado->cargo->descripcion,
+                                    'mes_pago' => $cargo->cargo_grado->cargo->mes_pago,
+                                    'vencio' => $vencio
+                                ];
+                                array_push($arregloOtros, $otros);
+                            }
                         }
                     }
 
@@ -214,9 +216,6 @@ class FichaInscripcionCargosController extends Controller
                     $this->statusCode = 200;
                         
                 }
-
-
-
             }else{
                     $this->message = "No existe el estudiante.";
                     $this->result = false;

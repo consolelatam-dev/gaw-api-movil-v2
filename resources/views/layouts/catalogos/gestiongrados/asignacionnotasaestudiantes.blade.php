@@ -2,7 +2,7 @@
     		<div class="row items-push">
                 <div class="form-group col-sm-12 col-md-3 col-lg-3">
                   <div class="btn-group"> 
-                      <button class="btn btn-md btn-info" type="button" id="boton-regresargradosdelciclo"><i class="fa fa-list-ul"> Grados</i></button>
+                      <button class="btn btn-md btn-info boton-regresargradosdelciclo" type="button"><i class="fa fa-list-ul"> Grados</i></button>
                   </div>
                 </div>
             </div>

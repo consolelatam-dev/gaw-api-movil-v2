@@ -23,7 +23,8 @@ class Notas extends Model
     	'resultado_recuperacion',
     	'observaciones',
     	'fecha_nota_recuperacion',
-    	'finalizar_ingreso_bimestres'
+    	'finalizar_ingreso_bimestres',
+        'finalizar_ingreso_recuperaciones'
     ];
 
     public function docentecurso(){

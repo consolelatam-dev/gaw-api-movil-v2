@@ -2,7 +2,7 @@
 <div class="block-content" id="content-pago"  hidden="">
     <div class="btn-group">
 	    <button class="btn  btn-success btn-content-listado-inscritos" type="button"><i class="fa fa-list-ul"> Listado</i></button> 
-	    <!--<button class="btn btn-danger" type="button" id="botonircontenido-anularrecibos"><i class="fa fa-cut"></i> Anular Recibos</button>-->
+	    <button class="btn btn-danger" type="button" id="botonircontenido-anularrecibos"><i class="fa fa-cut"></i> Anular Recibos</button>
     </div>
 
     <div class="row items-push">
