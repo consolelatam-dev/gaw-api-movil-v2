@@ -39,37 +39,55 @@ class FichaInscripcionCargosController extends Controller
                 $arregloVarios = array();
                 $arregloCargosFicha = array();
                 $es_becado = 0;
+                $inscripcion_pagada = false;
+                $inscripcion_pagada_fichaActual = array();
+                $inscripcion_pagada_fichaTraslado = array();
+                $inscripcion_pagada_fichaAbonoTraslado = array();
+
+
                 $array_cargos_inscripciones = Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 ')->get();
 
-                $inscripcion_pagada = false;
                 foreach ($array_cargos_inscripciones as $key => $value) {
-                        $inscripcionPagada = FichaInscripcionCargos::whereRaw('cargo_id = ?  AND estado = 1 AND ficha_inscripcion_id = ?',[$value->id,$ficha->id])->get();          
                         $inscripcionpagadafichatraslado = array();
+                        $inscripcionenabonofichatraslado = array();
                         $fichaparaverificartraslado = $ficha->id;
                         $existefichatraslado = false;
+                        
+                        $inscripcionPagada = FichaInscripcionCargos::whereRaw('cargo_id = ?  AND (estado = 1 OR estado = 5) AND ficha_inscripcion_id = ?',[$value->id,$ficha->id])->get(); 
+
+                        if(count($inscripcionPagada) > 0){
+                            $inscripcion_pagada_fichaActual = $inscripcionPagada;
+                        }
                         do{
                             $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$fichaparaverificartraslado)->first();
                             if(count($tienefichatraslado)>0){
-                                $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('cargo_id = ?  AND activo = 1 AND ficha_inscripcion_id = ?',[$value->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
-    
-                                    $fichaparaverificartraslado = $tienefichatraslado->ficha_inscripcion_id_origen;
-                                    $existefichatraslado = true;
+                                $inscripcionpagadafichatraslado = FichaInscripcionCargos::whereRaw('cargo_id = ?  AND (estado = 1 OR estado = 5)AND ficha_inscripcion_id = ?',[$value->id,$tienefichatraslado->ficha_inscripcion_id_origen])->get();
+
+                                if(count($inscripcionpagadafichatraslado) >0){
+                                    $inscripcion_pagada_fichaTraslado = $inscripcionpagadafichatraslado;
+                                }
+
+                                $inscripcionenabonofichatraslado =  FichaInscripcionCargos::whereRaw('cargo_id = ?  AND estado = 4 AND ficha_inscripcion_id = ?',[$value->id,$tienefichatraslado->ficha_inscripcion_id_origen])->first();
+
+                                if(count($inscripcionenabonofichatraslado) >0){
+                                    $inscripcion_pagada_fichaAbonoTraslado = $inscripcionenabonofichatraslado;
+                                }
+                                $fichaparaverificartraslado = $tienefichatraslado->ficha_inscripcion_id_origen;
+                                $existefichatraslado = true;
 
                             }else{
                                 $existefichatraslado = false;
                              }
 
                          }while($existefichatraslado);
-
-
-                         if(count($inscripcionPagada) > 0 || count($inscripcionpagadafichatraslado) >0 ){
-                            $inscripcion_pagada = true; 
-                         }
                 }
 
+                 if(count($inscripcion_pagada_fichaActual) > 0 || count($inscripcion_pagada_fichaTraslado) >0 ){
+                    $inscripcion_pagada = true; 
+                 }
+
                 if(!$inscripcion_pagada){
-                        $inscripcionNormal = Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ? ',[$ficha->gradoa->grado->nivel])->first();
-                
+                        $inscripcionNormal = Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ? ',[$ficha->gradoa->grado->nivel])->first();                
 
                         if(count($inscripcionNormal) > 0)
                         {
@@ -77,39 +95,84 @@ class FichaInscripcionCargosController extends Controller
                             $vencioPromo = 0;
                             $vencioNormal = 0;
                             
+
                             if(count($inscripcionPromo)>0){
+
+                                $yaexisteEnFichaInscripcionCargosPromocion = FichaInscripcionCargos::whereRaw('cargo_id = ? AND ficha_inscripcion_id = ?',[$inscripcionPromo->id,$ficha->id])->first();
+
+
+                                $inscripconPromoRetornar  = array();
                                 if(Carbon::now()->month > $inscripcionPromo->mes_pago)
                                     $vencioPromo = 1;
-
-                                $inscripcion = [
-                                    'cargo_id' => Hashids::encode($inscripcionPromo->id),
-                                    'monto' => ($ficha->es_becado == 1 ? ($inscripcionPromo->aplica_becados == 1 ? $inscripcionPromo->monto_becado : $inscripcionPromo->monto) : $inscripcionPromo->monto),
-                                    'descripcion' => $inscripcionPromo->descripcion,
-                                    'mes_pago' => $inscripcionPromo->mes_pago,
-                                    'vencio' => $vencioPromo
-                                ];
                                 
+                                if(count($inscripcion_pagada_fichaAbonoTraslado) > 0 && empty($yaexisteEnFichaInscripcionCargosPromocion)){
+                                    $inscripcion = [
+                                        'cargo_id' => Hashids::encode($inscripcionPromo->id),
+                                        'monto' => $inscripcion_pagada_fichaAbonoTraslado->monto,  
+                                        'descripcion' => $inscripcionPromo->descripcion,
+                                        'mes_pago' => $inscripcionPromo->mes_pago,
+                                        'vencio' => $vencioPromo
+                                    ];
+                                }else if(count($yaexisteEnFichaInscripcionCargosPromocion) > 0 && ($yaexisteEnFichaInscripcionCargosPromocion->estado == 0 || $yaexisteEnFichaInscripcionCargosPromocion->estado == 4 )){
+                                     $inscripcion = [
+                                        'cargo_id' => Hashids::encode($inscripcionPromo->id),
+                                        'monto' => $yaexisteEnFichaInscripcionCargosPromocion->monto,  
+                                        'descripcion' => $inscripcionPromo->descripcion,
+                                        'mes_pago' => $inscripcionPromo->mes_pago,
+                                        'vencio' => $vencioPromo
+                                    ];
+                                }
+                                else if(empty($yaexisteEnFichaInscripcionCargosPromocion)){
+                                    $inscripcion = [
+                                        'cargo_id' => Hashids::encode($inscripcionPromo->id),
+                                        'monto' => $inscripcionPromo->monto,  
+                                        'descripcion' => $inscripcionPromo->descripcion,
+                                        'mes_pago' => $inscripcionPromo->mes_pago,
+                                        'vencio' => $vencioPromo
+                                    ];
+                                }
                             }
                             else{
+
+                                $yaexisteEnFichaInscripcionCargosNormal = FichaInscripcionCargos::whereRaw('cargo_id = ?  AND (estado != 1 AND estado != 5) AND ficha_inscripcion_id = ?',[$inscripcionNormal->id,$ficha->id])->first();
+
+                                $inscripcionNormalRetornar = array();
 
                                 if(Carbon::now()->month > $inscripcionNormal->mes_pago)
                                     $vencioNormal = 1;
 
-                                $inscripcion = [
-                                    'cargo_id' => Hashids::encode($inscripcionNormal->id),
-                                    'monto' => ($ficha->es_becado == 1 ? ($inscripcionNormal->aplica_becados == 1 ? $inscripcionNormal->monto_becado : $inscripcionNormal->monto) : $inscripcionNormal->monto),
-                                    'descripcion' => $inscripcionNormal->descripcion,
-                                    'mes_pago' => $inscripcionNormal->mes_pago,
-                                    'vencio' => $vencioNormal
-                                ];
+                                if(count($inscripcion_pagada_fichaAbonoTraslado) > 0 && empty($yaexisteEnFichaInscripcionCargosNormal)){
+                                     $inscripcion = [
+                                        'cargo_id' => Hashids::encode($inscripcionNormal->id),
+                                        'monto' => $inscripcion_pagada_fichaAbonoTraslado->monto,  
+                                        'descripcion' => $inscripcionNormal->descripcion,
+                                        'mes_pago' => $inscripcionNormal->mes_pago,
+                                        'vencio' => $vencioNormal
+                                    ];
+                                } else if(count($yaexisteEnFichaInscripcionCargosNormal) > 0 && ($yaexisteEnFichaInscripcionCargosNormal->estado == 0 || $yaexisteEnFichaInscripcionCargosNormal->estado == 4)){
+                                    $inscripcion = [
+                                        'cargo_id' => Hashids::encode($inscripcionNormal->id),
+                                        'monto' => $yaexisteEnFichaInscripcionCargosNormal->monto,  
+                                        'descripcion' => $inscripcionNormal->descripcion,
+                                        'mes_pago' => $inscripcionNormal->mes_pago,
+                                        'vencio' => $vencioNormal
+                                    ];
+                                }else if(empty($yaexisteEnFichaInscripcionCargosNormal)){
+                                    $inscripcion = [
+                                        'cargo_id' => Hashids::encode($inscripcionNormal->id),
+                                        'monto' => $inscripcionNormal->monto,  
+                                        'descripcion' => $inscripcionNormal->descripcion,
+                                        'mes_pago' => $inscripcionNormal->mes_pago,
+                                        'vencio' => $vencioNormal
+                                    ];
+                                    //$inscripcionNormalRetornar = $inscripcionNormal;
+                                }
+
                                                          
                             }
                             
                         }
                 }
-
-
-
 
                 
                 if(!(is_null($ficha->gradoa)))
@@ -216,6 +279,9 @@ class FichaInscripcionCargosController extends Controller
                     $this->statusCode = 200;
                         
                 }
+
+
+
             }else{
                     $this->message = "No existe el estudiante.";
                     $this->result = false;

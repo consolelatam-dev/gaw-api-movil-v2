@@ -44,23 +44,59 @@ var Login = function() {
     };
 }();
 
+$('.js-validation-solicitar-credencial').validate({
+    errorClass: 'help-block text-right animated fadeInDown',
+    errorElement: 'div',
+    errorPlacement: function(error, e) {
+        jQuery(e).parents('.form-group .form-material').append(error);
+    },
+    highlight: function(e) {
+        jQuery(e).closest('.form-group').removeClass('has-error').addClass('has-error');
+        jQuery(e).closest('.help-block').remove();
+    },
+    success: function(e) {
+        jQuery(e).closest('.form-group').removeClass('has-error');
+        jQuery(e).closest('.help-block').remove();
+    },
+    rules: {
+        'first_name': {
+            required: true
+        },
+        'last_name' : {
+            required : true
+        },
+        'email' : {
+            required : true,
+            email: true
+        },
+        'comentario_usuario'  : {
+            required : true
+        }
+        /*'telefonos' : {
+            required : true
+        },
+        'fecha_nacimiento' : {
+            required : true,
+        },*/
+
+    },
+    messages: {
+        'email': {
+            required: 'El correo es obligatorio',
+            email: 'Por favor ingrese un correo valido.'
+        }
+    }
+}); 
+
 
 
 
 $("#form-login").on('submit', function(e){
-
-    //var url = document.location.origin;
-
-    //data = $(this).serialize()+"&url="+url;
-
-    //console.log(data);
-    
     e.preventDefault();
     $('#boton-inciar-sesion').button("loading");
 	$.ajax({
 		type: "POST",
-		//url: "api/config/login?"+data,
-        url: "api/config/login",
+		url: "api/config/login",
 		dataType: "json",
 		data: $(this).serialize(),
 		success:
@@ -81,8 +117,9 @@ $("#form-login").on('submit', function(e){
 		error:
 			function(err)
 			{
-				console.error(err);
-			},
+				console.error(err); 
+                $('#boton-inciar-sesion').button("reset");
+            },
 		statusCode:
 			{
 				422: function(xhr)
@@ -91,6 +128,7 @@ $("#form-login").on('submit', function(e){
 					$.each(errors, function(key, value) {
 						jQuery.notify({icon: "fa fa-times" , message: value},{type: "danger"});		
 					});
+                    $('#boton-inciar-sesion').button("reset");
 				}
 			}
 	});
@@ -225,7 +263,7 @@ function CrearLocalStorageDatosAplicacion(datos)
 
 
 $("#btn-solicitar-password").on('click', function(e){
-
+    alert("fsociety.datd")
     $.ajax({
         type: "POST",
         url: "api/config/solicitarpassword",
@@ -262,6 +300,49 @@ $("#btn-solicitar-password").on('click', function(e){
     });
     e.preventDefault();
 });
+
+$('#btn-solicitar-cuenta').on('click',function(e){
+    alert("Hola mundo");
+    $('#btn-solicitar-cuenta').button("loading");
+    $.ajax({
+        url: 'api/config/solicitudcredenciales',
+        type: 'POST',
+        dataType: 'json',
+        data: $('#form-solicitar-cuenta').serialize(),
+        success : function(result){
+            if(result.result)
+            {
+                
+                $('#modal-solicitar-cuenta').modal("hide")
+                $("#form-solicitar-cuenta")[0].reset();
+                 jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success"});   
+               
+            }
+            else
+            {
+                jQuery.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+            }
+            $('#btn-solicitar-cuenta').button("reset");
+        },
+        error : function(err){
+            $('#btn-solicitar-cuenta').button("reset");
+            console.error(err);
+        },
+        statusCode : {
+            422: function(xhr)
+            {
+                var errors = $.parseJSON(xhr.responseText);
+                $.each(errors, function(key, value) {
+                    jQuery.notify({icon: "fa fa-times" , message: value},{type: "danger"});     
+                });
+                $('#btn-solicitar-cuenta').button("reset");
+            }
+
+        }
+    })
+    e.preventDefault();
+    
+})
 
 
 // Initialize when page loads

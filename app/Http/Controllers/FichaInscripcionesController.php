@@ -655,7 +655,7 @@ class FichaInscripcionesController extends Controller
                         {
                             $cargo = (!empty($value->cargo) ? $value->cargo : $value->cargo_grado->cargo);
 
-                            if($value->estado == 1)
+                            if($value->estado == 1 || $value->estado == 4 || $value->estado == 5)
                             {
                                 array_push($cargospagados,array(
                                     'ciclo_grado_cargo_id' => $value->ciclo_grado_cargo_id,

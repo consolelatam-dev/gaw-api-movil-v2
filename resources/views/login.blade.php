@@ -4,7 +4,7 @@
     <head>
         <meta charset="utf-8">
 
-        <title>GA | Aplicación Web</title>
+        <title>GAW | Gestión Alumnos Web</title>
 
         <meta name="description" content="GA - Admin Dashboard Gestión Academica">
         <meta name="author" content="gwlb">
@@ -52,7 +52,7 @@
                         <div class="block-header bg-primary">
                             <ul class="block-options">
                                 <li>
-                                    <a data-toggle="modal" data-target="#modal-solicitar-password" href="javascript:void(0);">Solicitar contraseña  <i class="si si-share-alt"></i> </a>
+                                    <a  href="javascript:void(0);" data-toggle="modal"  data-target="#modal-solicitar-password" >Solicitar contraseña  <i class="si si-share-alt"></i> </a>
                                 </li>
                             </ul>
                             <h3 class="block-title">Login</h3>
@@ -91,14 +91,14 @@
                                     </div>
                                 </div>
                             </form>
-                            <ul class="list-group list-group-item-info ">
+                            <!--<ul class="list-group list-group-item-info ">
                                 <a class="list-group-item" href="javascript:void(0);" data-toggle="modal" data-target="#modal-solicitar-cuenta">
                                     ¿Aún no tienes cuenta?. Solicita una a administración
                                 </a>
                                 <a class="list-group-item" href="javascript:void(0);">
                                     ¿Ya solicitaste una cuenta?. Mira el estado de tu solicitud
                                 </a>
-                            </ul>
+                            </ul>-->
                             <!-- END Login Form -->
                         </div>
                     </div>
@@ -106,7 +106,45 @@
                 </div>
             </div>
         </div>
-                <div class="modal fade" id="modal-solicitar-cuenta" role="dialog" aria-hidden="true">
+
+
+
+
+        <div class="modal fade" id="modal-solicitar-password" role="dialog" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="block block-themed block-transparent remove-margin-b">
+                        <div class="block-header  bg-primary">
+                            <ul class="block-options">
+                                <li>
+                                    <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
+                                </li>
+                            </ul>
+                            <h3 class="block-title text-center">Solicitar Contraseña</h3>
+                        </div>
+                        <div class="block-content block-content-full block-content-narrow">
+                            <h1 class="h2 font-w600 push-30-t push-5"> GAW  </h1>
+                            <p>Ingrese su correo electronico para recuperar su contraseña.</p>
+                            <form class="js-validation-solicitar form-horizontal push-30-t push-50"  novalidate="novalidate" id="form-solicitar-password">
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="form-material form-material-primary ">
+                                            <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese su correo electronico">
+                                            <label for="email">Correo electronico</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>                   
+                        <div class="modal-footer">
+                            <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
+                            <button class="btn btn-primary" type="submit" id="btn-solicitar-password"><i class="si si-envelope-open pull-right"></i> Solicitar</button>
+                        </div>
+                     </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modal-solicitar-cuenta" role="dialog" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="block block-themed block-transparent remove-margin-b">
@@ -121,61 +159,69 @@
                         <div class="block-content block-content-full block-content-narrow">
                             <h1 class="h2 font-w600 push-30-t push-5"> GAW  </h1>
                             <p>Ingrese los datos que se le solicitan.</p>
-                            <form class="form-horizontal push-30-t push-50"  id="form-solicitar-cuenta">
+                            <div class="alert alert-info">
+                                <i class="fa fa-info"></i> Trate de ingresar todos los datos que se le solicite, ayudara mucho a validar su cuenta mas rápido. También trate de ingresar un comentario con lo que cree que ayudara para que validen su identidad, podria ser el nombre de un hijo si es encargado, o si es estudiante podría ingresar el grado actual en el que estudía .   
+                            </div>
+                            <form class="js-validation-solicitar-credencial form-horizontal push-30-t push-50"  id="form-solicitar-cuenta">
                                 <div class="form-group">
                                    <div class="col-xs-12">
                                     <label>Seleccione el tipo de solicitud</label><br>
                                     <label class="css-input css-radio css-radio-info push-10-r">
-                                        <input type="radio" name="tipobusqueda" checked="" value="1"><span></span> Estudiante
+                                        <input type="radio" name="tipousuario" checked="" value="1"><span></span> Estudiante
                                     </label>
                                     <label class="css-input css-radio css-radio-info push-10-r">
-                                        <input type="radio" name="tipobusqueda" value="2"><span></span> Encargado
+                                        <input type="radio" name="tipousuario" value="2"><span></span> Encargado
                                     </label>
                                        
                                    </div>
                                 </div>
-                        <div class="form-group">
-                            <div class="col-xs-12">
-                                <div class="form-material form-material-success">
-                                    <input class="form-control" type="text" id="first_name" name="first_name" placeholder="Ingrese el nombre del estudiante..">
-                                    <label for="first_name">Nombres</label>
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="form-material form-material-info">
+                                            <input class="form-control" type="text" id="identificacion" name="identificacion" placeholder="Ingrese su identificación ..">
+                                            <label for="identificacion">Identificación<small>(Cárne si es estudiante, DPI si es encargado)</small></label>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <div class="col-xs-12">
-                                <div class="form-material form-material-success">
-                                    <input class="form-control" type="text" id="last_name" name="last_name" placeholder="Ingrese el apellido del estudiante..">
-                                    <label for="last_name">Apellidos</label>
+                                <div class="form-group col-sm-6">
+                                        <div class="form-material form-material-info">
+                                            <input class="form-control" type="text" id="first_name" name="first_name" placeholder="Ingrese su nombre..">
+                                            <label for="first_name">Nombres</label>
+                                        </div>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="form-material form-material-success">
-                                <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
-                                <label for="fecha_nacimiento">Fecha de nacimiento</label>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <div class="form-material form-material-success">
-                                <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese el correo electronico...">
-                                <label for="email">Email</label>
-                            </div>
-                        </div>
-                        <div class="form-group col-md-6">
-                            <div class="form-material form-material-success">
-                                <input class="form-control telefono-masked" type="text" id="telefonos" name="telefonos" placeholder="99999999">
-                                <label for="telefonos">Teléfono</label>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <div class="col-xs-12">
-                                <div class="form-material form-material-success">
-                                    <textarea class="form-control" id="direccion" name="direccion" rows="3" placeholder="Ingrese la direccion del estudiante"></textarea>
-                                    <label for="direccion">Dirección</label>
+                                <div class="form-group col-sm-6">
+                                        <div class="form-material form-material-info">
+                                            <input class="form-control" type="text" id="last_name" name="last_name" placeholder="Ingrese su apellido...">
+                                            <label for="last_name">Apellidos</label>
+                                        </div>
                                 </div>
-                            </div>
-                        </div>
+
+                                <div class="form-group col-sm-6">
+                                    <div class="form-material form-material-info">
+                                        <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese su correo electronico...">
+                                        <label for="email">Email  </label>
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <div class="form-material form-material-info">
+                                        <input class="form-control telefono-masked" type="text" id="telefonos" name="telefonos" placeholder="Ingrese su telefono">
+                                        <label for="telefonos">Teléfonos</label>
+                                    </div>
+                                </div>
+                                <div class="form-group col-sm-12">
+                                    <div class="form-material form-material-info">
+                                        <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="ingrese su fecha de nacimiento">
+                                        <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="form-material form-material-info">
+                                            <textarea class="form-control" id="direccion" name="comentario_usuario" rows="6" placeholder="Ingrese un comentario"></textarea>
+                                            <label for="direccion">Comentario</label>
+                                        </div>
+                                    </div>
+                                </div>
                             </form>
                         </div>                   
                         <div class="modal-footer">
@@ -183,57 +229,18 @@
                             <button class="btn btn-primary" type="submit" id="btn-solicitar-cuenta"><i class="si si-envelope-open pull-right"></i> Solicitar</button>
                         </div>
                      </div>
+                </div>
             </div>
-        </div>        
-        <div class="modal fade" id="modal-solicitar-password" role="dialog" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="block block-themed block-transparent remove-margin-b">
-                        <div class="block-header  bg-primary">
-                            <ul class="block-options">
-                                <li>
-                                    <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
-                                </li>
-                            </ul>
-                            <h3 class="block-title text-center">Solicitar Contraseña</h3>
-                        </div>
-                        <div class="block-content block-content-full block-content-narrow">
-                            <!-- Reminder Title -->
-                            <h1 class="h2 font-w600 push-30-t push-5"> GAW  </h1>
-                            <p>Ingrese su correo electronico para recuperar su contraseña.</p>
-                            <!-- END Reminder Title -->
-
-                            <!-- Reminder Form -->
-                            <!-- jQuery Validation (.js-validation-reminder class is initialized in js/pages/base_pages_reminder.js) -->
-                            <!-- For more examples you can check out https://github.com/jzaefferer/jquery-validation -->
-                            <form class="js-validation-solicitar form-horizontal push-30-t push-50"  novalidate="novalidate" id="form-solicitar-password">
-                                <div class="form-group">
-                                    <div class="col-xs-12">
-                                        <div class="form-material form-material-primary ">
-                                            <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese su correo electronico">
-                                            <label for="email">Correo electronico</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                            <!-- END Reminder Form -->
-                        </div>                   
-                        <div class="modal-footer">
-                            <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                            <button class="btn btn-primary" type="submit" id="btn-solicitar-password"><i class="si si-envelope-open pull-right"></i> Solicitar</button>
-                        </div>
-                     </div>
-            </div>
-        </div>
+        </div>   
 
 
-                
+
+
+
+
         <div class="push-10-t text-center">
             <p> Aplicación Web Gestion Academica <br> <span class="js-year-copy"></span> &copy; 1.0</p>
         </div>
-        <!-- END Login Footer -->
-
-        <!-- OneUI Core JS: jQuery, Bootstrap, slimScroll, scrollLock, Appear, CountTo, Placeholder, Cookie and App.js -->
         <script src="{{ asset('assets/js/core/jquery.min.js') }}"></script>
         <script src="{{ asset('assets/js/core/bootstrap.min.js') }}"></script>
         <script src="{{ asset('assets/js/core/jquery.slimscroll.min.js') }}"></script>
@@ -289,4 +296,6 @@
             }); 
         </script>
     </body>
+
 </html>
+

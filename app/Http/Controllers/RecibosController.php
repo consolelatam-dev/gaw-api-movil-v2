@@ -14,6 +14,7 @@ use App\FichaInscripciones;
 use App\FichaInscripcionCargos;
 use App\Cargos;
 use App\PrintTransacciones;
+use App\FichaTraslados;
 use Hashids;
 use Carbon\Carbon;
 
@@ -27,6 +28,7 @@ class RecibosController extends Controller
     private $statusCode = 200;
     private $total = 0;
     private $reciboGenerado = array();
+
 
     public function CrearCobro(CrearCobroRequest $request)
     {
@@ -132,9 +134,9 @@ class RecibosController extends Controller
                 {
                     $cargo_id = Hashids::decode($linea['cargo_id'])[0];
                     $id_ficha = Hashids::decode($request['id_ficha'])[0];
+                    $monto = $linea['monto'];
 
-                    $nuevoCargoFicha = $this->crearCargoFicha($cargo_id, $id_ficha);
-                    $monto = ($linea['es_precio_editable'] ? $linea['monto'] : $nuevoCargoFicha->monto);
+                    $nuevoCargoFicha = $this->crearCargoFicha($cargo_id, $id_ficha,$linea['tipo_pago_inscripcion'],$monto);
                     $detalle = ReciboDetalles::create([
                         'recibo_id' => $recibo->id,
                         'ficha_inscripcion_cargo_id' => $nuevoCargoFicha->id,
@@ -143,7 +145,7 @@ class RecibosController extends Controller
                         'estado' => 1
                     ]); 
 
-                    $this->cambiarEstadoFichaInscripcionCargo($nuevoCargoFicha);
+                    //$this->cambiarEstadoFichaInscripcionCargo($nuevoCargoFicha);
                     $this->total += $detalle->monto * $detalle->cantidad;
                 }  
             }
@@ -160,24 +162,141 @@ class RecibosController extends Controller
     	});    	
     }
 
-    private function crearCargoFicha($cargo_id, $id_ficha)
+    private function crearCargoFicha($cargo_id,$id_ficha,$tipo_pago_inscripcion,$monto_cliente)
     {
-    	return \DB::transaction( function() use ($cargo_id, $id_ficha){
+    	return \DB::transaction( function() use ($cargo_id,$id_ficha,$tipo_pago_inscripcion,$monto_cliente){
             $cargo = Cargos::find($cargo_id);
             $ficha = FichaInscripciones::find($id_ficha);
-            $verificarSiExisteElPago = FichaInscripcionCargos::where('ficha_inscripcion_id',$id_ficha)->where('cargo_id',$cargo_id)->where('estado',0)->first();
-            if($verificarSiExisteElPago){
-                $nuevoCargoFicha = $verificarSiExisteElPago;
-            }else{
-                $nuevoCargoFicha = FichaInscripcionCargos::create([
-                    'ficha_inscripcion_id' => $id_ficha,
-                    'cargo_id' => $cargo_id,
-                    'monto' => $ficha->es_becado == 1 && $cargo->aplica_becados == 1 ? $cargo->monto_becado : $cargo->monto,
-                    'estado' => 0
-                ]);
+            $verificarSiExisteElPago = FichaInscripcionCargos::where('ficha_inscripcion_id',$id_ficha)->where('cargo_id',$cargo_id)->first();
+            $array_cargos_inscripciones = Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 ')->get();
+            
+            $pendiente_inscripcionPorAbono_en_otro_grado = array();
+            $nuevoCargoFicha = array();
+
+            foreach ($array_cargos_inscripciones as $key => $value){
+                $inscripcionenabonofichatraslado = array();
+                $fichaparaverificartraslado = $ficha->id;
+                $existefichatraslado = false;
+                do{
+                    $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$fichaparaverificartraslado)->first();
+                    if(count($tienefichatraslado)>0){
+
+                        $inscripcionenabonofichatraslado =  FichaInscripcionCargos::whereRaw('cargo_id = ?  AND (estado = 1 OR estado = 4)AND ficha_inscripcion_id = ?',[$value->id,$tienefichatraslado->ficha_inscripcion_id_origen])->first();
+
+                            $fichaparaverificartraslado = $tienefichatraslado->ficha_inscripcion_id_origen;
+                            $existefichatraslado = true;
+
+                    }else{
+                        $existefichatraslado = false;
+                     }
+
+                }while($existefichatraslado);
+
+                if($inscripcionenabonofichatraslado){
+                    $pendiente_inscripcionPorAbono_en_otro_grado = $inscripcionenabonofichatraslado;
+                }
             }
 
-            if($nuevoCargoFicha)
+            if($verificarSiExisteElPago){
+                $nuevoCargoFicha = $verificarSiExisteElPago;
+                $monto_real = $verificarSiExisteElPago->monto;
+                if(!empty($tipo_pago_inscripcion)){
+                    switch ($tipo_pago_inscripcion) {
+                        case 1:
+                            $nuevoCargoFicha->update([
+                                'monto' => $monto_real,
+                                'estado' => 1
+                            ]);
+                        break;
+                        case 2:
+                            $nuevoCargoFicha->update([
+                                'monto' => $monto_real,
+                                'estado' => 1
+                            ]);
+                        break;
+                        case 3:
+                            if($monto_real > $monto_cliente){
+                                $nuevoCargoFicha->update([
+                                    'monto' => ($monto_real-$monto_cliente),
+                                    'estado' => 4
+                                ]);
+                            }else if($monto_real == $monto_cliente){
+                                $nuevoCargoFicha->update([
+                                    'monto' => ($monto_real-$monto_cliente),
+                                    'estado' => 5
+                                ]);
+                            }else if($monto_real < $monto_cliente){
+                                throw new \Exception("Usted esta intentando ingresar un monto mas alto , que la deuda de Q.".$monto_real);
+                            }
+                        break;
+                    }
+
+                }else{
+                    $nuevoCargoFicha->update([
+                        'monto' => $monto_real,
+                        'estado' => 1
+                    ]);
+                }
+            }else{
+                //$monto_real = ($ficha->es_becado == 1 && $cargo->aplica_becados == 1 ? $cargo->monto_becado : $cargo->monto);
+                if(count($pendiente_inscripcionPorAbono_en_otro_grado) > 0){
+                    $monto_real = $pendiente_inscripcionPorAbono_en_otro_grado->monto;
+                }else{
+                     $monto_real = $cargo->monto;
+                }
+               
+                if(!empty($tipo_pago_inscripcion)){
+                    switch ($tipo_pago_inscripcion) {
+                        case 1:
+                            $nuevoCargoFicha = FichaInscripcionCargos::create([
+                                'ficha_inscripcion_id' => $id_ficha,
+                                'cargo_id' => $cargo_id,
+                                'monto' => $monto_real,
+                                'estado' => 1
+                            ]);
+                        break;
+                        case 2:
+                            $nuevoCargoFicha = FichaInscripcionCargos::create([
+                                'ficha_inscripcion_id' => $id_ficha,
+                                'cargo_id' => $cargo_id,
+                                'monto' => $monto_real,
+                                'estado' => 1
+                            ]);
+                        break;
+                        case 3:
+                            if($monto_real > $monto_cliente){
+                                $nuevoCargoFicha = FichaInscripcionCargos::create([
+                                    'ficha_inscripcion_id' => $id_ficha,
+                                    'cargo_id' => $cargo_id,
+                                    'monto' => ($monto_real-$monto_cliente),
+                                    'estado' => 4
+                                ]);
+                            }else if($monto_real == $monto_cliente){
+                                $nuevoCargoFicha = FichaInscripcionCargos::create([
+                                    'ficha_inscripcion_id' => $id_ficha,
+                                    'cargo_id' => $cargo_id,
+                                    'monto' => ($monto_real-$monto_cliente),
+                                    'estado' => 5
+                                ]);
+                            }else if($monto_real < $monto_cliente){
+                                throw new \Exception("Usted esta intentando ingresar un monto mas alto , que la deuda de Q.".$monto_real);
+                            }
+                        break;
+                    }
+                }else{
+                    $nuevoCargoFicha = FichaInscripcionCargos::create([
+                        'ficha_inscripcion_id' => $id_ficha,
+                        'cargo_id' => $cargo_id,
+                        'monto' => $monto_real,
+                        'estado' => 1
+                    ]);
+                }
+            }
+
+
+            
+
+            if(count($nuevoCargoFicha) > 0)
             {
             	return $nuevoCargoFicha;
             }
@@ -501,13 +620,35 @@ class RecibosController extends Controller
                             }
 
                         }else if(!empty($fichainscripcioncargos->cargo)){
-                           /*$eliminadofichainscripcion =  $fichainscripcioncargos->delete();
-                            if($eliminadofichainscripcion){
-                                $statusupdated = true;
-                            }*/
-                            $editadofichainscripcion = $fichainscripcioncargos->update([
-                                'estado' => 0
-                            ]);
+
+                            switch ($fichainscripcioncargos->estado) {
+                                case 1:
+                                    $editadofichainscripcion = $fichainscripcioncargos->update([
+                                        'estado' => 0,
+                                        'monto' => $fichainscripcioncargos->monto
+                                    ]);
+                                break;
+                                case 4:
+                                 if($fichainscripcioncargos->monto == 0){
+                                    $editadofichainscripcion = $fichainscripcioncargos->update([
+                                        'estado' => 0,
+                                        'monto' => ($fichainscripcioncargos->monto + $value->monto)
+                                    ]);
+                                 }else{
+                                    $editadofichainscripcion = $fichainscripcioncargos->update([
+                                        'estado' => 4,
+                                        'monto' => ($fichainscripcioncargos->monto + $value->monto)
+                                    ]);
+                                 }
+                                break;
+                                case 5:
+                                    $editadofichainscripcion = $fichainscripcioncargos->update([
+                                        'estado' => 4,
+                                        'monto' => ($fichainscripcioncargos->monto + $value->monto)
+                                    ]);
+                                break;
+                            }
+                            
                             if($editadofichainscripcion){
                                 $statusupdated = true;
                             }

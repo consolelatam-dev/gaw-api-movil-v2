@@ -31,6 +31,7 @@ Route::group(['prefix' => 'api/config'], function(){
 	Route::post('login','UserController@loginAdmin');
 	Route::get('logout','UserController@logoutAdmin');
 	Route::post('solicitarpassword','UserController@solicitarPassword');
+	Route::post('solicitudcredenciales','SolicitudCredencialesController@CrearSolicitud');
 });
 
 
