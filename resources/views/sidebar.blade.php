@@ -151,6 +151,11 @@
                           @endcan
                          @can('content-usuariosregistradores')
                             <li>
+                                <a href="#/solicitud_credencial">Solicitudes credenciales <span class="label label-success">4</span></a>
+                            </li>
+                         @endcan
+                         @can('content-usuariosregistradores')
+                            <li>
                                 <a href="#/caja">Cajero</a>
                             </li>
                          @endcan

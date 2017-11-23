@@ -53,7 +53,7 @@ class SolvenciasController extends Controller
 
                             $pagosordenados = $arreglopago->where('tipo_cargo',1)->sortBy('mes_pago');
 
-                            $filtro = $arreglopago->where('mes_pago',Carbon::now()->month)->where('estado',1)->where('tipo_cargo',1);
+                            $filtro = $arreglopago->where('mes_pago',$request->messolvencia)->where('estado',1)->where('tipo_cargo',1);
                             $esta_solvente = ((count($filtro) > 0) ? true : false);
 
                             array_push($estudiantes, array(

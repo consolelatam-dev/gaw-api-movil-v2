@@ -155,7 +155,7 @@ $(document).ready(function(){
                 dibujarListaSesiones(result.records);
                 //console.log(result)
             }else{
-                 $.notify({icon: "fa fa-times" , message : result.message},{type: "error", z_index: 10000, delay: 5000});
+               $.notify({icon: "fa fa-times" , message : result.message},{type: "error", z_index: 10000, delay: 5000});
             }
         })
 

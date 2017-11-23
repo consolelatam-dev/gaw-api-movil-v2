@@ -11,6 +11,7 @@ use Datatables;
 use Hashids;
 use App\Cajas;
 use App\CajaSesiones;
+use App\FichaInscripciones;
 use Mail;
 use App\Mail\SolicitarPassword as SolicitarPassword;
 
@@ -81,7 +82,7 @@ class UserController extends Controller
     {
         try 
         {
-            $registro = User::find(Hashids::decode($id))[0];
+            $registro = User::with('hijos','encargado','fichas')->find(Hashids::decode($id))[0];
             if(!$registro)
             {
                 $this->message = 'No existe registro.';
@@ -1293,5 +1294,94 @@ class UserController extends Controller
             return response()->json($response, $this->statusCode);
         } 
     }
+
+    public function consultarInformacionUsuarioCompleto($id)
+    {
+        try 
+        {
+            $registro = User::with('hijos','encargado')->find(Hashids::decode($id))[0];
+            if(!$registro)
+            {
+                $this->message = 'No existe registro.';
+                $this->result = false;
+                $this->statusCode = 200;
+            }
+            else
+            {
+                $hijos = array();
+                $fichas = array();
+                $encargado = array();
+
+                if(!empty($registro->hijos) && count($registro->hijos) > 0){
+                    foreach ($registro->hijos as $key => $value) {
+                        array_push($hijos,array(
+                            'id' => $value->idhash,
+                            'nombre' =>  $value->nombrecompleto,
+                            'edad' => $value->edad,
+                            'direccion' => (!empty($value->direccion) ? $value->direccion : 'N/T'),
+                            'email' => (!empty($value->email) ? $value->email : 'N/T'),
+                            'telefonos' => (!empty($value->telefonos) ? $value->telefonos : 'N/T')
+                        ));
+                    }
+                }
+
+                if(!empty($registro->encargado) && count($registro->encargado) > 0){
+                    $encargado = array(
+                        'id' => $registro->encargado->idhash,
+                        'nombre' => $registro->encargado->nombrecompleto,
+                        'edad' => $registro->encargado->edad,
+                        'direccion' => (!empty($registro->encargado->direccion) ? $registro->encargado->direccion : 'N/T'),
+                        'email' => (!empty($registro->encargado->email) ? $registro->encargado->email : 'N/T'),
+                        'telefonos' => (!empty($registro->encargado->telefonos) ? $registro->encargado->telefonos : 'N/T')
+                    );
+                }
+
+               $cosnultarfichas =  FichaInscripciones::with('gradoa')->where('estudiante_id',$registro->id)->get();
+
+               if(count($cosnultarfichas) > 0){
+                    foreach ($cosnultarfichas as $key => $value) {
+                        array_push($fichas, array(
+                            'grado' => $value->gradoa->gradocompleto
+                        ));
+                    }
+               }
+
+                $usuario = array(
+                    'id' => $registro->idhash,
+                    'role' => $registro->role,
+                    'nombre' => $registro->nombrecompleto,
+                    'edad' => $registro->edad,
+                    'direccion' => (!empty($registro->direccion) ? $registro->direccion : 'N/T'),
+                    'email' => (!empty($registro->email) ? $registro->email : 'N/T'),
+                    'telefonos' => (!empty($registro->telefonos) ? $registro->telefonos : 'N/T'),
+                    'hijos' => $hijos,
+                    'fichas' => $fichas,
+                    'encargado' => $encargado
+                );
+                
+
+                $this->result = true;
+                $this->message = "Se consulto exitosamente el usuario";
+                $this->records = $usuario;
+                $this->statusCode = 200;
+            }
+        } 
+        catch (\Exception $e) 
+        {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 200;
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
 
 }

@@ -8,7 +8,8 @@ $(document).ready(function(){
 		$('#tabla-alumnos-solvencia tbody').html("");
 		$.get("ws/web/buscarestudiantessolventes",{
 			idciclogrado : 1,
-			nombreestudiante : $('#input-buscar-estudiante').val()
+			nombreestudiante : $('#input-buscar-estudiante').val(),
+			messolvencia : $('#messolvencia').val()
 		},function(result){
 			InnerHtmlEstudiantes(result.records);
 		});

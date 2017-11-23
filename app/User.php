@@ -5,7 +5,7 @@ namespace App;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use Hashids;
 use Carbon\Carbon;
 
 class User extends Authenticatable
@@ -41,7 +41,8 @@ class User extends Authenticatable
 
     protected $appends = [
         'edad',
-        'nombrecompleto'
+        'nombrecompleto',
+        'idhash'
     ];
 
     /**
@@ -63,6 +64,12 @@ class User extends Authenticatable
     {
         return strtoupper($this->attributes['first_name'])." ".strtoupper($this->attributes['last_name']);
     }
+
+    public function getIdHashAttribute(){
+        return Hashids::encode($this->attributes['id']);
+    }
+
+
 
     public function getNombreCompletoAttribute()
     {

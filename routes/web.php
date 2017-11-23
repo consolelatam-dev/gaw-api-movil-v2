@@ -63,7 +63,9 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('getgradosxciclo/{id}','CicloGradosController@getGradosXCiclo');
 			Route::get('getcargosxgradoxciclo','CicloGradoCargosController@getCargosxGradoxCiclo'); 
 			Route::get('getdocentecursos/{id}','DocenteCursosController@getDocenteCursos');	
-			Route::get('gettipofaltas','TipoFaltasController@getTipoFaltas');		
+			Route::get('gettipofaltas','TipoFaltasController@getTipoFaltas');
+
+			Route::get('getsolicitudescredencial','SolicitudCredencialesController@getSolicitudes');		
 		});
 		Route::get('getfrases','FrasesController@getFrases');
 		Route::get('getfaltas', 'FaltasController@getFaltas');
@@ -123,6 +125,8 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('estudiantepadre/{id}','UserController@estudiantePadre');
 			Route::get('consultarusuariosqueinscribieron','UserController@ConsultarUsuariosQueInscribieron');
 			Route::get('consultarestudiantesquetienenfichas','UserController@ConsultarEstudiantesQueTienenFichas');
+			Route::get('consultarinformacionusuariocompleto/{id}','UserController@consultarInformacionUsuarioCompleto');
+
 			Route::post('asignacionmasiva', 'AsignacionMasivaController@nuevoCiclo');
 			Route::post('activarmensualidades', 'AsignacionMasivaController@activarCambiarMontoMensualidades');
 			Route::post('asignarcargosgrados', 'AsignacionMasivaController@asignarCargosGrados');
@@ -171,7 +175,15 @@ Route::group(['middleware' => 'auth'], function(){
 
 			Route::get('buscarestudiantessolventes','SolvenciasController@ConsultarAlumnosSolventesActual');
 			Route::post('imprimirrecibosxsesion','RecibosController@imprimirRecibosXSesion');
-		});
+
+
+			Route::get('buscarcoincidenciasdeusuariosporcredenciales/{id}','SolicitudCredencialesController@BuscarCoincidenciasEnUsuarios');
+			Route::get('buscarestudiantesxfiltrosparasolicitarcredenciales','SolicitudCredencialesController@buscarEstudiantesXFiltros');
+
+			Route::post('resolversolicitudcredencial','SolicitudCredencialesController@resolverSolicitud');
+		
+
+			});
 
 		Route::group(['middleware' => ['docente']],function(){
 			Route::post('asignarnotas','NotasController@AsignarNotas');
@@ -231,6 +243,8 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::resource('cajasesiones','CajaSesionesController');
 			Route::resource('tipofalta','TipoFaltasController');
 			Route::resource('recibos','RecibosController');
+
+			Route::resource('solicitudcredenciales','SolicitudCredencialesController');
 		});
 			Route::resource('faltas','FaltasController');
 			Route::resource('ciclos','CiclosController');
@@ -250,6 +264,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get("caja",function(){ return view("layouts.gestion.caja.index");});
 			Route::get('solvencia',function(){return view('layouts.gestion.solvencia.index');});
 			Route::get('cobrossms',function(){ return view('layouts.gestion.cobrosmensajeria.index');});
+			Route::get('solicitudescredencial',function(){ return view('layouts.gestion.solicitudescredencial.index');});
 
 			
 			Route::get('cuadrodehonor',function(){return view('layouts.graficas.cuadrodehonor.index');});

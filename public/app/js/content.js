@@ -240,6 +240,16 @@ var sammy = $.sammy(function()
 		$('#menu-solvencia').addClass('active');	
 	})
 
+	this.get('#/gestiongrados',function(context){
+		context.app.swap('');
+		context.$element().load('layouts/gestiongrados',function(){});
+	})
+
+	this.get('#/solicitud_credencial',function(context){
+		context.app.swap('');
+		context.$element().load('layouts/solicitudescredencial',function(){});
+	})
+
 	this.get('#/departamentos', function(context)
 	{
 		context.app.swap('');
@@ -250,10 +260,9 @@ var sammy = $.sammy(function()
 
 
 
-	this.get('#/gestiongrados',function(context){
-		context.app.swap('');
-		context.$element().load('layouts/gestiongrados',function(){});
-	})
+
+
+
 
 
 	/*Reportes    */

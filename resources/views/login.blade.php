@@ -38,6 +38,7 @@
 
         <!-- OneUI CSS framework -->
         <link rel="stylesheet" id="css-main" href="{{ asset('assets/css/oneui.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets/js/plugins/bootstrap-datepicker/bootstrap-datepicker3.min.css') }}">
 
         <!-- You can include a specific file from css/themes/ folder to alter the default color theme of the template. eg: -->
         <!-- <link rel="stylesheet" id="css-theme" href="assets/css/themes/flat.min.css"> -->
@@ -91,14 +92,14 @@
                                     </div>
                                 </div>
                             </form>
-                            <!--<ul class="list-group list-group-item-info ">
-                                <a class="list-group-item" href="javascript:void(0);" data-toggle="modal" data-target="#modal-solicitar-cuenta">
+                            <ul class="list-group list-group-item-info ">
+                                <a class="list-group-item" href="javascript:void(0)" data-toggle="modal" data-target="#modal-solicitar-cuenta">
                                     ¿Aún no tienes cuenta?. Solicita una a administración
                                 </a>
-                                <a class="list-group-item" href="javascript:void(0);">
+                                <a class="list-group-item" href="javascript:void(0)">
                                     ¿Ya solicitaste una cuenta?. Mira el estado de tu solicitud
                                 </a>
-                            </ul>-->
+                            </ul>
                             <!-- END Login Form -->
                         </div>
                     </div>
@@ -140,12 +141,13 @@
                             <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
                             <button class="btn btn-primary" type="submit" id="btn-solicitar-password"><i class="si si-envelope-open pull-right"></i> Solicitar</button>
                         </div>
-                     </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="modal fade" id="modal-solicitar-cuenta" role="dialog" aria-hidden="true">
-            <div class="modal-dialog">
+
+        <div class="modal fade" id="modal-solicitar-cuenta" role="dialog"  ata-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-md">
                 <div class="modal-content">
                     <div class="block block-themed block-transparent remove-margin-b">
                         <div class="block-header  bg-primary">
@@ -195,7 +197,6 @@
                                             <label for="last_name">Apellidos</label>
                                         </div>
                                 </div>
-
                                 <div class="form-group col-sm-6">
                                     <div class="form-material form-material-info">
                                         <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese su correo electronico...">
@@ -210,7 +211,7 @@
                                 </div>
                                 <div class="form-group col-sm-12">
                                     <div class="form-material form-material-info">
-                                        <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="ingrese su fecha de nacimiento">
+                                        <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-YYYY">
                                         <label for="fecha_nacimiento">Fecha de nacimiento</label>
                                     </div>
                                 </div>
@@ -254,46 +255,17 @@
         <!-- Page JS Plugins -->
         <script src="{{ asset('assets/js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
         <script src="{{ asset('assets/js/plugins/bootstrap-notify/bootstrap-notify.min.js') }}"></script>
+        
+        <script src="{{ asset('assets/js/plugins/bootstrap-datepicker/bootstrap-datepicker.min.js') }}"></script>
         <!-- Page JS Code -->
         <script src="{{ asset('app/js/scriptsglobales.js') }}"></script>
         <script src="{{ asset('app/js/login.js') }}"></script>
-        <script>
-            $(function () {
-                // Init page helpers (BS Notify Plugin)
+        <script type="text/javascript">
+            
+            $(function(){
                 App.initHelpers('notify');
-            });
-
-            $("#btn-solicitar-password").on('click', function( e ){
-                $("#form-solicitar-password").valid();
-            });
-
-            jQuery('.js-validation-solicitar').validate({
-                errorClass: 'help-block text-right animated fadeInDown',
-                errorElement: 'div',
-                errorPlacement: function(error, e) {
-                    jQuery(e).parents('.form-group .form-material').append(error);
-                },
-                highlight: function(e) {
-                    jQuery(e).closest('.form-group').removeClass('has-error').addClass('has-error');
-                    jQuery(e).closest('.help-block').remove();
-                },
-                success: function(e) {
-                    jQuery(e).closest('.form-group').removeClass('has-error');
-                    jQuery(e).closest('.help-block').remove();
-                },
-                rules: {
-                    'email': {
-                        required: true,
-                        email: true
-                    }
-                },
-                messages: {
-                    'email': {
-                        required: 'El correo es obligatorio',
-                        email: 'Por favor ingrese un correo valido.'
-                    }
-                }
-            }); 
+                App.initHelpers(['datepicker']);
+            })
         </script>
     </body>
 

@@ -190,7 +190,6 @@ $(document).ready(function() {
 
 	function AgregarInformacionAlumnoParaInscripcion(datos)
 	{
-		console.log(datos)
 		var informacionalumno = "#informacion-alumno-";
 		var informacionencargado = "#informacion-encargado-";
 		var urlfoto = "images/";
@@ -603,6 +602,9 @@ $(document).ready(function() {
             $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
         }
 	}
+
+
+
 
 
 

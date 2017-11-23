@@ -129,9 +129,6 @@ $(document).ready(function(){
     
     function AgregarContenidoASessionStorageDisciplina(contenido,datos)
     {
-    	/*$('#content-index').hide();
-    	$('#content-asignarfalta').hide();
-    	$('#content-boletadedisciplina').hide();*/
 		
 		$('#content-index,#content-asignarfalta,#content-boletadedisciplina').hide();
         sessionStorage.removeItem("contenidoactivodisciplina");

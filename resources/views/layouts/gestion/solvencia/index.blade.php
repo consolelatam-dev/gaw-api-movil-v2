@@ -60,13 +60,38 @@
             <div class="block block-bordered">
                 <div class="block-header">
                 <form action="base_forms_elements.html" method="post"  id="form-busqueda-estudiante">
-                    <div class="form-group">
-                        <div class="col-md-12">
-                            <div class="input-group input-group-lg has-success">
-                                <input class="form-control" type="text"  placeholder="Buscar estudiante" id="input-buscar-estudiante">
-                                <span class="input-group-btn">
-                                    <button class="btn btn-success" type="submit"><i class="fa fa-search"></i></button>
-                                </span>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                              <div class="col-md-12">
+                               <div class="input-group-lg has-success">
+                                    <select class="form-control col-lg-12 col-sm-12 col-md-12" name="messolvencia" id="messolvencia" style="width:100%">
+                                        <option>Seleccione un mes</option>
+                                        <option value="1">Enero</option>
+                                        <option value="2">Febrero</option>
+                                        <option value="3">Marzo</option>
+                                        <option value="4">Abril</option>
+                                        <option value="5">Mayo</option>
+                                        <option value="6">Junio</option>
+                                        <option value="7">Julio</option>
+                                        <option value="8">Agosto</option>
+                                        <option value="9">Septiembre</option>
+                                        <option value="10">Octubre</option>
+                                        <option value="11">Noviembre</option>
+                                        <option value="12">Diciembre</option>
+                                    </select>
+                                </div>
+                               </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-8">
+                            <div class="form-group">
+                                    <div class="input-group input-group-lg has-success">
+                                        <input class="form-control" type="text"  placeholder="Buscar estudiante" id="input-buscar-estudiante">
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-success" type="submit"><i class="fa fa-search"></i></button>
+                                        </span>
+                                    </div>
                             </div>
                         </div>
                     </div>
