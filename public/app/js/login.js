@@ -1,6 +1,4 @@
-$(document).ready(function(){
-
-    var Login = function() {
+var Login = function() {
         // Init Login Form Validation, for more examples you can check out https://github.com/jzaefferer/$-validation
         var initValidationLogin = function(){
             $('.js-validation-login').validate({
@@ -117,15 +115,93 @@ $(document).ready(function(){
             }); 
         }
 
+        var initValidationFormEmailTransaccion = function(){
+             $('.js-validation-transaccion-credencial').validate({
+                errorClass: 'help-block text-right animated fadeInDown',
+                errorElement: 'div',
+                errorPlacement: function(error, e) {
+                    $(e).parents('.form-group .form-material').append(error);
+                },
+                highlight: function(e) {
+                    $(e).closest('.form-group').removeClass('has-error').addClass('has-error');
+                    $(e).closest('.help-block').remove();
+                },
+                success: function(e) {
+                    $(e).closest('.form-group').removeClass('has-error');
+                    $(e).closest('.help-block').remove();
+                },
+                rules: {
+                    'email' : {
+                        required : true,
+                        email: true
+                    }
+
+                },
+                messages: {
+                    'email': {
+                        required : 'El correo electronico es obligatorio',
+                        email : 'El correo electronico tiene que ser formato email ejemplo@email.com'
+                    }
+                }
+            });    
+        }
+
+         var initValidationFormConfirmarFinalizacionSolicitudCredenciales = function(){
+            $('#form-confirmar-solicitar-cuenta').validate({
+                errorClass: 'help-block text-right animated fadeInDown',
+                errorElement: 'div',
+                errorPlacement: function(error, e) {
+                    $(e).parents('.form-group .form-material').append(error);
+                },
+                highlight: function(e) {
+                    $(e).closest('.form-group').removeClass('has-error').addClass('has-error');
+                    $(e).closest('.help-block').remove();
+                },
+                success: function(e) {
+                    $(e).closest('.form-group').removeClass('has-error');
+                    $(e).closest('.help-block').remove();
+                },
+                rules: {
+                    'codigo': {
+                        required: true
+                    },
+                    'password': {
+                        required: true
+                    },
+                    'password_confirmation':{
+                        required: true,
+                        equalTo: '#password_solictud'
+                    }
+                },
+                messages: {
+                    'codigo': {
+                        required: 'Por favor ingrese el código solicitado',
+                    },
+                    'password': {
+                        required: 'Por favor ingrese la contraseña'
+                    },
+                    'password_confirmation': {
+                        required: 'Por favor ingrese la confirmación de contraseña',
+                        equalTo: 'La contraseña deben de coincidir.'
+                    }
+                }
+            });
+        };
+
         return {
             init: function () {
                 // Init Login Form Validation
                 initValidationLogin();
                 initValidationResetPassword();
                 initValidationSolicitarCredenciales();
+                initValidationFormEmailTransaccion();
+                initValidationFormConfirmarFinalizacionSolicitudCredenciales();
             }
         };
-    }();
+}();
+$(document).ready(function(){
+
+    
 
 
     function ObtenerDatosAplicacion(datos)
@@ -273,7 +349,7 @@ $(document).ready(function(){
                     }
                     else
                     {
-                        $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                        $.notify({icon: "fa fa-times" , message: result.message},{type: "danger",z_index: 10000, delay: 5000});
                     }
                     $('#boton-inciar-sesion').button("reset");
                 },
@@ -289,7 +365,7 @@ $(document).ready(function(){
                     {
                         var errors = $.parseJSON(xhr.responseText);
                         $.each(errors, function(key, value) {
-                            $.notify({icon: "fa fa-times" , message: value},{type: "danger"});      
+                            $.notify({icon: "fa fa-times" , message: value},{type: "danger",z_index: 10000, delay: 5000});      
                         });
                         $('#boton-inciar-sesion').button("reset");
                     }
@@ -309,11 +385,11 @@ $(document).ready(function(){
                     if(result.result)
                     {
                         $("#form-solicitar-password")[0].reset();
-                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});   
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success",z_index: 10000, delay: 5000});   
                     }
                     else
                     {
-                        $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                        $.notify({icon: "fa fa-times" , message: result.message},{type: "danger",z_index: 10000, delay: 5000});
                     }
                 },
             error:
@@ -327,7 +403,7 @@ $(document).ready(function(){
                     {
                         var errors = $.parseJSON(xhr.responseText);
                         $.each(errors, function(key, value) {
-                            $.notify({icon: "fa fa-times" , message: value},{type: "danger"});     
+                            $.notify({icon: "fa fa-times" , message: value},{type: "danger",z_index: 10000, delay: 5000});     
                         });
                     }
                 }
@@ -348,12 +424,12 @@ $(document).ready(function(){
                     
                     $('#modal-solicitar-cuenta').modal("hide")
                     $("#form-solicitar-cuenta")[0].reset();
-                     $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});   
+                     $.notify({icon: "fa fa-check" , message: result.message},{type: "success",z_index: 10000, delay: 5000});   
                    
                 }
                 else
                 {
-                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger",z_index: 10000, delay: 5000});
                 }
                 $('#btn-solicitar-cuenta').button("reset");
             },
@@ -366,7 +442,7 @@ $(document).ready(function(){
                 {
                     var errors = $.parseJSON(xhr.responseText);
                     $.each(errors, function(key, value) {
-                        $.notify({icon: "fa fa-times" , message: value},{type: "danger"});     
+                        $.notify({icon: "fa fa-times" , message: value},{type: "danger",z_index: 10000, delay: 5000});     
                     });
                     $('#btn-solicitar-cuenta').button("reset");
                 }
@@ -377,21 +453,95 @@ $(document).ready(function(){
         
     })
 
+    $('#btn-verificar-email').on('click',function(e){
+        $('#contenido-caso1,#contenido-caso2,#contenido-caso3,#contenido-caso4,#contenido-caso5,#contenido-caso6').hide();
+
+        var boton = $(this);
+        boton.button("loading");
+        $.getJSON('api/config/consultarprocesosolicitudxemail', $('#form-transaccion-cuenta').serialize(), function(result) {
+        if(result.result)
+            {
+                 $.notify({icon: "fa fa-check" , message: result.message},{type: "success",z_index: 10000, delay: 5000});     
+                switch(result.records.estado){
+                    case 1:
+                        $('#contenido-caso1').show();
+                        $('#progreso-resolucion').show().css({"width":"50%"}).removeAttr("aria-valuenow").attr("aria-valuenow",50).html("50% <i class='fa fa-eye'></i>");
+                    break;
+                    case 2:
+                        $('#contenido-caso2').show();
+                        $('#progreso-resolucion').show().css({"width":"70%"}).removeAttr('aria-valuenow').attr("aria-valuenow",70).html("70 <i class='fa fa-eye'><i>");
+                        $('.texto-administracion').text(result.records.comentario_admin);
+                        $.each(result.records, function(index, el) {
+                            $("#form-editar-solicitar-cuenta #"+index+"_edit").val(el);
+                        });
+                        (result.records.tipousuario == 1) ? $('#check-tipousuario-estudiante').attr("checked",true) 
+                                                            : $('#check-tipousuario-encargado').attr("checked",true) 
+                    break;
+                    case 3:
+                        $('#contenido-caso3').show();
+                        $('#progreso-resolucion').show().css({"width":"50%"}).removeAttr("aria-valuenow").attr("aria-valuenow",50).html("50% <i class='fa fa-eye'></i>");                        
+                    break;
+                    case 4:
+                        $('#progreso-resolucion').show().css({"width":"100%"}).removeAttr('aria-valuenow').attr("aria-valuenow",70).html("100% ¡Felicitaciones ya cuenta con un acceso en el sistema!, solo llene el último paso");
+                        $('#contenido-caso4').show();
+                    break;
+                    case 5:
+                        $('#progreso-resolucion').show().css({"width":"100%"}).removeAttr('aria-valuenow').attr("aria-valuenow",70).html("100% ¡Usted ya posee una cuenta!");
+                        $('#contenido-caso5').show();
+                    break;
+                    case 6:
+                        $('#contenido-caso6').show();
+                        $('#progreso-resolucion').show().css({"width":"100%"}).removeAttr('aria-valuenow').attr("aria-valuenow",70).html("100% Se anulo esta solicitud");
+                        $('.texto-administracion').text(result.records.comentario_admin);
+                    break;
+                }
+            }
+            else
+            {
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger",z_index: 10000, delay: 5000});
+            }
+
+            boton.button("reset");
+        });
+    })
+
+
+    $('#btn-editar-transaccion-cuenta').on('click',function(){
+        console.log("Estamos probando el boton mano")
+        $('#btn-editar-transaccion-cuenta').button("loading");
+        genericAjax($('#form-editar-solicitar-cuenta').attr("method") , $('#form-editar-solicitar-cuenta').attr("action")+"/"+$('#id_edit').val(),$('#form-editar-solicitar-cuenta').serialize() ,function(result)
+        {
+            if(result.result)
+            {
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                $('#modal-transaccion-cuenta').modal("hide");
+            }else{
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});            
+            }
+            $('#btn-editar-transaccion-cuenta').button("reset");
+            $('#btn-editar-transaccion-cuenta').button("reset");
+        });
+    });
+
+    $('#btn-transaccion-cuenta').on('click',function(){
+        $('#btn-transaccion-cuenta').button("loading");
+        genericAjax($('#form-confirmar-solicitar-cuenta').attr("method") , $('#form-confirmar-solicitar-cuenta').attr("action"),$('#form-confirmar-solicitar-cuenta').serialize() ,function(result){
+            if(result.result)
+            {
+                $('#modal-transaccion-cuenta').modal("hide");
+                $('#form-login #email').val($('#correo-electronico-ver-solicitud').val());
+                $('#form-login #password').focus();
+                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                //$('#modal-transaccion-cuenta').modal("hide");
+            }else{
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});            
+            }
+            $('#btn-transaccion-cuenta').button("reset");
+        });
+    })
+
 
 });
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 // Initialize when page loads
-//$(function(){ Login.init(); });
+$(function(){ Login.init(); });

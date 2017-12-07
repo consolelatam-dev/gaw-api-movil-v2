@@ -32,21 +32,73 @@
             <h3 class="block-title">Solicitudes credencial <span class="badge badge-success">7 nuevas</span> </h3>
         </div>
         <div class="block-content" id="content-index" hidden="">
-	        <div class="table-responsive">
-	    		<table class="table table-bordered table-striped display responsive table-hover" width="100%" id="solicitudes_credencial-table">
-		                <thead>
-		                    <tr>
-		                        <th class="text-center">#</th>
-		                        <th>Nombre completo</th>
-		                        <th>Tipo de usuario</th>
-		                        <th>Email</th>
-		                        <th>Telefonos</th>
-		                        <th>Identificación</th>
-		                        <th class="text-center">Acciones</th>
-		                    </tr>
-		                </thead>
-				</table>    	
-	        </div>
+            <ul class="nav nav-tabs nav-tabs-alt nav-justified" data-toggle="tabs" id="tab">
+                <li class="active">
+                    <a href="#solicitudespendientes" data-action="solicitudespendientes">Pendientes <span class="badge badge-success" id="cantidad_pendiente">3</span></a>
+                </li>
+                <li class="">
+                    <a href="#solicitudesreenviadas" data-action="solicitudesreenviadas">Reenviados <span class="badge badge-info" id="cantdiad_reenviados">2</span></a>
+                </li>
+                <li class="">
+                    <a href="#solicitudesasignadas" data-action="solicitudesasignadas">Asignados <span class="badge badge-warning" id="cantdiad_asignados">4</span> </a>
+                </li>
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane active" id="solicitudespendientes" >
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped display responsive table-hover" width="100%" id="solicitudes_credencial-table">
+                                <thead>
+                                    <tr>
+                                        <th>Código de solicitud</th>
+                                        <th>Nombre completo</th>
+                                        <th>Tipo de usuario</th>
+                                        <th>Email</th>
+                                        <th>Telefonos</th>
+                                        <th>Identificación</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                        </table>        
+                    </div>
+                </div>
+                <div class="tab-pane" id="solicitudesreenviadas" >
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped display responsive table-hover" width="100%" id="solicitudes-reenviados-table">
+                                <thead>
+                                    <tr>
+                                        <th>Código de solicitud</th>
+                                        <th>Nombre completo</th>
+                                        <th>Tipo de usuario</th>
+                                        <th>Email</th>
+                                        <th>Telefonos</th>
+                                        <th>Identificación</th>
+                                        <th>Usuario Resolvio</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                        </table>        
+                    </div>
+                </div>
+                <div class="tab-pane" id="solicitudesasignadas" >
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped display responsive table-hover" width="100%" id="solicitudes-asignadas-table">
+                                <thead>
+                                    <tr>
+                                        <th>Código de solicitud</th>
+                                        <th>Nombre completo</th>
+                                        <th>Tipo de usuario</th>
+                                        <th>Email</th>
+                                        <th>Telefonos</th>
+                                        <th>Identificación</th>
+                                        <th>Usuario Resolvio</th>
+                                        <th>Usuario Asignado</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                        </table>        
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="block-content" id="content-asignarusuario" hidden="">
         	<div class="row items-push">
@@ -73,12 +125,13 @@
 	                                    <strong>Identificación:</strong><span id="identificacion"></span><br>
 	                                    <strong>Email:</strong><span id="email"></span><br>
 	                                    <strong>Teléfonos:</strong><span id="telefonos"></span><br>
-	                                    <strong>Fecha de nacimiento</strong><span id="fecha_nacimiento"></span><br>
-	                                    <hr style="border: 1px dashed green">
+	                                    <strong>Fecha de nacimiento</strong><span id="fecha_nacimiento"></span>
                                   </address>
-                                  <h5 class="text-center">Comentario</h5>
+                                  <h5 class="text-center">Comentario Usuario</h5>
                                   <p class="text-justify" id="comentario_usuario"></p>
-                           
+                                  <h5 class="text-center">Último comentario administración</h5>
+                                  <p class="text-justify" id="comentrio_admin"></p>
+                                  <br><br>
                                   </div>
                                 </div>
                             </div>
@@ -260,9 +313,9 @@
                           <div class="form-group">
                               <label>Estado</label>
                               <select class="form-control" name="estadosolicitud">
-                                  <option value="0">Sin resolver</option>
-                                  <option value="1">Resuelto</option>
-                                  <option value="2">Anulado</option>
+                                  <option value="2">Sin resolver</option>
+                                  <option value="4">Resuelto</option>
+                                  <option value="6">Anulado</option>
                               </select>
                           </div>    
                     </form>
@@ -270,7 +323,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button class="btn btn-success" id="boton-resolver-solicitud" type="submit" form="form-asignar-usuario-solicitud">Resolver solicitud</button>
+                <button class="btn btn-success" id="boton-resolver-solicitud" data-loading-text="Procesando solicitud.." type="submit" form="form-asignar-usuario-solicitud">Resolver solicitud</button>
             </div>
         </div>
     </div>

@@ -34,7 +34,7 @@ $(document).ready(function(){
     
 	$('[data-toggle="tabs"] a, .js-tabs a').click(function(e){
 	    e.preventDefault();
-	
+
 		switch($(this).data('action')){
 	    	case 'sancionespendientes':
 	    		FaltasPendientes();

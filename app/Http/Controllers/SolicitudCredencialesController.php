@@ -5,13 +5,20 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\SolicitudCredenciales;
 use App\Http\Requests\SolicitudCredencialesRequest;
+use App\Http\Requests\SolicitudCredencialesAsignarUsuarioRequest;
 use Carbon\Carbon;
 use Hashids;
 use Datatables;
-use App\User;
+use Mail;
 
+use App\Mail\SolicitudCredenciales as EmailSolictudCredencial;
+
+use ReCaptcha\ReCaptcha;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Support\Jsonable;
+
+use App\User;
+
 
 class SolicitudCredencialesController extends Controller
 {
@@ -55,21 +62,8 @@ class SolicitudCredencialesController extends Controller
 
 	public function getSolicitudes(Request $request){
 
-	        \DB::statement(\DB::raw('set @rownum=0'));
-	        $solicitud = SolicitudCredenciales::select(
-	                \DB::raw('@rownum  := @rownum  + 1 AS rownum'),
-	                'id',
-	                'codigo_solicitud',
-	                'tipousuario',
-	                'first_name',
-	                'last_name',
-	                'email',
-	                'fecha_nacimiento',
-	                'telefonos',
-	                'identificacion',
-	                'estado',
-	                'comentario_usuario'
-	            )->orderBy('id','asc')->get();
+	        //\DB::statement(\DB::raw('set @rownum=0'));
+	        $solicitud = SolicitudCredenciales::with('usuarioasignado','usuarioresolvio')->where('estado',$request->estado)->orderBy('id','asc')->get();
 
 	        $datatables =  Datatables::of($solicitud)
 	            ->addColumn('tipo_usuario',function($tipo){
@@ -78,9 +72,27 @@ class SolicitudCredencialesController extends Controller
 	            ->addColumn('nombre_completo',function($nombre){
 	            	return $nombre->first_name ." ".$nombre->last_name;	
 	            })
+	            ->addColumn('usuarioresolvio',function($usuario){
+
+	            	return (!empty($usuario->usuarioresolvio) ? $usuario->usuarioresolvio->nombrecompleto : "N/T");
+	            })
+	            ->addColumn('usuarioasignado',function($usuario){
+	            	return (!empty($usuario->usuarioasignado) ? $usuario->usuarioasignado->nombrecompleto : "N/T");
+	            })
 	            ->addColumn('action', function($tipo){
 	                $uuid = Hashids::encode($tipo->id);
-	                $seguimiento = '<a class="btn btn-success push-5-r push-10 btn-dar_seguimiento"  title="Dar seguimiento a solicitud"  data-idregistro="'.$uuid.'"><i class="fa fa-send"></i></a>';
+	                $seguimiento = '';
+	            	switch($tipo->estado){
+	            		case 1:
+	                		$seguimiento = '<a class="btn btn-success push-5-r push-10 btn-dar_seguimiento"  title="Dar seguimiento a solicitud"  data-idregistro="'.$uuid.'"><i class="fa fa-send"></i></a>';
+	            		break;
+	            		case 3:
+	            			$seguimiento = '<a class="btn btn-info push-5-r push-10 btn-dar_seguimiento" title="Volver a dar segumiento a solicitud" data-idregistro="'.$uuid.'"><i class="fa fa-send"></a></a>';
+	            		break;
+	            		case 4:
+	            			$seguimiento = '<a class="btn btn-warning push-5-r push-5 btn-ver-segumiento" title="Ver seguimiento solicitud" data-idregistro="'.$uuid.'"><i class="fa fa-list"></i></a>';
+	            		break;
+	            	}
 	                return $seguimiento;
 	            });
 	        if ($keyword = $request->get('search')['value']) {
@@ -100,42 +112,112 @@ class SolicitudCredencialesController extends Controller
 	        $mesc = Carbon::now()->format('m');
 	        $diac = Carbon::now()->format('d');
 
+	        $response = $request->input('g-recaptcha-response');
+	        $remoteip = $_SERVER['REMOTE_ADDR'];
+	        $secret   = env('RECAPTCHA_SECRET');
+
+	        $recaptcha = new ReCaptcha($secret);
+	        $resp = $recaptcha->verify($response, $remoteip);
+	        if ($resp->isSuccess()) {
+	        	 $codigo_solicitud = $fn[0]."".$mesc."".$codigo."".$ln[0]."".$diac;
+
+	            $data = [
+	                'codigo' => $codigo_solicitud,
+	            ];
+
+				$nuevasolicitud = SolicitudCredenciales::create([
+					'estado' => 0,		
+			    	'codigo_solicitud' => $codigo_solicitud,
+			    	'tipousuario' => $request->tipousuario,
+			    	'first_name' => $request->first_name,
+			    	'last_name' => $request->last_name,
+			    	'email' => $request->email,
+			    	'fecha_nacimiento' => Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d'),
+			    	'telefonos' => $request->telefonos,
+			    	'identificacion' => $request->identificacion,
+			    	'estado' => 1,
+			    	'comentario_usuario' => $request->comentario_usuario,
+			    	'comentario_admin' => $request->comentario_admin
+				]);
+
+				if($nuevasolicitud){
+					\DB::commit();
+					$this->result = true;
+					$this->message = "Su solicitud fue entregada en admistración exitosamente";
+					$this->records = $nuevasolicitud;
+					$this->statusCode = 200;
+				}else{
+					\DB::rollback();
+					$this->result = false;
+					$this->message = "No se pudo crear su solicitud";
+					$this->statusCode = 200;
+				}
+	        } else {
+					\DB::rollback();
+					$this->result = false;
+					$this->message = "El captcha es incorrecto !";
+					$this->statusCode = 200;
+	        }
 
 
-	        $codigo_solicitud = $fn[0]."".$mesc."".$codigo."".$ln[0]."".$diac;
 
-            $data = [
-                'codigo' => $codigo_solicitud,
-            ];
 
          /*Mail::to($usuario->email, $request->first_name)
             ->send(new CajaEmail($data));*/
 			//$fecha_nacimiento = empty($request->fecha_nacimiento) ? $registro->fecha_nacimiento : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
-			$nuevasolicitud = SolicitudCredenciales::create([
-				'estado' => 0,		
-		    	'codigo_solicitud' => $codigo_solicitud,
-		    	'tipousuario' => $request->tipousuario,
-		    	'first_name' => $request->first_name,
-		    	'last_name' => $request->last_name,
-		    	'email' => $request->email,
-		    	'fecha_nacimiento' => Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d'),
-		    	'telefonos' => $request->telefonos,
-		    	'identificacion' => $request->identificacion,
-		    	'estado' => $request->estado,
-		    	'comentario_usuario' => $request->comentario_usuario,
-		    	'comentario_admin' => $request->comentario_admin
-			]);
+   		} catch (Exception $e) {
+			\DB::rollback();
+   			$this->result = false;
+   			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error !';
+   			$this->statusCode = 200;
+   		}
+   		finally{
+   			$response = [
+   				'result' => $this->result,
+   				'message' => $this->message,
+   				'records' => $this->records
+   			];
 
-			if($nuevasolicitud){
-				\DB::commit();
-				$this->result = true;
-				$this->message = "Su solicitud fue entregada en admistración exitosamente";
-				$this->records = $nuevasolicitud;
-				$this->statusCode = 200;
+   			return response()->json($response,$this->statusCode);
+   		}
+   }
+
+
+   public function editarSolicitud(SolicitudCredencialesRequest $request,$idsolicitud){
+   		try {
+			\DB::beginTransaction();
+
+			$id = Hashids::decode($idsolicitud)[0];
+			$solicitud = SolicitudCredenciales::find($id);
+			if($solicitud){
+				$fecha_nacimiento = empty($request->fecha_nacimiento) ? $solicitud->fecha_nacimiento : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
+				$updateSolicitud = $solicitud->update([
+					'tipousuario' => $request->tipousuario,
+	                'first_name' => $request->first_name,
+	                'last_name' => $request->last_name,
+	                'email' => $request->email,
+	                'telefonos' => $request->telefonos,
+	                'estado' => 3,
+	                'fecha_nacimiento' => $fecha_nacimiento,
+	                'comentario_usuario' => $request->comentario_usuario
+				]);
+				if($updateSolicitud){
+					\DB::commit();
+					$this->result = true;
+					$this->message = "Sus datos se modificaron correctamente !";
+					$this->records = $solicitud;
+					$this->statusCode = 200;
+				}else{
+					\DB::rollback();
+					$this->result = false;
+					$this->message = "No se pudieron modificar sus datos ";
+					$this->statusCode = 200;
+				}
 			}else{
 				\DB::rollback();
 				$this->result = false;
-				$this->message = "No se pudo crear su solicitud";
+				$this->message = "No existe la solicitud";
+				$this->records = $solicitud;
 				$this->statusCode = 200;
 			}
    		} catch (Exception $e) {
@@ -156,6 +238,75 @@ class SolicitudCredencialesController extends Controller
    }
 
 
+   public function asignarPasswordAUsuarioSolicito(SolicitudCredencialesAsignarUsuarioRequest $request){
+   		try {
+			\DB::beginTransaction();
+			$solicitudCredencialConsulta = SolicitudCredenciales::where('codigo_solicitud',$request->codigo_solicitud)->first();
+
+
+			if($solicitudCredencialConsulta){
+				$user = User::find($solicitudCredencialConsulta->usuario_asignado);
+
+				if(!empty($user)){
+					if(!empty($user->password)){
+						$updatedUser = $user->update([
+							'password' => \Hash::make($request->password)
+						]);
+
+						if($updatedUser){
+							$solicitudCredencialConsulta->update([
+								'estado' => 5
+							]);
+							\DB::commit();
+							$this->result = true;
+							$this->message = "Se asigno correctamente su usuario ".$user->nombrecompleto;
+							$this->statusCode = 200;
+						}else{
+							\DB::rollback();
+							$this->result = false;
+							$this->message = "No se pudo asignar la contraseña";
+							$this->statusCode =200;
+						}
+					}else{
+						\DB::rollback();
+						$this->result = false;
+						$this->message = "El usuario ya tiene asignado una contraseña. Si usted no la asigno comuniquese con administración";
+						$this->statusCode = 200;
+					}
+				}else{
+					\DB::rollback();
+					$this->result = false;
+					$this->message = "No existe el usuario";
+					$this->statusCode = 200;
+				}
+			}else{
+				\DB::rollback();
+				$this->result = false;
+				$this->message = "No se encontro ninguna solicitud";
+				$this->statusCode = 200;
+			}
+
+
+   		} catch (Exception $e) {
+			\DB::rollback();
+   			$this->result = false;
+   			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error !';
+   			$this->statusCode = 200;
+   		}
+   		finally{
+   			$response = [
+   				'result' => $this->result,
+   				'message' => $this->message,
+   				'records' => $this->records
+   			];
+
+   			return response()->json($response,$this->statusCode);
+   		}
+
+
+   }
+
+
    public function resolverSolicitud(Request $request){
    		try {
 			\DB::beginTransaction();
@@ -163,18 +314,13 @@ class SolicitudCredencialesController extends Controller
 			$id = Hashids::decode($request->idsolicitud)[0];
 			$idusuarioasignar = Hashids::decode($request->idusuarioasignar)[0];
 			$idusuarioresolvio = $request->user()->id;
-
-
-
 			$solicitud = SolicitudCredenciales::find($id);
-
-
 			if($solicitud){
 				switch ($request->estadosolicitud) {
-					case 0:
+					case 2:
 						$updateSolicitud = $solicitud->update([
     						'usuario_resolvio' => $idusuarioresolvio, 
-							'estado' => 0,
+							'estado' => 2,
 							'comentario_admin' => (!empty($request->comentario_admin) ? $request->comentario_admin : "Por favor especifique más detalles en su comentario , nombre de un hijo, etc . ".$solicitud->first_name) 
 						]);
 						if($updateSolicitud){
@@ -190,16 +336,19 @@ class SolicitudCredencialesController extends Controller
 						}
 
 					break; 
-					case 1:
+					case 4:
 						$updateSolicitud = $solicitud->update([
 							'usuario_asignado' => $idusuarioasignar,
     						'usuario_resolvio' => $idusuarioresolvio, 
-							'estado' => 1,
+							'estado' => 3,
 							'comentario_admin' => (!empty($request->comentario_admin) ? $request->comentario_admin : "Se le dio un usuario correctamente ".$solicitud->first_name) 
 						]);
 
 						if($updateSolicitud){
 							\DB::commit();
+							 $usuario = User::find($solicitud->usuario_asignado);
+							 Mail::to($usuario->email, $usuario->nombrecompleto)
+                    		->send(new EmailSolictudCredencial($solicitud->codigo_solicitud));
 							$this->result = true;
 							$this->message = "Se asigno el usuario exitosamente";
 							$this->statusCode = 200;
@@ -212,10 +361,10 @@ class SolicitudCredencialesController extends Controller
 	                   /* Mail::to($usuario->email, $usuario->first_name)
 	                    ->send(new CajaEmail($data));*/
 					break;
-					case 2:
+					case 6:
 					 $updateSolicitud =	$solicitud->update([
     						'usuario_resolvio' => $idusuarioresolvio,
-							'estado' => 2,
+							'estado' => 4,
 							'comentario_admin' => (!empty($request->comentario_admin) ? $request->comentario_admin : "Estimado ".$solicitud->first_name."Lamentamos informarle que su solicitud fue rechazada.") 
 						]);
 
@@ -354,6 +503,84 @@ class SolicitudCredencialesController extends Controller
             $page, 
             ['path' => $request->url(), 'query' => $request->query()] 
         );
+    }
+
+
+    public function consultarProcesoSolicitud(Request $request){
+    	try {		
+   			$solicitud =SolicitudCredenciales::where('email',$request->email)->first();
+   			if($solicitud){
+   				switch ($solicitud->estado) {
+   					case 1:
+   						$this->records = [
+   							'estado' => $solicitud->estado,
+   						];
+   					break;
+   					case 2:
+   						$this->records = [
+   							'id' => $solicitud->idhash,
+   							'tipousuario' => $solicitud->tipousuario,
+					   		'first_name' => $solicitud->first_name,
+					    	'last_name' => $solicitud->last_name,
+					    	'email' => $solicitud->email,
+					    	'fecha_nacimiento' => Carbon::createFromFormat('Y-m-d', $solicitud->fecha_nacimiento)->format('d-m-Y'),
+					    	'telefonos' => $solicitud->telefonos,
+					    	'identificacion' => $solicitud->identificacion,
+					    	'estado' => $solicitud->estado,
+					    	'comentario_usuario' => $solicitud->comentario_usuario,
+					    	'comentario_admin' => $solicitud->comentario_admin
+   						];
+   					break;
+   					case 3:
+   						$this->records = [
+   							'estado' => $solicitud->estado,
+   						];
+   					break;
+   					case 4:
+   						$this->records = [
+					    	'estado' => $solicitud->estado,
+   							'email' => $solicitud->email,
+   							'comentario_admin' => $solicitud->comentario_admin
+   						];
+   					break;
+   					case 5:
+   						$this->records = [
+   							'estado' => $solicitud->estado,
+   							'comentario_admin' => $solicitud->comentario_admin
+   						];
+   					break;
+   					case 6:
+   						$this->records = [
+					    	'estado' => $solicitud->estado,
+   							'comentario_admin' => $solicitud->comentario_admin
+   						];
+   					break;
+   				}
+
+   				$this->result = true;
+   				$this->message = "Se consulto correctamente el estado de la solicitud";
+   				$this->statusCode = 200;
+   			}else{
+   				$this->result = false;
+   				$this->message  = "No se consulto el estado de la solicitud";
+   				$this->statusCode = 200;
+   			}
+   		} catch (Exception $e) {
+   			$this->result = false;
+   			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error !';
+   			$this->statusCode = 200;
+   		}
+   		finally{
+   			$response = [
+   				'result' => $this->result,
+   				'message' => $this->message,
+   				'records' => $this->records
+   			];
+
+   			return response()->json($response,$this->statusCode);
+   		}
+
+
     }
 
 

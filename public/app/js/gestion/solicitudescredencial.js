@@ -21,6 +21,26 @@ $(document).ready(function() {
     guardandoseguimiento = false;
 
 
+    $('[data-toggle="tabs"] a, .js-tabs a').click(function(e){
+	    e.preventDefault();
+	
+		switch($(this).data('action')){
+	    	case 'solicitudespendientes':
+	    		solicitudesPendientes();
+				$(this).tab('show');		
+	    	break;
+	    	case 'solicitudesreenviadas':
+	    		solicitudesReenviadas();
+				$(this).tab('show');
+	    	break;
+	    	case 'solicitudesasignadas':
+	    		solicitudesAsignadas();
+				$(this).tab('show');
+	    	break;
+	    }
+	});
+
+
 
 	sesionesActivasDelSistema();
     function sesionesActivasDelSistema(){
@@ -44,19 +64,19 @@ $(document).ready(function() {
             switch(contenido)
             {
                 case '#content-index':
-                  solicitudesCredenciales();
+                  solicitudesPendientes();
                 break;
                 case '#content-asignarusuario':
 				  //AgregarInformacionFalta(datos.datos);
 				  AgregarInformacionSeguimiento(datos.datos);
                 break; 
                 default :
-            		solicitudesCredenciales();
+            		solicitudesPendientes();
             }
         }
         else
         {
-            solicitudesCredenciales();    
+            solicitudesPendientes();    
         }
     }
     
@@ -77,18 +97,63 @@ $(document).ready(function() {
 
     /*Dar seguimeinto a solicitud */
 
-		//solicitudesCredenciales();
-		function solicitudesCredenciales(){
+		//solicitudesPendientes();
+		function solicitudesPendientes(){
 				designtable  = '#solicitudes_credencial-table';
-		        ajax = "paginate/getsolicitudescredencial";
+		        ajax = "paginate/getsolicitudescredencial?estado=1";
 		        ordering = false;
 		        columns = [
-		            { data: 'rownum', name: 'rownum', class: "text-center"},
+		            //{ data: 'rownum', name: 'rownum', class: "text-center"},
+		            { data: 'codigo_solicitud', name: 'codigo_solicitud', class: "font-w600"},
 		            { data: 'nombre_completo', name: 'nombre_completo', class: "font-w600" },
 		            { data: 'tipo_usuario', name: 'tipo_usuario', class: "font-w600" },
 		            { data: 'email', name: 'email', class: "font-w600" },
 		            { data: 'telefonos', name: 'telefonos', class: "font-w600" },
 		            { data: 'identificacion', name: 'identificacion', class: 'font-w600'},
+		            { data: 'action', name: 'action', class: "text-center font-w600", orderable: false, searchable: false }
+		        ];
+		        $.getScript("assets/js/pages/base_tables_datatables.js",function(){
+	        		AgregarContenidoASessionStorageSolicitudCredencial("#content-index",JSON.stringify({datos: "_"}))
+		        });
+		        setTimeout(function(){
+		        console.log($('#solicitudes_credencial-table tbody tr').length);
+		        $('#cantidad_pendiente').text($('#solicitudes_credencial-table tbody tr').length);
+		        },2000)
+		}
+
+		function solicitudesReenviadas(){
+				designtable  = '#solicitudes-reenviados-table';
+		        ajax = "paginate/getsolicitudescredencial?estado=3";
+		        ordering = false;
+		        columns = [
+		            //{ data: 'rownum', name: 'rownum', class: "text-center"},
+		            { data: 'codigo_solicitud', name: 'codigo_solicitud', class: "font-w600"},
+		            { data: 'nombre_completo', name: 'nombre_completo', class: "font-w600" },
+		            { data: 'tipo_usuario', name: 'tipo_usuario', class: "font-w600" },
+		            { data: 'email', name: 'email', class: "font-w600" },
+		            { data: 'telefonos', name: 'telefonos', class: "font-w600" },
+		            { data: 'identificacion', name: 'identificacion', class: 'font-w600'},
+		            { data: 'usuarioresolvio', name: 'usuarioresolvio', class: 'font-w600'},
+		            { data: 'action', name: 'action', class: "text-center font-w600", orderable: false, searchable: false }
+		        ];
+		        $.getScript("assets/js/pages/base_tables_datatables.js",function(){
+	        		AgregarContenidoASessionStorageSolicitudCredencial("#content-index",JSON.stringify({datos: "_"}))
+		        });
+		}
+		function solicitudesAsignadas(){
+				designtable  = '#solicitudes-reenviados-table';
+		        ajax = "paginate/getsolicitudescredencial?estado=4";
+		        ordering = false;
+		        columns = [
+		            //{ data: 'rownum', name: 'rownum', class: "text-center"},
+		            { data: 'codigo_solicitud', name: 'codigo_solicitud', class: "font-w600"},
+		            { data: 'nombre_completo', name: 'nombre_completo', class: "font-w600" },
+		            { data: 'tipo_usuario', name: 'tipo_usuario', class: "font-w600" },
+		            { data: 'email', name: 'email', class: "font-w600" },
+		            { data: 'telefonos', name: 'telefonos', class: "font-w600" },
+		            { data: 'identificacion', name: 'identificacion', class: 'font-w600'},
+		            { data: 'usuarioresolvio', name: 'usuarioresolvio', class: 'font-w600'},
+		            { data: 'usuarioasignado', name: 'usuarioasignado', class: 'font-w600'},
 		            { data: 'action', name: 'action', class: "text-center font-w600", orderable: false, searchable: false }
 		        ];
 		        $.getScript("assets/js/pages/base_tables_datatables.js",function(){
@@ -102,11 +167,11 @@ $(document).ready(function() {
 			idfaltaactivadarseguimiento = '';
 			datosfaltadarseguimiento = {}
 			sessionStorage.removeItem("datosdefaltadarseguimiento");
-			solicitudesCredenciales();
+			solicitudesPendientes();
 
 		});
 
-		$('#solicitudes_credencial-table').on('click','.btn-dar_seguimiento',function(){
+		$('#solicitudes_credencial-table,#solicitudes-reenviados-table').on('click','.btn-dar_seguimiento',function(){
 			var idfalta = $(this).data('idregistro');
 			$.getJSON("crud/solicitudcredenciales/"+idfalta,function(result){
 				if(result.result){
@@ -143,11 +208,9 @@ $(document).ready(function() {
 			$('#telefonos').text(datos.telefonos);
 			$('#fecha_nacimiento').text(datos.fecha_nacimiento);
 			$('#comentario_usuario').text(datos.comentario_usuario);
+			$('#comentrio_admin').text(datos.comentario_admin);
 			AgregarContenidoASessionStorageSolicitudCredencial("#content-asignarusuario",JSON.stringify({datos: datos}))
 		}
-
-
-
 
 		function DibujarTablaUsuarios(datos){
 			$('#paginate-usuarios').html("");
@@ -411,6 +474,16 @@ $(document).ready(function() {
 			});
 
 
+			$('#modal-transaccion-cuenta #form-transaccion-cuenta').on('submit',function(e){
+				e.preventDefault();
+				console.log("esta pasando")
+				//e.preventDefault();
+				/*$.getJSON('ws/web/consultarprocesosolicitudxemail', $(this).serialize(), function(result) {
+					console.log(result);
+				});*/
+			})
+
+
 			$('#form-asignar-usuario-solicitud').on('submit',function(e){
 				e.preventDefault();
 				if(!guardandoseguimiento){
@@ -420,12 +493,13 @@ $(document).ready(function() {
 		            {
 		                if(result.result)
 		                {
-		                	console.log(result);
+		                	solicitudesPendientes();
 		                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
 		                }else{
 		                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
 		                }  
 
+		                $('#modal-asignar-usuario-solicitud').modal("hide");
 		                $('#modal-asignar-usuario-solicitud #boton-resolver-solicitud').button("reset");
 		                guardandoseguimiento = false; 
 		            });
@@ -436,12 +510,6 @@ $(document).ready(function() {
 
 			})
 
-
-
-
-
-
-
-
 	/* fin dar seguimiento a solicitud*/
+
 });

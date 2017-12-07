@@ -81,11 +81,14 @@
 	            	<a href="#sancionespendientes" data-action="sancionespendientes">Pendientes</a>
 	            </li>
 	            <li class="">
-	                <a href="#sancionesresultas" data-action="sancionesresultas">Resueltos</a>
+	                <a href="#sancionesresultas" data-action="sancionesresultas">Reenviados</a>
 	            </li>
 	            <li class="">
-	            	<a href="#sancionesanuladas" data-action="sancionesanuladas">Anulados</a>
+	            	<a href="#sancionesanuladas" data-action="sancionesanuladas">Resueltos</a>
 	            </li>
+                <li class="">
+                    <a href="#solicitudesanuladas" data-action="solicitudesanuladas">Anuladas</a>
+                </li>
         	</ul>
 	        <div class=" tab-content">
 	            <div class="tab-pane active" id="sancionespendientes" >

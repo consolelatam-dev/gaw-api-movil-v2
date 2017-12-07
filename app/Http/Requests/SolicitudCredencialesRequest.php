@@ -3,14 +3,12 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Traits\CaptchaTrait;
 
 class SolicitudCredencialesRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
+    //use CaptchaTrait;
+
     public function authorize()
     {
         return true;
@@ -23,15 +21,14 @@ class SolicitudCredencialesRequest extends FormRequest
      */
     public function rules()
     {
-        return [
-            'tipousuario' => 'required|numeric|between:1,2',
-            //'identificacion' => '',
-            'first_name' => 'required|alpha_spaces|min:2|max:50',
-            'last_name' => 'required|alpha_spaces|min:2|max:50',
-            'email' => 'required|email',
-            'telefonos' => 'digits_between:8,17',
-            'fecha_nacimiento' => 'date_format:"d-m-Y"',
-            //'comentario_usuario' => ''
-        ];
+        return array(
+                'tipousuario' => 'required|numeric|between:1,2',
+                'first_name' => 'required|alpha_spaces|min:2|max:50',
+                'last_name' => 'required|alpha_spaces|min:2|max:50',
+                'email' => 'required|email',
+                'telefonos' => 'digits_between:8,17',
+                'fecha_nacimiento' => 'date_format:"d-m-Y"',
+                'g-recaptcha-response' => 'required'
+        );    
     }
 }

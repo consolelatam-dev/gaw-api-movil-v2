@@ -32,6 +32,9 @@ Route::group(['prefix' => 'api/config'], function(){
 	Route::get('logout','UserController@logoutAdmin');
 	Route::post('solicitarpassword','UserController@solicitarPassword');
 	Route::post('solicitudcredenciales','SolicitudCredencialesController@CrearSolicitud');
+	Route::get('consultarprocesosolicitudxemail','SolicitudCredencialesController@consultarProcesoSolicitud');
+	Route::put('editarsolicitud/{idsolicitud}','SolicitudCredencialesController@editarSolicitud');
+	Route::post('asignarpasswordausuariosolicitocredencial','SolicitudCredencialesController@asignarPasswordAUsuarioSolicito');
 });
 
 
@@ -181,10 +184,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('buscarestudiantesxfiltrosparasolicitarcredenciales','SolicitudCredencialesController@buscarEstudiantesXFiltros');
 
 			Route::post('resolversolicitudcredencial','SolicitudCredencialesController@resolverSolicitud');
-		
-
-			});
-
+		});
 		Route::group(['middleware' => ['docente']],function(){
 			Route::post('asignarnotas','NotasController@AsignarNotas');
 			Route::post('finalizaringresonotasbimestres','NotasController@FinalizarIngresoBimestres');

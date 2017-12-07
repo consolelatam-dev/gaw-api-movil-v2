@@ -93,10 +93,10 @@
                                 </div>
                             </form>
                             <ul class="list-group list-group-item-info ">
-                                <a class="list-group-item" href="javascript:void(0)" data-toggle="modal" data-target="#modal-solicitar-cuenta">
+                                <a class="list-group-item"  data-toggle="modal" data-target="#modal-solicitar-cuenta">
                                     ¿Aún no tienes cuenta?. Solicita una a administración
                                 </a>
-                                <a class="list-group-item" href="javascript:void(0)">
+                                <a class="list-group-item" data-toggle="modal" data-target="#modal-transaccion-cuenta">
                                     ¿Ya solicitaste una cuenta?. Mira el estado de tu solicitud
                                 </a>
                             </ul>
@@ -146,7 +146,7 @@
             </div>
         </div>
 
-        <div class="modal fade" id="modal-solicitar-cuenta" role="dialog"  ata-backdrop="static" data-keyboard="false">
+        <div class="modal fade" id="modal-solicitar-cuenta" role="dialog"  data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-md">
                 <div class="modal-content">
                     <div class="block block-themed block-transparent remove-margin-b">
@@ -186,16 +186,16 @@
                                     </div>
                                 </div>
                                 <div class="form-group col-sm-6">
-                                        <div class="form-material form-material-info">
-                                            <input class="form-control" type="text" id="first_name" name="first_name" placeholder="Ingrese su nombre..">
-                                            <label for="first_name">Nombres</label>
-                                        </div>
+                                    <div class="form-material form-material-info">
+                                        <input class="form-control" type="text" id="first_name" name="first_name" placeholder="Ingrese su nombre..">
+                                        <label for="first_name">Nombres</label>
+                                    </div>
                                 </div>
                                 <div class="form-group col-sm-6">
-                                        <div class="form-material form-material-info">
-                                            <input class="form-control" type="text" id="last_name" name="last_name" placeholder="Ingrese su apellido...">
-                                            <label for="last_name">Apellidos</label>
-                                        </div>
+                                    <div class="form-material form-material-info">
+                                        <input class="form-control" type="text" id="last_name" name="last_name" placeholder="Ingrese su apellido...">
+                                        <label for="last_name">Apellidos</label>
+                                    </div>
                                 </div>
                                 <div class="form-group col-sm-6">
                                     <div class="form-material form-material-info">
@@ -223,6 +223,11 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="g-recaptcha" data-sitekey="{{ env('RECAPTCHA_SITE') }}"></div>
+                                    </div>
+                                </div>
                             </form>
                         </div>                   
                         <div class="modal-footer">
@@ -232,7 +237,191 @@
                      </div>
                 </div>
             </div>
-        </div>   
+        </div>
+
+        <div class="modal fade" id="modal-transaccion-cuenta" role="dialog"  data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="block block-themed block-transparent remove-margin-b">
+                        <div class="block-header  bg-primary">
+                            <ul class="block-options">
+                                <li>
+                                    <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
+                                </li>
+                            </ul>
+                            <h3 class="block-title text-center">Ver proceso de solicitud</h3>
+                        </div>
+                        <div class="block-content block-content-full block-content-narrow">
+                            <h1 class="h2 font-w600 push-30-t push-5"> GAW  </h1>
+                            <p>Ingrese su correo electronico y vea el estado de su solicitud.</p>
+                        
+                            <form class="js-validation-transaccion-credencial form-horizontal push-30-t push-50"  id="form-transaccion-cuenta">
+                                <div class="form-group">
+                                    <div class="input-group input-group-lg has-info">
+                                        <input class="form-control" type="email"  name="email" placeholder="Ingrese su correo electronico" id="correo-electronico-ver-solicitud">
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-info" data-loading-text="<i class='fa fa-send'></i>" type="button" id="btn-verificar-email"><i class="fa fa-search"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
+                            </form>
+                            <div class="progress">
+                                  <div class="progress-bar progress-bar-info" role="progressbar" 
+                                  aria-valuemin="0" aria-valuemax="100" id="progreso-resolucion" hidden="">
+                                    50% (<i class="fa fa-eye"></i>)
+                                  </div>
+                            </div>
+                            <div id="contenido-caso1" hidden="">
+                                <h1 class="text-info text-center">No se ha tomado su solicitud</h1>
+                            </div>
+                            <div id="contenido-caso2" hidden="">
+                                   <div class="row">
+                                       <div class="col-sm-12 col-md-12 col-lg-12">
+                                         <blockquote class="text-justify">
+                                            <p class="texto-administracion"></p>
+                                            <footer>comentario desde administración</footer>
+                                          </blockquote>      
+                                       </div>
+                                   </div>
+                                   <div class="row">
+                                            <form class="js-validation-solicitar-credencial form-horizontal push-30-t push-50"  id="form-editar-solicitar-cuenta" action="{{url('api/config/editarsolicitud/')}}" method="PUT">
+                                                <input type="hidden" name="" id="id_edit">
+                                                <div class="form-group">
+                                                   <div class="col-xs-12">
+                                                    <label>Seleccione el tipo de solicitud</label><br>
+                                                    <label class="css-input css-radio css-radio-info push-10-r">
+                                                        <input type="radio" name="tipousuario" checked="" value="1" id="check-tipousuario-estudiante"><span></span> Estudiante
+                                                    </label>
+                                                    <label class="css-input css-radio css-radio-info push-10-r">
+                                                        <input type="radio" name="tipousuario" value="2" id="check-tipousuario-encargado"><span></span> Encargado
+                                                    </label>
+                                                       
+                                                   </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <div class="col-xs-12">
+                                                        <div class="form-material form-material-info">
+                                                            <input class="form-control" type="text" id="identificacion_edit" name="identificacion" placeholder="Ingrese su identificación .." >
+                                                            <label for="identificacion">Identificación<small>(Cárne si es estudiante, DPI si es encargado)</small></label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-sm-6">
+                                                    <div class="form-material form-material-info">
+                                                        <input class="form-control" type="text" id="first_name_edit" name="first_name" placeholder="Ingrese su nombre..">
+                                                        <label for="first_name">Nombres</label>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-sm-6">
+                                                    <div class="form-material form-material-info">
+                                                        <input class="form-control" type="text" id="last_name_edit" name="last_name" placeholder="Ingrese su apellido...">
+                                                        <label for="last_name">Apellidos</label>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-sm-6">
+                                                    <div class="form-material form-material-info">
+                                                        <input class="form-control" type="email" id="email_edit" name="email" placeholder="Ingrese su correo electronico...">
+                                                        <label for="email">Email  </label>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-md-6">
+                                                    <div class="form-material form-material-info">
+                                                        <input class="form-control telefono-masked" type="text" id="telefonos_edit" name="telefonos" placeholder="Ingrese su telefono">
+                                                        <label for="telefonos">Teléfonos</label>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-sm-12">
+                                                    <div class="form-material form-material-info">
+                                                        <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-YYYY">
+                                                        <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <div class="col-xs-12">
+                                                        <div class="form-material form-material-info">
+                                                            <textarea class="form-control" id="comentario_usuario_edit" name="comentario_usuario" rows="6" placeholder="Ingrese un comentario"></textarea>
+                                                            <label for="direccion">Comentario</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <div class="col-xs-12">
+                                                        <div class="g-recaptcha" data-sitekey="{{ env('RECAPTCHA_SITE') }}"></div>
+                                                    </div>
+                                                </div>
+                                                <div class="btn-group">
+                                                   <button class="btn btn-primary" type="button" id="btn-editar-transaccion-cuenta"><i class="si si-envelope-open pull-right" data-loading-text="<i class='fa fa-send'></i>"></i> Reenviar solicitud</button> 
+                                                </div>
+                                            </form>       
+                                   </div>
+                            </div>
+                            <div id="contenido-caso3" hidden="">
+                                <h1 class="text-info text-center">Se volvió a enviar su solicitud</h1>
+                            </div>
+                            <div id="contenido-caso4" hidden="">
+                                <form class="js-validation-confirmar-solicitar-credencial form-horizontal push-30-t push-50"  id="form-confirmar-solicitar-cuenta" action="{{url('api/config/asignarpasswordausuariosolicitocredencial')}}" method="POST">
+                                    <div class="form-group col-md-12">
+                                        <div class="form-material form-material-info">
+                                            <input class="form-control" type="text" name="codigo_solicitud" id="codigo_solicitud" placeholder="Ingrese su código">
+                                            <label for="codigo_solicitud">Código de solicitud (Se envió un código a su correo electronico)</label>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <div class="form-material form-material-info">
+                                            <input class="form-control" type="password" id="password_solictud" name="password" placeholder="Ingrese su contraseña" >
+                                            <label for="código">Contraseña</label>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <div class="form-material form-material-info">
+                                            <input class="form-control" type="password" id="password_confirmation_solictud" name="password_confirmation" placeholder="Repita su contraseña">
+                                            <label for="código">Ingrese nuevamente su contraseña</label>
+                                        </div>
+                                    </div>
+                                    <div class="btn-group">
+                                       <button class="btn btn-primary" id="btn-transaccion-cuenta" type="button"><i class="si si-envelope-open pull-right" datda-loading-text="<i class='fa fa-send'></i>"></i>Solicitud de contraseña</button> 
+                                    </div>
+                                </form>
+                            </div>
+                            <div id="contenido-caso5" hidden="">
+                                <h1 class="text-center text-info">Ya se le asigno un usuario</h1>
+                            </div>
+                            <div id="contenido-caso6" hidden="">
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-12 col-lg-12">
+                                        <h3 class="text-center text-danger">Su solicitud fue anulada</h3>
+                                        <blockquote class="text-justify">
+                                            <p class="texto-administracion"></p>
+                                            <footer>comentario desde administración</footer>
+                                          </blockquote> 
+                                    </div>
+                                </div>
+                            </div>
+                        </div>    
+                     </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!--
+             <div class="progress">
+                                  <div class="progress-bar progress-bar-info" role="progressbar" aria-valuenow="50"
+                                  aria-valuemin="0" aria-valuemax="100" style="width:40%">
+                                    50% (<i class="fa fa-eye"></i>)
+                                  </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="input-group input-group-lg has-info">
+                                        <input class="form-control" type="email"  name="email" placeholder="Ingrese su correo electronico">
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-info" type="submit"><i class="fa fa-search"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
+
+        -->
+
 
 
 
@@ -251,6 +440,7 @@
         <script src="{{ asset('assets/js/core/jquery.placeholder.min.js') }}"></script>
         <script src="{{ asset('assets/js/core/js.cookie.min.js') }}"></script>
         <script src="{{ asset('assets/js/app.js') }}"></script>
+        <script type="text/javascript" src="https://www.google.com/recaptcha/api.js"></script>
 
         <!-- Page JS Plugins -->
         <script src="{{ asset('assets/js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
@@ -259,6 +449,7 @@
         <script src="{{ asset('assets/js/plugins/bootstrap-datepicker/bootstrap-datepicker.min.js') }}"></script>
         <!-- Page JS Code -->
         <script src="{{ asset('app/js/scriptsglobales.js') }}"></script>
+        <script src="{{ asset('app/js/generic.js')}}"></script>
         <script src="{{ asset('app/js/login.js') }}"></script>
         <script type="text/javascript">
             

@@ -1,0 +1,1 @@
+<p>Su código de solicitud es <strong>{{ $codigo_solicitud }}</strong>. Ingrese este código para que su contraseña sea valida.</p>
