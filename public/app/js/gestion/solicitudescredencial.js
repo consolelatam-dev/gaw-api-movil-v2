@@ -142,7 +142,7 @@ $(document).ready(function() {
 		}
 		function solicitudesAsignadas(){
 				designtable  = '#solicitudes-reenviados-table';
-		        ajax = "paginate/getsolicitudescredencial?estado=4";
+		        ajax = "paginate/getsolicitudescredencial?estado=5";
 		        ordering = false;
 		        columns = [
 		            //{ data: 'rownum', name: 'rownum', class: "text-center"},

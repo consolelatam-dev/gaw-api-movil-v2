@@ -214,7 +214,13 @@ Route::group(['middleware' => 'auth'], function(){
 		Route::get('ciclosactivos','CiclosController@ObtenerCiclosActivos');
 		Route::post('cambiarpassword','UserController@cambiarPassword');
 		Route::post('editarperfil','UserController@EditarDatosUsuario');
-		Route::get('dashboard','DashboardController@dashboard');	
+		Route::get('dashboard','DashboardController@dashboard');
+
+
+		//solvencia 
+
+		Route::post('cambiarciclosesionsolvencia/{id}','CiclosController@cambarCicloSesionSolvencia');
+			
 		
 
 	});

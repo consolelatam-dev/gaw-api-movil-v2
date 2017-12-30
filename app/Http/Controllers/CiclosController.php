@@ -326,6 +326,42 @@ class CiclosController extends Controller
         }
     }
 
+    public function cambarCicloSesionSolvencia($id){
+        try
+        {
+            session()->forget('ciclosesionsolvencia');
+
+            if(session()->has('ciclosesionsolvencia')) 
+            {
+                session()->forget('ciclosesionsolvencia');
+            }
+           
+            $ciclo = Ciclos::find($id);
+
+            session()->put('ciclosesionsolvencia', $ciclo);
+
+            $this->records = $ciclo;
+            $this->message = "Cambio de ciclo.";
+            $this->result = true;
+            $this->statusCode = 200;
+        }
+        catch (\Exception $e) 
+        {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 200;
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
 
 
     public function ObtenerCiclosActivos()

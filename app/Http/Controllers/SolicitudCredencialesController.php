@@ -349,6 +349,7 @@ class SolicitudCredencialesController extends Controller
 							 $usuario = User::find($solicitud->usuario_asignado);
 							 Mail::to($usuario->email, $usuario->nombrecompleto)
                     		->send(new EmailSolictudCredencial($solicitud->codigo_solicitud));
+
 							$this->result = true;
 							$this->message = "Se asigno el usuario exitosamente";
 							$this->statusCode = 200;
@@ -416,7 +417,7 @@ class SolicitudCredencialesController extends Controller
 
 				$rolbusqueda = (($consultarSolicitud->tipousuario == 1) ? 5 : 6);
 
-				$buscarUsuarios= User::whereRaw('(first_name  = ? OR last_name = ? OR  telefonos = ? OR cui = ?  OR carnet = ?  OR email = ? ) AND role = ?',[$consultarSolicitud->first_name,$consultarSolicitud->last_name, $consultarSolicitud->telefonos, $consultarSolicitud->identificacion, $consultarSolicitud->identificacion,$consultarSolicitud->email, $rolbusqueda])->take(10)->get();
+				$buscarUsuarios= User::whereRaw('(first_name  = ? OR last_name = ? OR  telefonos = ? OR cui = ?  OR carnet = ?  OR email = ? ) AND role = ?',[$consultarSolicitud->first_name,$consultarSolicitud->last_name, $consultarSolicitud->telefonos, $consultarSolicitud->identificacion, $consultarSolicitud->identificacion,$consultarSolicitud->email, $rolbusqueda])->orderBy('first_name','asc')->take(10)->get();
 
 				$arr_return = $this->PaginarColecciones($request,collect($buscarUsuarios)->toArray());
 				if(count($arr_return) > 0){
