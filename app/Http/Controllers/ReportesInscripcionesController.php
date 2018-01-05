@@ -211,11 +211,12 @@ class ReportesInscripcionesController extends Controller
   				$inscribio = $ficha->registro;
   					array_push($fichas,array(
   							'id' => $ficha->id,
-  							'carnet' => $ficha->carnet,
+  							'carnet' => $estudiante['carnet'],
   							'esbecado' => $ficha->es_becado,
   							'estado' => $ficha->estado,
   							'estudiante' => $estudiante['nombrecompleto'],//$estudiante['first_name'] ." ".$estudiante['last_name'],
-  							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+  							'edad_estudiante' => $estudiante['edad'],
+                'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
   							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
   							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
   							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
@@ -238,10 +239,11 @@ class ReportesInscripcionesController extends Controller
 				$inscribio = $ficha->registro;
 					array_push($fichas,array(
 							'id' => $ficha->id,
-							'carnet' => $ficha->carnet,
+							'carnet' => $estudiante['carnet'],
 							'esbecado' => $ficha->es_becado,
 							'estado' => $ficha->estado,
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+              'edad_estudiante' => $estudiante['edad'],
 							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -268,10 +270,11 @@ class ReportesInscripcionesController extends Controller
 					$inscribio = $ficha['registro'];
 					array_push($fichas,array(
 							'id' => $ficha['id'],
-							'carnet' => $ficha['carnet'],
+							'carnet' => $estudiante['carnet'],
 							'esbecado' => $ficha['es_becado'],
 							'estado' => $ficha['estado'],
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+              'edad_estudiante' => $estudiante['edad'],
 							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
 							'grado' => $grado,
 							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -296,11 +299,12 @@ class ReportesInscripcionesController extends Controller
 					$inscribio = $ficha['registro'];
 					array_push($fichas,array(
 							'id' => $ficha['id'],
-							'carnet' => $ficha['carnet'],
+							'carnet' => $estudiante['carnet'],
 							'esbecado' => $ficha['es_becado'],
 							'estado' => $ficha['estado'],
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+              'edad_estudiante' => $estudiante['edad'],
+              'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
 							'grado' => $grado,
 							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
 							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
@@ -324,10 +328,11 @@ class ReportesInscripcionesController extends Controller
 				$inscribio = $ficha->registro;
 					array_push($fichas,array(
 							'id' => $ficha->id,
-							'carnet' => $ficha->carnet,
+							'carnet' => $estudiante['carnet'],
 							'esbecado' => $ficha->es_becado,
 							'estado' => $ficha->estado,
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+              'edad_estudiante' => $estudiante['edad'],
 							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -351,10 +356,11 @@ class ReportesInscripcionesController extends Controller
 				$inscribio = $ficha->registro;
 					array_push($fichas,array(
 							'id' => $ficha->id,
-							'carnet' => $ficha->carnet,
+							'carnet' => $estudiante['carnet'],
 							'esbecado' => $ficha->es_becado,
 							'estado' => $ficha->estado,
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+              'edad_estudiante' => $estudiante['edad'],
 							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -379,11 +385,12 @@ class ReportesInscripcionesController extends Controller
 				$inscribio = $ficha->registro;
 					array_push($fichas,array(
 							'id' => $ficha->id,
-							'carnet' => $ficha->carnet,
+							'carnet' => $estudiante['carnet'],
 							'esbecado' => $ficha->es_becado,
 							'estado' => $ficha->estado,
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+              'edad_estudiante' => $estudiante['edad'],
+              'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
 							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
@@ -407,10 +414,11 @@ class ReportesInscripcionesController extends Controller
 				$inscribio = $ficha->registro;
 					array_push($fichas,array(
 							'id' => $ficha->id,
-							'carnet' => $ficha->carnet,
+							'carnet' => $estudiante['carnet'],
 							'esbecado' => $ficha->es_becado,
 							'estado' => $ficha->estado,
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+              'edad_estudiante' => $estudiante['edad'],
 							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -441,10 +449,11 @@ class ReportesInscripcionesController extends Controller
 					if($inscribio['id'] == $idinscribio){
 						array_push($fichas,array(
 								'id' => $ficha['id'],
-								'carnet' => $ficha['carnet'],
+								'carnet' => $estudiante['carnet'],
 								'esbecado' => $ficha['es_becado'],
 								'estado' => $ficha['estado'],
 								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+                'edad_estudiante' => $estudiante['edad'],
 								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
 								'grado' => $grado,
 								'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -471,10 +480,11 @@ class ReportesInscripcionesController extends Controller
 				$inscribio = $ficha->registro;
 					array_push($fichas,array(
 							'id' => $ficha->id,
-							'carnet' => $ficha->carnet,
+							'carnet' => $estudiante['carnet'],
 							'esbecado' => $ficha->es_becado,
 							'estado' => $ficha->estado,
 							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+              'edad_estudiante' => $estudiante['edad'],
 							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
 							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
 							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -503,10 +513,11 @@ class ReportesInscripcionesController extends Controller
         						$inscribio = $consultaficha->registro;
         						array_push($fichas,array(
         								'id' => $consultaficha->id,
-        								'carnet' => $consultaficha->carnet,
+        								'carnet' => $estudiante['carnet'],
         								'esbecado' => $consultaficha->es_becado,
         								'estado' => $consultaficha->estado,
         								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+                        'edad_estudiante' => $estudiante['edad'],
         								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
         								'grado' => $grado,
         								'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -538,10 +549,11 @@ class ReportesInscripcionesController extends Controller
 	              			if($idinscribio == $inscribio['id']){
         								array_push($fichas,array(
         										'id' => $consultaficha->id,
-        										'carnet' => $consultaficha->carnet,
+        										'carnet' => $estudiante['carnet'],
         										'esbecado' => $consultaficha->es_becado,
         										'estado' => $consultaficha->estado,
         										'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+                            'edad_estudiante' => $estudiante['edad'],
         										'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
         										'grado' => $grado,
         										'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -573,10 +585,11 @@ class ReportesInscripcionesController extends Controller
           					if($idestudiante == $estudiante['id']){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $ficha['carnet'],
+          								'carnet' => $estudiante['carnet'],
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
           								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+                          'edad_estudiante' => $estudiante['edad'],
           								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
           								'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -603,10 +616,11 @@ class ReportesInscripcionesController extends Controller
     				$inscribio = $ficha->registro;
     					array_push($fichas,array(
     							'id' => $ficha->id,
-    							'carnet' => $ficha->carnet,
+    							'carnet' => $estudiante['carnet'],
     							'esbecado' => $ficha->es_becado,
     							'estado' => $ficha->estado,
     							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+                  'edad_estudiante' => $estudiante['edad'],
     							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
     							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
     							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
@@ -636,11 +650,12 @@ class ReportesInscripcionesController extends Controller
           					if($ficha['es_becado'] == $esbecado){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $ficha['carnet'],
+          								'carnet' => $estudiante['carnet'],
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
           								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-          								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+                          'edad_estudiante' => $estudiante['edad'],
+                          'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
           								'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
           								'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
@@ -669,11 +684,12 @@ class ReportesInscripcionesController extends Controller
           					if($ficha['es_becado'] == $esbecado){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $ficha['carnet'],
+          								'carnet' => $estudiante['carnet'],
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
           								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-          								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+                          'edad_estudiante' => $estudiante['edad'],
+                          'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
           								'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
           								'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
@@ -702,11 +718,12 @@ class ReportesInscripcionesController extends Controller
           					if($ficha['estado'] == $estado){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $ficha['carnet'],
+          								'carnet' => $estudiante['carnet'],
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
           								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-          								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+                          'edad_estudiante' => $estudiante['edad'],
+                          'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
           								'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
           								'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
@@ -735,11 +752,12 @@ class ReportesInscripcionesController extends Controller
           					if($ficha['estado'] == $estado){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $ficha['carnet'],
+          								'carnet' => $estudiante['carnet'],
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
           								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-          								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+                          'edad_estudiante' => $estudiante['edad'],
+                          'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
           								'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
           								'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()

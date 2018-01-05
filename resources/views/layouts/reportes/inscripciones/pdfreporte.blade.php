@@ -20,37 +20,41 @@
       <table>
         <thead>
           <tr>
-               <th><h2><i>No.</i></h2></th>
-               <th><h2><i>Estudiante</i></h2></th>
-               <th><h2><i>Encargado</i></h2></th>
-               <th><h2><i>Grado</i></h2></th>
-               <th><h2><i>Inscribio</i></h2></th>
-               <th><h2><i>Es becado</i></h2></th>
-               <th><h2><i>Estado</i></h2></th>
+               <th width="10"><h2><i>No.</i></h2></th>
+               <td width="20"><h2><i>Carnet</i></h2></td>
+               <th width="20"><h2><i>Estudiante</i></h2></th>
+               <th width="5"><h2><i>Edad Estudiante</i></h2></th>
+               <th width="30"><h2><i>Encargado</i></h2></th>
+               <th width="40"><h2><i>Grado</i></h2></th>
+               <th width="30"><h2><i>Inscribio</i></h2></th>
+               <th width="10"><h2><i>Es becado</i></h2></th>
+               <th width="10"><h2><i>Estado</i></h2></th>
           </tr>
         </thead>
             <tbody>
                   <?php $total = 1; ?>
                  @foreach($inscripciones as $inscripcion)
                     <tr>
-                      <td>{{ $total++}}</td>
-                      <td>{{ $inscripcion['estudiante']}}</td>
-                      <td>{{ $inscripcion['encargado']}}</td>
-                      <td>{{ $inscripcion['grado']}}</td>
-                      <td>{{ $inscripcion['inscribio']}}</td>
+                      <td width="10">{{ $total++}}</td>
+                      <td width="20">{{ $inscripcion['carnet']}}</td>
+                      <td width="20">{{ $inscripcion['estudiante']}}</td>
+                      <td width="5">{{ $inscripcion['edad_estudiante']}}</td>
+                      <td width="30">{{ $inscripcion['encargado']}}</td>
+                      <td width="40">{{ $inscripcion['grado']}}</td>
+                      <td width="30">{{ $inscripcion['inscribio']}}</td>
                       @if($inscripcion['esbecado'] == 0)
-                        <td>No</td>
+                        <td width="10">No</td>
                       @else 
-                        <td>Si</td>
+                        <td width="10">Si</td>
                       @endif
                       @if($inscripcion['estado'] == 1)
-                        <td style="color : green;">Activo</td>
+                        <td style="color : green;" width="10">Activo</td>
                       @elseif($inscripcion['estado'] == 2)
-                        <td style="color : yellow;">De baja</td>
+                        <td style="color : yellow;" width="10">De baja</td>
                       @elseif($inscripcion['estado'] == 3)
-                        <td style="color : red;">Expulsado</td>
+                        <td style="color : red;" width="10">Expulsado</td>
                       @elseif($inscripcion['estado'] == 4)
-                        <td style="color : blue;">Cambio de grado</td>
+                        <td style="color : blue;" width="10">Cambio de grado</td>
                       @endif
                     </tr>
                  @endforeach

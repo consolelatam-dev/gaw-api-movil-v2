@@ -7,11 +7,13 @@
 <table>
 	<thead>
 		<tr>
-			<td colspan="7" align="center"><h1>Reporte de inscripciones {{ Session::get('datosestablecimiento')['piepagina']}} </h1></td>
+			<td colspan="9" align="center"><h1>Reporte de inscripciones {{ Session::get('datosestablecimiento')['piepagina']}} </h1></td>
 		</tr>
 		<tr>
          <td width="10"><h2><i>No.</i></h2></td>
+         <td width="20"><h2><i>Carnet</i></h2></td>
          <td width="40"><h2><i>Estudiante</i></h2></td>
+         <td width="20"><h2><i>Edad Estudiante</i></h2></td>
          <td width="40"><h2><i>Encargado</i></h2></td>
          <td width="40"><h2><i>Grado</i></h2></td>
          <td width="40"><h2><i>Inscribio</i></h2></td>
@@ -24,7 +26,9 @@
            @foreach($inscripciones as $inscripcion)
 				<tr>
 					<td width="10"><h3><strong>{{ $total++}}</strong></h3></td>
+					<td width="20"><h3><strong>{{ $inscripcion['carnet']}}</strong></h3></td>
 					<td width="40"><h3><strong>{{ $inscripcion['estudiante']}}</strong></h3></td>
+					<td width="20'"><h3><strong>{{ $inscripcion['edad_estudiante']}}</strong></h3></td>
 					<td width="40"><h3><strong>{{ $inscripcion['encargado']}}</strong></h3></td>
 					<td width="40"><h3><strong>{{ $inscripcion['grado']}}</strong></h3></td>
 					<td width="40"><h3><strong>{{ $inscripcion['inscribio']}}</strong></h3></td>

@@ -263,7 +263,9 @@ $(document).ready(function(){
 		$.each(inscripciones.data,function(indice,valor){
 		   trins += "<tr>";	
 				trins += "<td>"+(++cont)+"</td>";
+				trins += "<td>"+valor.carnet+"</td>";
 				trins += "<td>"+valor.estudiante+"</td>";
+				trins += "<td>"+valor.edad_estudiante+"</td>";
 				trins += "<td>"+valor.encargado+"</td>";
 				trins += "<td>"+valor.grado+"</td>";
 				trins += "<td>"+valor.inscribio+"</td>";
