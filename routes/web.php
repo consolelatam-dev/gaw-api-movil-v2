@@ -294,9 +294,10 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('tipofaltas', function(){ return view('layouts.catalogos.tipofaltas.index');});
 
 		});
-		    Route::get('frases', function() { return view('layouts.gestion.frases.index');});
-			Route::get('disciplina', function(){ return view('layouts.gestion.disciplina.index');});
-			Route::get("dashboard", function(){
+		Route::get('frases', function() { return view('layouts.gestion.frases.index');
+		});
+		Route::get('disciplina', function(){ return view('layouts.gestion.disciplina.index');});
+		Route::get("dashboard", function(){
 			 	$role = Auth::user()->role;
 				if($role == 1 || $role == 2){
 			 		return view("layouts.dashboard.usuariosregistradores");
@@ -308,8 +309,24 @@ Route::group(['middleware' => 'auth'], function(){
 				else if($role == 6){
 					return view('layouts.dashboard.usuariosencargados');
 				}
-			});	
-			Route::get('gestiongrados',function(){ return view('layouts.catalogos.gestiongrados.index'); });
+		});	
+		Route::get('gestiongrados',function(){ return view('layouts.catalogos.gestiongrados.index'); });
+
+		//E-LEARNING
+
+		Route::group(['prefix' => 'e_learning'],function(){
+			Route::get('dashboard' , function(){
+				$role = Auth::user()->role;
+				if($role == 3){
+					return view('layouts.e_learning.dashboard.usuariosdocentes');
+				}else if($role == 5){
+					return view('layouts.e_learning.dashboard.usuariosestudiantesyencargados');
+				}
+				else if($role == 6){
+					return view('layouts.e_learning.dashboard.usuariosestudiantesyencargados');
+				}
+			});
+		});
 	});
 
 

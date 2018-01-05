@@ -372,12 +372,15 @@ $(document).ready(function() {
 
 	function AgregarBoletaDeInscripciones(inscripcion)
 	{
+		console.log(inscripcion);
 		var boletainscripciongrado = "#boleta-inscripcion-grado-";
 		var boletainscripcionestudiante = "#boleta-inscripcion-estudiante-primera-";
 		var boletainscripcionencargado = "#boleta-inscripcion-encargado-primera-";
 		var boletainscripcionusuario = "#boleta-inscripcion-usuario-primera-";
 		$(boletainscripcionestudiante + "nombre").text("");
+		$(boletainscripcionestudiante + "edad").text("");
 		$(boletainscripcionestudiante + "direccion").text("");
+		$(boletainscripcionestudiante + "email").text("");
 		$(boletainscripcionestudiante + "telefono").text("");
 
 		$(boletainscripcionencargado + "nombre").text("");
@@ -397,6 +400,8 @@ $(document).ready(function() {
 		var encargado = inscripcion.encargado;
 		var usuario = inscripcion.registro;
 		$(boletainscripcionestudiante + "nombre").text(estudiante.nombres);
+		$(boletainscripcionestudiante + "edad").text(estudiante.edad);
+		$(boletainscripcionestudiante + "email").text(estudiante.email);
 		$(boletainscripcionestudiante + "direccion").text(estudiante.direccion);
 		$(boletainscripcionestudiante + "telefono").text(estudiante.telefonos);
 
@@ -699,10 +704,12 @@ $(document).ready(function() {
 			$.getJSON('ws/web/fichaestudiante/'+idfichaeditarfichaestudiante ,function(result) {
 				if(result.result)
 				{
+					$('#editar_inscripcion_edad_estudiante').text("");
 					$('#editar_inscripcion_ciclo_grado_id').val("");
 					$('#editar_inscripcion_estado').val("");
 					$('#editar_inscripcion_carnet').val("");
 					var resultado = result.records;
+					$('#editar_inscripcion_edad_estudiante').text(result.records.solo_estudiante.edad);
 					$('#editar_inscripcion_ciclo_grado_id').val(resultado.ciclo_grado_id).trigger("change");	
 					$('#editar_inscripcion_estado').val(resultado.estado).trigger("change");
 					resultado.es_becado == 1 ? $('#editar_es_becado').prop("checked",true) : $('#editar_es_becado').prop("checked",false);
@@ -773,6 +780,8 @@ $(document).ready(function() {
 				$(content+ ' #boleta-inscripcion-estudiante-nombre').text("");
 				$(content+ ' #boleta-inscripcion-estudiante-direccion').text("");
 				$(content+ ' #boleta-inscripcion-estudiante-telefono').text("");
+				$(content+ ' #boleta-inscripcion-estudiante-edad').text("");
+				$(content+ ' #boleta-inscripcion-estudiante-email').text("");
 
 				$(content+ ' #boleta-inscripcion-encargado-nombre').text("");
 				$(content+ ' #boleta-inscripcion-encargado-telefono').text("");
@@ -794,9 +803,12 @@ $(document).ready(function() {
 				$('#lista-recibos').html("");
 
 				var informacionfichaygrado = datos.informacionfichaygrado;
+				console.log(informacionfichaygrado.estudiante)
 				$(content+ ' #boleta-inscripcion-estudiante-nombre').text(informacionfichaygrado.estudiante.nombre_completo);
 				$(content+ ' #boleta-inscripcion-estudiante-direccion').text(informacionfichaygrado.estudiante.direccion);
 				$(content+ ' #boleta-inscripcion-estudiante-telefono').text(informacionfichaygrado.estudiante.telefonos);
+				$(content+ ' #boleta-inscripcion-estudiante-edad').text(informacionfichaygrado.estudiante.edad);
+				$(content+ ' #boleta-inscripcion-estudiante-email').text(informacionfichaygrado.estudiante.email);
 
 				$(content+ ' #boleta-inscripcion-encargado-nombre').text(informacionfichaygrado.estudiante.nombre_completo_encargado);
 				$(content+ ' #boleta-inscripcion-encargado-telefono').text(informacionfichaygrado.estudiante.telefono_encargado);

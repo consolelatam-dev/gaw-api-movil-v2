@@ -250,6 +250,11 @@ var sammy = $.sammy(function()
 		context.$element().load('layouts/solicitudescredencial',function(){});
 	})
 
+	this.get('#/e_learning',function(context){
+		context.app.swap('');
+		context.$element().load('layouts/e_learning/dashboard',function(){});
+	});
+
 	this.get('#/departamentos', function(context)
 	{
 		context.app.swap('');

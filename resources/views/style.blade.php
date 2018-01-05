@@ -33,6 +33,9 @@
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/select2/select2-bootstrap.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/dropzonejs/dropzone.min.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/jquery-tags-input/jquery.tagsinput.min.css') }}">
+
+<link rel="stylesheet" href="{{ asset('assets/js/plugins/fullcalendar/fullcalendar.min.css')}}">
+
 <link rel="stylesheet" href="{{ asset('assets/css/dragula.min.css')}}">
 <link rel="stylesheet" href="{{ asset('assets/css/vis.min.css')}}">
 <link rel="stylesheet" href="assets/js/plugins/magnific-popup/magnific-popup.min.css">

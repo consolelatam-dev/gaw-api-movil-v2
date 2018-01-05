@@ -103,7 +103,7 @@
                         </li>
                     @endcan                  
                     <li>
-                        <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="si si-grid"></i><span class="sidebar-mini-hide"> Gestión</span><span class="label label-success">2 Nuevos</span></a>
+                        <a href="#" class="nav-submenu" data-toggle="nav-submenu"><i class="si si-grid"></i><span class="sidebar-mini-hide"> Gestión</span></a>
                         <ul>
                          @can('content-usuariosregistradores')
                             <li>
@@ -161,6 +161,12 @@
                          @endcan
                         </ul>
                     </li>
+                    @can('content-estudiantesyencargados')
+                    <li>
+                        <a href="#/e_learning"><i class="si si-note"></i> <span class="label label-succes"></span> Tareas</a>
+                    </li>
+
+                    @endcan
                     @can('content-usuariosregistradores')
                     <li id="side-li-reportes">
                         <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-list-alt"></i><span class="sidebar-mini-hide">Reportes</span></a>

@@ -16,8 +16,13 @@
 						<input type="hidden" name="ficha_estudiante">
 						<div class="form-group">
 							<div class="col-xs-12">
+								<h4><strong>Edad estudiante: </strong><span id="editar_inscripcion_edad_estudiante"></span></h4>
+							</div>
+						</div>
+						<div class="form-group">
+							<div class="col-xs-12">
 								<div class="form-material success-material">
-									<select class="form-control"  name="ciclo_grado_id" id="editar_inscripcion_ciclo_grado_id" style="width: 100%;" data-placeholder="Seleccione un municipio">   
+									<select class="form-control"  name="ciclo_grado_id" id="editar_inscripcion_ciclo_grado_id" style="width: 100%;" data-placeholder="Seleccione un grado">   
 									</select>
 									<label for="ciclo_grado_id">Grados..</label>
 								</div>

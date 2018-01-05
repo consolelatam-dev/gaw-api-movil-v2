@@ -9,6 +9,7 @@
 <script src="{{ asset('assets/js/app.js') }}"></script>
 
 <!-- Page JS Plugins -->
+
 <script src="{{ asset('assets/js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/bootstrap-notify/bootstrap-notify.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/slick/slick.min.js') }}"></script>
@@ -38,6 +39,12 @@
 <script src="{{asset('assets/js/plugins/jquery.bootpag.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/vis.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/spin.js')}}"></script>
+
+<script src="{{asset('assets/js/plugins/fullcalendar/moment.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/fullcalendar/fullcalendar.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/fullcalendar/gcal.min.js')}}"></script>
+
+<script src="{{asset('assets/js/plugins/fullcalendar/locale-all.js')}}"></script>
 <!-- Page JS Code -->
 
 <script src="{{asset('assets/js/pages/base_forms_wizard.js')}}"></script>

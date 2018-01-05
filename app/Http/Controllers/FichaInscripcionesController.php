@@ -198,7 +198,9 @@ class FichaInscripcionesController extends Controller
                                     'estudiante' => array(
                                         'nombres' => $datosFicha->estudiante->nombrecompleto,
                                         'direccion' => (!empty($datosFicha->estudiante->direccion) ? $datosFicha->estudiante->direccion : 'N/T'),
-                                        'telefonos' => (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T')
+                                        'telefonos' => (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T'),
+                                        'edad' => (!empty($datosFicha->estudiante->edad)? $datosFicha->estudiante->edad : 'N/T'),
+                                        'email' => (!empty($datosFicha->estudiante->email) ? $datosFicha->estudiante->email : 'N/T')
                                     ),
                                     'encargado' => array(
                                         'nombres' => (!empty($datosFicha->estudiante->encargado) ? $datosFicha->estudiante->encargado->nombrecompleto : $datosFicha->estudiante->nombrecompleto),
@@ -345,7 +347,9 @@ class FichaInscripcionesController extends Controller
                             'estudiante' => array(
                                 'nombres' => $datosFicha->estudiante->nombrecompleto,
                                 'direccion' => (!empty($datosFicha->estudiante->direccion) ? $datosFicha->estudiante->direccion : 'N/T'),
-                                'telefonos' => (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T')
+                                'telefonos' => (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T'),
+                                'edad' => (!empty($datosFicha->estudiante->edad)? $datosFicha->estudiante->edad : 'N/T'),
+                                'email' => (!empty($datosFicha->estudiante->email) ? $datosFicha->estudiante->email : 'N/T')
                             ),
                             'encargado' => array(
                                 'nombres' => (!empty($datosFicha->estudiante->encargado) ? $datosFicha->estudiante->encargado->nombrecompleto : $datosFicha->estudiante->nombrecompleto),
@@ -898,14 +902,15 @@ class FichaInscripcionesController extends Controller
             $datos = array(
                     'estudiante' => array(
                     'nombre_completo' => $estudiante->nombrecompleto,
-                    'telefonos'  =>  $estudiante->telefonos,
-                    'direccion' => $estudiante->direccion,
+                    'telefonos'  =>  (!empty($estudiante->telefonos) ? $estudiante->telefonos : 'M/T'),
+                    'direccion' => (!empty($estudiante->direccion) ? $estudiante->direccion : 'N/T'),
+                    'edad' => (!empty($estudiante->edad) ? $estudiante->edad : 'N/T'),
+                    'email' => (!empty($estudiante->email) ? $estudiante->email : 'M/T'),
                     'nombre_completo_encargado' => $estudiante->encargado->first_name ." ".$estudiante->encargado->last_name,
                     'direccion_encargado' => $estudiante->encargado->direccion,
                     'telefono_encargado' => $estudiante->encargado->telefonos,
                     'registro' => $registro->first_name." ".$registro->last_name,
                     'telefonos' => $estudiante->encargado->telefonos,
-                    'direccion' => $estudiante->encargado->direccion
                 ),
                     'grado' => array(
                     'ciclo' => $ciclogrado->ciclo->ciclo,
@@ -945,13 +950,13 @@ class FichaInscripcionesController extends Controller
         }
                     
 
-        $datos = Array('informacionfichaygrado' => $datos , 'historialrecibos' => $pagosyrecibosrealizados,'nota' => $informacionestudianteynota);
+        $arreglodatos = Array('informacionfichaygrado' => $datos , 'historialrecibos' => $pagosyrecibosrealizados,'nota' => $informacionestudianteynota);
 
 
 
             $this->message = "Datos consultados exitosamente !";
             $this->result = true;
-            $this->records = $datos;
+            $this->records = $arreglodatos;
             $this->statusCode = 200;
         } 
         catch (\Exception $e) 

@@ -34,11 +34,13 @@
                    </div>
                    <div class="col-xs-6 col-sm-4 col-sm-offset-4 col-lg-3 col-lg-offset-5 text-right">
                        <p class="h4 font-w400 push-5" id="boleta-inscripcion-estudiante-primera-nombre"></p>
+                       <br>
+                       Edad : <span id="boleta-inscripcion-estudiante-primera-edad"></span>
                         <address>
-                            <i class="fa fa-map-marker"></i><span>N/T</span>
+                            <i class="fa fa-map-marker"></i> <span id="boleta-inscripcion-estudiante-primera-direccion"></span>
                             <br>
-                            <i class="si si-envelope"></i><span>N/T</span><br>
-                            <i class="si si-call-end"></i><span id="boleta-inscripcion-encargado-primera-telefono">(000) 000-0000</span>
+                            <i class="si si-envelope"></i> <span id="boleta-inscripcion-estudiante-primera-email"></span><br>
+                            <i class="si si-call-end"></i> <span id="boleta-inscripcion-estudiante-primera-telefonos"></span>
                         </address>
                    </div>
                 </div>
