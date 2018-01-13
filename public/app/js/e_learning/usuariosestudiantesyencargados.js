@@ -67,7 +67,6 @@ var BaseCompCalendar = function() {
             ]
         });
     };
-
     return {
         init: function () {
             // Add Event functionality
@@ -79,6 +78,60 @@ var BaseCompCalendar = function() {
         }
     };
 }();
+
+$(document).ready(function( ){ 
+  $('.btn-curso').on('click', function(event) {
+      alert("click me");
+  });
+
+  /* Subir tarea estudiante*/
+    $('#content-subir-tareas #btn-subir-archivo').on('click',function(){
+
+        $('#inputuploadfile').click();
+    });
+
+    $('#inputuploadfile').on('change',function(e){
+        $('#btn-subir-archivo').button("loading");
+        var archivo = e.target.files[0];
+        var ext = archivo.name.split('.').pop();
+           if(ext=="pdf" || ext=="docx" || ext=="doc" || ext== "xls" || ext == "txt" || ext== "ppt"){
+               var reader = new FileReader();
+                reader.onload = (function(file){
+                    return function(e){
+                        $('#btn-subir-archivo').button("reset");
+                       cargarArchivoATabla(archivo.name,ext);
+                       // $('#archivo-perfil').attr({"src":e.target.result ,"title" : file.name});
+                    }
+                })(archivo);
+                reader.readAsDataURL(archivo);
+           } else{
+                $('#btn-subir-archivo').button("reset");
+               $.notify({icon: "fa fa-times" , message: "Solamente se aceptan formatos (.pdf, .docx, doc, .xls,.ppt). Consulte con IT del sistema."},{type: "info", z_index: 10000, delay: 5000});
+           }
+    })
+
+
+    function cargarArchivoATabla(nombre,extension){
+        var archivoadjunto = "";
+        switch(extension){
+            case "pdf":
+                archivoadjunto = '<a href="" class="text-danger"> <i class="fa fa-file-pdf-o"></i> '+nombre+'</a>';
+            break;
+            case "docx": case "doc":
+                archivoadjunto = '<a href="" class="text-info"> <i class="fa fa-file-word-o"></i> '+nombre+'</a>';
+            break;
+            case "xls":
+                archivoadjunto = '<a href="" class="text-success"> <i class="fa fa-file-excel-o"></i> '+nombre+'</a>';
+            break;
+            case "ppt":
+                archivoadjunto = '<a href="" class="text-warning"> <i class="fa fa-file-powerpoint-o"></i> '+nombre+'</a>';
+            break;
+        }
+        $('#archivo-seleccionado-enviar').html(archivoadjunto);
+    }
+
+  /* fin subir tarea estudiante*/
+})
 
 // Initialize when page loads
 jQuery(function(){ BaseCompCalendar.init(); });

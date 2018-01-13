@@ -165,7 +165,11 @@
                     <li>
                         <a href="#/e_learning"><i class="si si-note"></i> <span class="label label-succes"></span> Tareas</a>
                     </li>
-
+                    @endcan
+                    @can('content-docentes')
+                    <li>
+                        <a href="#/e_learning"><i class="si si-note"></i> <span class="label label-succes"></span> Tareas</a>
+                    </li>
                     @endcan
                     @can('content-usuariosregistradores')
                     <li id="side-li-reportes">

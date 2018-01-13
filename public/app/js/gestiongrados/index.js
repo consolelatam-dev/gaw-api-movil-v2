@@ -1434,7 +1434,7 @@ $(document).ready(function(){
                     oReq.send();
 
             }
-                reader.readAsDataURL(file);
+            reader.readAsDataURL(file);
         }
 
         function LLenarInputNota(datosdeexcel, claseaverificar,file,columnanota)

@@ -84,11 +84,11 @@ class FichaInscripcionesController extends Controller
                                     $this->message = "No se puede inscribir porque el grado no acepta menores de edad.";
                                     $permitir_inscripcion = false;
                                 }
-                                else if($grado_inscribir->grado->es_semestral == 0 && $ficha->gradoa->grado->es_semestral == 1)
+                                /*else if($grado_inscribir->grado->es_semestral == 0 && $ficha->gradoa->grado->es_semestral == 1)
                                 {
                                     $this->message = "Solo puede inscribirse en un grado semestral.";
                                     $permitir_inscripcion = false;
-                                }
+                                }*/
                                 else if($this->cargosPendientes($estudiante_id))
                                 {
                                     $this->message = "No se puede inscribir porque aun tiene pendiente pagos de ciclos anteriores.";
