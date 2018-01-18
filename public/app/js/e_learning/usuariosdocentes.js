@@ -67,6 +67,20 @@ var BaseCompCalendar = function() {
             ]
         });
     };
+
+    var uiHelperSummernote = function(){
+        // Init text editor in air mode (inline)
+        jQuery('.js-summernote-air').summernote({
+            airMode: true
+          });
+
+        // Init full text editor
+        jQuery('.js-summernote').summernote({
+            height: 100,
+            minHeight: null,
+            maxHeight: null
+        });
+    };
     return {
         init: function () {
             // Add Event functionality
@@ -75,6 +89,7 @@ var BaseCompCalendar = function() {
             // FullCalendar, for more examples you can check out http://fullcalendar.io/
             //initEvents();
             initCalendar();
+            uiHelperSummernote();
         }
     };
 }();
@@ -83,6 +98,9 @@ $(document).ready( function() {
     $('#btn-agregar-abrir-modal-add-unidad').on('click',function() {
         $('#modal-add-unidad').modal("show");
     })
+    $('#btn-abrir-modal-add-tema').on('click',function(){
+        $('#modal-add-tema').modal("show");
+    });
 })
 
 

@@ -152,36 +152,66 @@
 												</div>
 											</div>
 											<div class="row">
-												<div class="col-sm-12">
-												<div class="block block-bordered">
-													<div class="block-header">
-														<div class="block-title text-center">Por grados</div>
-													</div>
-													<div class="block-content">	
-													<div class="row">
-														<div class="form-group col-sm-6">
-															<div class="form-material form-material-success">
-																<select class="form-control" style="width:100%;" id="reporteinscripcionesporestado" name="estado">
-																	<option value="0">Todos</option>
-																	<option value="1">Activo</option>
-																	<option value="2">De baja</option>
-																	<option value="3">Expulsado</option>
-																</select>
-																<label for="estado">Estado</label>
+												<div class="col-sm-6">
+													<div class="block block-bordered">
+														<div class="block-header">
+															<div class="block-title text-center">Por grados</div>
+														</div>
+														<div class="block-content">	
+														<div class="row">
+															<div class="form-group col-sm-6">
+																<div class="form-material form-material-success">
+																	<select class="form-control" style="width:100%;" id="reporteinscripcionesporestado" name="estado">
+																		<option value="0">Todos</option>
+																		<option value="1">Activo</option>
+																		<option value="2">De baja</option>
+																		<option value="3">Expulsado</option>
+																	</select>
+																	<label for="estado">Estado</label>
+																</div>
+															</div>
+															<div class="form-group col-sm-6">
+																<div class="form-material form-material-success">
+																	<select class="form-control" style="width:100%;" id="reporteinscripcioenspores_becado" name="es_becado">
+																		<option value="0">No</option>
+																		<option value="1">Si</option>
+																	</select>
+																	<label for="es_becado">Becados</label>
+																</div>
 															</div>
 														</div>
-														<div class="form-group col-sm-6">
-															<div class="form-material form-material-success">
-																<select class="form-control" style="width:100%;" id="reporteinscripcioenspores_becado" name="es_becado">
-																	<option value="0">No</option>
-																	<option value="1">Si</option>
-																</select>
-																<label for="es_becado">Becados</label>
-															</div>
 														</div>
-													</div>
 													</div>
 												</div>
+												<div class="col-sm-6">
+													<div class="block block-bordered block-themed">
+														<div class="block-header bg-primary">
+															<div class="block-title text-center">Orden</div>
+														</div>
+														<div class="block-content">
+															<div class="row">
+																<div class="form-group col-sm-6">
+																	<div class="form-material form-material-success">
+																		<select class="form-control" style="width:100%;" id="" name="filtroreporte">
+																			<option value="1">Estudiante</option>
+																			<option value="2">Carnet</option>
+																			<option value="3">Fecha inscripción</option>
+																			<option value="4">Edad</option>
+																		</select>
+																		<label for="filtroreporte">Campos Filtro</label>
+																	</div>
+																</div>
+																<div class="form-group col-sm-6">
+																	<div class="form-material form-material-success">
+																		<select class="form-control" style="width:100%" id="reporteinscripconesfiltroorden" name="ordenfiltro">
+																			<option value="1">Ascendente <i class="fa fa-arrow-up"></i></option>
+																			<option value="2">Descendente <i class="fa fa-arrow-down"></i></option>
+																		</select>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
 												</div>
 											</div>
 											<div class="row">

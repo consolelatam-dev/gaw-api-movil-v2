@@ -85,18 +85,26 @@
         </div>
     </div>
     <div class="block-content" id="content-temasytareas">
-        <div class="block block-bordered">
-            <div class="block block-header">
-                <h3 class="block-title text-center">Temas Unidad 1</h3>
+        <div class="block block-bordered block-themed" id="block-temasytareas">
+            <div class="block-header bg-success">
+                <ul class="block-options">
+                    <li>
+                        <button type="button" data-toggle="block-option"  data-action="content_toggle" onclick="App.blocks('#block-temasytareas', 'content_toggle');"><i class="si si-arrow-up"></i></button>
+                    </li>
+                    <li>
+                        <button type="button" data-toggle="block-option" data-action="fullscreen_toggle" onclick="App.blocks('#block-temasytareas', 'fullscreen_toggle');"><i class="si si-size-fullscreen"></i></button>
+                    </li>
+                </ul>
+                <h3 class="block-title text-center">Unidad 1</h3>
             </div>
             <div class="block block-content">
                 <div class="row">
                     <div class="col-xs-4">
                         <form class="js-form-add-event push-30" action="base_comp_calendar.html" method="post">
                             <div class="input-group">
-                                <input class="js-add-event form-control" type="text" placeholder="Add event..">
+                                <input class="js-add-event form-control" type="text" placeholder="Buscar tema..">
                                 <div class="input-group-btn">
-                                    <button class="btn btn-default" type="submit" id="btn-"><i class="fa fa-plus"></i></button> 
+                                    <button class="btn btn-default" type="submit" id="btn-abrir-modal-add-tema"><i class="fa fa-plus"></i></button> 
                                 </div>
                             </div>
                         </form>
@@ -106,8 +114,13 @@
                             <li style="background-color: #faeab9;">Gym</li>
                         </ul>
                     </div>
-                    <div class="col-xs-8">
-                        
+                    <div class="col-xs-8"> <form action="page_forms_editors.html" method="post" class="form-horizontal" onsubmit="return false;">
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <textarea class="js-summernote">Hello Summernote!</textarea>
+                                    </div>
+                                </div>
+                            </form>
                     </div>
                 </div>
             </div>
@@ -116,4 +129,5 @@
  </div>
 </div>
 @include('layouts/e_learning/dashboard/modal_add_unidad')
+@include('layouts/e_learning/dashboard/modal_add_tema')
 <script type="text/javascript" src="{{asset('app/js/e_learning/usuariosdocentes.js')}}"></script>

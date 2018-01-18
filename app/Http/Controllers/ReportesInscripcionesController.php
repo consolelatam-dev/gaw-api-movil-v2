@@ -20,6 +20,9 @@ class ReportesInscripcionesController extends Controller
     private $records = array();
     private $statusCode = 200;
 
+    protected $filtroReporte = '';
+    protected $ordenFiltro   = '';
+
 	 public function reporteexcelinscripciones(Request $request){
        $registros = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
            Excel::create('Reporte ' .date('d - m - Y') , function($excel) use ($registros) {
@@ -93,6 +96,55 @@ class ReportesInscripcionesController extends Controller
         );
       }
 
+      
+    private function ordenarConFiltrosConsultaReporte($arreglo){
+      //
+        $coll = array();
+        switch ($this->filtroReporte) {
+          case 1: //nombre estudiante
+            switch ($this->ordenFiltro) {
+              case 1:
+                $coll = collect($arreglo)->sortBy('estudiante');
+              break;
+              case 2:
+                $coll = collect($arreglo)->sortByDesc('estudiante');
+              break;
+            }
+          break;
+          case 2: //carnet 
+            switch ($this->ordenFiltro) {
+              case 1:
+                $coll = collect($arreglo)->sortBy('carnet');
+              break;
+              case 2:
+                $coll = collect($arreglo)->sortByDesc('carnet');
+              break;
+            }
+          break;
+          case 3: //fecha inscripcion
+            switch ($this->ordenFiltro) {
+              case 1:
+                $coll = collect($arreglo)->sortBy('fecha');
+              break;
+              case 2:
+                $coll = collect($arreglo)->sortByDesc('fecha');
+              break;
+            }
+          break;
+          case 4: //edad
+            switch ($this->ordenFiltro) {
+              case 1:
+                $coll = collect($arreglo)->sortBy('edad_estudiante');
+              break;
+              case 2:
+                $coll = collect($arreglo)->sortByDesc('edad_estudiante');
+              break;
+            }
+          break;
+        }
+        return (array)$arrayDatosFiltrados = $coll->values()->all();
+    }
+
 
 
      private function ConsultaReportes($request){
@@ -106,6 +158,8 @@ class ReportesInscripcionesController extends Controller
           $esbecado = ($request->es_becado ===0 || empty($request->es_becado) ? 0 : $request->es_becado);  
           $estado = ($request->estado ===0 || empty($request->estado) ? 0 : $request->estado);
           
+          $this->filtroReporte = $request->filtroreporte;
+          $this->ordenFiltro   = $request->ordenfiltro; 
 
 
           /*$ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 :$request->ciclo;       
@@ -151,59 +205,55 @@ class ReportesInscripcionesController extends Controller
 		  
 		  //consultas nivel 2 combinaciones entre consultas...
  
-          else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado == 0 && $idestudiante == 0 && $inscribio != 0 && $esbecado == 0 && $estado == 0){ //inscribio y ciclo
+      else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado == 0 && $idestudiante == 0 && $inscribio != 0 && $esbecado == 0 && $estado == 0){ //inscribio y ciclo
             $registros = $this->FiltrarConInscribioYCicloInscripciones($inscribio,$ciclo);  
-          }
+      }
 			
 
-          else if(($fecha_inicio != 0 && $fecha_fin !=0) &&  $ciclo == 0 && $grado == 0 && $idestudiante == 0 && $inscribio != 0 && $esbecado == 0 && $estado == 0){ //fechas y inscribio
+      else if(($fecha_inicio != 0 && $fecha_fin !=0) &&  $ciclo == 0 && $grado == 0 && $idestudiante == 0 && $inscribio != 0 && $esbecado == 0 && $estado == 0){ //fechas y inscribio
             $registros = $this->FiltrarConInscribioYFechaInscripciones($inscribio,$fecha_inicio,$fecha_fin);  
-          }
+      }
 			
 		  else if(($fecha_inicio != 0 && $fecha_fin !=0) &&  $ciclo != 0 && $grado != 0 && $idestudiante == 0 && $inscribio == 0 && $esbecado == 0 && $estado == 0){ //fechas y ciclogrado
             $registros = $this->FiltrarConCicloGradoYFechaInscripciones($grado,$fecha_inicio,$fecha_fin);  
-          }
+      }
 		 
 		  else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado != 0 && $idestudiante == 0 && $inscribio != 0 && $esbecado == 0 && $estado == 0){ //grado y inscribio
             $registros = $this->FiltrarConCicloGradoYInscribioInscripciones($grado,$inscribio);  
-          }
+      }
 
-          else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado == 0 && $idestudiante != 0 && $inscribio == 0 && $esbecado == 0 && $estado == 0){ //estudiante y ciclo
+      else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado == 0 && $idestudiante != 0 && $inscribio == 0 && $esbecado == 0 && $estado == 0){ //estudiante y ciclo
             $registros = $this->FiltrarConEstudianteYCicloInscripciones($idestudiante,$ciclo);  
-          }
+      }
 
 		  else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo == 0 && $grado == 0 && $idestudiante != 0 && $inscribio != 0 && $esbecado == 0 && $estado == 0){ //estudiante y  inscribio
             $registros = $this->FiltrarConEstudianteYInscribioInscripciones($idestudiante,$inscribio);  
-          }
+      }
 
 		  else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado == 0 && $idestudiante == 0 && $inscribio == 0 && $esbecado != 0 && $estado == 0){ //ciclo y  esbecado
             $registros = $this->FiltrarConCicloYesbecadoInscripciones($ciclo,$esbecado);  
-          }
+      }
 		 
 
 		  else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado != 0 && $idestudiante == 0 && $inscribio == 0 && $esbecado != 0 && $estado == 0){ //grado y  esbecado
             $registros = $this->FiltrarConCicloGradoYesbecadoInscripciones($grado,$esbecado);  
-          }
+      }
 
 		  else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado == 0 && $idestudiante == 0 && $inscribio == 0 && $esbecado == 0 && $estado != 0){ //ciclo y  estado
             $registros = $this->FiltrarConCicloYestadoInscripciones($ciclo,$estado);  
-          }
-	
+      }
 
 		  else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado != 0 && $idestudiante == 0 && $inscribio == 0 && $esbecado == 0 && $estado != 0){ //grado y  estadp
             $registros = $this->FiltrarConCicloGradoYestadoInscripciones($grado,$estado);  
-          }
-
-
-
-			
-
-          return $registros;
+        }
+      return $registros;
      }
 
-    private function FiltrarTodosLasInscripciones(){
+    private function FiltrarTodosLasInscripciones(  ){
   		$fichas = array();
-  		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')->orderBy('created_at','desc') ->get();
+  		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
+                                          ->orderBy('created_at','desc')
+                                          ->get();
   		if($consulta->count() > 0){
   			foreach ($consulta as $inf => $ficha){
   				$estudiante = $ficha->estudiante;
@@ -211,7 +261,7 @@ class ReportesInscripcionesController extends Controller
   				$inscribio = $ficha->registro;
   					array_push($fichas,array(
   							'id' => $ficha->id,
-  							'carnet' => $estudiante['carnet'],
+  							'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
   							'esbecado' => $ficha->es_becado,
   							'estado' => $ficha->estado,
   							'estudiante' => $estudiante['nombrecompleto'],//$estudiante['first_name'] ." ".$estudiante['last_name'],
@@ -223,35 +273,43 @@ class ReportesInscripcionesController extends Controller
   					));		
   			}
   		}
-       	return $fichas;
+
+       	return $this->ordenarConFiltrosConsultaReporte($fichas);
     }
 
+
+
+    /*private function ordenarFiltroReportes($arreglo,$filtro,$){
+
+    }*/
+
+
     private function FiltrarSoloXFechaInicioYFechaFinInscripciones($fechainicio,$fechafin){
-		$fichas = array();
-		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
-					->whereBetween('created_at',[$fechainicio,$fechafin])
-					->orderBy('created_at','desc')
-					->get();
-		if($consulta->count() > 0){
-			foreach ($consulta as $inf => $ficha){
-				$estudiante = $ficha->estudiante;
-				$grado  = $ficha->ciclogrado_reporte;
-				$inscribio = $ficha->registro;
-					array_push($fichas,array(
-							'id' => $ficha->id,
-							'carnet' => $estudiante['carnet'],
-							'esbecado' => $ficha->es_becado,
-							'estado' => $ficha->estado,
-							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-              'edad_estudiante' => $estudiante['edad'],
-							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
-							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
-					));		
-			}
-		}
-     	return $fichas;
+  		$fichas = array();
+  		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
+  					->whereBetween('created_at',[$fechainicio,$fechafin])
+  					->orderBy('created_at','desc')
+  					->get();
+  		if($consulta->count() > 0){
+  			foreach ($consulta as $inf => $ficha){
+  				$estudiante = $ficha->estudiante;
+  				$grado  = $ficha->ciclogrado_reporte;
+  				$inscribio = $ficha->registro;
+  					array_push($fichas,array(
+  							'id' => $ficha->id,
+  							'carnet' =>  (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
+  							'esbecado' => $ficha->es_becado,
+  							'estado' => $ficha->estado,
+  							'estudiante' => $estudiante['nombrecompleto'],
+                'edad_estudiante' => $estudiante['edad'],
+  							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+  							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
+  							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+  							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
+  					));		
+  			}
+  		}
+     	return $this->ordenarConFiltrosConsultaReporte($fichas);
     }
 
     private function FiltrarSoloXCicloInscripciones($ciclo){
@@ -266,24 +324,24 @@ class ReportesInscripcionesController extends Controller
           foreach ($consulta as $key => $value) {
               $grado = $value->grado->nombre." ".$value->seccion->letra ." ".$value->grado->descripcion_nivel ." ".$value->ciclo->ciclo;
               foreach (collect($value->fichas) as $indice => $ficha){
-                    $estudiante = $ficha['estudiante'];
-					$inscribio = $ficha['registro'];
-					array_push($fichas,array(
-							'id' => $ficha['id'],
-							'carnet' => $estudiante['carnet'],
-							'esbecado' => $ficha['es_becado'],
-							'estado' => $ficha['estado'],
-							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-              'edad_estudiante' => $estudiante['edad'],
-							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-							'grado' => $grado,
-							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
-					));	   
+                $estudiante = $ficha['estudiante'];
+      					$inscribio = $ficha['registro'];
+      					array_push($fichas,array(
+      							'id' => $ficha['id'],
+      							'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
+      							'esbecado' => $ficha['es_becado'],
+      							'estado' => $ficha['estado'],
+      							'estudiante' =>$estudiante['nombrecompleto'],
+                    'edad_estudiante' => $estudiante['edad'],
+      							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+      							'grado' => $grado,
+      							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+      							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
+      					));	   
               }
           }
       }
-      return $fichas;
+      return $this->ordenarConFiltrosConsultaReporte($fichas);
     }
 
     private function FiltrarSoloXCicloGradoInscripciones($grado){
@@ -293,148 +351,146 @@ class ReportesInscripcionesController extends Controller
       							->find($grado);
       if($consulta->count() > 0)
       {
-              $grado = $consulta->grado->nombre." ".$consulta->seccion->letra ." ".$consulta->grado->descripcion_nivel ." ".$consulta->ciclo->ciclo;
-              foreach (collect($consulta->fichas) as $indice => $ficha){
-                    $estudiante = $ficha['estudiante'];
-					$inscribio = $ficha['registro'];
-					array_push($fichas,array(
-							'id' => $ficha['id'],
-							'carnet' => $estudiante['carnet'],
-							'esbecado' => $ficha['es_becado'],
-							'estado' => $ficha['estado'],
-							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+        $grado = $consulta->grado->nombre." ".$consulta->seccion->letra ." ".$consulta->grado->descripcion_nivel ." ".$consulta->ciclo->ciclo;
+        foreach (collect($consulta->fichas) as $indice => $ficha){
+          $estudiante = $ficha['estudiante'];
+  				$inscribio = $ficha['registro'];
+  				array_push($fichas,array(
+  						'id' => $ficha['id'],
+  						'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
+  						'esbecado' => $ficha['es_becado'],
+  						'estado' => $ficha['estado'],
+  						'estudiante' => $estudiante['nombrecompleto'],
               'edad_estudiante' => $estudiante['edad'],
               'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-							'grado' => $grado,
-							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
-					));	   
-              }
-          
+  						'grado' => $grado,
+  						'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+  						'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
+  				));	   
+        }
       }
-      return $fichas;
+      return $this->ordenarConFiltrosConsultaReporte($fichas);
     }
 
     private function FiltrarSoloXEstudianteInscripciones($idestudiante){
     	$fichas = array();
-		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
-					->where('estudiante_id',$idestudiante)
-					->orderBy('created_at','desc')
-					->get();
-		if($consulta->count() > 0){
-			foreach ($consulta as $inf => $ficha){
-				$estudiante = $ficha->estudiante;
-				$grado  = $ficha->ciclogrado_reporte;
-				$inscribio = $ficha->registro;
-					array_push($fichas,array(
-							'id' => $ficha->id,
-							'carnet' => $estudiante['carnet'],
-							'esbecado' => $ficha->es_becado,
-							'estado' => $ficha->estado,
-							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-              'edad_estudiante' => $estudiante['edad'],
-							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
-							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
-					));		
-			}
-		}
-     	return $fichas;
+  		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
+  					->where('estudiante_id',$idestudiante)
+  					->orderBy('created_at','desc')
+  					->get();
+  		if($consulta->count() > 0){
+  			foreach ($consulta as $inf => $ficha){
+  				$estudiante = $ficha->estudiante;
+  				$grado  = $ficha->ciclogrado_reporte;
+  				$inscribio = $ficha->registro;
+  					array_push($fichas,array(
+  							'id' => $ficha->id,
+  							'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
+  							'esbecado' => $ficha->es_becado,
+  							'estado' => $ficha->estado,
+  							'estudiante' =>$estudiante['nombrecompleto'],
+                'edad_estudiante' => $estudiante['edad'],
+  							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+  							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
+  							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+  							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
+  					));		
+  			}
+  		}
+     	return $this->ordenarConFiltrosConsultaReporte($fichas);
     }
 
     private function FiltrarSoloXInscribioInscripciones($inscribio){
     	$fichas = array();
-		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
-					->where('user_id',$inscribio)
-					->orderBy('created_at','desc')
-					->get();
-		if($consulta->count() > 0){
-			foreach ($consulta as $inf => $ficha){
-				$estudiante = $ficha->estudiante;
-				$grado  = $ficha->ciclogrado_reporte;
-				$inscribio = $ficha->registro;
-					array_push($fichas,array(
-							'id' => $ficha->id,
-							'carnet' => $estudiante['carnet'],
-							'esbecado' => $ficha->es_becado,
-							'estado' => $ficha->estado,
-							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-              'edad_estudiante' => $estudiante['edad'],
-							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
-							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
-					));		
-			}
-		}
-     	return $fichas;	
+  		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
+  					->where('user_id',$inscribio)
+  					->orderBy('created_at','desc')
+  					->get();
+  		if($consulta->count() > 0){
+  			foreach ($consulta as $inf => $ficha){
+  				$estudiante = $ficha->estudiante;
+  				$grado  = $ficha->ciclogrado_reporte;
+  				$inscribio = $ficha->registro;
+  					array_push($fichas,array(
+  							'id' => $ficha->id,
+  							'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
+  							'esbecado' => $ficha->es_becado,
+  							'estado' => $ficha->estado,
+  							'estudiante' => $estudiante['nombrecompleto'],
+                'edad_estudiante' => $estudiante['edad'],
+  							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+  							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
+  							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+  							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
+  					));		
+  			}
+  		}
+     	return $this->ordenarConFiltrosConsultaReporte($fichas);	
     }
 
 	
     private function FiltrarSoloXEsbecadoInscripciones($esbecado){
-		$fichas = array();
-		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
-					->where('es_becado',$esbecado)
-					->orderBy('created_at','desc')
-					->get();
-		if($consulta->count() > 0){
-			foreach ($consulta as $inf => $ficha){
-				$estudiante = $ficha->estudiante;
-				$grado  = $ficha->ciclogrado_reporte;
-				$inscribio = $ficha->registro;
-					array_push($fichas,array(
-							'id' => $ficha->id,
-							'carnet' => $estudiante['carnet'],
-							'esbecado' => $ficha->es_becado,
-							'estado' => $ficha->estado,
-							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-              'edad_estudiante' => $estudiante['edad'],
-              'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
-							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
-					));		
-			}
-		}
-	 	return $fichas;	
+  		$fichas = array();
+  		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
+  					->where('es_becado',$esbecado)
+  					->orderBy('created_at','desc')
+  					->get();
+  		if($consulta->count() > 0){
+  			foreach ($consulta as $inf => $ficha){
+  				$estudiante = $ficha->estudiante;
+  				$grado  = $ficha->ciclogrado_reporte;
+  				$inscribio = $ficha->registro;
+  					array_push($fichas,array(
+  							'id' => $ficha->id,
+  							'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
+  							'esbecado' => $ficha->es_becado,
+  							'estado' => $ficha->estado,
+  							'estudiante' =>  $estudiante['nombrecompleto'],
+                'edad_estudiante' => $estudiante['edad'],
+                'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+  							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
+  							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+  							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
+  					));		
+  			}
+  		}
+  	 	return $this->ordenarConFiltrosConsultaReporte($fichas);	
 	}
 
 	
-    private function FiltrarSoloXEstadoInscripciones($estado){
-		$fichas = array();
-		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
-					->where('estado',$estado)
-					->orderBy('created_at','desc')
-					->get();
-		if($consulta->count() > 0){
-			foreach ($consulta as $inf => $ficha){
-				$estudiante = $ficha->estudiante;
-				$grado  = $ficha->ciclogrado_reporte;
-				$inscribio = $ficha->registro;
-					array_push($fichas,array(
-							'id' => $ficha->id,
-							'carnet' => $estudiante['carnet'],
-							'esbecado' => $ficha->es_becado,
-							'estado' => $ficha->estado,
-							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-              'edad_estudiante' => $estudiante['edad'],
-							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
-							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
-					));		
-			}
-		}
-	 	return $fichas;	
+  private function FiltrarSoloXEstadoInscripciones($estado){
+  		$fichas = array();
+  		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
+  					->where('estado',$estado)
+  					->orderBy('created_at','desc')
+  					->get();
+  		if($consulta->count() > 0){
+  			foreach ($consulta as $inf => $ficha){
+  				$estudiante = $ficha->estudiante;
+  				$grado  = $ficha->ciclogrado_reporte;
+  				$inscribio = $ficha->registro;
+  					array_push($fichas,array(
+  							'id' => $ficha->id,
+  							'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
+  							'esbecado' => $ficha->es_becado,
+  							'estado' => $ficha->estado,
+  							'estudiante' => $estudiante['nombrecompleto'],
+                'edad_estudiante' => $estudiante['edad'],
+  							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+  							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
+  							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+  							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
+  					));		
+  			}
+  		}
+  	 	return $this->ordenarConFiltrosConsultaReporte($fichas);	
 	}
 
 
 
 	//consultas nivel dos
 	private function FiltrarConInscribioYCicloInscripciones($idinscribio,$ciclo){
-	  $fichas =array();
-         
+	   $fichas =array();    
       $consulta =  CicloGrados::with('ciclo','grado','seccion','fichas')
       							->where('ciclo_id',$ciclo)
       							->get();
@@ -445,54 +501,54 @@ class ReportesInscripcionesController extends Controller
               $grado = $value->grado->nombre." ".$value->seccion->letra ." ".$value->grado->descripcion_nivel ." ".$value->ciclo->ciclo;
               foreach (collect($value->fichas) as $indice => $ficha){
                     $estudiante = $ficha['estudiante'];
-					$inscribio = $ficha['registro'];
-					if($inscribio['id'] == $idinscribio){
-						array_push($fichas,array(
-								'id' => $ficha['id'],
-								'carnet' => $estudiante['carnet'],
-								'esbecado' => $ficha['es_becado'],
-								'estado' => $ficha['estado'],
-								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-                'edad_estudiante' => $estudiante['edad'],
-								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-								'grado' => $grado,
-								'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-								'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
-						));
-					}	   
+          					$inscribio = $ficha['registro'];
+          					if($inscribio['id'] == $idinscribio){
+          						array_push($fichas,array(
+          								'id' => $ficha['id'],
+          								'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
+          								'esbecado' => $ficha['es_becado'],
+          								'estado' => $ficha['estado'],
+          								'estudiante' => $estudiante['nombrecompleto'],
+                          'edad_estudiante' => $estudiante['edad'],
+          								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+          								'grado' => $grado,
+          								'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+          								'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha['created_at'])->toDateTimeString()
+          						));
+          					}	   
               }
           }
       }
-      return $fichas;	
+      return $this->ordenarConFiltrosConsultaReporte($fichas);	
 	}
 
 	private function FiltrarConInscribioYFechaInscripciones($idinscribio,$fechainicio,$fechafin){
-		$fichas = array();
-		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
-					->where('user_id',$idinscribio)
-					->whereBetween('created_at',[$fechainicio,$fechafin])
-					->orderBy('created_at','desc')
-					->get();
-		if($consulta->count() > 0){
-			foreach ($consulta as $inf => $ficha){
-				$estudiante = $ficha->estudiante;
-				$grado  = $ficha->ciclogrado_reporte;
-				$inscribio = $ficha->registro;
-					array_push($fichas,array(
-							'id' => $ficha->id,
-							'carnet' => $estudiante['carnet'],
-							'esbecado' => $ficha->es_becado,
-							'estado' => $ficha->estado,
-							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-              'edad_estudiante' => $estudiante['edad'],
-							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
-							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
-							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
-							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
-					));		
-			}
-		}
-     	return $fichas;
+  		$fichas = array();
+  		$consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')
+  					->where('user_id',$idinscribio)
+  					->whereBetween('created_at',[$fechainicio,$fechafin])
+  					->orderBy('created_at','desc')
+  					->get();
+  		if($consulta->count() > 0){
+  			foreach ($consulta as $inf => $ficha){
+  				$estudiante = $ficha->estudiante;
+  				$grado  = $ficha->ciclogrado_reporte;
+  				$inscribio = $ficha->registro;
+  					array_push($fichas,array(
+  							'id' => $ficha->id,
+  							'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
+  							'esbecado' => $ficha->es_becado,
+  							'estado' => $ficha->estado,
+  							'estudiante' => $estudiante['nombrecompleto'],
+                'edad_estudiante' => $estudiante['edad'],
+  							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
+  							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
+  							'inscribio' =>  $inscribio['first_name'] ." ".$inscribio['last_name'],
+  							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
+  					));		
+  			}
+  		}
+     	return $this->ordenarConFiltrosConsultaReporte($fichas);
 	}
 	
 
@@ -509,14 +565,14 @@ class ReportesInscripcionesController extends Controller
               											->whereBetween('created_at',[$fechainicio,$fechafin])
               											->find($ficha['id']);
               		if($consultaficha){
-        	                    $estudiante = $consultaficha->estudiante;
+        	          $estudiante = $consultaficha->estudiante;
         						$inscribio = $consultaficha->registro;
         						array_push($fichas,array(
         								'id' => $consultaficha->id,
-        								'carnet' => $estudiante['carnet'],
+        								'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
         								'esbecado' => $consultaficha->es_becado,
         								'estado' => $consultaficha->estado,
-        								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+        								'estudiante' => $estudiante['nombrecompleto'],
                         'edad_estudiante' => $estudiante['edad'],
         								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
         								'grado' => $grado,
@@ -524,15 +580,13 @@ class ReportesInscripcionesController extends Controller
         								'fecha' => Carbon::createFromFormat('Y-m-d H:i:s',$consultaficha->created_at)->toDateTimeString()
         						));
         					}	   
-              }
-          
+              }     
       }
-      return $fichas; 	
+      return $this->ordenarConFiltrosConsultaReporte($fichas); 	
     }
 
     private function FiltrarConCicloGradoYInscribioInscripciones($grado,$idinscribio){
-		 $fichas =array();
-         
+		    $fichas =array(); 
 	      $consulta =  CicloGrados::with('ciclo','grado','seccion','fichas')
 	      							->find($grado);
 	      if($consulta)
@@ -549,10 +603,10 @@ class ReportesInscripcionesController extends Controller
 	              			if($idinscribio == $inscribio['id']){
         								array_push($fichas,array(
         										'id' => $consultaficha->id,
-        										'carnet' => $estudiante['carnet'],
+        										'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
         										'esbecado' => $consultaficha->es_becado,
         										'estado' => $consultaficha->estado,
-        										'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+        										'estudiante' => $estudiante['nombrecompleto'],
                             'edad_estudiante' => $estudiante['edad'],
         										'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
         										'grado' => $grado,
@@ -561,10 +615,9 @@ class ReportesInscripcionesController extends Controller
         								));
         							}
         						}	   
-	              }
-	          
+	              }       
 	      }
-	      return $fichas; 	
+	      return $this->ordenarConFiltrosConsultaReporte($fichas); 	
     }
 
     private function FiltrarConEstudianteYCicloInscripciones($idestudiante,$ciclo){
@@ -579,16 +632,15 @@ class ReportesInscripcionesController extends Controller
           foreach ($consulta as $key => $value) {
               $grado = $value->grado->nombre." ".$value->seccion->letra ." ".$value->grado->descripcion_nivel ." ".$value->ciclo->ciclo;
               foreach (collect($value->fichas) as $indice => $ficha){
-
                     $estudiante = $ficha['estudiante'];
           					$inscribio = $ficha['registro'];
           					if($idestudiante == $estudiante['id']){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $estudiante['carnet'],
+          								'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
-          								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+          								'estudiante' => $estudiante['nombrecompleto'],
                           'edad_estudiante' => $estudiante['edad'],
           								'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
@@ -599,7 +651,7 @@ class ReportesInscripcionesController extends Controller
               }
           }
       }
-      return $fichas;		
+      return $this->ordenarConFiltrosConsultaReporte($fichas);		
     }
 
     private function FiltrarConEstudianteYInscribioInscripciones($idestudiante,$idinscribio){
@@ -616,10 +668,10 @@ class ReportesInscripcionesController extends Controller
     				$inscribio = $ficha->registro;
     					array_push($fichas,array(
     							'id' => $ficha->id,
-    							'carnet' => $estudiante['carnet'],
+    							'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
     							'esbecado' => $ficha->es_becado,
     							'estado' => $ficha->estado,
-    							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+    							'estudiante' => $estudiante['nombrecompleto'],
                   'edad_estudiante' => $estudiante['edad'],
     							'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
     							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
@@ -628,18 +680,15 @@ class ReportesInscripcionesController extends Controller
     					));		
     			}
     		}
-     	return $fichas;	
+     	return $this->ordenarConFiltrosConsultaReporte($fichas);	
     }
 
 
     private function FiltrarConCicloYesbecadoInscripciones($ciclo,$esbecado){
-
-	  $fichas =array();
-         
+	    $fichas =array();
       $consulta =  CicloGrados::with('ciclo','grado','seccion','fichas')
       							->where('ciclo_id',$ciclo)
       							->get();
-
       if($consulta->count() > 0)
       {
           foreach ($consulta as $key => $value) {
@@ -650,10 +699,10 @@ class ReportesInscripcionesController extends Controller
           					if($ficha['es_becado'] == $esbecado){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $estudiante['carnet'],
+          								'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
-          								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+          								'estudiante' => $estudiante['nombrecompleto'],
                           'edad_estudiante' => $estudiante['edad'],
                           'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
@@ -664,14 +713,12 @@ class ReportesInscripcionesController extends Controller
               }
           }
       }
-      return $fichas;	
+      return $this->ordenarConFiltrosConsultaReporte($fichas);	
     }
 
 
     private function FiltrarConCicloGradoYesbecadoInscripciones($idgrado,$esbecado){
-
-	  $fichas =array();
-         
+	    $fichas =array();
       $consulta =  CicloGrados::with('ciclo','grado','seccion','fichas')
       							->find($idgrado);
 
@@ -684,10 +731,10 @@ class ReportesInscripcionesController extends Controller
           					if($ficha['es_becado'] == $esbecado){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $estudiante['carnet'],
+          								'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
-          								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+          								'estudiante' => $estudiante['nombrecompleto'],
                           'edad_estudiante' => $estudiante['edad'],
                           'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
@@ -697,13 +744,11 @@ class ReportesInscripcionesController extends Controller
           					}	   
               }
       }
-      return $fichas;	
+      return $this->ordenarConFiltrosConsultaReporte($fichas);	
     }
 
     private function FiltrarConCicloYestadoInscripciones($ciclo,$estado){
-
-	  $fichas =array();
-         
+	    $fichas =array();
       $consulta =  CicloGrados::with('ciclo','grado','seccion','fichas')
       							->where('ciclo_id',$ciclo)
       							->get();
@@ -718,10 +763,10 @@ class ReportesInscripcionesController extends Controller
           					if($ficha['estado'] == $estado){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $estudiante['carnet'],
+          								'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
-          								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+          								'estudiante' => $estudiante['nombrecompleto'],
                           'edad_estudiante' => $estudiante['edad'],
                           'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
@@ -732,17 +777,14 @@ class ReportesInscripcionesController extends Controller
               }
           }
       }
-      return $fichas;	
+      return $this->ordenarConFiltrosConsultaReporte($fichas);	
     }
 
 
     private function FiltrarConCicloGradoYestadoInscripciones($idgrado,$estado){
-
-	  $fichas =array();
-         
+	    $fichas =array();
       $consulta =  CicloGrados::with('ciclo','grado','seccion','fichas')
-      							->find($idgrado);
-
+      							           ->find($idgrado);
       if($consulta->count() > 0)
       {
               $grado = $consulta->grado->nombre." ".$consulta->seccion->letra ." ".$consulta->grado->descripcion_nivel ." ".$consulta->ciclo->ciclo;
@@ -752,10 +794,10 @@ class ReportesInscripcionesController extends Controller
           					if($ficha['estado'] == $estado){
           						array_push($fichas,array(
           								'id' => $ficha['id'],
-          								'carnet' => $estudiante['carnet'],
+          								'carnet' => (!empty($estudiante['carnet']) ? $estudiante['carnet'] :'N/T'),
           								'esbecado' => $ficha['es_becado'],
           								'estado' => $ficha['estado'],
-          								'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
+          								'estudiante' => $estudiante['nombrecompleto'],
                           'edad_estudiante' => $estudiante['edad'],
                           'encargado'  => (!empty($estudiante['encargado']) ? $estudiante['encargado']['first_name'] ." ".$estudiante['encargado']['last_name'] : ""),		
           								'grado' => $grado,
@@ -765,7 +807,7 @@ class ReportesInscripcionesController extends Controller
           					}	   
               }
       }
-      return $fichas;	
+      return $this->ordenarConFiltrosConsultaReporte($fichas);	
     }
 
 

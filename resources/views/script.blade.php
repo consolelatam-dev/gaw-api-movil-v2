@@ -45,7 +45,10 @@
 <script src="{{asset('assets/js/plugins/fullcalendar/gcal.min.js')}}"></script>
 
 <script src="{{asset('assets/js/plugins/fullcalendar/locale-all.js')}}"></script>
-<!-- Page JS Code -->
+
+
+<script src="{{asset('assets/js/plugins/summernote/summernote.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/ckeditor/ckeditor.js')}}"></script>
 
 <script src="{{asset('assets/js/pages/base_forms_wizard.js')}}"></script>
 <script src="{{ asset('app/js/scriptsglobales.js') }}"></script>
@@ -57,7 +60,7 @@
 
         App.initHelpers('slick');
         App.initHelpers('notify');
-        App.initHelpers(['datepicker', 'colorpicker', 'select2', 'masked-inputs', 'tags-inputs',]);
+        App.initHelpers(['datepicker', 'colorpicker', 'select2', 'masked-inputs']);
         var jsonstorage =  JSON.parse(localStorage.getItem("datosestablecimiento"));    
         
         if(!localStorage.getItem("usardecimalesenreportes")){

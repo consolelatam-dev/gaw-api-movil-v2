@@ -170,7 +170,7 @@ class ReportesCobrosController extends Controller
                   'id' => $value->id,
                   'idsesion' => $value->caja_sesion_id,
                   'norecibo' => $value->no_recibo,
-                  'estudiante' => $estudiante->first_name ."  ".$estudiante->last_name,
+                  'estudiante' => $estudiante->solo_estudiante->nombrecompleto,
                   'grado' => $grado->grado->nombre." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
                   'cajero' => $cajero->first_name." ".$cajero->last_name,
                   'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->toDateTimeString(),

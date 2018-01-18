@@ -36,8 +36,14 @@
 
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/fullcalendar/fullcalendar.min.css')}}">
 
+<link rel="stylesheet" href="{{ asset('assets/js/plugins/summernote/summernote.min.css')}}">
+<link rel="stylesheet" href="{{ asset('assets/js/plugins/summernote/summernote-bs3.min.css')}}">
+
 <link rel="stylesheet" href="{{ asset('assets/css/dragula.min.css')}}">
 <link rel="stylesheet" href="{{ asset('assets/css/vis.min.css')}}">
-<link rel="stylesheet" href="assets/js/plugins/magnific-popup/magnific-popup.min.css">
+<link rel="stylesheet" href="{{ asset('assets/js/plugins/magnific-popup/magnific-popup.min.css')}}">
 <!-- OneUI CSS framework -->
+
+
+
 <link rel="stylesheet" id="css-main" href="{{ asset('assets/css/oneui.css') }}">
