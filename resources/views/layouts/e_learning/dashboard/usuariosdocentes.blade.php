@@ -114,13 +114,124 @@
                             <li style="background-color: #faeab9;">Gym</li>
                         </ul>
                     </div>
-                    <div class="col-xs-8"> <form action="page_forms_editors.html" method="post" class="form-horizontal" onsubmit="return false;">
+                    <div class="col-xs-8"> 
+                        <div class="block block-bordered">
+                            <div class="block-header">
+                                <div class="block-title text-center">Conspiraciones</div>
+                            </div>
+                            <div class="block-body">
+                                <ul class="nav nav-tabs  nav-tabs-alt" data-toggle="tabs" id="tab">
+                                    <li class="">
+                                        <a href="#tabs-contenido">Contenido</a>
+                                    </li>
+                                    <li class="">
+                                        <a href="#tabs-tareas">Tareas</a>
+                                    </li>
+                                    <li class="active">
+                                        <a href="#tabs-evaluaciones">Evaluaciones</a>
+                                    </li>
+                                </ul>
+                                <div class="block-content tab-content">
+                                    <div class="tab-pane" id="tabs-contenido">
+                                        <textarea class="js-summernote">Escriba acá el contenido del tema</textarea>
+                                    </div>
+                                    <div class="tab-pane" id="tabs-tareas">
+                                        <div class="row">
+                                            <div class="col-xs-4">
+                                                <button class="btn btn-sm btn-success"><i class="fa fa-plus"></i> </button>
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Titulo</th>
+                                                        <td>Descripción</td>
+                                                        <td>Estado</td>
+                                                        <td>Fecha/hora entrega</td>
+                                                        <td>Acciones</td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>1</td>
+                                                        <td>¿Investigación sobre chemaltris?</td>
+                                                        <td>Jóvenes buscar sobre el chemaltris..</td>
+                                                        <td><label class="label label-success">Activa</label>
+                                                        </td>
+                                                        <td>Martes, 22 enero 2017</td>
+                                                        <td>
+                                                            <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+                                                            <button class="btn btn-sm btn-info"><i class="fa fa-pencil"></i></button>
+                                                            <button class="btn btn-sm btn-success" title="Calificar tarea"><i class="fa fa-check"></i></button>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>1</td>
+                                                        <td>¿Qué es el HARP?</td>
+                                                        <td>Para esta investigación necesito que reali..</td>
+                                                        <td><label class="label label-info">Pendiente</label>
+                                                        </td>
+                                                        <td>Martes, 4 febrero 2017</td>
+                                                        <td>
+                                                            <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+                                                            <button class="btn btn-sm btn-info"><i class="fa fa-pencil"></i></button>
+                                                            <button class="btn btn-sm btn-success" title="Calificar tarea"><i class="fa fa-check"></i></button>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane active" id="tabs-evaluaciones">
+                                        <div class="row">
+                                            <div class="col-xs-4">
+                                                <button class="btn btn-sm btn-success"><i class="fa fa-plus"></i> </button>
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Titulo</th>
+                                                        <td>Descripción</td>
+                                                        <td>Puntuación</td>
+                                                        <td>Preguntas</td>
+                                                        <td>Fecha/hora entrega</td>
+                                                        <td>Acciones</td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>1</td>
+                                                        <td>¿Investigación sobre chemaltris?</td>
+                                                        <td>Jóvenes buscar sobre el chemaltris..</td>
+                                                        <td>10 pts
+                                                        </td>
+                                                        <td><button class="btn btn-info">Preguntas 9</button></td>
+                                                        <td>Martes, 22 enero 2017</td>
+                                                        <td>
+                                                            <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+                                                            <button class="btn btn-sm btn-info"><i class="fa fa-pencil"></i></button>
+                                                            <button class="btn btn-sm btn-success" title="Calificar tarea"><i class="fa fa-check"></i></button>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>    
+                            </div>
+                      </div>
+                        <!--<form action="page_forms_editors.html" method="post" class="form-horizontal" onsubmit="return false;">
                                 <div class="form-group">
                                     <div class="col-xs-12">
                                         <textarea class="js-summernote">Hello Summernote!</textarea>
                                     </div>
                                 </div>
-                            </form>
+                        </form>-->
                     </div>
                 </div>
             </div>
