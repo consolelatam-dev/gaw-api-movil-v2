@@ -86,7 +86,7 @@ class GradosController extends Controller
 
             $existegrado = Grados::where('nombre',$request->nombre)->where('nivel',$request->nivel)->count();
 
-            if ($request->nivel >= 9 && $request->acepta_menores == 1) 
+            /*if ($request->nivel >= 9 && $request->acepta_menores == 1) 
             {
                 \DB::rollback();
                 $this->message = 'El grado es por madurez, seleccione no acepta menores.';
@@ -114,16 +114,14 @@ class GradosController extends Controller
                 $this->result = false;
                 $this->statusCode = 200;
             }
-            else if($existegrado > 0){
+            else*/
+            if($existegrado > 0){
                 \DB::rollback();
                 $this->message = 'El grado ya existe en el nivel.';
                 $this->result = false;
                 $this->statusCode = 200;
 
-            }
-
-            else
-            {
+            }else{
                 $nuevoRegistro = new Grados();
                 $nuevoRegistro->fill($request->all());
                 $nuevoRegistro->activo = $request->input('activo', 0);

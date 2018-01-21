@@ -11,9 +11,9 @@
 					<h2 class="block-title text-center">Recuperaciones del grado <span id="recuperaciones-nombreciclogrado"></span> Curso <span id="recuperaciones-nombredocentecurso"></span> </h2>
 				</div>
 				<div class="block-content">
-					<div class="alert alert-info">
+					<!--<div class="alert alert-info">
 						<strong><i class="fa fa-info"></i> Información:</strong> El sistema se basa en información proporcionada en dirección para decidir que alumno perdio el grado , con un minímo  de cursos a perder . Puede ver los cursos perdidos dando click en el botón rojo, solo podra visualizar el nombre , mas no el promedio , si necesita mas información sobre los demás cursos puede solicitarlo en Dirección , integrantes de administración o secretaría.
-					</div>
+					</div>-->
 					<!--<div class="row">
 						<div class="col-sm-offset-10">
 							<div class="btn-group">
