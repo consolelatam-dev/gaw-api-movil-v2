@@ -220,78 +220,48 @@ class GradosController extends Controller
         {
             \DB::beginTransaction();
             $registro = Grados::find(Hashids::decode($id))[0];
-            
-            $existegrado = Grados::where('nombre',$request->nombre)
-                                  ->where('nivel',$request->nivel)
-                                   ->where('id','!=',Hashids::decode($id)[0])
-                                  ->count();
-            if(empty($registro))
-            {
+            if(count($registro) > 0)
+            {     
+                $existegrado = Grados::where('nombre',$request->nombre)
+                              ->where('nivel',$request->nivel)
+                               ->where('id','!=',Hashids::decode($id)[0])
+                              ->count();
+
+                if($existegrado > 0){
+                    \DB::rollback();
+                    $this->message = 'El grado ya existe en el nivel.';
+                    $this->result = false;
+                    $this->statusCode = 200;
+                }
+                else
+                {
+                    $registro->nombre = $request->input('nombre', $registro->nombre);
+                    $registro->descripcion = $request->input('descripcion', $registro->descripcion);
+                    $registro->nivel = $request->input('nivel', $registro->nivel);
+                    $registro->activo = $request->input('activo', $registro->activo);
+                    $registro->acepta_menores = $request->input('acepta_menores', $registro->acepta_menores);
+                    $registro->es_semestral = $request->input('es_semestral', $registro->es_semestral);
+                    $registro->min_cursos_perder = $request->input('min_cursos_perder',$registro->min_cursos_perder);
+                    $registro->cantidad_ingreso_notas = $request->input('cantidad_ingreso_notas',$registro->cantidad_ingreso_notas);
+                    $registro->save();
+                    if(!$registro)
+                    {
+                        throw new \Exception("No fue posible editar el registro.");                   
+                    }
+                    else
+                    {
+                        \DB::commit();
+                        $this->records = $registro;
+                        $this->message = 'El registro se edito correctamente.';
+                        $this->result = true;
+                        $this->statusCode = 200;
+                    }                   
+                }
+            }else{
                 \DB::rollback();
                 $this->result = false;
                 $this->message = 'El registro no existe.';
                 $this->statusCode = 200;
-            }
-            if ($request->nivel >= 9 && $request->acepta_menores == 1) 
-            {
-                \DB::rollback();
-                $this->message = 'El grado es por madurez, seleccione no acepta menores.';
-                $this->result = false;
-                $this->statusCode = 200;
-            }
-            else if ($request->nivel >= 9 && $request->es_semestral == 0) 
-            {
-                \DB::rollback();
-                $this->message = 'El grado es por madurez, seleccione si es semestral.';
-                $this->result = false;
-                $this->statusCode = 200;
-            }
-            else if ($request->nivel <= 8 && $request->acepta_menores == 0) 
-            {
-                \DB::rollback();
-                $this->message = 'El grado no es por madurez, seleccione si acepta menores.';
-                $this->result = false;
-                $this->statusCode = 200;
-            }
-            else if ($request->nivel <= 8 && $request->es_semestral == 1) 
-            {
-                \DB::rollback();
-                $this->message = 'El grado no es por madurez, seleccione no es semestral.';
-                $this->result = false;
-                $this->statusCode = 200;
-            }
-            else if($existegrado > 0){
-                \DB::rollback();
-                $this->message = 'El grado ya existe en el nivel.';
-                $this->result = false;
-                $this->statusCode = 200;
-
-            }
-            else
-            {
-                $registro->nombre = $request->input('nombre', $registro->nombre);
-                $registro->descripcion = $request->input('descripcion', $registro->descripcion);
-                $registro->nivel = $request->input('nivel', $registro->nivel);
-                $registro->activo = $request->input('activo', $registro->activo);
-                $registro->acepta_menores = $request->input('acepta_menores', $registro->acepta_menores);
-                $registro->es_semestral = $request->input('es_semestral', $registro->es_semestral);
-                $registro->min_cursos_perder = $request->input('min_cursos_perder',$registro->min_cursos_perder);
-                $registro->cantidad_ingreso_notas = $request->input('cantidad_ingreso_notas',$registro->cantidad_ingreso_notas);
-                $registro->save();
-
-
-                if(!$registro)
-                {
-                    throw new \Exception("No fue posible editar el registro.");                    
-                }
-                else
-                {
-                    \DB::commit();
-                    $this->records = $registro;
-                    $this->message = 'El registro se edito correctamente.';
-                    $this->result = true;
-                    $this->statusCode = 200;
-                }                   
             }
         }
         catch (\Exception $e) 
