@@ -40,7 +40,7 @@ $(document).ready(function(){
 	    		FaltasPendientes();
 				$(this).tab('show');		
 	    	break;
-	    	case 'sancionesresultas':
+	    	case 'sancionesresueltas':
 	    		FaltasResueltas();
 				$(this).tab('show');
 	    	break;

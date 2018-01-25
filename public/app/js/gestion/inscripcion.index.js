@@ -1,4 +1,6 @@
-
+/********************************************************************************
+* Módulo desarrollado por XECA->developBy("César P.M")
+********************************************************************************/
 $(document).ready(function() {
 	$(window).on('beforeunload',function(e){
 		if(pagoenproceso){
