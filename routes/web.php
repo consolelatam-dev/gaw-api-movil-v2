@@ -92,6 +92,11 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('reporteexcelconsolidadonotas','ReporteConsolidadosController@reporteexcelconsolidados');
 			Route::get('reportepdfconsolidados','ReporteConsolidadosController@reportepdfconsolidados');
 
+			Route::get('reporteconsolidadocargos','ReporteConsolidadosPagosController@consultaConsolidado');
+			Route::get('reporteexcelconsolidadocargos','ReporteConsolidadosPagosController@reporteExcel');
+			
+
+			
 			Route::get('reportenotasalumnosxbimestres','ReporteNotasController@ConsultaNotasAlumnosYBimestres');
 			Route::get('reportepdfnotasalumnosxbimestres','ReporteNotasController@ReportePDFNotasAlumnosYBimestres');
 		  });	
@@ -171,6 +176,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('consultargradosxciclo/{id}','CicloGradosController@consultarGradosxCiclo');
 			Route::get('consultarcargosxcicloygrado','CicloGradoCargosController@ConsultarCargosXCicloYGrado');
 			Route::post('cambiarmontosxciclogrado','CicloGradoCargosController@CambiarMontosXCicloGrado');
+			Route::get('consultarcargosxgrado/{id}','CicloGradoCargosController@ConsultarCargosXGrado');
 
 			Route::get('consultarrecibosxfichaestudiante/{id}','RecibosController@RecibosXFicha');
 			Route::get('anularrecibo/{id}','RecibosController@AnularRecibo');
@@ -287,11 +293,15 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('gradosxciclo',function(){ return view('layouts.catalogos.gradosxciclo.index');}); 
 			Route::get('cargosxgrado',function(){ return view('layouts.catalogos.cargosxgrado.index');}); 
 			Route::get('docentecursos',function(){ return view('layouts.catalogos.docentecursos.index');});
+
 			Route::get('ventas',function(){ return view('layouts.reportes.ventas');});
 			Route::get('asistencias',function(){ return view('layouts.reportes.asistencias.index');});
 			Route::get('inscripciones',function(){ return view('layouts.reportes.inscripciones.index');});
 			Route::get('notas',function(){ return view('layouts.reportes.notas.index');});
 			Route::get('tipofaltas', function(){ return view('layouts.catalogos.tipofaltas.index');});
+			Route::get('reporteconsolidadopago',function(){
+				return view('layouts.reportes.consolidado_pago.index');
+			});
 
 		});
 		Route::get('frases', function() { return view('layouts.gestion.frases.index');

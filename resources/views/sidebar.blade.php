@@ -179,6 +179,9 @@
                                 <a href="#/ventas" id="">Recibos</a>
                             </li>
                             <li>
+                                <a href="#/reporte_consolidado_pago" id="">Consolidado Pagos</a>
+                            </li>
+                            <li>
                                 <a href="#/inscripciones" id="">Inscripciones</a>
                             </li>
                             <li>

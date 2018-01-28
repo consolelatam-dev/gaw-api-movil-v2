@@ -292,6 +292,11 @@ var sammy = $.sammy(function()
 		context.$element().load('layouts/notas',function(){});
 	})
 
+	this.get('#/reporte_consolidado_pago',function(context){
+		context.app.swap('');
+		context.$element().load('layouts/reporteconsolidadopago',function(){});
+	});
+
 	this.get('#/cobrossms',function(context){
 		context.app.swap('');
 		context.$element().load('layouts/cobrossms',function(){});	

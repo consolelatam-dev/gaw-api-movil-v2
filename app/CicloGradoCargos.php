@@ -36,6 +36,10 @@ class CicloGradoCargos extends Model
     	return $this->belongsTo('App\Cargos','cargo_id')->orderBy('mes_pago','asc');
     }
 
+    /*public function cargos_reporte_consolidado(){
+        return $this->hasOne('App\Cargos','id','cargo_id');
+    }*/
+
     public function fichainscripcioncargos()
     {
         return $this->hasMany('App\FichaInscripcionCargos','ciclo_grado_cargo_id','id');

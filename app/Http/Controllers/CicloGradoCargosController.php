@@ -452,7 +452,6 @@ class CicloGradoCargosController extends Controller
 
     public function ConsultarCargosXCicloYGrado(Request $request)
     { 
-
         try 
         {
            $grado_id = $request->grado_id; //Hashids::decode($request->grado_id)[0];
@@ -488,6 +487,78 @@ class CicloGradoCargosController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
+    }
+
+    public function ConsultarCargosXGrado($idgrado)
+    {
+        try 
+        {
+            $ciclo_id = Hashids::decode($idgrado)[0];
+            
+            $grado = CicloGrados::with('grado')->find($ciclo_id);
+            //$ciclogrados = CicloGradoCargos::with('grado','ciclo','cargo')->where('grado_id',$grado_id)->where('ciclo_id',$ciclo_id)->get();
+
+            if(count($grado) > 0)
+            {
+                $array_cargos = array();
+                $inscripcion =  Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica ',[$grado->grado->nivel])->first();
+
+                $cargosGrado = CicloGradoCargos::with('cargo')->whereRaw('grado_id = ? AND ciclo_id = ?',[$grado->grado_id,$grado->ciclo_id])->get();
+
+                if(count($inscripcion) > 0){
+                    array_push($array_cargos, array(
+                        'id'            => $inscripcion->id,
+                        'descripcion'   => $inscripcion->descripcion,
+                        'mes_pago'      => $inscripcion->mes_pago,
+                        'tipo_cargo'    => $inscripcion->tipo_cargo,
+                    ));
+                }
+
+                if(count($cargosGrado) > 0){
+                    foreach ($cargosGrado as $key => $value) {
+                        array_push($array_cargos, array(
+                            'id'          => $value->id,
+                            'descripcion' => $value->cargo->descripcion,
+                            'mes_pago'    => $value->cargo->mes_pago,
+                            'tipo_cargo'  => $value->cargo->tipo_cargo
+                        ));
+                    }
+                }
+
+                if(count($array_cargos) > 0){
+                    $this->result     = true;
+                    $this->message    = "Los registros se obtuvieron exitosamente!";
+                    $this->records    = $array_cargos;
+                    $this->statusCode = 200;
+                }else{
+                    $this->result     = false;
+                    $this->message    = "No se econtraron registros";
+                    $this->statusCode = 200;
+                }
+            }
+            else
+            {
+                $this->message = 'No existe el registro.';
+                $this->result = false;
+                $this->statusCode = 422;
+            }
+        } 
+        catch (\Exception $e) 
+        {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 500;
+        }
+        finally
+        {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+
     }
 
 

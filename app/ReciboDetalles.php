@@ -28,6 +28,10 @@ class ReciboDetalles extends Model
 
     public $incrementing = false;*/
 
+    public function recibo(){
+        return $this->hasOne('App\Recibos','id','recibo_id');
+    }
+
     public function ficha_cargo()
     {
         return $this->hasOne('App\FichaInscripcionCargos','id','ficha_inscripcion_cargo_id')->with('cargo_grado','cargo');
