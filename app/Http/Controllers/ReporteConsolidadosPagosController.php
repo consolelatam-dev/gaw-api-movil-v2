@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use App\CicloGrados;
 use App\CicloGradoCargos;
 use App\FichaInscripciones;
+use App\FichaInscripcionCargos;
 use App\ReciboDetalles;
+use App\FichaTraslados;
 use App\Ciclos;
 use App\Cargos;
 use Excel;
@@ -129,16 +131,17 @@ class ReporteConsolidadosPagosController extends Controller
         $inscripcion =  Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica ',[$grado->grado->nivel])->first();
 
 		$cargosGrado = CicloGradoCargos::with('cargo')->whereRaw('estado = 1 AND (ciclo_id = ? AND grado_id = ?)',[$grado->ciclo->id,$grado->grado->id])->get();
-
+		
 		if(count($inscripcion) > 0){
 			foreach ($cargos as  $cargo) {
 				if($cargo == $inscripcion->id){
-					array_push($array_cargosgrados, array(
+					array_unshift($array_cargosgrados, array(
+						'id'          => $inscripcion->id,
 						'descripcion' => $inscripcion->descripcion,
-						'tipo_pago' => $inscripcion->tipo_cargo,
+						'mes_pago'    => $inscripcion->mes_pago,
+						'tipo_cargo'  => $inscripcion->tipo_cargo,
 						'es_cargo'  => $inscripcion->es_cargo,
 					));
-
 					break;
 				}
 			}
@@ -150,8 +153,10 @@ class ReporteConsolidadosPagosController extends Controller
 					foreach ($cargos as  $cargo) {
 						if($cargo == $value->id){
 							array_push($array_cargosgrados, array(
+								'id'          => $value->cargo->id,
 								'descripcion' => $value->cargo->descripcion,
-								'tipo_pago' => $value->cargo->tipo_cargo,
+								'mes_pago'    => $value->cargo->mes_pago,
+								'tipo_cargo'  => $value->cargo->tipo_cargo,
 								'es_cargo'  => $value->cargo->es_cargo,
 							));
 						}
@@ -163,12 +168,96 @@ class ReporteConsolidadosPagosController extends Controller
 		if(count($grado->reportecargosconsolidadosfichaestudiantes) > 0){
 			foreach ($grado->reportecargosconsolidadosfichaestudiantes as $key => $ficha) {
 				if($ficha->estado == 1){
-					$array_pagos = array();
+					$array_pagos        = array();
+                    $fichaparaverificartraslado = $ficha->id;
+                    do{
+
+                    	$pagosConFactura = FichaInscripcionCargos::whereRaw('ficha_inscripcion_id = ?',[$fichaparaverificartraslado])->get();
+
+                    	if(count($pagosConFactura) > 0){
+							foreach ($pagosConFactura as  $value) {
+								$cargo = (!empty($value->cargo_grado) ? $value->cargo_grado->cargo : $value->cargo);
+								$sepago =  ReciboDetalles::with('recibo')->where('ficha_inscripcion_cargo_id',$value->id)->where('estado',1)->first();
+								if(!in_array(array('id' => $cargo->id),$array_pagos,true)){
+									foreach ($array_cargosgrados as  $cargoGrado) {
+										if($cargoGrado["id"] == $cargo->id || ($cargoGrado["descripcion"] == $cargo->descripcion && $cargoGrado["mes_pago"] == $cargo->mes_pago && $cargoGrado["tipo_cargo"] == $cargo->tipo_cargo && $cargoGrado["es_cargo"] == $cargo->es_cargo)){
+												array_push($array_pagos,array(
+														'id'		  => $cargo->id,
+														'descripcion' => $cargo->descripcion,
+														'mes_pago'    => $cargo->mes_pago,
+														'tipo_cargo'  => $cargo->tipo_cargo,
+														'pagado'	  => !empty($sepago),
+														'recibo'	  => array(
+															'no_recibo'	  => (!empty($sepago) ? $sepago->recibo->no_recibo : ''),
+															'monto'		  => (!empty($sepago) ? $moneda->formatCurrency($sepago->monto, 'GTQ') : '')	
+														)
+												));
+
+												break;
+										}
+									}
+								}
+								/*if($cargo->tipo_cargo  == 2){
+									array_unshift($array_pagos,array(
+										'id'		  => $cargo->id,
+										'descripcion' => $cargo->descripcion,
+										'mes_pago'    => $cargo->mes_pago,
+										'tipo_cargo'  => $cargo->tipo_cargo,
+										'pagado'	  => !empty($sepago),
+										'recibo'	  => array(
+											'no_recibo'	  => (!empty($sepago) ? $sepago->recibo->no_recibo : ''),
+											'monto'		  => (!empty($sepago) ? $moneda->formatCurrency($sepago->monto, 'GTQ') : '')	
+										)
+									));
+								}else{
+									array_push($array_pagos,array(
+										'id'		  => $cargo->id,
+										'descripcion' => $cargo->descripcion,
+										'mes_pago'    => $cargo->mes_pago,
+										'tipo_cargo'  => $cargo->tipo_cargo,
+										'pagado'	  => !empty($sepago),
+										'recibo'	  => array(
+											'no_recibo'	  => (!empty($sepago) ? $sepago->recibo->no_recibo : ''),
+											'monto'		  => (!empty($sepago) ? $moneda->formatCurrency($sepago->monto, 'GTQ') : '')	
+										)
+									));
+								}*/
+							}
+                    	}
+
+	                    $tienefichatraslado = FichaTraslados::where('ficha_inscripcion_id_destino',$fichaparaverificartraslado)->first();
+	                    if(count($tienefichatraslado)>0){
+	     
+	                        $fichaparaverificartraslado = $tienefichatraslado->ficha_inscripcion_id_origen;
+	                        $existefichatraslado = true;
+	                    }else{
+	                        $existefichatraslado = false;
+	                    }
+	                }while($existefichatraslado);
+	                array_push($array_estudiantes,array(
+						'fecha_inscripcion' =>  Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->format('d-m-Y'),
+						'nombres' => $ficha->estudiante->nombre_completo,
+						'fecha_nacimiento' => Carbon::createFromFormat('Y-m-d', $ficha->estudiante->fecha_nacimiento)->format('d-m-Y'),
+						'edad'    => $ficha->estudiante->edad,
+						'sexo'	  => ($ficha->estudiante->genero === 0 ? "F" : "M"),
+						'seccion' => $grado->seccion->letra,
+						'telefono' => $ficha->estudiante->telefonos,
+						'encargado' => $ficha->estudiante->encargado->nombre_completo,
+						'direccion' => $ficha->estudiante->direccion,
+						'cargos' => $array_pagos
+					));
+
+
+	                /*if(count($inscripcion_pagada_fichaActual) > 0 || count($inscripcion_pagada_fichaTraslado) >0 ){
+	                    $inscripcion_pagada = true; 
+
+	                }
 					if(count($ficha->cargost) > 0){
+
 						foreach ($ficha->cargost as $key => $value) {
 							if($cargos != 0){
 								foreach ($cargos as  $cargo) {
-									if($cargo == $value->ciclo_grado_cargo_id || $cargo == $value->cargo_id){
+									if($cargo == ($value->ciclo_grado_cargo_id || $cargo == $value->cargo_id)){
 										$cargo = (!empty($value->cargo_grado) ? $value->cargo_grado->cargo : $value->cargo);
 										$sepago =  ReciboDetalles::with('recibo')->where('ficha_inscripcion_cargo_id',$value->id)->where('estado',1)->first();
 										if($cargo->tipo_cargo  == 2 && $cargo->tipo_cargo){
@@ -207,7 +296,7 @@ class ReporteConsolidadosPagosController extends Controller
 						'encargado' => $ficha->estudiante->encargado->nombre_completo,
 						'direccion' => $ficha->estudiante->direccion,
 						'cargos' => $array_pagos
-					));
+					));*/
 				}
 			}
 		}
@@ -219,7 +308,7 @@ class ReporteConsolidadosPagosController extends Controller
 				$collectestudiantes = $coll->values()->all();
 
 		   $arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo, 
-							'cargos' => $array_cargosgrados,'datos_mostrar' => $datos_mostrar,'estudiantes' => $array_estudiantes);
+							'cargos' => $array_cargosgrados,'datos_mostrar' => $datos_mostrar,'estudiantes' => $collectestudiantes);
 
 		   $array_consolidados = $arraygrados;
 			//array_push($array_consolidados,$arraygrados);

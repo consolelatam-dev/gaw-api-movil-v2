@@ -94,6 +94,7 @@ class CargosController extends Controller
                   {
 
                         $existeMesPago = Cargos::where('mes_pago',$request->mes_pago)
+                                                ->where('descripcion',$request->descripcion)
                                                 ->where('nivel_aplica',$value)
                                                 ->where('tipo_cargo',$request->tipo_cargo)
                                                 ->count();

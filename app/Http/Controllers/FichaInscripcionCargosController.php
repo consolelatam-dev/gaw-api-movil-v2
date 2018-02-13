@@ -82,9 +82,9 @@ class FichaInscripcionCargosController extends Controller
                          }while($existefichatraslado);
                 }
 
-                 if(count($inscripcion_pagada_fichaActual) > 0 || count($inscripcion_pagada_fichaTraslado) >0 ){
+                if(count($inscripcion_pagada_fichaActual) > 0 || count($inscripcion_pagada_fichaTraslado) >0 ){
                     $inscripcion_pagada = true; 
-                 }
+                }
 
                 if(!$inscripcion_pagada){
                         $inscripcionNormal = Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ? ',[$ficha->gradoa->grado->nivel])->first();                
