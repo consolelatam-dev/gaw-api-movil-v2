@@ -229,7 +229,7 @@ class UserController extends Controller
                 $registro->datos_varios = $request->input('datos_varios', $registro->datos_varios);
                 $registro->role = $request->input('role', $registro->role);
                 $registro->disciplina_tempt = (empty($request->input('disciplina_tempt')) ? 0 : 1); 
-                $registro->carnet = $request->carnet('carnet', $registro->carnet);
+                $registro->carnet = $request->input('carnet', $registro->carnet);
                 $registro->save();
 
                 if(!$registro)
