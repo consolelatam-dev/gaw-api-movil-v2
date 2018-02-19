@@ -14,6 +14,14 @@
                     <form class="js-validation-add form-horizontal push-10-t" id="form-edit-profesor" role="form" method="PUT" action="{{url('crud/users')}}" name="form-add-profesor">
                         
                         {{ csrf_field() }}
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="text" id="carnet_edit" name="carnet" placeholder="Carnet..">
+                                    <label for="carnet_edit">Carnet</label>
+                                </div>
+                            </div>
+                        </div>
                         <input type="hidden" name="role" value="3">
                         <div class="form-group">
                             <div class="col-xs-12">

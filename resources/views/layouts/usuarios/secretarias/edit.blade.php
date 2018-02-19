@@ -13,6 +13,14 @@
                 <div class="block-content">
                     <form class="form-horizontal push-10-t" id="form-edit-secretaria" name="form-edit-secretaria" role="form" method="PUT" action="{{url('crud/users')}}">
                         {{ csrf_field() }}
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="text" id="carnet_edit" name="carnet" placeholder="Carnet..">
+                                    <label for="carnet_edit">Carnet</label>
+                                </div>
+                            </div>
+                        </div>
                          <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-info">
