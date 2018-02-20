@@ -21,6 +21,10 @@ class Asistencias extends Model
         return $this->hasOne('App\FichaInscripciones','id','ficha_inscripcion_id')->with('solo_estudiante','gradoa');
     }
 
+    public function usuario(){
+        return $this->hasOne('App\User','id','user_id');
+    }
+
     public function fichareporte(){
         return $this->hasOne('App\FichaInscripciones','id','ficha_inscripcion_id')->with('solo_estudiante','ciclogrado_reporte');   
     }

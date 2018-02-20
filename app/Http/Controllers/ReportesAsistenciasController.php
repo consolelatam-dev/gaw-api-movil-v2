@@ -153,20 +153,21 @@ class ReportesAsistenciasController extends Controller
 
 	 private function FiltrarSoloXfechainicioYfechafinAsistencias($fechainicio,$fechafin){
 			$asistencias = array();
-			$consulta = Asistencias::with('fichareporte')
+			$consulta = Asistencias::with('fichareporte','usuario')
 						->whereBetween('fechahora',[$fechainicio,$fechafin])
 						->orderBy('fechahora','desc') ->get();
 			if($consulta->count() > 0){
 				foreach ($consulta as $asis => $asistencia){
-					$estudiante = $asistencia->fichareporte->solo_estudiante;
-					$grado  = $asistencia->fichareporte->ciclogrado_reporte;
+					$datoUsuario = (!empty($asistencia->fichareporte) ?  $asistencia->fichareporte->solo_estudiante : $asistencia->usuario);
+					//$estudiante = $asistencia->fichareporte->solo_estudiante;
+					$grado  = (!empty($asistencia->fichareporte) ? $asistencia->fichareporte->ciclogrado_reporte : 'N/T' );
 					array_push($asistencias,array(
 							'id' => $asistencia->id,
 							'estado' => $asistencia->estado,
 							'observaciones' => $asistencia->observaciones,
 							'carnet' => $estudiante['carnet'],
-							'estudiante' =>$estudiante['first_name'] ." ".$estudiante['last_name'],
-							'grado' => $grado['grado']['nombre']." ".$grado['seccion']['letra']." ".$grado['grado']['descripcion_nivel']." ".$grado['ciclo']['ciclo'],
+							'estudiante' => $datoUsuario->nombre_completo,
+							'grado' =>(!empty($asistencia->fichareporte) ?  $grado->gradocompleto : 'N/T' ),
 							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $asistencia->fechahora)->toDateTimeString()
 					));		
 				}
