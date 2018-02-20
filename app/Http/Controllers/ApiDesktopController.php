@@ -37,54 +37,94 @@ class ApiDesktopController extends Controller
     private $reciboGenerado = array();
 
 
-	public function cargarAsistencias(Request $request)
-	{
-		try
-		{
-			\DB::beginTransaction();
-			$email = $request->input('email');
-	        $password = $request->input('password');      
-
+    public function cargarAsistencias(Request $request)
+    {
+        try
+        {
+            \DB::beginTransaction();
+            $email = $request->input('email');
+            $password = $request->input('password');        
+            $seCompletoTransferencia = false;
             $ciclo = Ciclos::where('ciclo',Carbon::now()->format('Y'))->first();
-	        if($ciclo){
-                if(Auth::attempt(['email' => $email, 'password' => $password])) {   
-                    if($request->asistencias) {
-                        
+            if($ciclo){
+                if(Auth::attempt(['email' => $email, 'password' => $password]))
+                {   
+                    if($request->asistencias)   
+                    {
                         $asistencias = json_decode($request->asistencias, true);
-                        $marcajes = 0;
-
+                        /*$fichainscripciones = array();
+                        $grados = CicloGrados::with('grado','fichasimple')->where('ciclo_id',$ciclo->id)->get();
+                        foreach ($grados as $key => $value) {
+                            if(count($value->fichasimple) > 0){
+                                foreach ($value->fichasimple as  $ficha) {
+                                    if($ficha->estado == 1){
+                                        array_push($fichainscripciones,array(
+                                            'id' => $ficha->id,
+                                            'carnet' => $ficha->solo_estudiante->carnet
+                                        ));
+                                    }
+                                }
+                            }
+                        }*/
+                        $guardados  = array();
                         foreach ($asistencias as $key => $asistencia) 
                         {
-                            $existeCarnet = User::where('carnet', $asistencia['carnet'])->first();
+                            $usuario = User::whereRaw('carnet = ?', $asistencia['carnet'])->first();
 
-                            if($existeCarnet){
+                            if($usuario->role == 5){
+                                $ciclo_id = $ciclo->id;
+                                $findFicha = FichaInscripciones::with(['gradoa' => function($query) use ($ciclo_id){
+                                    $query->where('ciclo_id',$ciclo_id);
+                                }])->whereHas('gradoa' => function($query) use ($ciclo_id){
+                                    $query->where('ciclo_id',$ciclo_id);
+                                })->whereRaw('estudiante_id = ? AND estado = 1',$usuario->id)->first();
+
+                                if($findFicha){
+                                    $nuevaAsistencia = new Asistencias();
+                                    $nuevaAsistencia->ficha_inscripcion_id = $findFicha->id;
+                                    $nuevaAsistencia->observaciones = "Marcaje exitoso.";
+                                    $nuevaAsistencia->estado = 1;
+                                    $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
+                                    $nuevaAsistencia->save();
+                                    array_push($guardados, $nuevaAsistencia);
+                                }
+                            } else{
                                 $nuevaAsistencia = new Asistencias();
-                                $nuevaAsistencia->user_id = $existeCarnet->id;
-                                $nuevaAsistencia->observaciones = "Marcaje exitoso." ;
-                                $nuevaAsistencia->estado = 1;
-                                $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
-                                $nuevaAsistencia->save();
-                                $marcajes++;
+                                    $nuevaAsistencia->user_id = $usuario->id;
+                                    $nuevaAsistencia->observaciones = "Marcaje exitoso.";
+                                    $nuevaAsistencia->estado = 1;
+                                    $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
+                                    $nuevaAsistencia->save();
+
+                                    array_push($guardados, $nuevaAsistencia);
                             }
                         }
-                        if($marcajes == count($asistencias)){
+                        if(count($guardados) > 0)
+                        {
                             \DB::commit();
                             $this->message = "Se completo la transferencia de las asistencias exitosamente.";
                             $this->result = true;
-                            $this->statusCode = 200;   
-                        } else {
+                            $this->statusCode = 200;  
+                            $this->records = $guardados;  
+                        }
+                        else
+                        {
                             \DB::rollback();
                             $this->message = "No fue posible realizar la transferencia.";
                             $this->result = false;
                             $this->statusCode = 200;
                         }
-                    } else {
+                    }
+                    else
+                    {
                         \DB::rollback();
                         $this->message = "No se esta enviando el paquete de asistencias.";
                         $this->result = false;
                         $this->statusCode = 200;
                     }
-                } else {
+                }
+                else
+                {
                     \DB::rollback();
                     $this->message = "Sus  credenciales son incorrectas.";
                     $this->result = false;
@@ -95,10 +135,10 @@ class ApiDesktopController extends Controller
                 $this->message = "No existe un ciclo";
                 $this->statusCode = 200;
             }
-		}
-		catch (\Exception $e) 
+        }
+        catch (\Exception $e) 
         {
-        	\DB::rollback();
+            \DB::rollback();
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 200;
@@ -112,8 +152,7 @@ class ApiDesktopController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         } 
-	}
-
+    }
 
 	 public function cargosFicha($id)
     {
