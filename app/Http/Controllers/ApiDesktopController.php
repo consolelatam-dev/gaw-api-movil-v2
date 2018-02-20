@@ -43,76 +43,48 @@ class ApiDesktopController extends Controller
 		{
 			\DB::beginTransaction();
 			$email = $request->input('email');
-	        $password = $request->input('password');        
-	        $seCompletoTransferencia = false;
+	        $password = $request->input('password');      
 
             $ciclo = Ciclos::where('ciclo',Carbon::now()->format('Y'))->first();
 	        if($ciclo){
-                if(Auth::attempt(['email' => $email, 'password' => $password]))
-                {   
-                    if($request->asistencias)   
-                    {
+                if(Auth::attempt(['email' => $email, 'password' => $password])) {   
+                    if($request->asistencias) {
+                        
                         $asistencias = json_decode($request->asistencias, true);
-                        $fichainscripciones = array();
+                        $marcajes = 0;
 
-                        $grados = CicloGrados::with('grado','fichasimple')->where('ciclo_id',$ciclo->id)->get();
-
-                        foreach ($grados as $key => $value) {
-                            if(count($value->fichasimple) > 0){
-                                foreach ($value->fichasimple as  $ficha) {
-                                    if($ficha->estado == 1){
-                                        array_push($fichainscripciones,array(
-                                            'id' => $ficha->id,
-                                            'carnet' => $ficha->solo_estudiante->carnet
-
-                                        ));
-                                    }
-                                }
-                            }
-                        }
-
-                        $guardados  = array();
                         foreach ($asistencias as $key => $asistencia) 
                         {
-                            $colecciones = collect($fichainscripciones)->where('carnet',$asistencia['carnet']);
-                            $colls = $colecciones->values(); 
+                            $existeCarnet = User::where('carnet', $asistencia['carnet'])->first();
 
-                            if(count($colls) > 0 ){
+                            if($existeCarnet){
                                 $nuevaAsistencia = new Asistencias();
-                                $nuevaAsistencia->ficha_inscripcion_id = $colls[0]['id'];
-                                $nuevaAsistencia->observaciones = "Ingreso al establecimiento.";
+                                $nuevaAsistencia->user_id = $existeCarnet->id;
+                                $nuevaAsistencia->observaciones = "Marcaje exitoso." ;
                                 $nuevaAsistencia->estado = 1;
                                 $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
                                 $nuevaAsistencia->save();
-                                array_push($guardados, $colls);
+                                $marcajes++;
                             }
                         }
-                        if(count($guardados) > 0)
-                        {
+                        if($marcajes == count($asistencias)){
                             \DB::commit();
                             $this->message = "Se completo la transferencia de las asistencias exitosamente.";
                             $this->result = true;
-                            $this->statusCode = 200;  
-                            $this->records = $guardados;  
-                        }
-                        else
-                        {
+                            $this->statusCode = 200;   
+                        } else {
                             \DB::rollback();
                             $this->message = "No fue posible realizar la transferencia.";
                             $this->result = false;
                             $this->statusCode = 200;
                         }
-                    }
-                    else
-                    {
+                    } else {
                         \DB::rollback();
                         $this->message = "No se esta enviando el paquete de asistencias.";
                         $this->result = false;
                         $this->statusCode = 200;
                     }
-                }
-                else
-                {
+                } else {
                     \DB::rollback();
                     $this->message = "Sus  credenciales son incorrectas.";
                     $this->result = false;

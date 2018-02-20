@@ -9,18 +9,13 @@ class Asistencias extends Model
     protected $table = 'asistencias';
 
     protected $fillable = [
-    	'ficha_inscripcion_id',
+    	'user_id',
     	'observaciones',
     	'estado',
     	'fechahora'
     ];
 
-    public function ficha()
-    {
-    	return $this->hasOne('App\FichaInscripciones','id','ficha_inscripcion_id')->with('solo_estudiante','gradoa');
-    }
-
-    public function fichareporte(){
-        return $this->hasOne('App\FichaInscripciones','id','ficha_inscripcion_id')->with('solo_estudiante','ciclogrado_reporte');   
+    public function usuario(){
+        return $this->hasOne('App\User','id','user_id');
     }
 }
