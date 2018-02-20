@@ -165,7 +165,7 @@ class ReportesAsistenciasController extends Controller
 							'id' => $asistencia->id,
 							'estado' => $asistencia->estado,
 							'observaciones' => $asistencia->observaciones,
-							'carnet' => $estudiante['carnet'],
+							'carnet' => $datoUsuario['carnet'],
 							'estudiante' => $datoUsuario->nombre_completo,
 							'grado' =>(!empty($asistencia->fichareporte) ?  $grado->gradocompleto : 'N/T' ),
 							'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $asistencia->fechahora)->toDateTimeString()
