@@ -75,7 +75,7 @@ class ApiDesktopController extends Controller
                                 $ciclo_id = $ciclo->id;
                                 $findFicha = FichaInscripciones::with(['gradoa' => function($query) use ($ciclo_id){
                                     $query->where('ciclo_id',$ciclo_id);
-                                }])->whereHas('gradoa' => function($query) use ($ciclo_id){
+                                }])->whereHas('gradoa', function($query) use ($ciclo_id){
                                     $query->where('ciclo_id',$ciclo_id);
                                 })->whereRaw('estudiante_id = ? AND estado = 1',$usuario->id)->first();
 
