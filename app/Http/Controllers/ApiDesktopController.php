@@ -71,32 +71,34 @@ class ApiDesktopController extends Controller
                         {
                             $usuario = User::whereRaw('carnet = ?', $asistencia['carnet'])->first();
 
-                            if($usuario->role == 5){
-                                $ciclo_id = $ciclo->id;
-                                $findFicha = FichaInscripciones::with(['gradoa' => function($query) use ($ciclo_id){
-                                    $query->where('ciclo_id',$ciclo_id);
-                                }])->whereHas('gradoa', function($query) use ($ciclo_id){
-                                    $query->where('ciclo_id',$ciclo_id);
-                                })->whereRaw('estudiante_id = ? AND estado = 1',$usuario->id)->first();
+                            if($usuario){
+                                if($usuario->role == 5){
+                                    $ciclo_id = $ciclo->id;
+                                    $findFicha = FichaInscripciones::with(['gradoa' => function($query) use ($ciclo_id){
+                                        $query->where('ciclo_id',$ciclo_id);
+                                    }])->whereHas('gradoa', function($query) use ($ciclo_id){
+                                        $query->where('ciclo_id',$ciclo_id);
+                                    })->whereRaw('estudiante_id = ? AND estado = 1',$usuario->id)->first();
 
-                                if($findFicha){
+                                    if($findFicha){
+                                        $nuevaAsistencia = new Asistencias();
+                                        $nuevaAsistencia->ficha_inscripcion_id = $findFicha->id;
+                                        $nuevaAsistencia->observaciones = "Marcaje exitoso.";
+                                        $nuevaAsistencia->estado = 1;
+                                        $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
+                                        $nuevaAsistencia->save();
+                                        array_push($guardados, $nuevaAsistencia);
+                                    }
+                                } else{
                                     $nuevaAsistencia = new Asistencias();
-                                    $nuevaAsistencia->ficha_inscripcion_id = $findFicha->id;
-                                    $nuevaAsistencia->observaciones = "Marcaje exitoso.";
-                                    $nuevaAsistencia->estado = 1;
-                                    $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
-                                    $nuevaAsistencia->save();
-                                    array_push($guardados, $nuevaAsistencia);
-                                }
-                            } else{
-                                $nuevaAsistencia = new Asistencias();
-                                    $nuevaAsistencia->user_id = $usuario->id;
-                                    $nuevaAsistencia->observaciones = "Marcaje exitoso.";
-                                    $nuevaAsistencia->estado = 1;
-                                    $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
-                                    $nuevaAsistencia->save();
+                                        $nuevaAsistencia->user_id = $usuario->id;
+                                        $nuevaAsistencia->observaciones = "Marcaje exitoso.";
+                                        $nuevaAsistencia->estado = 1;
+                                        $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
+                                        $nuevaAsistencia->save();
 
-                                    array_push($guardados, $nuevaAsistencia);
+                                        array_push($guardados, $nuevaAsistencia);
+                                }
                             }
                         }
                         if(count($guardados) > 0)
