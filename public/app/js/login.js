@@ -282,7 +282,7 @@ $(document).ready(function(){
                 'direccion' : '12 avenida 13-67 zona 1 Guatemala',
                 'correo' : 'info@liceosiglo21guate.com',
                 'pagina' : 'www.liceosiglo21guate.com',
-                'logo'  : 'assets/css/pdf/siglo21.jpg',
+                'logo'  : 'assets/css/pdf/ls21guate.jpg',
                 'piepagina' : 'LS21',
                 'configuracionboletanota' : {
                     "colornotaperdio" : "#DF815C",
