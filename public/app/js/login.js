@@ -274,6 +274,24 @@ $(document).ready(function(){
                 },
            }
         }
+        else if(window.document.location.origin === "http://admin.liceosiglo21guate.com"){
+            jsondatos = {      
+                'nombre' : 'Liceo de Computación Siglo 21 No. 1',
+                'establecimiento' : 'Liceo de Computación Siglo 21 No. 1',
+                'telefono' : '2251-3852 y 4103-7063',
+                'direccion' : '12 avenida 13-67 zona 1 Guatemala',
+                'correo' : 'info@liceosiglo21guate.com',
+                'pagina' : 'www.liceosiglo21guate.com',
+                'logo'  : 'assets/css/pdf/siglo21.jpg',
+                'piepagina' : 'LS21',
+                'configuracionboletanota' : {
+                    "colornotaperdio" : "#DF815C",
+                    "colornotagano" : "#46C37B",
+                    "colorprimario" : "#46C37B",
+                    "colorsecundario" :"#F3B760"
+                },
+           }
+        }
         else if(window.document.location.origin === "http://qagaw.xecasoft.com" || window.document.location.origin === "http://gaw.xecasoft.com"){
             jsondatos = {
                 'nombre' : 'GAW',
