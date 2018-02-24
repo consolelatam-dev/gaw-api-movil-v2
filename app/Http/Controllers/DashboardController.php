@@ -129,7 +129,7 @@ class DashboardController extends Controller
             }
             else if(Auth::user()->role == 2)
             {
-                $this->message = "secretaria";
+                $asistencias = Asistencias::whereBetween('fechahora',[$fechainicio,$fechafin])->count();
             }
             else if(Auth::user()->role == 3)
             {
