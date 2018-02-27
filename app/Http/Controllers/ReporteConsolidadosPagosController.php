@@ -240,7 +240,7 @@ class ReporteConsolidadosPagosController extends Controller
 
 	                foreach ($array_cargosgrados as $cgrad) {
                  		foreach ($array_pagos as $arpg) {
-                 			if(($cgrad["id"] == $arpg["id"])){
+                 			if(($cgrad["id"] == $arpg["id"]) || $cgrad["descripcion"] == $arpg["descripcion"]){
                  				$collectCargos =collect($arreglo_enviar); 
 								if(!($collectCargos->contains('id',$arpg["id"]))){
                  					array_push($arreglo_enviar, $arpg);
