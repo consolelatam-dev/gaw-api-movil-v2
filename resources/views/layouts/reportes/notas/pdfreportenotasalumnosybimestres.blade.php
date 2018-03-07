@@ -153,8 +153,9 @@
                   <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>
                   <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>
                   
-                  <th colspan=" {{ $cantidadingresonotas }}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>
-                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>
+                  <th colspan="{{ $cantidadingresonotas }}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>
+                  <!--
+                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>-->
                 </tr>
                 <tr>
                   @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
@@ -232,7 +233,7 @@
                       @if($cantidadingresonotas == 4)
                         <td style="color : {{ ($nota4) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$nota4}}</td> 
                       @endif
-                      <td style="color : {{ ($promedio) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$promedio}}</td>
+                      <!--<td style="color : {{ ($promedio) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$promedio}}</td>-->
                     </tr>
                 @endforeach
                 <?php
@@ -267,7 +268,7 @@
                     @if($cantidadingresonotas == 4) 
                       <td style="color : {{ ($prom4) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$prom4}}</td> 
                     @endif
-                    <td></td>
+                    <!--<td></td>-->
                 </tr>
               </tbody>
             </table>
