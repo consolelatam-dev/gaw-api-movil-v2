@@ -58,6 +58,11 @@
         </div>
     </div>
     <div class="block-content" id="content-tareas" hidden="">
+        <div class="row">
+            <div class="col-xs-4">
+                <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+            </div>
+        </div>
         <h2 class="text-center text-primary">Curso /<span class="label label-success">Fisica fundamental</span></h2><br>
         <div class="row">
             <div class="col-sm-12">
@@ -112,9 +117,9 @@
                                         </div>
                                         <div id="tareas" class="panel-collapse collapse in">
                                             <div class="list-group">
-                                                <li class="list-group-item"><a href="" class="text-success"><i class="glyphicon glyphicon-open-file"></i>10 ecuaciones </a></li>
-                                                <li class="list-group-item"><a href="" class="text-success"><i class=" glyphicon glyphicon-open-file"></i>ejercicio 10-100 libro sl </a></li>
-                                                <li class="list-group-item"><a href="" class="text-danger"><i class="fa fa-files-o"></i> Evalucación corta 1</a></li>
+                                                <li class="list-group-item entrega_tarea"><a href="javascript:void();" class="text-success"><i class="glyphicon glyphicon-open-file"></i>10 ecuaciones </a></li>
+                                                <li class="list-group-item entrega_tarea"><a href="javascript:void();" class="text-success"><i class=" glyphicon glyphicon-open-file"></i>ejercicio 10-100 libro sl </a></li>
+                                                <li class="list-group-item entrega_tarea"><a href="javascript:void();" class="text-danger"><i class="fa fa-files-o"></i> Evalucación corta 1</a></li>
                                             </div>
                                         </div>
                                     </div>
@@ -126,7 +131,12 @@
             </div>
         </div>
     </div>
-    <div class="block-content" id="content-subir-tareas" >
+    <div class="block-content" id="content-subir-tareas" hidden="">
+        <div class="row">
+            <div class="col-xs-4">
+                <button class="btn btn-info" id="regreso-curso"><i class="fa fa-list"></i> Curso</button>
+            </div>
+        </div>
         <h3 class="text-center text-primary">Tareas y evaluaciones / <label class="label label-success">10 ejercicios practicos</label></h3><br>
         <div class="row">
             <div class="col-sm-6 col-lg-6 col-md-6">

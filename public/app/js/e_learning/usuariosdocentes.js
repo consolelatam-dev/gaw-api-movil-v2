@@ -36,7 +36,7 @@ jQuery(function(){ BaseCompCalendar.init(); });*/
 * Módulo desarrollado por XECA->developBy("César P.M")
 ********************************************************************************/
 $(document).ready(function() {
-    /*Prevnción a cierre forzoso de la pagina*/
+    /*Prevención a cierre forzoso de la pagina*/
         $(window).on('beforeunload',function(){
             if(procesando){
                 return "se esta procesando información .. Espere";
