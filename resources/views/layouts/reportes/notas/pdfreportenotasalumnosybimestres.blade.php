@@ -277,7 +277,7 @@
       </main>
       <footer>
          <section>
-           <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }} </div><br>
+           <!--<div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }} </div><br>-->
         
           <div style="float:right;">
             <p>Firma y sello</p>
