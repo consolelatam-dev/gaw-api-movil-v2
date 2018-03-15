@@ -25,7 +25,7 @@
                <th><h2><i>Identificación</i></h2></th>
                <th><h2><i>Estudiante</i></h2></th>
                <th><h2><i>Grado</i></h2></th>
-               <th><h2><i>Estado</i></h2></th>
+               <th><h2><i>Tipo</i></h2></th>
                <th><h2><i>Fecha / Hora</i></h2></th>
           </tr>
         </thead>
@@ -38,11 +38,11 @@
                 <td>{{ $asistencia['estudiante']}}</td>
                 <td>{{ $asistencia['grado']}}</td>
                 @if($asistencia['estado'] == 1)
-                  <td style="color:green;">Asistio</td>
+                  <td style="color:green;">Entrada</td>
                 @elseif($asistencia['estado'] == 2)
-                  <td style="color:yellow;">Retirado</td>
+                  <td style="color:red;">Salida</td>
                 @elseif($asistencia['estado'] == 3)
-                  <td style="color:red;">Otros</td>
+                  <td style="color:blue;">Permiso</td>
                 @endif
                 <td>{{ $asistencia['fecha']}}</td>
                 

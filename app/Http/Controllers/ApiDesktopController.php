@@ -84,7 +84,7 @@ class ApiDesktopController extends Controller
                                         $nuevaAsistencia = new Asistencias();
                                         $nuevaAsistencia->ficha_inscripcion_id = $findFicha->id;
                                         $nuevaAsistencia->observaciones = "Marcaje exitoso.";
-                                        $nuevaAsistencia->estado = 1;
+                                        $nuevaAsistencia->estado = (!empty($asistencia['tipo']) ? $asistencia['tipo'] : 1);
                                         $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
                                         $nuevaAsistencia->save();
                                         array_push($guardados, $nuevaAsistencia);
@@ -93,7 +93,7 @@ class ApiDesktopController extends Controller
                                     $nuevaAsistencia = new Asistencias();
                                         $nuevaAsistencia->user_id = $usuario->id;
                                         $nuevaAsistencia->observaciones = "Marcaje exitoso.";
-                                        $nuevaAsistencia->estado = 1;
+                                        $nuevaAsistencia->estado = (!empty($asistencia['tipo']) ? $asistencia['tipo'] : 1);
                                         $nuevaAsistencia->fechahora = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
                                         $nuevaAsistencia->save();
 

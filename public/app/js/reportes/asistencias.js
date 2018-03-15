@@ -213,15 +213,15 @@ $(document).ready(function(){
 				trins += "<td>"+valor.estudiante+"</td>";
 				trins += "<td>"+valor.grado+"</td>";
 				var status = '';
-				switch(valor.grado){
+				switch(parseInt(valor.estado)){
 					case 1:
-						status = "<label class='label label-success'>Asistio</label>";
+						status = "<label class='label label-success'>Entrada</label>";
 						break;
 					case 2:
-						status = "<label class='label label-warning'>Retirado</label>";
+						status = "<label class='label label-danger'>Salida</label>";
 						break;
 					case 3:
-						status += "<label class='label label-danger'>Otros</label>";
+						status += "<label class='label label-primary'>Permiso</label>";
 
 				}
 				trins += "<td>"+status+"</td>";
