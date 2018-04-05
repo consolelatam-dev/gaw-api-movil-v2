@@ -154,8 +154,8 @@
                   <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>
                   
                   <th colspan="{{ $cantidadingresonotas }}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>
-                  <!--
-                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>-->
+                  
+                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>
                 </tr>
                 <tr>
                   @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
@@ -233,7 +233,7 @@
                       @if($cantidadingresonotas == 4)
                         <td style="color : {{ ($nota4) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$nota4}}</td> 
                       @endif
-                      <!--<td style="color : {{ ($promedio) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$promedio}}</td>-->
+                      <td style="color : {{ ($promedio) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$promedio}}</td>
                     </tr>
                 @endforeach
                 <?php
@@ -268,7 +268,7 @@
                     @if($cantidadingresonotas == 4) 
                       <td style="color : {{ ($prom4) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$prom4}}</td> 
                     @endif
-                    <!--<td></td>-->
+                    <td></td>
                 </tr>
               </tbody>
             </table>
@@ -278,12 +278,13 @@
       <footer>
          <section>
            <!--<div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }} </div><br>-->
-          <div style="float:left;">
-            Observaciones: ___________________________________________________<br><br>
-            ________________________________________________________________<br><br>
-            ________________________________________________________________
+          <div style="float:left; color:black;">
+            Observaciones: _______________________________________________________________________<br><br>
+            ____________________________________________________________________________________<br><br>
+            ____________________________________________________________________________________<br><br>
+            ____________________________________________________________________________________<br><br>
           </div>
-          <div style="float:right;">
+          <div style="float:right; color:black;">
             <p>Firma y sello</p>
           </div>
           <div style=" clear: right;"></div>
