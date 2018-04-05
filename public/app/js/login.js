@@ -285,10 +285,10 @@ $(document).ready(function(){
                 'logo'  : 'assets/css/pdf/ls21guate.jpg',
                 'piepagina' : 'LS21',
                 'configuracionboletanota' : {
-                    "colornotaperdio" : "#DF815C",
-                    "colornotagano" : "#46C37B",
-                    "colorprimario" : "#46C37B",
-                    "colorsecundario" :"#F3B760"
+                    "colornotaperdio" : "#1E1B1B",
+                    "colornotagano" : "#1E1B1B",
+                    "colorprimario" : "#FFFFFF",
+                    "colorsecundario" :"#FFFFFF"
                 },
            }
         }
@@ -321,10 +321,10 @@ $(document).ready(function(){
                 'logo'  : 'assets/css/pdf/logoxeca.png',
                 'piepagina' : 'GAW',
                  'configuracionboletanota' : {
-                    "colornotaperdio" : "#D26A5C",
-                    "colornotagano" : "#46C37B",
-                    "colorprimario" : "#46C37B",
-                    "colorsecundario" : "#46C37B"
+                    "colornotaperdio" : "#1E1B1B",
+                    "colornotagano" : "#1E1B1B",
+                    "colorprimario" : "#FFFFFF",
+                    "colorsecundario" : "#FFFFFF"
                 } 
             }
         }    
