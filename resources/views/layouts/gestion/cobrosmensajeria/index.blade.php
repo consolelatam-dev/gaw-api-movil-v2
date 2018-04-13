@@ -33,7 +33,7 @@
         </div>
         <div class="block-content">
 	        <div class="alert alert-info">
-	        	<h4><strong>Información:</strong></h4><h5>Costo por sms *Q.0.90 c/u .</h5>
+	        	<h4><strong>Información:</strong></h4><h5>Costo por sms *Q.0.95 c/u .</h5>
 	        </div>
             <div class="row">
                     <div class="col-sm-6">
