@@ -1,11 +1,7 @@
 $(document).ready(function(){
-
-    /* ******************************************************                                    
-      Cesar Poac Morales frontend developer www.xecasoft.com
-      
-     *********************************************************/
-
-
+    /********************************************************************************
+    * Módulo desarrollado por XECA->developBy("César P.M")
+    ********************************************************************************/
     /*variables administrar grados del ciclo y cursos*/
     idcicloactivo = 0;
     idaddcursoasignardocente = 0;
