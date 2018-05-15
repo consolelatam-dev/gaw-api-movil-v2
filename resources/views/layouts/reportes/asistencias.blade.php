@@ -5,7 +5,7 @@
     }
 </style>
 <div class="content bg-gray-lighter">
-    <div class="row items-push">
+    <!--<div class="row items-push">
         <div class="col-sm-7">
             <h1 class="page-heading">
                 Asistencias <small>Reportes.</small>
@@ -17,7 +17,7 @@
                 <li><a class="link-effect" href="#/dashboard">Dashboard</a></li>
             </ol>
         </div>
-    </div>
+    </div>-->
     <div class="row items-push">
 		<a class="block " href="javascript:void(0)">
 	        <div class="block-content">
