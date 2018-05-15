@@ -17,7 +17,7 @@
       </div>
     </header>
     <main>
-
+      @if($tipo_consulta == 1)
       <table>
         <thead>
           <tr>
@@ -34,23 +34,57 @@
                  @foreach($asistencias as $asistencia)
               <tr>
                 <td>{{ $total++}}</td>
-                <td>{{ $asistencia['carnet']}}</td>
-                <td>{{ $asistencia['estudiante']}}</td>
-                <td>{{ $asistencia['grado']}}</td>
-                @if($asistencia['estado'] == 1)
+                <td>{{ $asistencia->carnet}}</td>
+                <td>{{ $asistencia->estudiante}}</td>
+                <td>{{ $asistencia->grado}}</td>
+                @if($asistencia->estado == 1)
                   <td style="color:green;">Entrada</td>
-                @elseif($asistencia['estado'] == 2)
+                @elseif($asistencia->estado == 2)
                   <td style="color:red;">Salida</td>
-                @elseif($asistencia['estado'] == 3)
+                @elseif($asistencia->estado == 3)
                   <td style="color:blue;">Permiso</td>
                 @endif
-                <td>{{ $asistencia['fecha']}}</td>
+                <td>{{ $asistencia->fecha}}</td>
                 
               </tr>
               
                  @endforeach
             </tbody>
-      </table>      
+      </table>
+      @else
+      <table>
+        <thead>
+          <tr>
+               <th><h2><i>No.</i></h2></th>
+               <th><h2><i>Identificación</i></h2></th>
+               <th><h2><i>Usuario</i></h2></th>
+               <th><h2><i>Tipo</i></h2></th>
+               <th><h2><i>Fecha / Hora</i></h2></th>
+          </tr>
+        </thead>
+            <tbody>
+                  <?php $total = 1; ?>
+                 @foreach($asistencias as $asistencia)
+              <tr>
+                <td>{{ $total++}}</td>
+                <td>{{ $asistencia->carnet}}</td>
+                <td>{{ $asistencia->estudiante}}</td>
+                @if($asistencia->estado == 1)
+                  <td style="color:green;">Entrada</td>
+                @elseif($asistencia->estado == 2)
+                  <td style="color:red;">Salida</td>
+                @elseif($asistencia->estado == 3)
+                  <td style="color:blue;">Permiso</td>
+                @endif
+                <td>{{ $asistencia->fecha}}</td>
+                
+              </tr>
+              
+                 @endforeach
+            </tbody>
+      </table>
+
+      @endif      
     </main>
     <footer>
      Reporte de asistencias generado desde {{ Session::get('datosestablecimiento')['piepagina']}}   

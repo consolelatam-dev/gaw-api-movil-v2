@@ -26,8 +26,8 @@
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/slick/slick.min.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/slick/slick-theme.min.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/datatables/jquery.dataTables.min.css') }}">
-
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/bootstrap-datepicker/bootstrap-datepicker3.min.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/js/plugins/bootstrap-datepicker/bootstrap-datetimepicker.min.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/bootstrap-colorpicker/css/bootstrap-colorpicker.min.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/select2/select2.min.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/select2/select2-bootstrap.css') }}">
