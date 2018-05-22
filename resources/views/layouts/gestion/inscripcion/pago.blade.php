@@ -16,7 +16,13 @@
                 		<thead>
                 			<tr>
                 				<th>
-                					<img class="rounded" style="width: 75px; height: 75px;" id="estudiante-pago-imagen">
+								<div class="row items-push js-gallery" id="DetalleSancionFotos">
+									<div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
+										<a class="img-link img-thumb" href="" id="estudiante-pago-link">
+                							<img class="rounded" style="width: 75px; height: 75px;" id="estudiante-pago-imagen">    
+										</a>
+									</div>  
+								</div>
                 				</th>
                 				<th id="estudiante-pago-nombrecompleto">
                 					

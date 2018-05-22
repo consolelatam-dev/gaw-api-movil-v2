@@ -262,6 +262,8 @@ class FichaInscripcionCargosController extends Controller
                         'idficha' => $idficha,
                         'first_name' => $estudiante->first_name,
                         'last_name' => $estudiante->last_name,
+                        'genero'    => $estudiante->genero,
+                        'foto'    => $estudiante->foto,
                         'ciclo' => $ciclo,
                         'grado' => $grado,
                         'seccion' => $seccion,

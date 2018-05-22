@@ -29,8 +29,8 @@ $(document).ready(function()
             { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
         ]
 	}();
-	
-
+    
+    
 
     $('#form-add-estudiante').on('submit',guardar);
 
@@ -79,8 +79,8 @@ $(document).ready(function()
                 $.each(result.records, function(index, el) {
                     $("#form-edit-estudiante #"+index+"_edit").val(el);
                 });
-
-                
+                var foto = (result.records.foto != null ?  "usuarios/"+result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
+                $('#foto-Estudiante').attr("src",foto);
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
 
                 result.records.encargado != null ? $('#form-edit-estudiante #user_id_edit').val(result.records.encargado.id).trigger("change") :$('#form-edit-estudiante #user_id_edit').val("").trigger("change") ;
@@ -98,27 +98,37 @@ $(document).ready(function()
 	$('#form-edit-estudiante').on('submit', editar);
 	function editar(e)
 	{
-		e.preventDefault();
-        if(!editandoestudiante){
-            $('#btn-editar').button("loading");
-            editandoestudiante = true;
-            genericAjax($(this).attr("method") ,$(this).attr("action")+"/"+uuiEditar,$(this).serialize() ,function(result)
-            {
-                if(result.result)
-                {
-                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                    $("#modal-edit-estudiante").modal("hide");
-                    $('#estudiantes-table').DataTable().ajax.reload();
-                }else{
-                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
-                }  
+        $('#btn-editar').button("loading");
+        editandoestudiante = true;
+        e.preventDefault();
+        var form = new FormData($(this)[0]);    
+            
+            $.ajax({ 
+                url: $(this).attr("action")+"/"+uuiEditar,
+                data: form,
+                processData: false,
+                contentType: false,
+                type: "POST",
+                success: function(result){
+                    if(result.result)
+                    {
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                        $("#modal-edit-estudiante").modal("hide");
+                        $('#estudiantes-table').DataTable().ajax.reload();
+                    }else{
+                        $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
+                    }  
 
-                $('#btn-editar').button("reset");
-                editandoestudiante = false; 
-            });
-        }else{
-            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
-        }
+                    $('#btn-editar').button("reset");
+                    editandoestudiante = false; 
+                },
+                error: function(err){
+                    
+                        $('#btn-editar').button("reset");
+                        editandoestudiante = false; 
+                        console.error(err);
+                }
+        });
 	}
 
     $('#estudiantes-table').on('click', 'a.btn-eliminar', function( e ){

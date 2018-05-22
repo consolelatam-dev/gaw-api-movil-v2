@@ -539,6 +539,75 @@ class UserController extends Controller
         }
     }
 
+    public function actualizarInformacionPorusuarios(Request $request,$id){
+        try{
+            \DB::beginTransaction();
+            $user = User::find(Hashids::decode($id)[0]);
+            $fecha_nacimiento = empty($request->fecha_nacimiento) ? $registro->fecha_nacimiento : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
+            if($user){
+                $subio = false;
+                $foto = "";
+                if(!is_null($request->foto)){
+
+                    if(!empty($user->foto)){
+                        if(file_exists(public_path()."/usuarios/".$user->foto)){
+                            unlink(public_path()."/usuarios/".$user->foto);
+                        }
+                    }
+
+                    $temp = $request->foto;
+                    $destino = public_path().'/usuarios';
+                    $foto  = str_random(6).$temp->getClientOriginalName();
+                    $subio = $temp->move($destino, $foto);
+                }
+                $actualizado = $user->update([
+                    'municipio_id' => $request->input('municipio_id', $user->municipio_id),
+                    'user_id'    => $request->input('user_id',$user->user_id),
+                    'first_name' => $request->input("first_name",$user->first_name),
+                    'last_name' => $request->input("last_name",$user->last_name),
+                    'email' =>empty($request->email) ? (unset)$request->email : (!empty($request->email)  ?  $request->email : $user->email),
+                    'fecha_nacimiento' => empty($request->fecha_nacimiento) ? $user->fecha_nacimiento : $fecha_nacimiento,
+                    'telefonos' => $request->input("telefonos",$user->telefonos),
+                    'direccion' => $request->input("direccion",$user->direccion),
+                    'cui'       => $request->input('cui',$user->genero),
+                    'no_iggs'   => $request->input('no_iggs',$user->no_iggs),
+                    'foto' =>  $subio ? $foto : $user->foto,
+                    'genero' => $request->input('genero',$user->genero),
+                    'disciplina_tempt' => $request->input('disciplina_tempt',$user->disciplina_tempt),
+                    'carnet'    => $request->input('carnet',$user->carnet),
+                ]);
+                if($actualizado){
+                    \DB::commit();
+                    $this->result = true;
+                    $this->message = "Su información se actualizo correctamente";
+                    $this->records = $user;
+                    $this->statusCode = 200;
+                }else{
+                    \DB::rollback();
+                    $this->result = false;
+                    $this->message = "No se pudo actualizar su información";
+                    $this->statusCode = 200;
+                }
+            }else{
+                \DB::rollback();
+                $this->result = false;
+                $this->message = "No existe el usuario";
+                $this->statusCode = 200;
+            }
+        }catch(\Exception $e){
+            \DB::rollback();
+            $this->result = false;
+            $this->message =  env('APP_DEBUG') ? $e->getMessage() : "Ocurrio un error !";
+        }
+        finally{ 
+            return response()->json(array('result' => $this->result,
+                                         'message' => $this->message,
+                                         'records' => $this->records
+                                        ),$this->statusCode);
+            
+        }
+    }
+
     public function loginAdmin(LoginRequest $request)
     {
         try 
