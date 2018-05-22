@@ -13,7 +13,8 @@ $(document).ready(function() {
 			return "se esta editando un estudiante o un encargado, por favor permanezca en la pagina";
 		}
 	})
-
+	
+    App.initHelpers('magnific-popup');
 	$('[data-toggle="tabs"] a, .js-tabs a').click(function(e){
 	    e.preventDefault();
 	    $(this).tab('show');
@@ -203,6 +204,7 @@ $(document).ready(function() {
 		$(informacionalumno + "email").text("");
 		$(informacionalumno + "sexo").text("");
 		$(informacionalumno + "foto").attr("src","");
+		$(informacionalumno + "link").attr("href","");
 		$(informacionalumno + "id").val("");
 
 		$(informacionencargado + "nombrecompleto").text("");
@@ -227,7 +229,10 @@ $(document).ready(function() {
 		$(informacionalumno + "email").text(resultado.email);
 		resultado.genero == 1 ? sexoalumno = "Masculino" : sexoalumno = "Femenino";
 		$(informacionalumno + "sexo").text(sexoalumno);
-		resultado.genero == 0 ? $(informacionalumno + "foto").attr("src",urlfoto+"/girl.png") : $(informacionalumno + "foto").attr("src",urlfoto+"/boy.png")
+		var photo = (resultado.foto != null ? "usuarios/"+resultado.foto :(resultado.genero == 0 ? "images/girl.png" : "images/boy.png"))
+		$(informacionalumno+ "foto").attr("src",photo);
+		$(informacionalumno + "link").attr("href",photo);
+		//resultado.genero == 0 ? $(informacionalumno + "foto").attr("src",urlfoto+"/girl.png") : $(informacionalumno + "foto").attr("src",urlfoto+"/boy.png")
 		$(informacionalumno + "id").val(resultado.id);
 
 
@@ -508,7 +513,9 @@ $(document).ready(function() {
                 $.each(result.records, function(index, el) {
                     $("#form-edit-estudiante #"+index+"_edit").val(el);
                 });
-
+				
+                var foto = (result.records.foto != null ?  "usuarios/"+result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
+                $('#form-edit-estudiante #foto-Estudiante').attr("src",foto);
                 
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
 
@@ -526,7 +533,40 @@ $(document).ready(function() {
 	$('#form-edit-estudiante').on('submit', editarDatosEstudiante);
 	function editarDatosEstudiante(e)
 	{
-		e.preventDefault();
+		if(!editandoestudiante){
+			$('#modal-edit-estudiante #btn-editar').button("loading");
+			editandoestudiante = true;
+			e.preventDefault();
+			var form = new FormData($(this)[0]);    
+				
+				$.ajax({ 
+					url: $(this).attr("action")+"/"+uuiEditarEstudiante,
+					data: form,
+					processData: false,
+					contentType: false,
+					type: "POST",
+					success: function(result){
+						if(result.result)
+						{
+							$.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+							$("#modal-edit-estudiante").modal("hide");
+							ConsultarDatosEstudiante(idregistroinscripcion);
+						}else{
+							$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
+						}  
+						$('#modal-edit-estudiante #btn-editar').button("reset");
+						editandoestudiante = false; 
+					},
+					error: function(err){
+						$('#modal-edit-estudiante #btn-editar').button("reset");
+						editandoestudiante = false; 
+					}
+			});	
+		}else {
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
+		}
+        
+		/*e.preventDefault();
         if(!editandoestudiante){
             $('#modal-edit-estudiante #btn-editar').button("loading");
             editandoestudiante = true;
@@ -546,7 +586,7 @@ $(document).ready(function() {
             });
         }else{
             $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
-        }
+        }*/
 	}
 
 
@@ -1339,6 +1379,8 @@ $(document).ready(function() {
 			{
 				var estudiantepago = "#estudiante-pago-";
 				$(estudiantepago+'imagen').attr("src","");
+				$(estudiantepago+'imagen').attr("link","");
+				
 				$(estudiantepago+'nombrecompleto').text("");
 				$(estudiantepago+'grado').text("");
 				$(estudiantepago+'ciclo').text("");
@@ -1356,8 +1398,11 @@ $(document).ready(function() {
 				var resultado = datos;
 
 				idregistropago = resultado.idficha;
-
-				$(estudiantepago+'imagen').attr("src","images/boy.png");
+				console.log(resultado);
+				var photoPago = resultado.foto != null ? "usuarios/"+resultado.foto : resultado.genero == 0 ? "images/girl.png" : "images/boy.png"; 
+				$(estudiantepago+'imagen').attr("src",photoPago);
+				$(estudiantepago+'link').attr("href",photoPago);
+					
 				$(estudiantepago+'nombrecompleto').text(resultado.first_name + ' ' +resultado.last_name);
 				$(estudiantepago+'grado').text(resultado.grado + ' ' +resultado.jornada +' '+ resultado.seccion);
 				$(estudiantepago+'ciclo').text(resultado.ciclo);

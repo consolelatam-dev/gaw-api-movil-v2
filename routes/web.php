@@ -134,6 +134,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('consultarusuariosqueinscribieron','UserController@ConsultarUsuariosQueInscribieron');
 			Route::get('consultarestudiantesquetienenfichas','UserController@ConsultarEstudiantesQueTienenFichas');
 			Route::get('consultarinformacionusuariocompleto/{id}','UserController@consultarInformacionUsuarioCompleto');
+			Route::post('editar_usuario/{id}','UserController@actualizarInformacionPorusuarios');
 
 			Route::post('asignacionmasiva', 'AsignacionMasivaController@nuevoCiclo');
 			Route::post('activarmensualidades', 'AsignacionMasivaController@activarCambiarMontoMensualidades');

@@ -11,26 +11,43 @@
                     <h3 class="block-title text-center">Editar estudiante</h3>
                 </div>
                 <div class="block-content">
-                    <form class="js-validation-edit form-horizontal push-10-t" id="form-edit-estudiante" role="form" method="PUT" name="form-edit-estudiante" action="{{url('crud/users')}}" >
-                        {{ csrf_field() }}
-                        <div class="form-group">
-                            <div class="col-xs-12">
-                                <div class="form-material form-material-info">
-                                    <input class="form-control" type="text" id="carnet_edit" name="carnet" placeholder="Carnet..">
-                                    <label for="carnet_edit">Carnet</label>
+                    <form class="js-validation-edit form-horizontal push-10-t" id="form-edit-estudiante" role="form" method="POST" name="form-edit-estudiante" action="{{url('ws/web/editar_usuario')}}"  enctype="multipart/form-data">
+                            {{ csrf_field() }}
+                        <div class="row">
+                            <div class="col-sm-8">
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="form-material form-material-info">
+                                            <input class="form-control" type="text" id="carnet_edit" name="carnet" placeholder="Carnet..">
+                                            <label for="carnet_edit">Carnet</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                 <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="form-material form-material-info">
+                                            <select class="form-control"  name="user_id" id="user_id_edit" style="width: 100%;" data-placeholder="Seleccione un padre de familia">   
+                                            </select>
+                                            <label for="user_id">Encargado del estudiante</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                         <div class="form-group">
-                            <div class="col-xs-12">
-                                <div class="form-material form-material-info">
-                                    <select class="form-control"  name="user_id" id="user_id_edit" style="width: 100%;" data-placeholder="Seleccione un padre de familia">   
-                                    </select>
-                                    <label for="user_id">Encargado del estudiante</label>
-                                </div>
+                            <div class="col-sm-4">
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                       <img class="img-avatar img-avatar96 center-block"  id="foto-Estudiante"> 
+                                    </div>
+                                 </div>
+                                 <div class="row">
+                                   <div class="col-sm-12">
+                                       <br><br>
+                                       <input type="file" name="foto" id="subirFotoEstudiante" style="display:none">  
+                                       <button class="btn btn-info col-xs-12"  id="boton-cambiarFotoEstudiante" type="button">Cambiar foto</button>
+                                   </div>
+                                 </div>
                             </div>
                         </div>
-
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material success-material">
@@ -41,21 +58,17 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <div class="col-xs-12">
+                        <div class="form-group col-sm-6">
                                 <div class="form-material form-material-info">
                                     <input class="form-control" type="text" id="first_name_edit" name="first_name" placeholder="Ingrese su nombre completo..">
                                     <label for="first_name">Nombres</label>
                                 </div>
-                            </div>
                         </div>
-                        <div class="form-group">
-                            <div class="col-xs-12">
+                        <div class="form-group col-sm-6">
                                 <div class="form-material form-material-info">
                                     <input class="form-control" type="text" id="last_name_edit" name="last_name" placeholder="Ingrese su apellido completo..">
                                     <label for="last_name">Apellidos</label>
                                 </div>
-                            </div>
                         </div>
                             <div class="form-group col-sm-6">
                                 <div class="form-material form-material-info">
@@ -109,7 +122,28 @@
 <script type="text/javascript">
     $('.js-masked-phone').mask('99999999');
     $('#user_id_edit').select2();
-       
+    
+$('#subirFotoEstudiante').on('change',function(e){
+    var imagen = e.target.files[0];
+
+    if(imagen.type.match("image.*")){
+        var reader = new FileReader();
+        reader.onload = (function(file){
+            return function(e){
+                $('#foto-Estudiante').attr({"src":e.target.result ,"title" : file.name});
+            }
+        })(imagen);
+
+        reader.readAsDataURL(imagen);
+    }else{
+        $.notify({icon: "fa fa-times" , message: "Solamente se aceptan imagenes."},{type: "info", z_index: 10000, delay: 5000});
+    }
+})
+
+
+$('#boton-cambiarFotoEstudiante').on('click',function(){
+    $('#subirFotoEstudiante').click();
+})   
             
     $.getJSON("crud/municipios",function(result){
         if(result.result)
