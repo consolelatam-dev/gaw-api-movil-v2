@@ -315,7 +315,7 @@
 				<table class="js-table-sections table table-hover" id="tabla-reportes-inscripciones">
 					<thead class="table-bordered">
 						<tr class="info">
-							<th class="text-center" colspan="9">Reporte de inscripciones</th>
+							<th class="text-center" colspan="10">Reporte de inscripciones</th>
 						</tr>
 						<tr class="info">
 							<th>No.</th>

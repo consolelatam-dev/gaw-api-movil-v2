@@ -24,6 +24,7 @@ use Carbon\Carbon;
 use Datatables;
 use Hashids;
 use PDF;
+use Gate;
 class FichaInscripcionesController extends Controller
 {
     private $message = '';
@@ -1029,18 +1030,20 @@ class FichaInscripcionesController extends Controller
                     //botones acciones 
                     if($ficha->estado == 4)
                         $editar = '<a class="btn btn-info push-5-r push-10 disabled"><i class="fa fa-pencil"></i></a>';
-                    else
+                    else 
                         $editar = '<a class="btn btn-info push-5-r push-10 btn-editar-inscripcion" href="#modal-editar" data-toggle="modal" data-idficha="'.$idficha.'"><i class="fa fa-pencil"></i></a>';
-                    
+                    if(Gate::allows('content-admin'))
+                        $cargos = '<a class="btn btn-primary  push-5-r push-10 btn-cargos-inscripcion" data-idficha="'.$idficha.'"><i class="si si-basket"></i></a>';
+                    else
+                        $cargos = '';
+
+
                     if($ficha->estado == 2 || $ficha->estado == 3 || $ficha->estado == 4)   
                         $pagos = '<a class="btn btn-success push-5-r push-10 disabled"><i class="fa fa-money"></i></a>';
                     else
                         $pagos = '<a class="btn btn-success push-5-r push-10 btn-cobrar"  data-idestudiante="'.$idficha.'"><i class="fa fa-money"></i></a>';
     
-                        $datos = '<a class="btn btn-warning push-5-r push-10 btn-datos-inscripcion" href="#modal-eliminar" data-toggle="modal" data-idficha="'.$idficha.'"><i class="fa fa-eye"></i></a>';
-
-                        $cargos = '<a class="btn btn-primary  push-5-r push-10 btn-cargos-inscripcion" data-idficha="'.$idficha.'"><i class="si si-basket"></i></a>';
-        
+                        $datos = '<a class="btn btn-warning push-5-r push-10 btn-datos-inscripcion" href="#modal-eliminar" data-toggle="modal" data-idficha="'.$idficha.'"><i class="fa fa-eye"></i></a>';        
                         if(Session()->has('cajero') && Session()->get('cajero')->caja != null )
                         {
                             if( session()->get('cajero')->caja->sesion->estado == 2)            

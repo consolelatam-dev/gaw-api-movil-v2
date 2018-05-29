@@ -27,6 +27,7 @@
            <th class="desc"><h2><i>Estudiante</i></h2></th>
            <th><h2><i>Grado</i></h2></th>
            <th><h2><i>Cajero</i></h2></th>
+           <th><h2><i>Estado</i></h2></th>
            <th><h2><i>Fecha</i></h2></th>
           </tr>
         </thead>
@@ -38,6 +39,7 @@
                   <td class="desc">{{$recibo['estudiante']}}</td>
                   <td>{{$recibo['grado']}}</td>
                   <td>{{$recibo['cajero']}}</td>
+                  <td style='color: {{ $recibo["estado"] == 1 ? "#4BB277" : "#CF5F50" }} '>{{$recibo['estado'] == 1 ? "ACTIVO" : "ANULADO"}}</td>
                   <td>{{$recibo['fecha']}}</td>
                </tr>
                @if(count($recibo['cargos']) > 0 )
@@ -62,7 +64,7 @@
                   <tr>
                     <td colspan="3"></td>
                     <td>Total</td>
-                    <td style="border-top:1px solid gray;">{{ $moneda->formatCurrency($sumasubtotal, 'GTQ') }}</td>
+                    <td style="border-top:1px solid gray; color: {{ $recibo['estado'] == 1 ? '#4BB277' : '#CF5F50' }};'">{{ $recibo["estado"] ==  1 ?  $moneda->formatCurrency($sumasubtotal, 'GTQ') :  "-".$moneda->formatCurrency($sumasubtotal, 'GTQ') }}</td>
                   </tr>
                   <?php $total += $sumasubtotal ?>
                @endif
