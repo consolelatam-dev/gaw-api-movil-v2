@@ -13,7 +13,13 @@
                 <div class="block-content" id="contenido-infomracion-alumno">
                     <div class="row">
                         <div class="col-sm-3 col-md-3 col-lg-3">
-                            <img class="img-avatar img-avatar96"  id="informacion-alumno-foto">
+                            <div class="row items-push js-gallery" id="DetalleSancionFotos">
+                                <div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
+                                    <a class="img-link img-thumb" href="" id="informacion-alumno-link">
+                                        <img class="img-avatar img-avatar96"  id="informacion-alumno-foto">    
+                                    </a>
+                                </div>  
+                            </div>
                         </div>
                         <div class="col-sm-9 col-md-9 col-lg-9">
                             <!--<h4>Código<small id="informacion-alumno-codigo"></small></h4><br>-->

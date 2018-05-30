@@ -254,7 +254,8 @@ $(document).ready(function(){
                        innrecibo += '<td class="font-w600">'+value.norecibo+'</td>';
                        innrecibo += '<td>'+value.estudiante+'</td>';
                        innrecibo += '<td>'+value.grado+'</td>';
-                       innrecibo += '<td>'+value.cajero+'</td>';
+					   innrecibo += '<td>'+value.cajero+'</td>';
+					   innrecibo += '<td style="color: '+(value.estado == 1 ? "green" : "red")+'">'+(value.estado == 1 ? "Activo" : "Anulado")+'</td>';
                        innrecibo += '<td class="hidden-xs">';
                          innrecibo += '<em class="text-muted">'+value.fecha+'</em>';
                        innrecibo += '</td>';
@@ -283,12 +284,12 @@ $(document).ready(function(){
                             innrecibo += '<span class="badge badge-success">'+valor.cantidad+'</span>';
                             innrecibo += '</td>';
                             innrecibo += '<td>Q.'+valor.monto+'</td>';
-                            innrecibo += '<td>Q.'+(valor.cantidad * valor.monto)+'</td>';
+                            innrecibo += '<td style="color: '+(value.estado == 1 ? "green" : "red")+'">'+(value.estado == 1 ? "Q."+(valor.cantidad * valor.monto) : "-Q."+(valor.cantidad * valor.monto))+'</td>';
                        innrecibo += '</tr>';    
                     });
                   innrecibo += '<tr>';
                     innrecibo += '<td colspan="5"></td>';
-                    innrecibo += '<td><h3>Q.'+totalcomra+'</h3></td>';
+                    innrecibo += '<td><h3 style="color: '+(value.estado == 1 ? "green" : "red")+'">'+(value.estado == 1 ? "Q."+totalcomra : "-Q."+totalcomra)+'</h3></td>';
                   innrecibo += '</tr>';
                 innrecibo += '</tbody>';
                 

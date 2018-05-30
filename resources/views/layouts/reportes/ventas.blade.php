@@ -259,6 +259,7 @@
 							<th>Estudiante</th>
 							<th>Grado</th>
 							<th>Cajero</th>
+							<th>Estado</th>
 							<th>Fecha</th>
 						</tr>
 					</thead>

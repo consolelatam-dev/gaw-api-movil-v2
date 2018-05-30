@@ -2,8 +2,10 @@
 <div class="block-content" id="content-pago"  hidden="">
     <div class="btn-group">
 	    <button class="btn  btn-success btn-content-listado-inscritos" type="button"><i class="fa fa-list-ul"> Listado</i></button> 
-	    <button class="btn btn-danger" type="button" id="botonircontenido-anularrecibos"><i class="fa fa-cut"></i> Anular Recibos</button>
-    </div>
+		@can('content-admin')
+	     <button class="btn btn-danger" type="button" id="botonircontenido-anularrecibos"><i class="fa fa-cut"></i> Anular Recibos</button>
+	    @endcan
+	</div>
 
     <div class="row items-push">
         <div class="col-sm-12 col-lg-12 col-md-12">
@@ -16,7 +18,13 @@
                 		<thead>
                 			<tr>
                 				<th>
-                					<img class="rounded" style="width: 75px; height: 75px;" id="estudiante-pago-imagen">
+								<div class="row items-push js-gallery" id="DetalleSancionFotos">
+									<div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
+										<a class="img-link img-thumb" href="" id="estudiante-pago-link">
+                							<img class="rounded" style="width: 75px; height: 75px;" id="estudiante-pago-imagen">    
+										</a>
+									</div>  
+								</div>
                 				</th>
                 				<th id="estudiante-pago-nombrecompleto">
                 					
