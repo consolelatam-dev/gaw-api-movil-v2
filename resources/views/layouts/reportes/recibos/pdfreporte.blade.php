@@ -52,7 +52,9 @@
                   </tr>
                   <?php $sumasubtotal = 0; ?>
                   @foreach($recibo['cargos'] as $cargo)
-                     <?php $sumasubtotal +=  $subtotal = ($cargo['cantidad'] * $cargo['monto'])?>
+                     <?php
+                        $sumasubtotal +=  $subtotal = ($cargo['cantidad'] * $cargo['monto'])
+                      ?>
                      <tr>
                            <td></td>
                            <td class="desc">{{ $cargo['cargo']}}</td>
@@ -66,7 +68,10 @@
                     <td>Total</td>
                     <td style="border-top:1px solid gray; color: {{ $recibo['estado'] == 1 ? '#4BB277' : '#CF5F50' }};'">{{ $recibo["estado"] ==  1 ?  $moneda->formatCurrency($sumasubtotal, 'GTQ') :  "-".$moneda->formatCurrency($sumasubtotal, 'GTQ') }}</td>
                   </tr>
-                  <?php $total += $sumasubtotal ?>
+                  <?php 
+                      if($recibo["estado"] == 1)
+                            $total += $sumasubtotal;
+                   ?>
                @endif
             @endforeach
             <tr>

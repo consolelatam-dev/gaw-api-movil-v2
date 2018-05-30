@@ -235,9 +235,8 @@ class ReportesCobrosController extends Controller
     private function FiltrarSoloXFechaInicioYFechaFinRecibos($fechainicio,$fechafin){
         $recibos =array();
         $consulta = Recibos::with('estudiante','cajasesion','detalle')
-                        ->whereBetween('created_at',[$fechainicio,$fechafin])
-                        ->whereRaw('estado = 1 OR estado = 0')
-                        ->get();
+                            ->whereRaw('(created_at BETWEEN  ? AND ?) AND (estado = 1 OR estado = 0)',[$fechainicio,$fechafin])
+                            ->get();
         if($consulta->count() > 0){
             foreach ($consulta as $key => $value) {
             $estudiante = $value->estudiante->solo_estudiante;
@@ -493,9 +492,8 @@ class ReportesCobrosController extends Controller
         $recibos =array();
          $consulta = Recibos::with('estudiante','cajasesion','detalle')
                            //->whereBetween('created_at',[$fechainicio,$fechafin])
-                           ->where('ficha_inscripcion_id',$ficha)
                            ->orderBy('created_at','asc')
-                           ->whereRaw('estado = ? OR estado = ?',[1,0])
+                           ->whereRaw('ficha_inscripcion = ? AND (estado = ? OR estado = ?)',[$ficha,1,0])
                            ->get();
  
          if($consulta->count() > 0){
@@ -568,9 +566,9 @@ class ReportesCobrosController extends Controller
      private function FiltrarConFechaYCajeroRecibos($fechainicio,$fechafin,$idcajero){
          $recibos =array();
          $consulta = Recibos::with('estudiante','cajasesion','detalle')
-                           ->whereBetween('created_at',[$fechainicio,$fechafin])
+                           //->whereBetween('created_at',[$fechainicio,$fechafin])
                            ->orderBy('created_at','asc')
-                           ->whereRaw('estado = ? OR estado = ?',[1,0])
+                           ->whereRaw('(created_at BETWEEN ? AND ? ) AND (estado = 1 OR estado = 0)',[$fechainicio,$fechafin])
                            ->get();
          if($consulta->count() > 0){
              foreach ($consulta as $key => $value) {
@@ -674,10 +672,8 @@ class ReportesCobrosController extends Controller
                foreach (collect($consulta->fichasreportexciclo) as $indice => $fichas){
                    $estudiante = $fichas['solo_estudiante']['first_name']." ". $fichas['solo_estudiante']['last_name']; 
                    $fichaestudiante = Recibos::with('estudiante','cajasesion','detalle')
-                                      ->whereBetween('created_at',[$fechainicio,$fechafin])
-                                      ->where('ficha_inscripcion_id',$fichas['id'])
                                       ->orderBy('created_at','asc')
-                                      ->whereRaw('estado = ? OR estado = ?',[1,0])
+                                      ->whereRaw('(created_at BETWEEN ? AND ? ) AND (estado = 1 OR estado = 0) AND ficha_inscripcion_id = ?',[$fechainicio,$fechafin,$fichas['id']])
                                       ->get();
                    foreach ($fichaestudiante as $rec => $recibos) {
                       $estudiante = $recibos['estudiante']['solo_estudiante'];
@@ -751,9 +747,8 @@ class ReportesCobrosController extends Controller
                foreach (collect($consulta->fichasreportexciclo) as $indice => $fichas){
                    $estudiante = $fichas['solo_estudiante']['first_name']." ". $fichas['solo_estudiante']['last_name']; 
                    $fichaestudiante = Recibos::with('estudiante','cajasesion','detalle')
-                                      ->where('ficha_inscripcion_id',$fichas['id'])
                                       ->orderBy('created_at','asc')
-                                      ->whereRaw('estado = ? OR estado = ?',[1,0])
+                                      ->whereRaw('(estado = 1 OR estado = 0) AND  ficha_inscripcion_id = ?',[$ficha['id']])
                                       ->get();
                    foreach ($fichaestudiante as $rec => $recibos) {
                       $estudiante = $recibos['estudiante']['solo_estudiante'];
@@ -795,10 +790,8 @@ class ReportesCobrosController extends Controller
      private function FiltrarConFichaYFecha($fechainicio,$fechafin,$ficha){
          $recibos =array();
          $consulta = Recibos::with('estudiante','cajasesion','detalle')
-                           ->whereBetween('created_at',[$fechainicio,$fechafin])
-                           ->where('ficha_inscripcion_id',$ficha)
                            ->orderBy('created_at','asc')
-                           ->whereRaw('estado = ? OR estado = ?',[1,0])
+                           ->whereRaw('(created_at BETWEEN ? AND ? ) AND (estado = 1 OR estado = 0) AND ficha_inscripcion_id = ? ',[$fechainicio,$fechafin,$ficha])
                            ->get();
  
          if($consulta->count() > 0){
@@ -868,9 +861,8 @@ class ReportesCobrosController extends Controller
      private function FiltrarConFichaYCajero($ficha,$idcajero){
          $recibos =array();
          $consulta = Recibos::with('estudiante','cajasesion','detalle')
-                           ->where('ficha_inscripcion_id',$ficha)
                            ->orderBy('created_at','asc')
-                           ->whereRaw('estado = ? OR estado = ?',[1,0])
+                           ->whereRaw('(estado = 1 OR estado = 0) AND ficha_inscripcion_id = ?',[$ficha])
                            ->get();
  
          if($consulta->count() > 0){
