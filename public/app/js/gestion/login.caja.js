@@ -28,12 +28,10 @@ $(document).ready(function(){
         }else{
             $('#modal-alerta-geolocalizacion').modal("show");
         }*/
-        var datos = {};
+        var datos = {ip: '127.0.0.1' , latitude : '14.6475812', longitude : '-90.5107137'};
         $("#btn-login-caja").button("loading");
 
-        $.getJSON('//freegeoip.net/json/?callback=?', function(data) {
-              datos = {ip: data.ip , latitude : data.latitude, longitude : data.longitude};
-                genericAjax("POST", "ws/web/abrircaja", $("#form-login-caja").serialize()+"&ip_abrio="+datos.ip+"&latitud_abrio="+datos.latitude+"&longitud_abrio="+datos.longitude, function(result){
+        genericAjax("POST", "ws/web/abrircaja", $("#form-login-caja").serialize()+"&ip_abrio="+datos.ip+"&latitud_abrio="+datos.latitude+"&longitud_abrio="+datos.longitude, function(result){
                     if(result.result)
                     {
                         jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000}); 
@@ -48,7 +46,11 @@ $(document).ready(function(){
                     }
                     $("#btn-login-caja").button("reset");
                 })
-        });
+
+        /*$.getJSON('//freegeoip.net/json/?callback=?', function(data) {
+              datos = {ip: data.ip , latitude : data.latitude, longitude : data.longitude};
+                
+        });*/
     });
 
 
