@@ -373,8 +373,8 @@ $(document).ready(function(){
         if(!cerrandocajausuariotransaccion){
                 cerrandocajausuariotransaccion = true;
                 var boton = $(this).button('loading');
-                $.getJSON('//freegeoip.net/json/?callback=?', function(data) {
-              var datos = {ip: data.ip , latitude : data.latitude, longitude : data.longitude};
+
+                var datos = {ip: '127.0.0.1' , latitude : '14.6475812', longitude : '-90.5107137'};
 
                    genericAjax("POST", "ws/web/cerrarcaja/"+uuidusuario, $('#form-cerrarcajaporusuario').serialize()+"&ip_cerro="+datos.ip+"&latitud_cerro="+datos.latitude+"&longitud_cerro="+datos.longitude, function(result){
                         if(result.result)
@@ -392,8 +392,10 @@ $(document).ready(function(){
                         boton.button('reset');
                         cerrandocajausuariotransaccion = false;
                     });
+                /*$.getJSON('//freegeoip.net/json/?callback=?', function(data) {
+              
 
-                });
+                });*/
         }
         else{
             $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando la información anterior..."},{type: "info", z_index: 10000, delay: 5000});   
