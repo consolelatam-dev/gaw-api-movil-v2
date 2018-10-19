@@ -43,5 +43,8 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('content-encargados',function($user){
             return $user->role == 6;
         });
+        Gate::define('content-notas', function($user){
+            return $user->role == 1 || $user->role == 3;
+        });
     }
 }

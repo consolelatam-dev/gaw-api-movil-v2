@@ -35,12 +35,12 @@
             <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="estudiantes-table">
             	<thead>
             		<tr>
-            			<th class="text-center hidden-xs">#</th>
-            			<th class="hidden-xs">Nombres</th >
-                        <th class="hidden-xs">teléfono</th>
-            			<th class="hidden-xs">Email</th>
-            			<th class="hidden-xs">Dirección</th>
-            			<th class="text-center hidden-xs">Acciones</th>
+            			<th class="text-center">#</th>
+            			<th>Nombres</th >
+                        <th class="hidden-xs hidden-sm">teléfono</th>
+            			<th class="hidden-xs hidden-sm hidden-md">Email</th>
+            			<th class="hidden-xs hidden-sm">Dirección</th>
+            			<th class="text-center">Acciones</th>
             		</tr>
             	</thead>
             </table>

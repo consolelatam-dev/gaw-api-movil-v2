@@ -68,5 +68,6 @@ class Kernel extends HttpKernel
         'docente'   => \App\Http\Middleware\DocenteMiddleware::class,
         'estudiante' => \App\Http\Middleware\EstudianteMiddleware::class,
         'usuariosregistradores' => \App\Http\Middleware\UsuariosRegistradoresMiddleware::class,
+        'notas' => \App\Http\Middleware\AddEditNotas::class,
     ];
 }

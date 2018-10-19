@@ -92,14 +92,14 @@
                                     </div>
                                 </div>
                             </form>
-                            <ul class="list-group list-group-item-info ">
+                            <!-- <ul class="list-group list-group-item-info ">
                                 <a class="list-group-item"  data-toggle="modal" data-target="#modal-solicitar-cuenta">
                                     ¿Aún no tienes cuenta?. Solicita una a administración
                                 </a>
                                 <a class="list-group-item" data-toggle="modal" data-target="#modal-transaccion-cuenta">
                                     ¿Ya solicitaste una cuenta?. Mira el estado de tu solicitud
                                 </a>
-                            </ul>
+                            </ul> -->
                             <!-- END Login Form -->
                         </div>
                     </div>
