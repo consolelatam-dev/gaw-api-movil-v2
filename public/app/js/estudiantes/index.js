@@ -21,12 +21,12 @@ $(document).ready(function()
         ordering = true;
         //jsonpositionorder = [];
 		columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600 hidden-xs" },
-            { data: 'telefonos', name: 'telefonos', class: "hidden-xs" },
-            { data: 'email', name: 'email', class: "hidden-xs" },
-            { data: 'direccion', name: 'direccion', class: "hidden-xs" },
-            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600" },
+            { data: 'telefonos', name: 'telefonos', class: "hidden-xs hidden-sm" },
+            { data: 'email', name: 'email', class: "hidden-xs hidden-sm hidden-md" },
+            { data: 'direccion', name: 'direccion', class: "hidden-xs hidden-sm" },
+            { data: 'action', name: 'action', class: "text-center", orderable: false, searchable: false }
         ]
 	}();
     

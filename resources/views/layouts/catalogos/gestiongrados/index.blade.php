@@ -29,9 +29,9 @@
                 <h2 class="block-title text-center">GRADOS</h2>
             </div>
             <div class="block-content" id="content-seleccionargrado" hidden="">
-            	<!--<div class="alert alert-danger">
+            	<div class="alert alert-danger">
                  <h4><strong><i class="fa fa-info"></i>Información</strong></h4><h5>¡ Módulo de recuperación esta listo ! , Si en la lista de cursos aparece un botón rojo , eso quiere decir que en su curso, un estudiante esta en recuperación o perdió el grado. Es necesario que hayas finalizado el ingreso de notas y que los demás maestros hayan finalizado el ingreso de notas en los cursos que comparten grado con tigo.  (Click en el botón Rojo para continuar).</h5>   
-                </div>-->
+                </div>
                 <div class="row">
             		<div class="col-sm-6">
         				<div class="form-group">

@@ -714,7 +714,7 @@ $(document).ready(function(){
         }
 
         function AgregarContenidoAsignacionNotaAEstudiantes(datos,informaciondocentecurso){
-            //console.log(informaciondocentecurso.datosdocente.nombre)
+            console.log(informaciondocentecurso.datosdocente.nombre)
             var printtable = '';
             var printhead = '';
             var cantidadnullnota1 = 0;

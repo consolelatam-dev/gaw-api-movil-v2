@@ -16,12 +16,12 @@ $(document).ready(function(){
         designtable  = '#profesores-table';
         ordering = true;
 		columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs" , "width" : "5%"},
-            { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600", "width" : "10%"},
-            { data: 'telefonos', name: 'telefonos', class: "hidden-xs" , "width" : "10%"},
-            { data: 'email', name: 'email', class: "hidden-xs", "width" : "5%" },
-            { data: 'direccion', name: 'direccion', class: "hidden-xs" , "width" : "20%"},
-            { data: 'action', name: 'action', class: "text-center ", orderable: false, searchable: false , "width" : "40%"}
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600"},
+            { data: 'telefonos', name: 'telefonos', class: "hidden-xs hidden-sm"},
+            { data: 'email', name: 'email', class: "hidden-xs hidden-sm hidden-md"},
+            { data: 'direccion', name: 'direccion', class: "hidden-xs hidden-sm"},
+            { data: 'action', name: 'action', class: "text-center ", orderable: false, searchable: false}
         ]
 	}();
 

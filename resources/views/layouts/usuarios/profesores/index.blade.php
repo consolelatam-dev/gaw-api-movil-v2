@@ -29,24 +29,21 @@
                     <button class="btn btn-minw btn-success" data-toggle="modal" data-target="#modal-add-profesor" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <div class="row item-push">
-              <div class="col-md-12"> 
-                 <div class="block">
-                        <table class="table table-bordered table-striped   table-hover" id="profesores-table">
+                        <table class="table table-bordered table-striped js-dataTable-full display responsive" width="100%" id="profesores-table">
                         	<thead>
                         		<tr>
-                        			<th class="text-center hidden-xs">#</th>
-                        			<th class="text-center hidden-xs">Nombres</th >
-                                    <th class="hidden-xs ">Teléfono</th>
-                        			<th class="hidden-xs">Email</th>
-                        			<th class="hidden-xs">Dirección</th>
+                        			<th class="text-center">#</th>
+                        			<th>Nombres</th >
+                                    <th class="hidden-xs hidden-sm">Teléfono</th>
+                        			<th class="hidden-xs hidden-sm hidden-md">Email</th>
+                        			<th class="hidden-xs hidden-sm">Dirección</th>
                         			<th class="text-center">Acciones</th>
                         		</tr>
                         	</thead>
                         </table>
-                  </div>
-              </div>
-            </div>
+                  
+              
+            
         </div>
     </div>
 </div>
