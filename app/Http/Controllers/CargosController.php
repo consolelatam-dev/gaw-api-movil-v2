@@ -308,6 +308,7 @@ class CargosController extends Controller
                                         ->where('nivel_aplica',$request->nivel_aplica)
                                         ->where('tipo_cargo',$request->tipo_cargo)
                                         ->where('mes_pago',$request->mes_pago)
+                                        ->where('es_promocion', true)
                                         ->first();
             
                 if(count($existeMesPago) <= 0){
