@@ -7,11 +7,11 @@ $(document).ready(function(){
 		designtable  = '#tipodefaltas-table';
         ordering = true;
 		columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data: 'descripcion', name: 'descripcion', class: "text-center hidden-xs"},
-	        { data: 'sancion', name: 'sancion', class: "text-center hidden-xs"},
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'descripcion', name: 'descripcion', class: "font-w600"},
+	        { data: 'sancion', name: 'sancion', class: "hidden-xs hidden-sm"},
 	        { data: 'niveles', name: 'niveles', class: "text-center hidden-xs"},
-            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
+            { data: 'action', name: 'action', class: "text-center", orderable: false, searchable: false }
         ]
 	}();
 	

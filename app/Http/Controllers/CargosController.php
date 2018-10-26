@@ -449,7 +449,7 @@ class CargosController extends Controller
                 'id' => $value->id,
                 'descripcion' => $value->descripcion,
                 'colmonto' => "Q.".$value->monto,
-                'colaplica_becados' => $value->aplica_becados == 1 ? "Si" : "No",
+                'colaplica_becados' => $value->aplica_becados == 1 ? "<span class='label label-success'>SI</span>" : "<span class='label label-warning'>NO</span>",
                 'nivel_aplica' => $value->nivel_aplica,
                 'descripconconnivel' => $value->descripcion ." ".$this->ConvertirNiveles($value->nivel_aplica),
             ]);   

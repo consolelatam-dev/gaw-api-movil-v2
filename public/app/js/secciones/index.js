@@ -7,9 +7,9 @@ $(document).ready(function(){
 		designtable  = '#secciones-table';
         ordering = true;
 		columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data: 'letra', name: 'letra', class: "text-center hidden-xs"},
-            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'letra', name: 'letra', class: "font-w600"},
+            { data: 'action', name: 'action', class: "text-center", orderable: false, searchable: false }
         ]
 	}();
 

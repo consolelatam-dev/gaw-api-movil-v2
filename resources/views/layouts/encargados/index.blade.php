@@ -32,7 +32,7 @@
                     <button class="btn btn-minw btn-success" data-toggle="modal" data-target="#modal-add-encargado" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <table class="table table-bordered table-striped js-dataTable-full display table-hover" width="100%" id="encargados-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="encargados-table">
             	<thead>
             		<tr>
             			<th class="text-center">#</th>

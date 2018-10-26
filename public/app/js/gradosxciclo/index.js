@@ -8,12 +8,12 @@ $(document).ready(function(){
 		ajax =  "paginate/getgradosxciclo/"+$('#idciclo').val();
         ordering = true;
 		columns = [
-			{ data :'rownum' , name : 'rownum' , class:'hidden-xs text-center'},
-            { data :'gradocompleto' , name : 'gradocompleto' , class : 'hidden-xs text-center'},
-            { data : 'limite_estudiantes' , name : 'limite_estudiantes',class :'text-center'},
-            { data :'visibilidad' , name : 'visibilidad', orderable : false, searchable : false},
-            { data : 'cargos' , name : 'cargos' ,  orderable : false, searchable : false },
-            { data : 'acciones', name: 'acciones', class: "text-center hidden-xs", orderable: false, searchable: false }
+			{ data: 'rownum', name: 'rownum', class: 'text-center'},
+            { data: 'gradocompleto', name: 'gradocompleto', class: 'font-w600'},
+            { data: 'limite_estudiantes', name: 'limite_estudiantes', class: 'text-center hidden-xs'},
+            { data:'visibilidad', name: 'visibilidad', class: 'hidden-xs hidden-sm', orderable: false, searchable: false},
+            { data: 'cargos', name: 'cargos', class: 'hidden-xs hidden-sm hidden-md', orderable: false, searchable: false },
+            { data: 'acciones', name: 'acciones', class: "text-center", orderable: false, searchable: false }
         ]
 	}();
 

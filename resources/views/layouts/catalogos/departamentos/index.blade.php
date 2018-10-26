@@ -29,14 +29,12 @@
                     <button class="btn btn-success" data-toggle="modal" data-target="#modal-add-departamento" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <table class="table table-bordered table-striped js-dataTable-full display responsive" width="100%" id="departamentos-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="departamentos-table">
                 <thead>
                     <tr>
-                        <th class="text-center hidden-xs">#</th>
-                        <th class="hidden-xs">Nombre</th >
-                        <th class="hidden-xs">
-                            Acciones
-                        </th>
+                        <th class="text-center">#</th>
+                        <th>Nombre</th >
+                        <th class="text-center">Acciones</th>
                     </tr>
                 </thead>
             </table>

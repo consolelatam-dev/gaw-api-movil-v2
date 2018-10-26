@@ -37,15 +37,15 @@
                      <button class="btn btn-md btn-success" type="button" id="Boton-abrir-modal-add-cargosxgradoxciclo"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <table class="table table-bordered table-striped tablacargos" width="100%" id="cargosxgradoxciclo-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover tablacargos" width="100%" id="cargosxgradoxciclo-table">
                <thead>
                      <tr>
-                        <th class="text-center hidden-xs">#</th>
+                        <th class="text-center">#</th>
                         <th>Ciclo</th>
-                        <th>Pago</th>
-                        <th>Nivel</th>
-                        <th>Monto</th>
-                        <th>Acciones</th>
+                        <th class="hidden-xs">Pago</th>
+                        <th class="hidden-xs hidden-sm">Nivel</th>
+                        <th class="text-center hidden-xs">Monto</th>
+                        <th class="text-center">Acciones</th>
                     </tr>
                </thead>
             </table>

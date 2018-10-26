@@ -298,7 +298,7 @@ class CursosController extends Controller
 
             ->addColumn('visibilidad',function($curs){
                 $id = Hashids::encode($curs->id);
-                $columna = ($curs->activo == 1 ? '<a class="label label-success" data-idregistro="'.$id.'">Habilitado</a>' : '<a class="label label-warning" data-idregistro="'.$id.'">Desabilitado</a>'); 
+                $columna = ($curs->activo == 1 ? '<a class="label label-success" data-idregistro="'.$id.'">SI</a>' : '<a class="label label-warning" data-idregistro="'.$id.'">NO</a>'); 
                 
                 return $columna;
             })

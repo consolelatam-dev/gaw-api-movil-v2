@@ -36,14 +36,14 @@
                     <button class="btn btn-minw btn-success" data-toggle="modal" data-target="#modal-add-cargo" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <table class="table table-bordered table-striped js-dataTable-full display responsive" width="100%" id="cargos-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="cargos-table">
             	<thead>
             		<tr>
-            			<th class="text-center hidden-xs">#</th>
-            			<th class="hidden-xs">Descripción</th>
+            			<th class="text-center">#</th>
+            			<th>Descripción</th>
             			<th class="hidden-xs">Monto</th>
-                        <th class="hidden-xs">Aplica becados</th>
-            			<th class="text-center hidden-xs">Acciones</th>
+                        <th class="text-center hidden-xs hidden-sm">Aplica becados</th>
+            			<th class="text-center">Acciones</th>
             		</tr>
             	</thead>
             </table>

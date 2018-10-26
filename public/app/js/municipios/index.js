@@ -7,9 +7,9 @@ $(document).ready(function(){
         designtable  = '#municipios-table';
         ordering = true;
         columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data: 'descripcion', name: 'descripcion', class: "text-center hidden-xs"},
-            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'descripcion', name: 'descripcion', class: "font-w600"},
+            { data: 'action', name: 'action', class: "text-center", orderable: false, searchable: false }
         ]
     }();
 

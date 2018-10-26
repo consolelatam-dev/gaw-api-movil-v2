@@ -15,9 +15,9 @@ $(document).ready(function(){
         designtable  = '#departamentos-table';
         ordering = true;
         columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data: 'nombre', name: 'nombre', class: "text-center hidden-xs"},
-            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'nombre', name: 'nombre', class: "font-w600"},
+            { data: 'action', name: 'action', class: "text-center", orderable: false, searchable: false }
         ]
     }();
 

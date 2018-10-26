@@ -30,14 +30,14 @@
                     <button class="btn btn-success" data-toggle="modal" data-target="#modal-add-grado" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <table class="table table-bordered table-striped  responsive" width="100%" id="grados-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="grados-table">
             	<thead>
             		<tr>
-            			<th class="text-center hidden-xs">#</th>
-            			<th class="hidden-xs">Nombre</th >
-                        <th class="hidden-xs">Nivel</th>
-            			<th class="hidden-xs">Habilitado/Inhabilitado</th>
-            			<th class="text-center hidden-xs">Acciones</th>
+            			<th class="text-center">#</th>
+            			<th>Nombre</th >
+                        <th class="hidden-xs hidden-sm">Nivel</th>
+            			<th class="text-center hidden-xs">Activo</th>
+            			<th class="text-center">Acciones</th>
             		</tr>
             	</thead>
             </table>

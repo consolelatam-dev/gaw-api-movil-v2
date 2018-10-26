@@ -125,7 +125,7 @@
 
 	function ConsultarReportes(datos)
 	{
-
+		console.log(datos);
 		if(!generandoreporteconsulta)
 		{
 			$('#notasalumnosbimestres-tabla-reportes tbody').html("");

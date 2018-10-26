@@ -173,8 +173,7 @@ $(document).ready(function(){
                                                             { 
                                                               $.each(value.cursos, function (indice, valor) { 
                                                                   if(valor.periodo == 1){
-                                                                      gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'
-                                                                      +valor.curso.nombre+valor.boton+'</a>'; 
+                                                                      gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'+valor.boton+valor.curso.nombre+'</a>'; 
                                                                   }
                                                               });
                                                             }
@@ -202,8 +201,7 @@ $(document).ready(function(){
                                                             { 
                                                               $.each(value.cursos, function (indice, valor) { 
                                                                   if(valor.periodo == 2){
-                                                                      gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'
-                                                                      +valor.curso.nombre+valor.boton+'</a>'; 
+                                                                      gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'+valor.boton+valor.curso.nombre+'</a>'; 
                                                                   }
                                                               });
                                                             }
@@ -231,8 +229,7 @@ $(document).ready(function(){
                                                    if(value.cursos.length > 0)
                                                     { 
                                                       $.each(value.cursos, function (indice, valor) { 
-                                                          gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'
-                                                              +valor.curso.nombre+valor.boton+'</a>'; 
+                                                          gradblock += '<a class="list-group-item busuqedacursosdegradosindex'+value.id+'" data-busqueda="'+valor.curso.nombre+'">'+valor.boton+valor.curso.nombre+'</a>'; 
                                                       });
                                                     }
                                                     else{

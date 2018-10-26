@@ -8,11 +8,11 @@ $(document).ready(function(){
 		designtable  = '#grados-table';
         ordering = true;
 		columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data: 'nombre', name: 'nombre', class: "font-w600 hidden-xs" },
-            { data: 'nivelparseado', name: 'nivelparseado', class: "font-w600 hidden-xs" },
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'nombre', name: 'nombre', class: "font-w600" },
+            { data: 'nivelparseado', name: 'nivelparseado', class: "hidden-xs hidden-sm" },
             { data: 'visibilidad', name: 'visibilidad', class: "text-center hidden-xs", orderable: false, searchable: false },
-            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
+            { data: 'action', name: 'action', class: "text-center", orderable: false, searchable: false }
         ]
 	}();
 	$('#form-add-grado').on('submit',guardar);

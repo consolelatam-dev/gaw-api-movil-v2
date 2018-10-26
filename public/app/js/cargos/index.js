@@ -20,11 +20,11 @@ $(document).ready(function(){
         designtable  = '#cargos-table';
         ordering = true;
         columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data: 'descripconconnivel', name: 'descripconconnivel', class: "hidden-xs" },
-            { data: 'colmonto',name : 'colmonto' , class: 'text-center hidden-xs'},
-            { data: 'colaplica_becados' , name : 'colaplica_becados' ,class:'text-center hidden-xs',orderable : false, searchable: false},
-            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'descripconconnivel', name: 'descripconconnivel', class: "font-w600" },
+            { data: 'colmonto',name : 'colmonto' , class: 'hidden-xs'},
+            { data: 'colaplica_becados' , name : 'colaplica_becados' ,class:'text-center hidden-xs hidden-sm',orderable : false, searchable: false},
+            { data: 'action', name: 'action', class: "text-center", orderable: false, searchable: false }
         ]
     }();
 

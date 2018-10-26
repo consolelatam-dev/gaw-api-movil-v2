@@ -30,12 +30,12 @@ $(document).ready(function(){
         ajax =   "paginate/getcargosxgradoxciclo?grado_id="+$('#grado_id').val()+"&ciclo_id="+$('#ciclo_id').val();
         ordering = true;
         columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data : 'ciclo.ciclo' , name : 'ciclo.ciclo' , class : "text-center hidden-xs"},
-            { data: 'cargo.descripcion',name:'cargo.descripcion',class:''},
-            { data : 'nivel',name: 'nivel',class:'text-center hidden-xs'},
-            { data : 'monto' , name : 'monto' , class: ''},
-            { data : 'acciones' , name : 'acciones' , class: '', orderable : false, searchable : false}    
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'ciclo.ciclo', name: 'ciclo.ciclo', class: "font-w600"},
+            { data: 'cargo.descripcion', name: 'cargo.descripcion', class: 'hidden-xs'},
+            { data: 'nivel', name: 'nivel', class: 'hidden-xs hidden-sm'},
+            { data: 'monto', name: 'monto', class: 'text-center hidden-xs'},
+            { data: 'acciones', name: 'acciones', class: 'text-center', orderable : false, searchable : false}    
         ];
         $.getScript("assets/js/pages/base_tables_datatables.js",function(){ 
         });

@@ -29,14 +29,14 @@
                     <button class="btn btn-minw btn-success" data-toggle="modal" data-target="#modal-add-tipofalta" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <table class="table table-bordered table-striped js-dataTable-full display responsive" width="100%" id="tipodefaltas-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="tipodefaltas-table">
             	<thead>
             		<tr>
-            			<th class="text-center hidden-xs">#</th>
-            			<th class="hidden-xs">Infracción</th>
-                        <th class="text-center hidden-xs">Sanción</th>
+            			<th class="text-center">#</th>
+            			<th>Infracción</th>
+                        <th class="hidden-xs hidden-sm">Sanción</th>
                         <th class="text-center hidden-xs">Nivel</th>
-                        <th class="hidden-xs">Estado</th>
+                        <th class="text-center">Acciones</th>
             		</tr>
             	</thead>
             </table>

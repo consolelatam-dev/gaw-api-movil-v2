@@ -39,13 +39,13 @@ $(document).ready(function(){
    {
         template = Handlebars.compile($("#details-template").html());
         columns = [
-                { data: 'detalle', name: 'detalle', class: "text-center hidden-xs", orderable: false, searchable: false },
-                { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600 hidden-xs" },
-                { data: 'estado', name: 'estado', class: "font-w600 hidden-xs",orderable: false, searchable: false },
-                { data: 'nombrecompletoautorizo', name: 'nombrecompletoautorizo', class: "hidden-xs" },
-                { data: 'codigo', name: 'codigo', class: "hidden-xs" },
-                { data: 'created_at', name: 'created_at', class: "hidden-xs" },
-                { data : 'acciones' , name: 'acciones' , class : "hidden-xs" , orderable : false, searchable : false},
+                { data: 'detalle', name: 'detalle', class: "text-center", orderable: false, searchable: false },
+                { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600" },
+                { data: 'estado', name: 'estado', class: "text-center hidden-xs",orderable: false, searchable: false },
+                { data: 'nombrecompletoautorizo', name: 'nombrecompletoautorizo', class: "hidden-xs hidden-sm" },
+                { data: 'codigo', name: 'codigo', class: "hidden-xs hidden-sm" },
+                { data: 'fecha_autorizacion', name: 'fecha_autorizacion', class: "hidden-xs hidden-sm" },
+                { data : 'acciones' , name: 'acciones' , class : "text-center" , orderable : false, searchable : false},
             ];
         DibujarDataTAbles('paginate/getcajas',columns,'#cajeros-table').init();
          tablacajeros = (DibujarDataTAbles('paginate/getcajas',columns,'#cajeros-table').table);
@@ -99,9 +99,9 @@ $(document).ready(function(){
 
         function initTable(tableId, data) {
                 var columns = [
-                    { data: 'fecha_hora_abrio', name: 'fecha_hora_abrio' },
-                    { data: 'estado', name: 'estado', orderable :false, searchable :false },
-                    { data: 'acciones', name: 'acciones', orderable :false, searchable :false }
+                    { data: 'fecha_inicio_sesion', name: 'fecha_inicio_sesion'},
+                    { data: 'estado', name: 'estado', class: 'text-center hidden-xs', orderable :false, searchable :false },
+                    { data: 'acciones', name: 'acciones', class: 'text-center', orderable :false, searchable :false }
                 ]
              DibujarDataTAbles(data,columns,'#' + tableId).init();
         }

@@ -29,14 +29,14 @@
                     <button class="btn btn-minw btn-success" data-toggle="modal" data-target="#modal-add-ciclo" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <table class="table table-bordered table-striped js-dataTable-full" id="ciclos-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="ciclos-table">
             	<thead>
             		<tr>
-            			<th class="text-center hidden-xs" style="width:10%;">#</th>
-            			<th style="width:25%;">Ciclo</th>
-            			<th style="width:30%;">Estado</th>
-                        <th style="width:100%;">Grados</th>
-                        <th style="width:100%;">Acciones</th>
+            			<th class="text-center">#</th>
+            			<th>Ciclo</th>
+            			<th class="text-center hidden-xs">Estado</th>
+                        <th class="hidden-xs hidden-sm hidden-md">Grados</th>
+                        <th class="text-center">Acciones</th>
                     </tr>
             	</thead>
             </table>
