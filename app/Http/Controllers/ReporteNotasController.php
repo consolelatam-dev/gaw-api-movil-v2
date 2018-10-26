@@ -83,7 +83,7 @@ class ReporteNotasController extends Controller
 		 $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
          $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
          $nivel = ($request->nivel === 0 || empty($request->nivel)) ?  0 : $request->nivel;
-		 $fichaestudiante = ($request->ficha == 0 || empty($request->ficha)) ? 0 : Hashids::decode($request->ficha)[0];
+		 $fichaestudiante = ($request->ficha === 0 || empty($request->ficha)) ? 0 : Hashids::decode($request->ficha)[0];
 		 if($ciclo == 0 && $grado== 0 && $nivel == 0 && $fichaestudiante == 0){
 			return $this->FiltrarTodosLosAlumnosYNotas();	
 		 }

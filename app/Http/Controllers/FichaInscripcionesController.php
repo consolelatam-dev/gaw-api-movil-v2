@@ -1272,6 +1272,7 @@ class FichaInscripcionesController extends Controller
                 }
                 if(count($arraydatosficha) > 0)
                 {
+                    $this->array_sort_by($arraydatosficha,'nombrecompleto');
                     $this->message = 'Consulta satisfactoria.';
                     $this->result = true;
                     $this->statusCode = 200;
@@ -1377,5 +1378,14 @@ class FichaInscripcionesController extends Controller
             return response()->json($response, $this->statusCode);
         } 
 
+    }
+
+    private function array_sort_by(&$arrIni, $col, $order = SORT_ASC) {
+        $arrAux = array();
+        foreach ($arrIni as $key => $row) {
+            $arrAux[$key] = is_object($row)?$arrAux[$key] = $row->$col:$row[$col];
+            $arrAux[$key] = strtolower($arrAux[$key]);
+        }
+        array_multisort($arrAux, $order, $arrIni);
     }
 }
