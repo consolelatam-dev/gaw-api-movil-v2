@@ -29,7 +29,7 @@
                     <button class="btn btn-minw btn-success" data-toggle="modal" data-target="#modal-add-profesor" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-                        <table class="table table-bordered table-striped js-dataTable-full display responsive" width="100%" id="profesores-table">
+                        <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="profesores-table">
                         	<thead>
                         		<tr>
                         			<th class="text-center">#</th>

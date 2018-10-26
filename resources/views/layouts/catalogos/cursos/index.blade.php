@@ -29,13 +29,13 @@
                     <button class="btn btn-minw btn-success" data-toggle="modal" data-target="#modal-add-curso" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <table class="table table-bordered table-striped js-dataTable-full display responsive" width="100%" id="cursos-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="cursos-table">
             	<thead>
             		<tr>
-            			<th class="text-center hidden-xs">#</th>
-            			<th class="hidden-xs">Nombre</th>
-            			<th class="hidden-xs">Estado</th>
-                        <th class="text-center hidden-xs">Acciones</th>
+            			<th class="text-center">#</th>
+            			<th>Nombre</th>
+            			<th class="text-center hidden-xs">Activo</th>
+                        <th class="text-center">Acciones</th>
             		</tr>
             	</thead>
             </table>

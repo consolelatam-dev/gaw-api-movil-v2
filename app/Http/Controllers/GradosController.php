@@ -390,12 +390,12 @@ class GradosController extends Controller
             })
             ->addColumn('visibilidad',function($grad){
                 $id = Hashids::encode($grad->id);
-                $columna = ($grad->activo == 1 ? '<a class="label label-success" data-idregistro="'.$id.'">Habilitado</a>' : '<a class="label label-warning" data-idregistro="'.$id.'">Inhabilitado</a>'); 
+                $columna = ($grad->activo == 1 ? '<a class="label label-success" data-idregistro="'.$id.'">SI</a>' : '<a class="label label-warning" data-idregistro="'.$id.'">NO</a>'); 
                 return $columna;
             })
             ->addColumn('action', function($admin){
                 $uuid = Hashids::encode($admin->id);
-                $editar = '<a class="btn btn-info btn-editar" data-idregistro="'.$uuid.'"><i class="fa fa-pencil"></i></a>';
+                $editar = '<a class="btn btn-info push-5-r push-10 btn-editar" data-idregistro="'.$uuid.'"><i class="fa fa-pencil"></i></a>';
                 $eliminar = '<a class="btn btn-danger push-5-r push-10 btn-eliminar" href="#modal-eliminar" data-toggle="modal" data-idregistro="'.$uuid.'"><i class="fa fa-times"></i></a>';
                 return $editar." ".$eliminar;
             });

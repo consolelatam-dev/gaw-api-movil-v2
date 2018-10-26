@@ -34,16 +34,16 @@
                 </div>-->
                 
             </div>
-            <table class="table table-bordered table-striped  display responsive table-hover"  width="100%" id="cajeros-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover"  width="100%" id="cajeros-table">
             	<thead>
             		<tr>
                         <th></th>
-            			<th class="hidden-xs">Cajero</th >
-                        <th class="hidden-xs">Estado</th >
-                        <th class="hidden-xs">Autorizó</th >
-                        <th class="hidden-xs">Codigo</th >
-                        <th class="hidden-xs">Fecha</th >
-                        <th class="hidden-xs">Acciones</th >
+            			<th>Cajero</th >
+                        <th class="text-center hidden-xs">Estado</th >
+                        <th class="hidden-xs hidden-sm">Autorizó</th >
+                        <th class="hidden-xs hidden-sm">Codigo</th >
+                        <th class="hidden-xs hidden-sm">Fecha</th >
+                        <th class="text-center">Acciones</th >
                         
             		</tr>
             	</thead>
@@ -54,13 +54,13 @@
 </div>
 
 <script id="details-template" type="text/x-handlebars-template">
-    <h3 class="text-center">Sesiones de la caja</h3>
-    <table class="table details-table table-bordered" id="sesiones-@{{user_id}}">
+    
+    <table class="table details-table table-bordered table-striped js-dataTable-full display responsive table-hover wrap" width="100%" id="sesiones-@{{user_id}}">
         <thead>
         <tr class="info">
             <th>Sesión</th>
-            <th>Estado</th>
-            <th>Acciones</th>
+            <th class="text-center hidden-xs">Estado</th>
+            <th class="text-center">Acciones</th>
         </tr>
         </thead>
     </table>

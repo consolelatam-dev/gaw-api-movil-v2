@@ -36,7 +36,7 @@
                     <button class="btn btn-minw btn-success" data-toggle="modal" data-target="#modal-add-secretaria" type="button"><i class="fa fa-plus"> Nuevo</i></button>
                 </div>
             </div>
-            <table class="table table-bordered table-striped js-dataTable-full display responsive" width="100%" id="secretarias-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="secretarias-table">
             	<thead>
             		<tr>
             			<th class="text-center">#</th>

@@ -19,11 +19,11 @@ $(document).ready(function(){
         ajax =   "paginate/ciclos";
         ordering = true;
         columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data: 'ciclo',name:'ciclo',class: 'text-center'},
-            { data: 'visibilidad',name:'visibilidad',class:'' ,orderable : false, searchable: false},
-            { data: 'gradosxciclo' , name : 'gradosxciclo' , class: '', orderable : false, searchable : false},
-            { data: 'acciones', name: 'acciones',class: '', orderable : false, searchable : false  }
+            { data: 'rownum', name: 'rownum', class: "text-center"},
+            { data: 'ciclo',name:'ciclo',class: 'font-w600'},
+            { data: 'visibilidad',name:'visibilidad',class:'text-center hidden-xs' ,orderable : false, searchable: false},
+            { data: 'gradosxciclo' , name : 'gradosxciclo' , class: 'hidden-xs hidden-sm hidden-md', orderable : false, searchable : false},
+            { data: 'acciones', name: 'acciones', class: 'text-center', orderable : false, searchable : false  }
         ]
 	}();
 

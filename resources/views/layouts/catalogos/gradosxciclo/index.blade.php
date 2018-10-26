@@ -59,15 +59,15 @@
 
                 </div>
             </div>
-            <table class="table table-bordered table-striped" width="100%" id="gradosxciclo-table">
+            <table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="gradosxciclo-table">
                <thead>
                      <tr>
-                        <th class="text-center hidden-xs">#</th>
+                        <th class="text-center">#</th>
                         <th>Grado</th>
-                        <th>Limite estudiantes</th>
-                        <th>Visibilidad</th>
-                        <th>Cargos</th>
-                        <th>Acciones</th>
+                        <th class="text-center hidden-xs">Limite estudiantes</th>
+                        <th class="hidden-xs hidden-sm">Visibilidad</th>
+                        <th class="hidden-xs hidden-sm hidden-md">Cargos</th>
+                        <th class="text-center">Acciones</th>
                     </tr>
                </thead>
             </table>

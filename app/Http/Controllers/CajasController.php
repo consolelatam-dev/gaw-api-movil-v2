@@ -531,26 +531,29 @@ class CajasController extends Controller
             }
             return $estado;
         })
+        ->addColumn('fecha_autorizacion', function($caja){
+            return Carbon::createFromFormat('Y-m-d H:i:s', $caja->created_at)->format('d-m-Y H:i:s');
+        })
         ->addColumn('acciones',function($caja){
             $manejarestado = '';
            switch($caja->estado)
            {
                 case 0:
-                    $manejarestado = '<a class="btn btn-xs btn-warning btn-activarodesactivarcaja" data-estado="0" data-user_id="'.Hashids::encode($caja->user_id).'" data-><i class="fa fa-eye"></i></a>';
+                    $manejarestado = '<a class="btn btn-warning push-5-r push-10 btn-activarodesactivarcaja" title="Desahabilitar Caja" data-estado="0" data-user_id="'.Hashids::encode($caja->user_id).'" data-><i class="fa fa-eye"></i></a>';
                 break;
                 case 1:
-                    $manejarestado = '<a class="btn btn-xs btn-warning disabled"  data-><i class="fa fa-eye"></i></a>';
+                    $manejarestado = '<a class="btn btn-warning push-5-r push-10 disabled" data-><i class="fa fa-eye"></i></a>';
                 break;
                 case 2:
-                    $manejarestado = '<a class="btn btn-xs btn-success btn-activarodesactivarcaja" data-estado="2" data-user_id="'.Hashids::encode($caja->user_id).'"><i class="fa fa-eye-slash"></i></a>';
+                    $manejarestado = '<a class="btn btn-success push-5-r push-10 btn-activarodesactivarcaja" title="Habilitar Caja" data-estado="2" data-user_id="'.Hashids::encode($caja->user_id).'"><i class="fa fa-eye-slash"></i></a>';
                 break;
            }
            
-            $restaurarclave = '<a class="btn btn-xs btn-info btn-restaurarclavecajero" data-user_id="'.Hashids::encode($caja->user_id).'"><i class="si si-key"></i>Restaurar clave</a>';
+            $restaurarclave = '<a class="btn btn-info push-5-r push-10 btn-restaurarclavecajero" title="Restaurar clave" data-user_id="'.Hashids::encode($caja->user_id).'"><i class="si si-key"></i></a>';
            return  $manejarestado .  ' ' .$restaurarclave;
         })
         ->addColumn('detalle', function($caja){
-            $detalle = '<a class="btn btn-info push-5-r push-10 btn-detalle btn-xs" data-url="paginate/getsesionescaja/'.$caja->user_id.'" data-user_id="'.$caja->user_id.'"><i class="fa fa-chevron-circle-down"></i></a>';
+            $detalle = '<a class="btn btn-info push-5-r push-10 btn-detalle" title="Sesiones de caja" data-url="paginate/getsesionescaja/'.$caja->user_id.'" data-user_id="'.$caja->user_id.'"><i class="fa fa-chevron-circle-down"></i></a>';
             return $detalle;
         })
         ->make(true);
@@ -559,9 +562,14 @@ class CajasController extends Controller
 
     public function getSesion($id)
     {
-        $sesiones = CajaSesiones::where('caja_user_id', $id)->get();
+        $sesiones = CajaSesiones::where('caja_user_id', $id)
+            ->orderBy('id','DESC')
+            ->get();
 
         return Datatables::of($sesiones)
+        ->addColumn('fecha_inicio_sesion', function($sesion){
+            return Carbon::createFromFormat('Y-m-d H:i:s', $sesion->fecha_hora_abrio)->format('d-m-Y H:i:s');
+        })
         ->addColumn('estado',function($sesion){
             switch ($sesion->estado) {
                 case 1:
@@ -581,7 +589,7 @@ class CajasController extends Controller
                 //$cerrar_caja  = '<a class="btn btn-xs btn-success btn-cerrarcajaporsesion" data-user_id="'.Hashids::encode($sesion->caja_user_id).'"><i class="si si-lock"></i></a>';
            // else
              //   $cerrar_caja  = '<a class="btn btn-xs btn-success disabled" ><i class="si si-lock"></i></a>';
-            $informacion_sesion = '<a class="btn btn-xs btn-primary btn-verrecibossesion" data-user_id="'.Hashids::encode($sesion->id).'"><i class="si si-info"></i></a>';
+            $informacion_sesion = '<a class="btn btn-primary push-5-r push-10 btn-verrecibossesion" title="Información de la sesión" data-user_id="'.Hashids::encode($sesion->id).'"><i class="si si-info"></i></a>';
             return  $informacion_sesion;
         })    
         ->make(true);
