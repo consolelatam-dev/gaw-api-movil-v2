@@ -36,6 +36,7 @@ class UserRequestStoreParent extends FormRequest
             'telefonos' => 'digits_between:8,16',
             'direccion' => 'string|between:4,75',
             'genero' => 'required|numeric|between:0,1',
+            'carnet' => 'nullable'
         ];
     }
 }
