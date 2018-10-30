@@ -43,6 +43,7 @@ class UserRequestUpdate extends FormRequest
             'datos_varios' => 'sometimes|json',
             'role' => 'sometimes|numeric|between:1,5',
             'user_id' => 'sometimes|required_if:role,5|numeric',
+            'carnet' => 'sometimes|required_if:role,5|nullable'
         ];
     }
 }

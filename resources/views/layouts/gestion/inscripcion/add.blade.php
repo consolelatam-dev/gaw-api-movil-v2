@@ -50,7 +50,7 @@
                                         <div  class="col-sm-8">
                                             <h4>Nombre : <small id="informacion-encargado-nombrecompleto"></small></h4>
                                             <h4>Edad : <small id="informacion-encargado-edad"></small></h4>
-                                            <h4>Sexo<small id="informacion-encargado-sexo"></small></h4>
+                                            <h4>Sexo: <small id="informacion-encargado-sexo"></small></h4>
                                         </div>
                                         <div class="col-sm-4">
                                             <address class="text-left">

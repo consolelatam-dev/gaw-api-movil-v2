@@ -56,7 +56,7 @@ class User extends Authenticatable
 
     public function setCarnetAttribute($value)
     {
-        $this->attributes['carnet'] = strtoupper($value);
+        $this->attributes['carnet'] = empty($this->attributes['carnet']) ? NULL : strtoupper($value);
     }
 
 
