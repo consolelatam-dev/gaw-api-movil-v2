@@ -42,7 +42,12 @@ class RecibosController extends Controller
     		}
     		else
     		{ 
-    			$this->recibo($request->all());
+                if(session()->get('imprimirticket')['imprimeticket']){
+                    $this->recibo($request->all());
+                } else {
+                    $this->reciboSinTicket($request->all());
+                }
+    			
     			$this->records = $this->reciboGenerado;
 	            $this->message = "Recibo creado exitosamente.";
 	            $this->result = true;
@@ -96,6 +101,38 @@ class RecibosController extends Controller
             	throw new \Exception("No fue posible realizar el cobro");
             }
     	});
+    }
+
+    private function reciboSinTicket($request)
+    {
+        return \DB::transaction( function() use ($request){
+            $id_ficha = Hashids::decode($request['id_ficha'])[0];
+            $no_recibo = count(Recibos::all()) > 0 ? intval(Recibos::all()->last()->no_recibo) + 1 : 1;
+            
+            $recibo = Recibos::create([
+                'ficha_inscripcion_id' => $id_ficha,
+                'caja_sesion_id' => session()->get('cajero')->caja->sesion->id,
+                'no_recibo' => $no_recibo,
+                'vuelto' => $request['vuelto'],
+            ]); 
+            
+            if($recibo)
+            {
+                $printtransacciones = PrintTransacciones::create([
+                    'cod_transaccion' => $recibo->id,
+                    'cod_documento' => 1,
+                    'fecha_recepcion' =>  Carbon::now()->format('Y-m-d'),
+                    'fecha_ejecucion' => CArbon::now()->format('Y-m-d'),
+                    'estado' => 3
+                ]);
+
+                $this->detalle($recibo, $request);              
+            }
+            else
+            {
+                throw new \Exception("No fue posible realizar el cobro");
+            }
+        });
     }
 
     private function detalle($recibo, $request)

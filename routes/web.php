@@ -223,6 +223,7 @@ Route::group(['middleware' => 'auth'], function(){
 		Route::post('obtenersesionusardecimales','ConfiguracionSistemaController@obtenerSesionUsarDecimales');
 		Route::post('obtenersesionencabezadosreportes','ConfiguracionSistemaController@obtenerSesionImprimirEncabezadosRecibosPago');
 		Route::post('obtenersesiondatosestablecimiento','ConfiguracionSistemaController@obtenerSesionDatosEstablecimiento');
+		Route::post('obtenersesionimpresiontickets','ConfiguracionSistemaController@obtenerSesionImpresionTickets');
 
 		Route::get('consultarpaginateciclosgradosxciclo/{id}','CicloGradosController@ConsultarPaginateCicloGradosXciclo');
 		Route::get('ciclosactivos','CiclosController@ObtenerCiclosActivos');

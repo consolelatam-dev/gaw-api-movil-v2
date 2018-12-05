@@ -152,5 +152,48 @@
             }
         });
 
+       if(!localStorage.getItem("imprimirticket")){
+        $.post("ws/web/obtenersesionimpresiontickets",{imprimeticket : 1},function(result){
+            if(result.result){
+                if(localStorage.getItem("imprimirticket")){
+                    localStorage.removeItem("imprimirticket");
+                }
+                localStorage.setItem("imprimirticket",JSON.stringify({imprimeticket:result.records.imprimeticket}));
+            }else{
+                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+            }
+        })
+    } 
+
+    $('.cambiarimpresion').on('click',function(){
+            if($(this).is(":checked")){
+               $.post("ws/web/obtenersesionimpresiontickets",{imprimeticket : 1},function(result){
+                    if(result.result){
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"}); 
+                        if(localStorage.getItem("imprimirticket")){
+                            localStorage.removeItem("imprimirticket");
+                        }
+                        localStorage.setItem("imprimirticket",  JSON.stringify({imprimeticket:result.records.imprimeticket}));
+                        window.location.reload();
+                    }else{
+                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                    }
+               })
+            }else{
+                 $.post("ws/web/obtenersesionimpresiontickets",{imprimeticket : 0},function(result){
+                    if(result.result){
+
+                        if(localStorage.getItem("imprimirticket")){
+                            localStorage.removeItem("imprimirticket");
+                        }
+                        localStorage.setItem("imprimirticket",  JSON.stringify({imprimeticket:result.records.imprimeticket}));
+                        window.location.reload();
+                    }else{
+                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                    }
+               })
+            }
+        });
+
 });
 </script>
