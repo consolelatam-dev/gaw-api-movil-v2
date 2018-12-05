@@ -89,6 +89,46 @@ class ConfiguracionSistemaController extends Controller
         }
     }
 
+    public function obtenerSesionImpresionTickets(Request $request){
+        try{
+            if($request->session()->has('imprimirticket'))
+            {
+                $request->session()->forget('imprimirticket');
+            }
+            $request->session()->put('imprimirticket',array('imprimeticket' => $request->imprimeticket));
+            
+            if($request->session()->has('imprimirticket'))
+            {
+                $this->result = true;
+                $this->message = "Se cambio la configuración correctamente.";
+                $this->statusCode = 200;
+                $this->records = $request->session()->get('imprimirticket');
+            }
+            else
+            {
+                $this->message = "No fue posible cambiar la configuración.";
+                $this->result = false;
+                $this->statusCode = 200;
+            }
+            
+        } 
+        catch (Exception $e) 
+        {
+              $this->message = $e->getMessage(); 
+              $this->result = false;
+              $this->statusCode = 200; 
+        }
+        finally {
+            $response = [
+                'message' => $this->message,
+                'records' => $this->records,
+                'result'  => $this->result
+            ];
+
+            return response()->json($response,$this->statusCode);
+        }
+    }
+
     public function obtenerSesionImprimirEncabezadosRecibosPago(Request $request){
         try{
             if($request->session()->has('encabezadosenreportes'))

@@ -103,6 +103,32 @@ if(!(session()->has('usardecimalesenreportes')))
                                     </div>
                                 </div>
                         @endif
+
+                        @if(Session('imprimirticket')['imprimeticket'] == 1)
+                            <div class="row">
+                                <div class="col-xs-8">
+                                    <div class="font-s13 font-w600">Imprimir ticket</div>
+                                    <div class="font-s13 font-w400 text-muted">Se emite ticket.</div>
+                                </div>
+                                <div class="col-xs-4 text-right">
+                                    <label class="css-input switch switch-sm switch-primary push-10-t">
+                                        <input type="checkbox" checked="" class="cambiarimpresion"><span></span>
+                                    </label>
+                                </div>
+                            </div>
+                            @else
+                                <div class="row">
+                                    <div class="col-xs-8">
+                                        <div class="font-s13 font-w600">Imprimir ticket</div>
+                                        <div class="font-s13 font-w400 text-muted">No se emite ticket.</div>
+                                    </div>
+                                    <div class="col-xs-4 text-right">
+                                        <label class="css-input switch switch-sm switch-primary push-10-t">
+                                            <input type="checkbox"  class="cambiarimpresion"><span></span>
+                                        </label>
+                                    </div>
+                                </div>
+                        @endif
                     @endcan
                     @if(Session('usardecimalesenreportes')['es_decimal'] == 1)
                     <div class="row">
