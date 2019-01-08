@@ -5,10 +5,10 @@
             <div class="btn-group">
                 <button class="btn btn-default btn-image dropdown-toggle" data-toggle="dropdown" type="button">
                     <!--<img src="{{ url('assets/img/avatars/avatar10.jpg') }}" alt="Avatar">-->
-                    <?php $fotopefil = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "")  ?  "usuarios/".Auth::user()->foto :  ( Auth::user()->genero == 1 ?  "images/boy.png" : "images/girl.png")))?>
+                    <?php $fotopefil = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "") ? "usuarios/" . Auth::user()->foto : (Auth::user()->genero == 1 ? "images/boy.png" : "images/girl.png")))?>
 
                     <img src="{{ $fotopefil }}" alt="Avatar">
-                    
+
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-right">
@@ -39,10 +39,10 @@
                     </li> -->
                     <li>
                         <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-editar-perfil">
-                            <i class="fa fa-user pull-right"></i>Editar Pefil 
+                            <i class="fa fa-user pull-right"></i>Editar Pefil
                         </a>
                         <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-password">
-                            <i class="si si-key pull-right"></i>Cambiar Contraseña 
+                            <i class="si si-key pull-right"></i>Cambiar Contraseña
                         </a>
 
                         <a tabindex="-1" href="api/config/logout"  onclick="ClearStorage();">
@@ -124,21 +124,13 @@
                             <div class="col-xs-12">
                                 <div class="form-material form-material-primary">
                                     <input class="form-control" type="email"  name="correo" id="correo" placeholder="Ingrese correo electronico del establecimiento">
-                                    <label for="telefono">Correo</label>
+                                    <label for="correo">Correo</label>
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <div class="col-xs-12">
-                                <div class="form-material form-material-primary">
-                                    <input class="form-control" type="email"  name="correo" id="correo" placeholder="Ingrese correo electronico del establecimiento">
-                                    <label for="telefono">Correo</label>
-                                </div>
-                            </div>
-                        </div>                    
                     </form>
                     <!-- END Reminder Form -->
-                </div>                   
+                </div>
                 <div class="modal-footer">
                     <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
                     <button class="btn btn-primary" type="submit">Cambiar contraseña</button>
@@ -151,7 +143,7 @@
 
 <script src="{{ asset('app/js/header.js') }}"></script>
 <script type="text/javascript">
-    
+
     function ClearStorage ()
     {
         sessionStorage.clear()

@@ -835,6 +835,11 @@ class FichaInscripcionesController extends Controller
             $estudiante = $ficha->estudiante;
             $nivelgrado = $ficha->ciclo_grado->grado->nivel;
             $registro = $ficha->registro; 
+            $imprimirFicha = false;
+            $noReciboInscripcion = "1";
+            $valorInscripcion = "0";
+            $mensualidad = "0";
+            $fechaInscripcion = "01/01/2018";
 
 
             $ciclogrado  = CicloGrados::with('ciclo','grado','seccion')->find($ficha->ciclo_grado_id);
@@ -877,10 +882,26 @@ class FichaInscripcionesController extends Controller
                             'cargo' =>  (!is_null($valor['ficha_cargo']['cargo_grado']) ? $valor['ficha_cargo']['cargo_grado']['cargo']['descripcion'] : $valor['ficha_cargo']['cargo']['descripcion']),
                             'monto' => $moneda->formatCurrency($valor['monto'],'GTQ'),
                             'cantidad' => $valor['cantidad'],
-                            'subtotal' =>  $moneda->formatCurrency(($valor['monto']*$valor['cantidad']),'GTQ')
+                            'subtotal' => $moneda->formatCurrency(($valor['monto']*$valor['cantidad']),'GTQ')
                         );
                     array_push($detalle, $arrdetalle);
+                    
                 }
+
+                foreach ($value->detalle as $k => $v) {
+                    if(isset($v['ficha_cargo']['cargo'])){
+                        $imprimirFicha = true;
+                        $noReciboInscripcion = $value->no_recibo;
+                        $valorInscripcion = $moneda->formatCurrency($v['ficha_cargo']['cargo']['monto'],'GTQ');
+                        $fechaInscripcion = Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->format('d/m/Y');
+                        break;
+                    }
+                    if(isset($v['ficha_cargo']['cargo_grado'])){
+                        $mensualidad = $moneda->formatCurrency($v['ficha_cargo']['cargo_grado']['cargo']['monto'],'GTQ');
+                        break;
+                    }
+                }
+
                 $arrayrec = array(
                         'carnet' => $estudiante->carnet,
                         'grado' => $ciclogrado->grado->nombre." ".$ciclogrado->seccion->letra." ".$ciclogrado->grado->descripcion_nivel,
@@ -919,7 +940,12 @@ class FichaInscripcionesController extends Controller
                     'descripcion_nivel' => $ciclogrado->grado->descripcion_nivel,
                     'seccion' => $ciclogrado->seccion->letra
                 ),
-                    'cargos_estudiante' => $cargosestudiante
+                    'cargos_estudiante' => $cargosestudiante,
+                    'imprimir_ficha'=> $imprimirFicha,
+                    'no_recibo_inscripcion' => $noReciboInscripcion,
+                    'valor_inscripcion' => $valorInscripcion,
+                    'mensualidad' => $mensualidad,
+                    'fecha_inscripcion' => $fechaInscripcion
             );
 
         $informacionestudianteynota = array();

@@ -26,7 +26,7 @@
                                             </div>
                                          </div>
                                     </div>
-                                    <div class="col-sm-12"> 
+                                    <div class="col-sm-12">
                                         <div class="form-group">
                                             <div class="col-xs-12">
                                                 <div class="form-material form-material-primary">
@@ -35,7 +35,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>     
+                                    </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-sm-12">
@@ -43,7 +43,7 @@
                                             <div class="col-xs-12">
                                                 <div class="form-material form-material-primary">
                                                     <input class="form-control" type="text"  name="email" id="emailusuario" placeholder="Ingrese su correo anterior." value="{{Auth::user()->email}}">
-                                                    <label for="nombreusuario">Correo electronico</label>
+                                                    <label for="emailusuario">Correo electronico</label>
                                                 </div>
                                             </div>
                                         </div>
@@ -52,8 +52,8 @@
                                         <div class="form-group">
                                             <div class="col-xs-12">
                                                 <div class="form-material form-material-primary">
-                                                    <input class="form-control" type="text"  name="telefonos" id="emailusuario" placeholder="Ingrese telefono." value="{{Auth::user()->telefonos}}">
-                                                    <label for="nombreusuario">telefonos</label>
+                                                    <input class="form-control" type="text"  name="telefonos" id="telefonousuario" placeholder="Ingrese telefono." value="{{Auth::user()->telefonos}}">
+                                                    <label for="telefonousuario">telefonos</label>
                                                 </div>
                                             </div>
                                         </div>
@@ -64,32 +64,32 @@
                                         <div class="form-group">
                                             <div class="col-xs-12">
                                                 <div class="form-material form-material-primary">
-                                                    <textarea class="form-control" id="direccionusuario" name="direccion" placeholder="Ingrese la dirección">{{Auth::user()->direccion}}</textarea>  
+                                                    <textarea class="form-control" id="direccionusuario" name="direccion" placeholder="Ingrese la dirección">{{Auth::user()->direccion}}</textarea>
                                                     <label for="nombreusuario">Dirección</label>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>   
+                                </div>
                            </div>
                            <div class="col-sm-6">
                              <div class="row">
-                                 <?php $foto = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "")  ?  "usuarios/".Auth::user()->foto :  ( Auth::user()->genero == 1 ?  "images/boy.png" : "images/girl.png")))?>
+                                 <?php $foto = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "") ? "usuarios/" . Auth::user()->foto : (Auth::user()->genero == 1 ? "images/boy.png" : "images/girl.png")))?>
                                  <div class="col-sm-12">
-                                    <img class="img-avatar img-avatar96 center-block" src="{{$foto}}" id="imagen-perfil"> 
+                                    <img class="img-avatar img-avatar96 center-block" src="{{$foto}}" id="imagen-perfil">
                                  </div>
                               </div>
                               <div class="row">
                                 <div class="col-sm-12">
                                     <br><br>
-                                    <input type="file" name="foto" id="subirfoto" style="display:none">  
+                                    <input type="file" name="foto" id="subirfoto" style="display:none">
                                     <button class="btn btn-info col-xs-12"  id="boton-acceder-cambiarfoto" type="button">Cambiar foto</button>
                                 </div>
                               </div>
                            </div>
                        </div>
-                    </form> 
-                </div>                   
+                    </form>
+                </div>
                 <div class="modal-footer">
                     <button class="btn  btn-default" type="button" data-dismiss="modal">Cancelar</button>
                     <button class="btn btn-primary" type="submit" form="form-editar-perfil">Editar</button>
@@ -151,6 +151,6 @@
                 equalTo: 'Su password no coincide.'
             }
         }
-    });*/ 
-    
+    });*/
+
 </script>
