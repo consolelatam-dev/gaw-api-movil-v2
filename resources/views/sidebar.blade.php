@@ -12,7 +12,7 @@
                 </button>
                 <!-- Themes functionality initialized in App() -> uiHandleTheme() -->
                 <div class="btn-group pull-right">
-                   
+
                 </div>
                 <a class="h5 text-white" href="#/dashboard">
                     <i class="fa fa-circle-o-notch text-primary"></i> <span class="h4 font-w600 sidebar-mini-hide">{{ Session::get('datosestablecimiento')['piepagina']}}</span>
@@ -64,7 +64,7 @@
                             </ul>
                         </li>
                     @endcan
-                    @can('content-usuariosregistradores')            
+                    @can('content-usuariosregistradores')
                         <li id="side-li-catalogos">
                             <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-book"></i><span class="sidebar-mini-hide">Catálogos</span></a>
                             <ul>
@@ -101,7 +101,7 @@
                                 </li>
                             </ul>
                         </li>
-                    @endcan                  
+                    @endcan
                     <li>
                         <a href="#" class="nav-submenu" data-toggle="nav-submenu"><i class="si si-grid"></i><span class="sidebar-mini-hide"> Gestión</span></a>
                         <ul>

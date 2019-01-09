@@ -45,8 +45,8 @@
 <script src="{{asset('assets/js/plugins/fullcalendar/fullcalendar.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/fullcalendar/gcal.min.js')}}"></script>
 
-<script src="{{asset('assets/js/plugins/fullcalendar/locale-all.js')}}"></script>
-
+<!-- <script src="{{asset('assets/js/plugins/fullcalendar/locale-all.js')}}"></script>
+ -->
 
 <script src="{{asset('assets/js/plugins/summernote/summernote.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/ckeditor/ckeditor.js')}}"></script>
@@ -62,8 +62,8 @@
         App.initHelpers('slick');
         App.initHelpers('notify');
         App.initHelpers(['datepicker', 'colorpicker', 'select2', 'masked-inputs']);
-        var jsonstorage =  JSON.parse(localStorage.getItem("datosestablecimiento"));    
-        
+        var jsonstorage =  JSON.parse(localStorage.getItem("datosestablecimiento"));
+
         if(!localStorage.getItem("usardecimalesenreportes")){
              $.post("ws/web/obtenersesionusardecimales",{es_decimal : 0},function(result){
                     if(result.result){
@@ -82,7 +82,7 @@
             if($(this).is(":checked")){
                $.post("ws/web/obtenersesionusardecimales",{es_decimal : 1},function(result){
                     if(result.result){
-                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"}); 
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         if(localStorage.getItem("usardecimalesenreportes")){
                             localStorage.removeItem("usardecimalesenreportes");
                         }
@@ -121,12 +121,12 @@
             }
         })
     }
-    
+
         $('.cambiarestadodelencabezado').on('click',function(){
             if($(this).is(":checked")){
                $.post("ws/web/obtenersesionencabezadosreportes",{ver_encabezado : 1},function(result){
                     if(result.result){
-                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"}); 
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         if(localStorage.getItem("encabezadosenreportes")){
                             localStorage.removeItem("encabezadosenreportes");
                         }
@@ -163,13 +163,13 @@
                 $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
             }
         })
-    } 
+    }
 
     $('.cambiarimpresion').on('click',function(){
             if($(this).is(":checked")){
                $.post("ws/web/obtenersesionimpresiontickets",{imprimeticket : 1},function(result){
                     if(result.result){
-                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"}); 
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         if(localStorage.getItem("imprimirticket")){
                             localStorage.removeItem("imprimirticket");
                         }

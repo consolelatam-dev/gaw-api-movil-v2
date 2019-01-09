@@ -15,7 +15,7 @@
                         {{ csrf_field() }}
                          <div class="form-group col-lg-12">
                                 <div class="form-material form-material-info">
-                                    <select class="form-control"  name="municipio_id" id="municipio_id_edit" style="width: 100%;" data-placeholder="Seleccione un municipio">   
+                                    <select class="form-control"  name="municipio_id" id="municipio_id_edit" style="width: 100%;" data-placeholder="Seleccione un municipio">
                                     </select>
                                     <label for="id_user">Municipio del encargado</label>
                                 </div>
@@ -85,7 +85,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button id="btn-editar" class="btn btn-sm btn-info" type="submit"  form="form-edit-encargado" data-loading-text="Editando encargado.."><i class="fa fa-check"></i> Actualizar</button>
+                <button id="btn-editar-encargado" class="btn btn-sm btn-info" type="submit"  form="form-edit-encargado" data-loading-text="Editando encargado.."><i class="fa fa-check"></i> Actualizar</button>
             </div>
         </div>
     </div>
@@ -95,7 +95,7 @@
         $('.telefono-masked').mask('99999999');
         $('.cui-masked').mask('9999999999999');
         $('.iggs-masked').mask('9999999999999');
-	    App.initHelpers(['datepicker']);
+        App.initHelpers(['datepicker']);
         $('#municipio_id_edit').select2();
 
         datos = function(){
@@ -105,19 +105,19 @@
                     var opt = "<option>Seleccione municipio</option>";
                     $.each(result.records,function(index,value){
                         opt += "<option value="+value.id+">"+value.descripcion+"</option>";
-                        
+
                     });
                     $('#municipio_id_edit').html(opt);
                 }
             });
         }();
 
-		$('#form-edit-encargado').on('submit',function(e){
-			e.preventDefault();
-			$(this).valid();
-		});
+        $('#form-edit-encargado').on('submit',function(e){
+            e.preventDefault();
+            $(this).valid();
+        });
 
-    	$('#form-edit-encargado').validate({
+        $('#form-edit-encargado').validate({
             errorClass: 'help-block text-right animated fadeInDown',
             errorElement: 'div',
             errorPlacement: function(error, e) {
@@ -195,5 +195,5 @@
                     required: 'Por favor ingrese su genero'
                 }
             }
-        }); 
+        });
 </script>

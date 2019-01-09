@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
 use App\Traits\ValidateAbleTrait;
+use Illuminate\Foundation\Http\FormRequest;
 
 class MunicipiosRequestUpdate extends FormRequest
 {
@@ -28,7 +27,7 @@ class MunicipiosRequestUpdate extends FormRequest
     {
         return [
             'departamento_id' => 'sometimes|required|numeric',
-            'descripcion' => 'sometimes|unique:municipios|required|string|min:2|max:150'
+            'descripcion'     => 'sometimes|required|string|min:2|max:150',
         ];
     }
 }

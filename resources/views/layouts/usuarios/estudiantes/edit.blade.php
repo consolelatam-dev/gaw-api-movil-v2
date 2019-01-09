@@ -18,17 +18,17 @@
                                 <div class="form-group">
                                     <div class="col-xs-12">
                                         <div class="form-material form-material-info">
-                                            <input class="form-control" type="text" id="carnet_edit" name="carnet" placeholder="Carnet..">
-                                            <label for="carnet_edit">Carnet</label>
+                                            <input class="form-control" type="text" id="carnet_edit_estudiante" name="carnet" placeholder="Carnet..">
+                                            <label for="carnet_edit_estudiante">Carnet</label>
                                         </div>
                                     </div>
                                 </div>
                                  <div class="form-group">
                                     <div class="col-xs-12">
                                         <div class="form-material form-material-info">
-                                            <select class="form-control"  name="user_id" id="user_id_edit" style="width: 100%;" data-placeholder="Seleccione un padre de familia">   
+                                            <select class="form-control"  name="user_id" id="user_id_edit_estudiante" style="width: 100%;" data-placeholder="Seleccione un padre de familia">
                                             </select>
-                                            <label for="user_id">Encargado del estudiante</label>
+                                            <label for="user_id_edit_estudiante">Encargado del estudiante</label>
                                         </div>
                                     </div>
                                 </div>
@@ -36,13 +36,13 @@
                             <div class="col-sm-4">
                                 <div class="row">
                                     <div class="col-sm-12">
-                                       <img class="img-avatar img-avatar96 center-block"  id="foto-Estudiante"> 
+                                       <img class="img-avatar img-avatar96 center-block"  id="foto-Estudiante">
                                     </div>
                                  </div>
                                  <div class="row">
                                    <div class="col-sm-12">
                                        <br><br>
-                                       <input type="file" name="foto" id="subirFotoEstudiante" style="display:none">  
+                                       <input type="file" name="foto" id="subirFotoEstudiante" style="display:none">
                                        <button class="btn btn-info col-xs-12"  id="boton-cambiarFotoEstudiante" type="button">Cambiar foto</button>
                                    </div>
                                  </div>
@@ -51,49 +51,49 @@
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material success-material">
-                                    <select class="form-control"  name="municipio_id" id="municipio_id_edit_estudiante" style="width: 100%;" data-placeholder="Seleccione un municipio">   
+                                    <select class="form-control"  name="municipio_id" id="municipio_id_edit_estudiante" style="width: 100%;" data-placeholder="Seleccione un municipio">
                                     </select>
-                                    <label for="id_user">Municipio del estudiante</label>
+                                    <label for="municipio_id_edit_estudiante">Municipio del estudiante</label>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-group col-sm-6">
                                 <div class="form-material form-material-info">
-                                    <input class="form-control" type="text" id="first_name_edit" name="first_name" placeholder="Ingrese su nombre completo..">
-                                    <label for="first_name">Nombres</label>
+                                    <input class="form-control" type="text" id="first_name_edit_estudiante" name="first_name" placeholder="Ingrese su nombre completo..">
+                                    <label for="first_name_edit_estudiante">Nombres</label>
                                 </div>
                         </div>
                         <div class="form-group col-sm-6">
                                 <div class="form-material form-material-info">
-                                    <input class="form-control" type="text" id="last_name_edit" name="last_name" placeholder="Ingrese su apellido completo..">
-                                    <label for="last_name">Apellidos</label>
+                                    <input class="form-control" type="text" id="last_name_edit_estudiante" name="last_name" placeholder="Ingrese su apellido completo..">
+                                    <label for="last_name_edit_estudiante">Apellidos</label>
                                 </div>
                         </div>
                             <div class="form-group col-sm-6">
                                 <div class="form-material form-material-info">
-                                    <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
-                                    <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                    <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit_estudiante" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
+                                    <label for="fecha_nacimiento_edit_estudiante">Fecha de nacimiento</label>
                                 </div>
                             </div>
                         <div class="form-group col-sm-6">
                             <div class="form-material form-material-info">
-                                <input class="form-control" type="email" id="email_edit" name="email" placeholder="Ingrese el correo electronico...">
-                                <label for="email">Email</label>
+                                <input class="form-control" type="email" id="email_edit_estudiante" name="email" placeholder="Ingrese el correo electronico...">
+                                <label for="email_edit_estudiante">Email</label>
                             </div>
                         </div>
                             <div class="form-group col-sm-6">
                                 <div class="form-material form-material-info">
-                                    <input class="js-masked-phone form-control" type="text" id="telefonos_edit" name="telefonos" placeholder="99999999">
-                                    <label for="telefonos">Teléfono</label>
+                                    <input class="js-masked-phone form-control" type="text" id="telefonos_edit_estudiante" name="telefonos" placeholder="99999999">
+                                    <label for="telefonos_edit_estudiante">Teléfono</label>
                                 </div>
                             </div>
-                            
+
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-info">
-                                    <textarea class="form-control" id="direccion_edit" name="direccion" rows="3" placeholder="Ingrese la direccion"></textarea>
-                                    <label for="direccion">Dirección</label>
+                                    <textarea class="form-control" id="direccion_edit_estudiante" name="direccion" rows="3" placeholder="Ingrese la direccion"></textarea>
+                                    <label for="direccion_edit_estudiante">Dirección</label>
                                 </div>
                             </div>
                         </div>
@@ -101,10 +101,10 @@
                             <label class="col-xs-12">Género</label>
                             <div class="col-xs-12">
                                 <label class="css-input css-radio css-radio-info push-10-r">
-                                    <input type="radio" name="genero" value="0" id="femenino_edit"><span></span> Femenino
+                                    <input type="radio" name="genero" value="0" id="femenino_edit_estudiante"><span></span> Femenino
                                 </label>
                                 <label class="css-input css-radio css-radio-info">
-                                    <input type="radio" name="genero" value="1" id="masculino_edit"><span></span> Masculino
+                                    <input type="radio" name="genero" value="1" id="masculino_edit_estudiante"><span></span> Masculino
                                 </label>
                             </div>
                         </div>
@@ -113,7 +113,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button id="btn-editar" class="btn btn-sm btn-info" type="submit" form="form-edit-estudiante" data-loading-text="Editando estudiante.."><i class="fa fa-check"></i> Actualizar</button>
+                <button id="btn-editar-estudiante" class="btn btn-sm btn-info" type="submit" form="form-edit-estudiante" data-loading-text="Editando estudiante.."><i class="fa fa-check"></i> Actualizar</button>
             </div>
         </div>
     </div>
@@ -121,8 +121,8 @@
 
 <script type="text/javascript">
     $('.js-masked-phone').mask('99999999');
-    $('#user_id_edit').select2();
-    
+    $('#user_id_edit_estudiante').select2();
+
 $('#subirFotoEstudiante').on('change',function(e){
     var imagen = e.target.files[0];
 
@@ -143,26 +143,26 @@ $('#subirFotoEstudiante').on('change',function(e){
 
 $('#boton-cambiarFotoEstudiante').on('click',function(){
     $('#subirFotoEstudiante').click();
-})   
-            
+})
+
     $.getJSON("crud/municipios",function(result){
         if(result.result)
         {
             var opt = "<option>Seleccione municipio</option>";
             $.each(result.records,function(index,value){
                 opt += "<option value="+value.id+">"+value.descripcion+"</option>";
-                
+
             });
             $('#municipio_id_edit_estudiante').html(opt).select2();
         }
         else{
             $('#municipio_id_edit_estudiante').html("No hay municipios");
         }
-    });  
+    });
 
 
 
-    PadresDeFamilia();        
+    PadresDeFamilia();
     function PadresDeFamilia()
     {
         $.getJSON("ws/web/usuariosporrol/"+6,function(result){
@@ -171,14 +171,14 @@ $('#boton-cambiarFotoEstudiante').on('click',function(){
                     var opt  =  "<option value='addpadre' >Agregar Un Padre</option>";
                     $.each(result.records,function(index,value){
                         opt += "<option value="+value.id+">"+value.first_name + "  " +value.last_name+"</option>";
-                        
+
                     });
-                    $('#user_id_edit').html(opt);
+                    $('#user_id_edit_estudiante').html(opt);
                 }
             })
-    }      
+    }
 
-    $(document).on('change','#user_id_edit',function(){
+    $(document).on('change','#user_id_edit_estudiante',function(){
         if($(this).val() === "addpadre")
         {
             $('#modal-add-encargado').modal("show");
@@ -227,27 +227,27 @@ $('#boton-cambiarFotoEstudiante').on('click',function(){
             $(e).closest('.help-block').remove();
         },
         rules: {
-            'user_id': {
+            'user_id_edit_estudiante': {
                 required: true,
             },
-            'first_name': {
-                required: true,
-                minlength: 2,
-                maxlength: 50
-            },
-            'last_name': {
+            'first_name_edit_estudiante': {
                 required: true,
                 minlength: 2,
                 maxlength: 50
             },
-            'fecha_nacimiento': {
+            'last_name_edit_estudiante': {
+                required: true,
+                minlength: 2,
+                maxlength: 50
+            },
+            'fecha_nacimiento_edit_estudiante': {
                 required: true
             },
-            'telefonos': {
+            'telefonos_edit_estudiante': {
                 minlength: 8,
                 maxlength: 16
             },
-            'direccion': {
+            'direccion_edit_estudiante': {
                 minlength: 4,
                 maxlength: 75
             },
@@ -257,20 +257,20 @@ $('#boton-cambiarFotoEstudiante').on('click',function(){
             }
         },
         messages: {
-            'user_id': {
+            'user_id_edit_estudiante': {
                 required: 'Por favor seleccione un encargado .',
             },
-            'first_name': {
+            'first_name_edit_estudiante': {
                 required: 'Por favor ingrese un nombre.',
                 minlength: 'El nombre debe de tener un minimo  de 2 letras.',
                 maxlength: 'El nombre debe de tener un maximo de 50 letras.'
             },
-            'last_name': {
+            'last_name_edit_estudiante': {
                 required: 'Por favor ingrese el apellido.',
                 minlength: 'El apellido debe de tener un minimo de 2 letras',
                 maxlength: 'El nombre debe de tener un maximo de 50 letras.'
             },
-            'fecha_nacimiento': {
+            'fecha_nacimiento_edit_estudiante': {
                 required: 'Por favor ingrese la fecha de nacimiento',
             },
             'telefonos': {
