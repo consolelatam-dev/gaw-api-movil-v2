@@ -130,8 +130,8 @@
                                 <div class="form-group">
                                     <div class="col-xs-12">
                                         <div class="form-material form-material-primary ">
-                                            <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese su correo electronico">
-                                            <label for="email">Correo electronico</label>
+                                            <input class="form-control" type="email" id="email_recuperacion" name="email" placeholder="Ingrese su correo electronico">
+                                            <label for="email_recuperacion">Correo electronico</label>
                                         </div>
                                     </div>
                                 </div>
@@ -199,8 +199,8 @@
                                 </div>
                                 <div class="form-group col-sm-6">
                                     <div class="form-material form-material-info">
-                                        <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese su correo electronico...">
-                                        <label for="email">Email  </label>
+                                        <input class="form-control" type="email" id="email_solicitud" name="email" placeholder="Ingrese su correo electronico...">
+                                        <label for="email_solicitud">Email  </label>
                                     </div>
                                 </div>
                                 <div class="form-group col-md-6">
@@ -440,7 +440,7 @@
         <script src="{{ asset('assets/js/core/jquery.placeholder.min.js') }}"></script>
         <script src="{{ asset('assets/js/core/js.cookie.min.js') }}"></script>
         <script src="{{ asset('assets/js/app.js') }}"></script>
-        <script type="text/javascript" src="https://www.google.com/recaptcha/api.js"></script>
+        <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" type="text/javascript" async defer></script>
 
         <!-- Page JS Plugins -->
         <script src="{{ asset('assets/js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>

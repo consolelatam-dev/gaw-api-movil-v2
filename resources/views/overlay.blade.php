@@ -1,8 +1,7 @@
 <?php
-if(!(session()->has('usardecimalesenreportes')))
-{
+if (!(session()->has('usardecimalesenreportes'))) {
     Session::put('usardecimalesenreportes', array('es_decimal' => 0));
-    Session::put('encabezadosenreportes',array('ver_encabezado' => 0));
+    Session::put('encabezadosenreportes', array('ver_encabezado' => 0));
 }
 
 ?>
