@@ -37,7 +37,7 @@
             		<tr>
             			<th class="text-center">#</th>
             			<th>Nombres</th>
-                        <th class="hidden-xs hidden-sm">Teléfono</th>
+                        <th class="hidden-xs hidden-sm">Teléfonos</th>
             			<th class="hidden-xs hidden-sm hidden-md">Email</th>
             			<th class="hidden-xs hidden-sm">Dirección</th>
             			<th class="text-center">Acciones</th>

@@ -39,16 +39,16 @@
                                 <label for="fecha_nacimiento">Fecha de nacimiento</label>
                             </div>
                         </div>
-                        <div class="form-group col-sm-6">
+                        <div class="form-group col-sm-12">
                             <div class="form-material form-material-info">
                                 <input class="form-control" type="email" id="email_edit" name="email" placeholder="Ingrese el correo electronico...">
                                 <label for="email">Email</label>
                             </div>
                         </div>
-                        <div class="form-group  col-xs-6">
+                        <div class="form-group  col-xs-12">
                             <div class="form-material form-material-info">
-                                <input class="form-control telefono-masked" type="text" id="telefonos_edit" name="telefonos" placeholder="99999999">
-                                <label for="telefonos">Teléfono</label>
+                                <input class="js-tags-input form-control" type="text" id="telefonos_edit" name="telefonos">
+                                <label for="telefonos_edit">Teléfonos (Presione Enter)</label>
                             </div>
                         </div>
                         <div class="form-group col-md-6">
@@ -95,7 +95,7 @@
         $('.telefono-masked').mask('99999999');
         $('.cui-masked').mask('9999999999999');
         $('.iggs-masked').mask('9999999999999');
-        App.initHelpers(['datepicker']);
+        App.initHelpers(['datepicker','tags-inputs']);
         $('#municipio_id_edit').select2();
 
         datos = function(){

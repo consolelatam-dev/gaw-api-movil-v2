@@ -22,8 +22,8 @@ $(document).ready(function() {
             name: 'nombrecompleto',
             class: "font-w600"
         }, {
-            data: 'telefonos',
-            name: 'telefonos',
+            data: 'telefonos_usuario',
+            name: 'telefonos_usuario',
             class: "hidden-xs hidden-sm"
         }, {
             data: 'email',
@@ -107,6 +107,7 @@ $(document).ready(function() {
                 $.each(result.records, function(index, el) {
                     $("#form-edit-encargado #" + index + "_edit").val(el);
                 });
+                $("#telefonos_edit").importTags(result.records.telefonos);
                 $('#municipio_id_edit').val(result.records.municipio_id).trigger("change");
                 if (result.records.genero == 0) $("#form-edit-encargado #femenino_edit").prop('checked', true);
                 else if (result.records.genero == 1) $("#form-edit-encargado #masculino_edit").prop('checked', true);

@@ -767,6 +767,9 @@ class UserController extends Controller
             ->addColumn('nombrecompleto', function ($users) {
                 return $users->nombrecompleto;
             })
+            ->addColumn('telefonos_usuario', function($users){
+                return str_replace(',','<br />',$users->telefonos);
+            })
             ->addColumn('action', function ($admin) {
                 $uuid     = Hashids::encode($admin->id);
                 $editar   = '<a class="btn btn-info push-5-r push-10 btn-editar"  data-idregistro="' . $uuid . '"><i class="fa fa-pencil"></i></a>';

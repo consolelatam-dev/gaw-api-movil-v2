@@ -18,7 +18,7 @@
                                 <div class="form-material form-material-success">
                                     <select class="form-control"  name="user_id" id="SelectPadreFamilia" style="width: 100%;" data-placeholder="Seleccione un encargado">
                                     </select>
-                                    <label for="user_id">Encargado del estudiante</label>
+                                    <label for="user_id">Encargado del estudiante (Buscar por CUI)</label>
                                 </div>
                             </div>
                         </div>
@@ -53,15 +53,15 @@
                                 <label for="fecha_nacimiento_estudiante">Fecha de nacimiento</label>
                             </div>
                         </div>
-                        <div class="form-group col-sm-6">
+                        <div class="form-group col-sm-12">
                             <div class="form-material form-material-success">
                                 <input class="form-control" type="email" id="email-estudiante" name="email" placeholder="Ingrese el correo electronico...">
                                 <label for="email-estudiante">Email</label>
                             </div>
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="form-group col-md-12">
                             <div class="form-material form-material-success">
-                                <input class="form-control telefono-masked" type="text" id="telefonos_estudiante" name="telefonos" placeholder="99999999">
+                                <input class="js-tags-input form-control" type="text" id="telefonos_estudiante" name="telefonos">
                                 <label for="telefonos_estudiante">Teléfono</label>
                             </div>
                         </div>
@@ -98,7 +98,7 @@
 <script type="text/javascript">
 
 $(function(){
-
+    App.initHelpers(['tags-inputs']);
     guardandoestudiante = false;
     $('.js-masked-phone').mask('99999999');
     $('#SelectPadreFamilia').select2();
@@ -128,7 +128,7 @@ $(function(){
                     var opt = "<option>Seleccione encargado</option>";
                     opt   +=  "<option value='addpadre' >Agregar encargado</option>";
                     $.each(result.records,function(index,value){
-                        opt += "<option value="+value.id+">"+value.first_name + "  " +value.last_name+"</option>";
+                        opt += "<option value="+value.id+">"+value.cui+" "+value.first_name + "  " +value.last_name+"</option>";
 
                     });
                     $('#SelectPadreFamilia').html(opt).select2();
@@ -210,10 +210,6 @@ $(function(){
             'fecha_nacimiento_estudiante': {
                 required: true
             },
-            'telefonos_estudiante': {
-                minlength: 8,
-                maxlength: 16
-            },
             'direccion-estudiante': {
                 minlength: 4,
                 maxlength: 75
@@ -239,10 +235,6 @@ $(function(){
             },
             'fecha_nacimiento_estudiante': {
                 required: 'Por favor ingrese la fecha de nacimiento',
-            },
-            'telefonos_estudiante': {
-                minlength: 'El telefono debe de tener un minimo de 8 digitos.',
-                maxlength: 'El telefono debe de tener un maximo de 16 digitos.'
             },
             'direccion-estudiante': {
                 minlength: 'La direccion debe de tener un minimo de 4 letras.',
