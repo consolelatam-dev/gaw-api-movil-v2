@@ -16,16 +16,16 @@
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-success">
-                                    <select class="form-control"  name="user_id" id="SelectPadreFamilia" style="width: 100%;" data-placeholder="Seleccione un encargado">   
+                                    <select class="form-control"  name="user_id" id="SelectPadreFamilia" style="width: 100%;" data-placeholder="Seleccione un encargado">
                                     </select>
-                                    <label for="user_id">Encargado del estudiante</label>
+                                    <label for="user_id">Encargado del estudiante (Buscar por CUI)</label>
                                 </div>
                             </div>
                         </div>
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material success-material">
-                                    <select class="form-control"  name="municipio_id" id="municipio_id_add_estudiante" style="width: 100%;" data-placeholder="Seleccione un municipio">   
+                                    <select class="form-control"  name="municipio_id" id="municipio_id_add_estudiante" style="width: 100%;" data-placeholder="Seleccione un municipio">
                                     </select>
                                     <label for="id_user">Municipio del estudiante</label>
                                 </div>
@@ -34,42 +34,42 @@
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-success">
-                                    <input class="form-control" type="text" id="first_name" name="first_name" placeholder="Ingrese el nombre del estudiante..">
-                                    <label for="first_name">Nombres</label>
+                                    <input class="form-control" type="text" id="first_name_estudiante" name="first_name" placeholder="Ingrese el nombre del estudiante..">
+                                    <label for="first_name_estudiante">Nombres</label>
                                 </div>
                             </div>
                         </div>
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-success">
-                                    <input class="form-control" type="text" id="last_name" name="last_name" placeholder="Ingrese el apellido del estudiante..">
-                                    <label for="last_name">Apellidos</label>
+                                    <input class="form-control" type="text" id="last_name_estudiante" name="last_name" placeholder="Ingrese el apellido del estudiante..">
+                                    <label for="last_name_estudiante">Apellidos</label>
                                 </div>
                             </div>
                         </div>
                         <div class="form-group col-sm-12">
                             <div class="form-material form-material-success">
-                                <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
-                                <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_estudiante" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
+                                <label for="fecha_nacimiento_estudiante">Fecha de nacimiento</label>
                             </div>
                         </div>
-                        <div class="form-group col-sm-6">
+                        <div class="form-group col-sm-12">
                             <div class="form-material form-material-success">
-                                <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese el correo electronico...">
-                                <label for="email">Email</label>
+                                <input class="form-control" type="email" id="email-estudiante" name="email" placeholder="Ingrese el correo electronico...">
+                                <label for="email-estudiante">Email</label>
                             </div>
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="form-group col-md-12">
                             <div class="form-material form-material-success">
-                                <input class="form-control telefono-masked" type="text" id="telefonos" name="telefonos" placeholder="99999999">
-                                <label for="telefonos">Teléfono</label>
+                                <input class="js-tags-input form-control" type="text" id="telefonos_estudiante" name="telefonos">
+                                <label for="telefonos_estudiante">Teléfono</label>
                             </div>
                         </div>
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-success">
-                                    <textarea class="form-control" id="direccion" name="direccion" rows="3" placeholder="Ingrese la direccion del estudiante"></textarea>
-                                    <label for="direccion">Dirección</label>
+                                    <textarea class="form-control" id="direccion-estudiante" name="direccion" rows="3" placeholder="Ingrese la direccion del estudiante"></textarea>
+                                    <label for="direccion-estudiante">Dirección</label>
                                 </div>
                             </div>
                         </div>
@@ -89,7 +89,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button id="btn-guardar" class="btn btn-sm btn-success" type="submit" form="form-add-estudiante" data-loading-text="Guardando Estudiante.."><i class="fa fa-check"></i> Guardar</button>
+                <button id="btn-guardar-estudiante" class="btn btn-sm btn-success" type="submit" form="form-add-estudiante" data-loading-text="Guardando Estudiante.."><i class="fa fa-check"></i> Guardar</button>
             </div>
         </div>
     </div>
@@ -97,29 +97,29 @@
 
 <script type="text/javascript">
 
-$(function(){ 
-
-    guardandoencargado = false;   
+$(function(){
+    App.initHelpers(['tags-inputs']);
+    guardandoestudiante = false;
     $('.js-masked-phone').mask('99999999');
     $('#SelectPadreFamilia').select2();
-       
-    
+
+
     $.getJSON("crud/municipios",function(result){
         if(result.result)
         {
             var opt = "<option>Seleccione municipio</option>";
             $.each(result.records,function(index,value){
                 opt += "<option value="+value.id+">"+value.descripcion+"</option>";
-                
+
             });
             $('#municipio_id_add_estudiante').html(opt).select2();
         }
         else{
             $('#municipio_id_add_estudiante').html("No hay municipios");
         }
-    });  
+    });
 
-    PadresDeFamilia();        
+    PadresDeFamilia();
     function PadresDeFamilia()
     {
         $.getJSON("ws/web/usuariosporrol/"+6,function(result){
@@ -128,13 +128,13 @@ $(function(){
                     var opt = "<option>Seleccione encargado</option>";
                     opt   +=  "<option value='addpadre' >Agregar encargado</option>";
                     $.each(result.records,function(index,value){
-                        opt += "<option value="+value.id+">"+value.first_name + "  " +value.last_name+"</option>";
-                        
+                        opt += "<option value="+value.id+">"+value.cui+" "+value.first_name + "  " +value.last_name+"</option>";
+
                     });
                     $('#SelectPadreFamilia').html(opt).select2();
                 }
             })
-    }      
+    }
 
     $(document).on('change','#SelectPadreFamilia',function(){
         if($(this).val() === "addpadre")
@@ -147,9 +147,9 @@ $(function(){
     $('#form-add-encargado').on('submit',guardar);
     function guardar(e)
     {
-        if(!guardandoencargado){
+        if(!guardandoestudiante){
              $('#modal-add-encargado #btn-guardar').button("loading");
-            guardandoencargado = true;
+            guardandoestudiante = true;
             e.preventDefault();
             genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
                 if(result.result)
@@ -167,7 +167,7 @@ $(function(){
                 }
 
                  $('#modal-add-encargado #btn-guardar').button("reset");
-                guardandoencargado = false;
+                guardandoestudiante = false;
             });
         }else{
             $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
@@ -197,24 +197,20 @@ $(function(){
             'user_id': {
                 required: true,
             },
-            'first_name': {
+            'first_name_estudiante': {
                 required: true,
                 minlength: 2,
                 maxlength: 50
             },
-            'last_name': {
+            'last_name_estudiante': {
                 required: true,
                 minlength: 2,
                 maxlength: 50
             },
-            'fecha_nacimiento': {
+            'fecha_nacimiento_estudiante': {
                 required: true
             },
-            'telefonos': {
-                minlength: 8,
-                maxlength: 16
-            },
-            'direccion': {
+            'direccion-estudiante': {
                 minlength: 4,
                 maxlength: 75
             },
@@ -227,24 +223,20 @@ $(function(){
             'user_id': {
                 required: 'Por favor seleccione un encargado .',
             },
-            'first_name': {
+            'first_name_estudiante': {
                 required: 'Por favor ingrese un nombre.',
                 minlength: 'El nombre debe de tener un minimo  de 2 letras.',
                 maxlength: 'El nombre debe de tener un maximo de 50 letras.'
             },
-            'last_name': {
+            'last_name_estudiante': {
                 required: 'Por favor ingrese el apellido.',
                 minlength: 'El apellido debe de tener un minimo de 2 letras',
                 maxlength: 'El nombre debe de tener un maximo de 50 letras.'
             },
-            'fecha_nacimiento': {
+            'fecha_nacimiento_estudiante': {
                 required: 'Por favor ingrese la fecha de nacimiento',
             },
-            'telefonos': {
-                minlength: 'El telefono debe de tener un minimo de 8 digitos.',
-                maxlength: 'El telefono debe de tener un maximo de 16 digitos.'
-            },
-            'direccion': {
+            'direccion-estudiante': {
                 minlength: 'La direccion debe de tener un minimo de 4 letras.',
                 maxlength: 'La direccion debe de tener un maximo de 75 letras.'
             },

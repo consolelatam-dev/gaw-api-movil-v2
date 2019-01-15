@@ -1,8 +1,7 @@
 <?php
 
-$dias = array("Domingo","Lunes","Martes","Miercoles","Jueves","Viernes","Sábado");
-$meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
-
+$dias  = array("Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado");
+$meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
 
 ?>
 <!-- Page Header -->
@@ -20,17 +19,17 @@ $meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto"
     <div class="row items-push text-uppercase">
         <div class="col-xs-6 col-sm-3">
             <div class="font-w700 text-gray-darker animated fadeIn">Cobros</div>
-            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"><?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?></span> </small></div>
+            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"><?php echo " " . $dias[date('w')] . " " . date('d') . " de " . $meses[date('n') - 1]; ?></span> </small></div>
             <h1 class="text-info" id="cobros">0</h1>
         </div>
         <div class="col-xs-6 col-sm-3">
             <div class="font-w700 text-gray-darker animated fadeIn">Total Cobros</div>
-            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?> </span></small></div>
+            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " " . $dias[date('w')] . " " . date('d') . " de " . $meses[date('n') - 1]; ?> </span></small></div>
             <h1 class="text-info" id="total_cobros">0</h1>
         </div>
         <div class="col-xs-6 col-sm-3">
             <div class="font-w700 text-gray-darker animated fadeIn">Asistencias</div>
-            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?></span> </small></div>
+            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " " . $dias[date('w')] . " " . date('d') . " de " . $meses[date('n') - 1]; ?></span> </small></div>
             <h1 class="text-info" id="asistencias">0</h1>
         </div>
         <!-- <div class="col-xs-6 col-sm-2">
@@ -44,7 +43,7 @@ $meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto"
         </div> -->
         <div class="col-xs-6 col-sm-3">
             <div class="font-w700 text-gray-darker animated fadeIn">Cambiar Fecha</div>
-            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?></span></small></div>
+            <div class="text-muted animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " " . $dias[date('w')] . " " . date('d') . " de " . $meses[date('n') - 1]; ?></span></small></div>
             <div class="form-material form-material-success">
                 <input class="js-datepicker form-control" type="text" id="fecha_dashboard" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy" readonly="">
             </div>
@@ -100,7 +99,7 @@ $meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto"
                     </div>
                 </div>
             </div>
-        </div>        
+        </div>
         <div class="col-sm-6 col-lg-4">
             <div class="block">
                 <div class="block-header">
@@ -170,10 +169,10 @@ $meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto"
                              <div class="block-header bg-flat">
                                 <h3 class="block-title text-center text-white">Cobros Semanales</h3>
                              </div>
-                             <div class="block-content">                             
+                             <div class="block-content">
                                <canvas id="graficaventassemana" width="100" height="200"></canvas>
                              </div>
-                          </div> 
+                          </div>
                         </div>
                     </div>
                     <div class="row">
@@ -182,21 +181,20 @@ $meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto"
                              <div class="block-header bg-flat">
                                 <h3 class="block-title text-center text-white">Cobros Mensuales</h3>
                              </div>
-                             <div class="block-content">                             
+                             <div class="block-content">
                                <canvas id="graficaventasanuales" width="100" height="200"></canvas>
                              </div>
-                          </div> 
+                          </div>
                         </div>
                     </div>
                 </div>
               </div>
         </div>
     </div>
-    
+
 </div>
 <!-- END Page Content -->
 
 <!-- Page JS Code -->
 
 <script src="{{ asset('app/js/dashboard/usuariosregistradores.js') }}"></script>
-            

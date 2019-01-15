@@ -32,7 +32,7 @@ class UserRequestStoreStudent extends FormRequest
             'first_name' => 'required|alpha_spaces|min:2|max:50', 
             'last_name' => 'required|alpha_spaces|min:2|max:50',
             'fecha_nacimiento' => 'required|date_format:"d-m-Y"',
-            'telefonos' => 'digits_between:8,16',
+            'telefonos' => 'string',
             'direccion' => 'string|between:4,75',
             'genero' => 'required|numeric|between:0,1',
             'religion' => 'alpha_spaces|min:2|max:100',

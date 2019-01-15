@@ -1,572 +1,558 @@
 /********************************************************************************
-* Módulo desarrollado por XECA->developBy("César P.M")
-********************************************************************************/
+ * Módulo desarrollado por XECA->developBy("César P.M")
+ ********************************************************************************/
 $(document).ready(function() {
-	$(window).on('beforeunload',function(e){
-		if(pagoenproceso){
-			return "Se esta realizando un pago , por favor permanezca en la pagina" ;
-		}else if(inscripcionenproceso){
-			return "Se esta inscribiendo un alumno, por favor permanezca en la pagina";
-		}else if(anulacionreciboenproceso){
-			return "se esta anulando un recibo, por favor permanezca en la pagina";
-		}else if(editandoestudiante || editandoencargado){
-			return "se esta editando un estudiante o un encargado, por favor permanezca en la pagina";
-		}
-	})
-	
+    $(window).on('beforeunload', function(e) {
+        if (pagoenproceso) {
+            return "Se esta realizando un pago , por favor permanezca en la pagina";
+        } else if (inscripcionenproceso) {
+            return "Se esta inscribiendo un alumno, por favor permanezca en la pagina";
+        } else if (anulacionreciboenproceso) {
+            return "se esta anulando un recibo, por favor permanezca en la pagina";
+        } else if (editandoestudiante || editandoencargado) {
+            return "se esta editando un estudiante o un encargado, por favor permanezca en la pagina";
+        }
+    })
     App.initHelpers('magnific-popup');
-	$('[data-toggle="tabs"] a, .js-tabs a').click(function(e){
-	    e.preventDefault();
-	    $(this).tab('show');
-	});
-
-	listacargosenprocesodepago = [];
-	pagoenproceso = false;
-
-	idregistropago = 0;
+    $('[data-toggle="tabs"] a, .js-tabs a').click(function(e) {
+        e.preventDefault();
+        $(this).tab('show');
+    });
+    listacargosenprocesodepago = [];
+    pagoenproceso = false;
+    idregistropago = 0;
     idfichaeditarfichaestudiante = 0;
-
     inscripcionenproceso = false;
-
     anulacionreciboenproceso = false;
-
     //acciones estudiante...
     uuiEditarEstudiante = '';
     guardandoestudiante = false;
     editandoestudiante = false;
-
-
     //acciones padre de familia
-
     uuiEditarEncargado = '';
     editandoencargado = false;
-
-	$.getJSON("crud/ciclos",function(result){
+    $.getJSON("crud/ciclos", function(result) {
         $('#id_ciclo').html("");
-        if(result.result)
-        {
+        if (result.result) {
             var optciclo = '<option></option>';
-            result.records.forEach(function(valor){
-                 optciclo += '<option value='+valor.id+'>'+valor.ciclo+'</option>';
+            result.records.forEach(function(valor) {
+                optciclo += '<option value=' + valor.id + '>' + valor.ciclo + '</option>';
             });
             $('#id_ciclo').html(optciclo);
         }
-    },$('#id_ciclo').select2());
-
-    $('#id_ciclo').on('change',function(){
+    }, $('#id_ciclo').select2());
+    $('#id_ciclo').on('change', function() {
         var id = $(this).val();
-        genericAjax("POST", "ws/web/cambiarciclosesion/"+id, false, function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000}); 
+        genericAjax("POST", "ws/web/cambiarciclosesion/" + id, false, function(result) {
+            if (result.result) {
+                $.notify({
+                    icon: "fa fa-check",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
                 $('#main-container').load("layouts/inscripcion");
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
             }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+        });
+    });
+    sessionActivaIdInscripcion = function() {
+        if (sessionStorage.getItem("idregistroinscripcionstorage")) {
+            idregistroinscripcion = sessionStorage.getItem("idregistroinscripcionstorage");
+        } else {
+            idregistroinscripcion = 0;
+        }
+    }();
+    sessionActivaContenido = function() {
+        if (sessionStorage.getItem("contenidoactivo")) {
+            $('#content-addinscripcion,#content-index,#content-pago,#content-boletainscripcion,#content-boletapago,#content-listado,#content-historialestudiante,#content-anularrecibosestudiante').hide();
+            var jsonobtenido = JSON.parse(sessionStorage.getItem("contenidoactivo"));
+            var contenido = jsonobtenido.contenido;
+            var datos = $.parseJSON(jsonobtenido.datos);
+            switch (contenido) {
+                case '#content-addinscripcion':
+                    AgregarInformacionAlumnoParaInscripcion(datos);
+                    break;
+                case '#content-boletainscripcion':
+                    AgregarBoletaDeInscripciones(datos);
+                    break;
+                case '#content-pago':
+                    //AgregarInformacionAlumnoParaPagos(datos);
+                    ConsultarCargosXFichaDeEstudiante(datos)
+                    break;
+                case '#content-historialestudiante':
+                    ConsultarInscripcionYHistorialRecibosXFicha(datos);
+                    break;
+                case '#content-listado':
+                    TablaIndexListado();
+                    break;
+                case '#content-boletapago':
+                    MostrarBoletaPago(datos);
+                    break;
+                case '#content-anularrecibosestudiante':
+                    ConsultarRecibosXFicha(datos);
+                    break;
+                default:
+                    TablaIndexEstudiantes();
             }
-    	});
+        } else {
+            TablaIndexEstudiantes();
+        }
+    }();
 
+    function AgregarContenidoASessionStorage(contenido, datos) {
+        $('#content-addinscripcion,#content-index,#content-pago,#content-boletainscripcion,#content-boletapago,#content-listado,#content-historialestudiante,#content-anularrecibosestudiante').hide();
+        sessionStorage.removeItem("contenidoactivo");
+        var jsoncontenido = {
+            contenido: contenido,
+            datos: datos
+        }
+        sessionStorage.setItem("contenidoactivo", JSON.stringify(jsoncontenido));
+        $(contenido).show();
+    }
+    $(".btn-content-listado").on('click', function(e) {
+        TablaIndexEstudiantes();
+    });
+    $('.btn-content-listado-inscritos').on('click', function() {
+        TablaIndexListado();
     });
 
-    sessionActivaIdInscripcion = function(){
-    	if(sessionStorage.getItem("idregistroinscripcionstorage"))
-    	{
-			idregistroinscripcion = sessionStorage.getItem("idregistroinscripcionstorage");
-    	}
-    	else
-    	{
-    		idregistroinscripcion = 0;
-    	}
-    }();
-
-    sessionActivaContenido = function(){
-    	if (sessionStorage.getItem("contenidoactivo")){
-    	   $('#content-addinscripcion,#content-index,#content-pago,#content-boletainscripcion,#content-boletapago,#content-listado,#content-historialestudiante,#content-anularrecibosestudiante').hide();
-		   
-		   	var jsonobtenido = JSON.parse(sessionStorage.getItem("contenidoactivo"));
-    		var contenido = jsonobtenido.contenido;
-    		var datos = $.parseJSON(jsonobtenido.datos);
-
-    		switch(contenido)
-    		{
-    			case '#content-addinscripcion':
-    				AgregarInformacionAlumnoParaInscripcion(datos);
-    			break;
-    			case '#content-boletainscripcion':
-    				AgregarBoletaDeInscripciones(datos);
-    			break;
-    			case '#content-pago':
-    			   //AgregarInformacionAlumnoParaPagos(datos);
-				   ConsultarCargosXFichaDeEstudiante(datos)
-    			break;
-    			case '#content-historialestudiante': 
-					ConsultarInscripcionYHistorialRecibosXFicha(datos);
-    			break;
-    			case '#content-listado' : 
-					TablaIndexListado();
-    			break;
-				case  '#content-boletapago':
-					MostrarBoletaPago(datos);
-				break;
-				case '#content-anularrecibosestudiante':
-					ConsultarRecibosXFicha(datos);
-				break;
-    			default:
-    				TablaIndexEstudiantes();
-    		}
-    	}
-    	else
-    	{
-    		TablaIndexEstudiantes();	
-    	}
-    }();
-
-    function AgregarContenidoASessionStorage(contenido,datos)
-    {
-    	$('#content-addinscripcion,#content-index,#content-pago,#content-boletainscripcion,#content-boletapago,#content-listado,#content-historialestudiante,#content-anularrecibosestudiante').hide();
-    	sessionStorage.removeItem("contenidoactivo");
-    	var jsoncontenido = {
-    		contenido : contenido,
-    		datos : datos
-    	}
-
-    	sessionStorage.setItem("contenidoactivo",JSON.stringify(jsoncontenido));
-    	$(contenido).show();  	 
-    }
-
-
-	$(".btn-content-listado").on('click', function( e )
-	{	
-		TablaIndexEstudiantes();
-	});
-
-	$('.btn-content-listado-inscritos').on('click',function() {
-		TablaIndexListado();
-	});
-
-
-	function TablaIndexEstudiantes()
-    {
-    	
-        designtable  = '#fichas-inscripciones-table';
+    function TablaIndexEstudiantes() {
+        designtable = '#fichas-inscripciones-table';
         ajax = "paginate/listadodeinscripcion";
-        ordering = true;        
-        columns = [
-            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
-            { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600 hidden-xs" },
-            { data: 'telefonos', name: 'telefonos', class: "hidden-xs" },
-            { data: 'email', name: 'email', class: "hidden-xs" },
-            { data: 'direccion', name: 'direccion', class: "hidden-xs" },
-            { data: 'action', name: 'action', class: "text-center hidden-xs", orderable: false, searchable: false }
-        ];
-
-
-        $.getScript( "assets/js/pages/base_tables_datatables.js",function(){
-   				AgregarContenidoASessionStorage("#content-index",JSON.stringify({datos: "_"}))        
+        ordering = true;
+        columns = [{
+            data: 'rownum',
+            name: 'rownum',
+            class: "text-center hidden-xs"
+        }, {
+            data: 'nombrecompleto',
+            name: 'nombrecompleto',
+            class: "font-w600 hidden-xs"
+        }, {
+            data: 'telefonos',
+            name: 'telefonos',
+            class: "hidden-xs"
+        }, {
+            data: 'email',
+            name: 'email',
+            class: "hidden-xs"
+        }, {
+            data: 'direccion',
+            name: 'direccion',
+            class: "hidden-xs"
+        }, {
+            data: 'action',
+            name: 'action',
+            class: "text-center hidden-xs",
+            orderable: false,
+            searchable: false
+        }];
+        $.getScript("assets/js/pages/base_tables_datatables.js", function() {
+            AgregarContenidoASessionStorage("#content-index", JSON.stringify({
+                datos: "_"
+            }))
         });
-		  
+    }
+    $('#fichas-inscripciones-table').on('click', '.btn-inscribir', function() {
+        idregistroinscripcion = $(this).data('idregistro');
+        ConsultarDatosEstudiante(idregistroinscripcion);
+    });
+
+    function ConsultarDatosEstudiante(id) {
+        $.get("ws/web/datosestudiante/" + id, function(result) {
+            if (result.result) {
+                AgregarInformacionAlumnoParaInscripcion(result.records);
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }
+        });
     }
 
-	$('#fichas-inscripciones-table').on('click','.btn-inscribir',function()
-	{
-		idregistroinscripcion = $(this).data('idregistro');
-		ConsultarDatosEstudiante(idregistroinscripcion);
-	});
+    function AgregarInformacionAlumnoParaInscripcion(datos) {
+        var informacionalumno = "#informacion-alumno-";
+        var informacionencargado = "#informacion-encargado-";
+        var urlfoto = "images/";
+        $(informacionalumno + "codigo").text("");
+        $(informacionalumno + "nombrecompleto").text("");
+        $(informacionalumno + "edad").text("");
+        $(informacionalumno + "direccion").text("");
+        $(informacionalumno + "telefonos").text("");
+        $(informacionalumno + "email").text("");
+        $(informacionalumno + "sexo").text("");
+        $(informacionalumno + "foto").attr("src", "");
+        $(informacionalumno + "link").attr("href", "");
+        $(informacionalumno + "id").val("");
+        $(informacionencargado + "nombrecompleto").text("");
+        $(informacionencargado + "edad").text("");
+        $(informacionencargado + "sexo").text("");
+        $(informacionencargado + "direccion").text("");
+        $(informacionencargado + "telefonos").text("");
+        $(informacionencargado + "email").text("");
+        $(informacionencargado + "id").val("");
+        var resultado = datos;
+        var encargado = resultado.encargado;
+        var sexoalumno = "";
+        var sexoencargado = "";
+        //$('#form-add-inscripcion-id').val(resultado.id)
+        $(informacionalumno + "codigo").text("");
+        $(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
+        $(informacionalumno + "edad").text(resultado.edad + " años");
+        $(informacionalumno + "direccion").text(resultado.direccion);
+        $(informacionalumno + "telefonos").text(resultado.telefonos);
+        $(informacionalumno + "email").text(resultado.email);
+        resultado.genero == 1 ? sexoalumno = "Masculino" : sexoalumno = "Femenino";
+        $(informacionalumno + "sexo").text(sexoalumno);
+        var photo = (resultado.foto != null ? "usuarios/" + resultado.foto : (resultado.genero == 0 ? "images/girl.png" : "images/boy.png"))
+        $(informacionalumno + "foto").attr("src", photo);
+        $(informacionalumno + "link").attr("href", photo);
+        //resultado.genero == 0 ? $(informacionalumno + "foto").attr("src",urlfoto+"/girl.png") : $(informacionalumno + "foto").attr("src",urlfoto+"/boy.png")
+        $(informacionalumno + "id").val(resultado.id);
+        $(informacionencargado + "nombrecompleto").text(encargado.nombre_completo);
+        $(informacionencargado + "edad").text(encargado.edad + " años");
+        encargado.genero == 1 ? sexoencargado = "Masculino" : sexoencargado = "Femenino";
+        $(informacionencargado + "sexo").text(sexoencargado);
+        $(informacionencargado + "direccion").text(encargado.direccion);
+        $(informacionencargado + "telefonos").text(encargado.telefonos);
+        $(informacionencargado + "email").text(encargado.email);
+        $(informacionencargado + "id").val(resultado.user_id);
+        if (datos.historialfichasestudiante.length > 0) {
+            var historyestudiante = '';
+            var deschistoryestudiante = datos.historialfichasestudiante.sort().reverse();
+            $.each(deschistoryestudiante, function(indice, valor) {
+                var grado = valor.ciclogrado_reporte;
+                var estado = "";
+                var ganoOperdio = "";
+                switch (valor.estado) {
+                    case 1:
+                        estado = "<label class='label label-success'>Activo</label>";
+                        break;
+                    case 2:
+                        estado = "<label class='label label-warning'>De baja</label>";
+                        break;
+                    case 3:
+                        estado = "<label class='label label-danger'>Expulsado</label>";
+                        break;
+                    case 4:
+                        estado = "<label class='label label-primary'>Cambio grado</label>";
+                        break;
+                }
+                /*var gradonoessemestral = (grado.grado.es_semestral != 1 && grado.grado.nivel != 9 && grado.grado.nivel != 10);
+                var promediototal = CalcularPromedioNotaHistorial(gradonoessemestral,valor.notas);
+                if(promediototal < 60){
+                	ganoOperdio = "<label class='label label-danger'>"+promediototal.toFixed(2)+"</label>";
+                }else{
+                	ganoOperdio = "<label class='label label-success'>"+promediototal.toFixed(2)+"</label>";
+                }*/
+                var contenidoRecuperacion = (valor.tiene_recuperacion ? '<button class="btn btn-danger botonvercursosperdidos" data-datosalumno=\'' + (JSON.stringify(valor).replace(/\\'/g, "'")) + '\'>' + valor.datos_recuperacion.cantidad_notasperdidas + ' Cursos <i class="fa fa-eye"></i></button>' : 'N/T');
+                historyestudiante += '<tr>';
+                historyestudiante += '<td>' + (++indice) + '</td>';
+                historyestudiante += '<td><em>' + valor.grado + '</em></td>';
+                historyestudiante += '<td>' + contenidoRecuperacion + '</td>';
+                historyestudiante += '<td>' + (valor.es_becado == 1 ? "SI" : "NO") + '</td>';
+                historyestudiante += '<td>' + estado + '</td>';
+                historyestudiante += '</tr>';
+            });
+            $('#Tabla-historial-inscripciones tbody').html(historyestudiante);
+        } else {
+            $('#Tabla-historial-inscripciones tbody').html("<h3 class='text-center'>No tiene ninguna inscripción</h3>");
+        }
+        if (sessionStorage.getItem("idregistroinscripcionstorage")) {
+            sessionStorage.removeItem("idregistroinscripcionstorage");
+        }
+        sessionStorage.setItem("idregistroinscripcionstorage", idregistroinscripcion);
+        AgregarContenidoASessionStorage("#content-addinscripcion", JSON.stringify(datos))
+        $('#form-add-inscripcion-id').val(idregistroinscripcion)
+    }
 
-	function ConsultarDatosEstudiante(id){
-		 $.get("ws/web/datosestudiante/"+id,function(result)
-		 {
-			if(result.result)
-			{
-		 		AgregarInformacionAlumnoParaInscripcion(result.records);
-			}
-			else
-			{
-				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-			}
-                                                     
-		 });
-	}
-
-
-
-	function AgregarInformacionAlumnoParaInscripcion(datos)
-	{
-		var informacionalumno = "#informacion-alumno-";
-		var informacionencargado = "#informacion-encargado-";
-		var urlfoto = "images/";
-		$(informacionalumno +"codigo").text("");
-		$(informacionalumno + "nombrecompleto").text("");
-		$(informacionalumno + "edad").text("");
-		$(informacionalumno + "direccion").text("");
-		$(informacionalumno + "telefonos").text("");
-		$(informacionalumno + "email").text("");
-		$(informacionalumno + "sexo").text("");
-		$(informacionalumno + "foto").attr("src","");
-		$(informacionalumno + "link").attr("href","");
-		$(informacionalumno + "id").val("");
-
-		$(informacionencargado + "nombrecompleto").text("");
-		$(informacionencargado + "edad").text("");
-		$(informacionencargado + "sexo").text("");
-		$(informacionencargado + "direccion").text("");
-		$(informacionencargado + "telefonos").text("");
-		$(informacionencargado + "email").text("");
-		$(informacionencargado + "id").val("");
-		var resultado = datos;
-		var  encargado = resultado.encargado;
-		var sexoalumno = "";
-		var sexoencargado = "";
-
-		//$('#form-add-inscripcion-id').val(resultado.id)
-		
-		$(informacionalumno +"codigo").text("");
-		$(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
-		$(informacionalumno + "edad").text(resultado.edad +" años");
-		$(informacionalumno + "direccion").text(resultado.direccion);
-		$(informacionalumno + "telefonos").text(resultado.telefonos);
-		$(informacionalumno + "email").text(resultado.email);
-		resultado.genero == 1 ? sexoalumno = "Masculino" : sexoalumno = "Femenino";
-		$(informacionalumno + "sexo").text(sexoalumno);
-		var photo = (resultado.foto != null ? "usuarios/"+resultado.foto :(resultado.genero == 0 ? "images/girl.png" : "images/boy.png"))
-		$(informacionalumno+ "foto").attr("src",photo);
-		$(informacionalumno + "link").attr("href",photo);
-		//resultado.genero == 0 ? $(informacionalumno + "foto").attr("src",urlfoto+"/girl.png") : $(informacionalumno + "foto").attr("src",urlfoto+"/boy.png")
-		$(informacionalumno + "id").val(resultado.id);
-
-
-		$(informacionencargado + "nombrecompleto").text(encargado.nombre_completo);
-		$(informacionencargado + "edad").text(encargado.edad + " años");
-
-		encargado.genero == 1 ? sexoencargado = "Masculino" : sexoencargado = "Femenino";
-		$(informacionencargado + "sexo").text(sexoencargado);				
-		$(informacionencargado + "direccion").text(encargado.direccion);
-		$(informacionencargado + "telefonos").text(encargado.telefonos);
-		$(informacionencargado + "email").text(encargado.email);
-		$(informacionencargado + "id").val(resultado.user_id);
-		
-
-		if(datos.historialfichasestudiante.length > 0){
-			var historyestudiante = '';
-					var deschistoryestudiante = datos.historialfichasestudiante.sort().reverse();
-
-					$.each(deschistoryestudiante,function(indice,valor){
-						var grado = valor.ciclogrado_reporte;
-						var estado = "";
-						var ganoOperdio = "";
-						switch(valor.estado){
-							case 1:
-								estado = "<label class='label label-success'>Activo</label>";
-							break;
-							case 2:
-								estado = "<label class='label label-warning'>De baja</label>";
-							break;
-							case 3:
-								estado = "<label class='label label-danger'>Expulsado</label>";
-							break;
-							case 4:
-								estado = "<label class='label label-primary'>Cambio grado</label>";
-							break;
-						}
-						/*var gradonoessemestral = (grado.grado.es_semestral != 1 && grado.grado.nivel != 9 && grado.grado.nivel != 10);
-						var promediototal = CalcularPromedioNotaHistorial(gradonoessemestral,valor.notas);
-						if(promediototal < 60){
-							ganoOperdio = "<label class='label label-danger'>"+promediototal.toFixed(2)+"</label>";
-						}else{
-							ganoOperdio = "<label class='label label-success'>"+promediototal.toFixed(2)+"</label>";
-						}*/
-
-						var	contenidoRecuperacion = (valor.tiene_recuperacion ? '<button class="btn btn-danger botonvercursosperdidos" data-datosalumno=\''+(JSON.stringify(valor).replace(/\\'/g,"'"))+'\'>'+valor.datos_recuperacion.cantidad_notasperdidas+' Cursos <i class="fa fa-eye"></i></button>':
-													'N/T'
-													);
-					
-						historyestudiante += '<tr>';
-							historyestudiante += '<td>'+(++indice)+'</td>';
-							historyestudiante += '<td><em>'+valor.grado+'</em></td>';
-							historyestudiante += '<td>'+contenidoRecuperacion+'</td>';
-							historyestudiante += '<td>'+(valor.es_becado == 1 ? "SI" : "NO")+'</td>';
-							historyestudiante += '<td>'+estado+'</td>';
-						historyestudiante+= '</tr>';
-							
-					});
-				$('#Tabla-historial-inscripciones tbody').html(historyestudiante);
-		}
-		else{
-			$('#Tabla-historial-inscripciones tbody').html("<h3 class='text-center'>No tiene ninguna inscripción</h3>");	
-		}
-	 	
-		if(sessionStorage.getItem("idregistroinscripcionstorage"))
-		{
-			sessionStorage.removeItem("idregistroinscripcionstorage");
-		}
-		sessionStorage.setItem("idregistroinscripcionstorage",idregistroinscripcion);
-		AgregarContenidoASessionStorage("#content-addinscripcion",JSON.stringify(datos))
-		$('#form-add-inscripcion-id').val(idregistroinscripcion)
-	}
-
-	function CalcularPromedioNotaHistorial(gradonoessemestral,notas){
-		var totalnota = 0;
-		
-		var cantidadcursos = 1;
-		$.each(notas,function(index,value){
-			cantidadcursos++;
-		    totalnota += (gradonoessemestral ? (FormatearValoresnull(value.nota1) + FormatearValoresnull(value.nota2) + FormatearValoresnull(value.nota3) +FormatearValoresnull(value.nota4))/4 
-							  :  (FormatearValoresnull(value.nota1) + FormatearValoresnull(value.nota2))/2);
-		});
-
-		return totalnota / cantidadcursos;
-	}
-
-	$('#Tabla-historial-inscripciones tbody').on('click','.botonvercursosperdidos',function(){
-
-		var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
-        
+    function CalcularPromedioNotaHistorial(gradonoessemestral, notas) {
+        var totalnota = 0;
+        var cantidadcursos = 1;
+        $.each(notas, function(index, value) {
+            cantidadcursos++;
+            totalnota += (gradonoessemestral ? (FormatearValoresnull(value.nota1) + FormatearValoresnull(value.nota2) + FormatearValoresnull(value.nota3) + FormatearValoresnull(value.nota4)) / 4 : (FormatearValoresnull(value.nota1) + FormatearValoresnull(value.nota2)) / 2);
+        });
+        return totalnota / cantidadcursos;
+    }
+    $('#Tabla-historial-inscripciones tbody').on('click', '.botonvercursosperdidos', function() {
+        var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
         $('#minimo_cursos_perder_grado').text("");
-        $('#cantidad_cursos_perdio_estudiante').text("");   
-		$('#Tabla-ver-cursos-perdidos tbody').html("");
-
-		var datosalumno = $(this).data('datosalumno');
-		$('#minimo_cursos_perder_grado').text(datosalumno.min_cursos_perder);
-		$('#cantidad_cursos_perdio_estudiante').text(datosalumno.datos_recuperacion.cantidad_notasperdidas);
-		var innerHtmlTB = '';
-		$.each(datosalumno.datos_recuperacion.cursos_recuperacion,function(index,value){
-			var recuperacion = (value.nota_recuperacion  === null || value.nota_recuperacion === "null" ? 0 : value.nota_recuperacion );
-			var nota_recuperacion = es_decimal == 1 ? recuperacion : parseInt(recuperacion).toFixed();
-			innerHtmlTB += '<tr>'+
-							 '<td>'+(++index)+'</td>'+
-							 '<td>'+value.curso+'</td>'+
-							 '<td>'+(value.finalizar_ingreso_recuperaciones == 1 ? "<i class='fa fa-check'></i>" : "<i class='fa fa-remove'></i>")+'</td>'+
-							 '<td style='+(nota_recuperacion >= 60 ? "color:#46c37b" : "color:#d26a5c")+'>'+(nota_recuperacion)+'</td>'+
-						   '</tr>';
-		});
-		$('#Tabla-ver-cursos-perdidos tbody').html(innerHtmlTB);
-		$('#modal-ver-cursosperdidos').modal("show");
-	});
-
-	
-	$('#form-add-inscripcion').on('submit',function(e){
-		e.preventDefault();
-		
-			if(!inscripcionenproceso){
-				inscripcionenproceso = true;
-
-				var boton = $('#form-add-inscripcion #boton-inscribir').button("loading");
-
-				genericAjax($(this).attr("method"), $(this).attr("action") ,$(this).serialize(), function(result){
-			        if(result.result)
-			        {
-			            $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000}); 
-			            
-			            $('#form-add-inscripcion #ciclo_grado_id').val("").trigger("change");
-			            $('#form-add-inscripcion #carnet').val("");
-
-			            AgregarBoletaDeInscripciones(result.records);
-			        }
-			        else
-			        {
-			            $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-			        }
-
-			        boton.button("reset");
-			        inscripcionenproceso = false; 
-				});
-			}
-			else{
-				$.notify({icon: "fa fa-times" , message: "Hay una inscripción en proceso por favor espera"},{type: "info", z_index: 10000, delay: 5000});
-			}
-	});
-
-	function AgregarBoletaDeInscripciones(inscripcion)
-	{
-		console.log(inscripcion);
-		var boletainscripciongrado = "#boleta-inscripcion-grado-";
-		var boletainscripcionestudiante = "#boleta-inscripcion-estudiante-primera-";
-		var boletainscripcionencargado = "#boleta-inscripcion-encargado-primera-";
-		var boletainscripcionusuario = "#boleta-inscripcion-usuario-primera-";
-		$(boletainscripcionestudiante + "nombre").text("");
-		$(boletainscripcionestudiante + "edad").text("");
-		$(boletainscripcionestudiante + "direccion").text("");
-		$(boletainscripcionestudiante + "email").text("");
-		$(boletainscripcionestudiante + "telefono").text("");
-
-		$(boletainscripcionencargado + "nombre").text("");
-		$(boletainscripcionencargado + "telefono").text("");
-		$(boletainscripcionencargado + "direccion").text("");
-
-		$(boletainscripciongrado + "nombre").text("");
-		$(boletainscripciongrado + "seccion").text("");
-		$(boletainscripciongrado + "nivel").text("");
-		
-
-		$(boletainscripcionusuario + "nombre").text("")
-		$('#tabla-boleta-inscripciones tbody').html("");
-
-		var grado = inscripcion.grado;
-		var estudiante = inscripcion.estudiante;
-		var encargado = inscripcion.encargado;
-		var usuario = inscripcion.registro;
-		$(boletainscripcionestudiante + "nombre").text(estudiante.nombres);
-		$(boletainscripcionestudiante + "edad").text(estudiante.edad);
-		$(boletainscripcionestudiante + "email").text(estudiante.email);
-		$(boletainscripcionestudiante + "direccion").text(estudiante.direccion);
-		$(boletainscripcionestudiante + "telefono").text(estudiante.telefonos);
-
-
-		$(boletainscripcionencargado + "nombre").text(encargado.nombres);
-		$(boletainscripcionencargado + "direccion").text(encargado.direccion);
-		$(boletainscripcionencargado + "telefono").text(encargado.telefonos);
-
-		$(boletainscripciongrado + "nombre").text(grado.nombre);
-		$(boletainscripciongrado + "seccion").text(grado.seccion);
-		$(boletainscripciongrado + "nivel").text(grado.nivel);
-
-
-		$(boletainscripcionusuario + "nombre").text(usuario);
-		
-		var conttablacargo = 0;
-		inscripcion.cargos.forEach(function(valor){
-			conttablacargo++;
-			var trcargo = "<tr>";
-					trcargo += "<td>"+conttablacargo+"</td>";
-					trcargo += "<td class='text-center'>"+valor.descripcion+"</td>";
-					trcargo += "<td class='text-center'>"+valor.monto+"</td>"
-				trcargo += "</tr>";
-			$('#tabla-boleta-inscripciones tbody').append(trcargo);
-		});
-
-		AgregarContenidoASessionStorage("#content-boletainscripcion",JSON.stringify(inscripcion));	
-	}
-	
-	$('#boton-imprimir-boleta-inscripcion-primera').on('click',function(){
-	 	html2canvas($('#contenido-imprimir-boleta-inscripcion-primera'), 
-        {
-          onrendered: function(canvas) {
-            var imagen = canvas.toDataURL()
-            var ventana = window.open('','imprimirinscripcion');		           	
-           	 var img = ventana.document.createElement("img");
-                img.setAttribute("src",imagen);
-                ventana.document.body.appendChild(img);
-             	
-             	ventana.document.close();
-             	
-             	ventana.focus();
-             	setTimeout(function(){
-             		ventana.window.print();
-             	},300);
-          	}
+        $('#cantidad_cursos_perdio_estudiante').text("");
+        $('#Tabla-ver-cursos-perdidos tbody').html("");
+        var datosalumno = $(this).data('datosalumno');
+        $('#minimo_cursos_perder_grado').text(datosalumno.min_cursos_perder);
+        $('#cantidad_cursos_perdio_estudiante').text(datosalumno.datos_recuperacion.cantidad_notasperdidas);
+        var innerHtmlTB = '';
+        $.each(datosalumno.datos_recuperacion.cursos_recuperacion, function(index, value) {
+            var recuperacion = (value.nota_recuperacion === null || value.nota_recuperacion === "null" ? 0 : value.nota_recuperacion);
+            var nota_recuperacion = es_decimal == 1 ? recuperacion : parseInt(recuperacion).toFixed();
+            innerHtmlTB += '<tr>' + '<td>' + (++index) + '</td>' + '<td>' + value.curso + '</td>' + '<td>' + (value.finalizar_ingreso_recuperaciones == 1 ? "<i class='fa fa-check'></i>" : "<i class='fa fa-remove'></i>") + '</td>' + '<td style=' + (nota_recuperacion >= 60 ? "color:#46c37b" : "color:#d26a5c") + '>' + (nota_recuperacion) + '</td>' + '</tr>';
         });
-	})
+        $('#Tabla-ver-cursos-perdidos tbody').html(innerHtmlTB);
+        $('#modal-ver-cursosperdidos').modal("show");
+    });
+    $('#form-add-inscripcion').on('submit', function(e) {
+        e.preventDefault();
+        if (!inscripcionenproceso) {
+            inscripcionenproceso = true;
+            var boton = $('#form-add-inscripcion #boton-inscribir').button("loading");
+            genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result) {
+                if (result.result) {
+                    $.notify({
+                        icon: "fa fa-check",
+                        message: result.message
+                    }, {
+                        type: "success",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                    $('#form-add-inscripcion #ciclo_grado_id').val("").trigger("change");
+                    $('#form-add-inscripcion #carnet').val("");
+                    AgregarBoletaDeInscripciones(result.records);
+                } else {
+                    $.notify({
+                        icon: "fa fa-times",
+                        message: result.message
+                    }, {
+                        type: "danger",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                }
+                boton.button("reset");
+                inscripcionenproceso = false;
+            });
+        } else {
+            $.notify({
+                icon: "fa fa-times",
+                message: "Hay una inscripción en proceso por favor espera"
+            }, {
+                type: "info",
+                z_index: 10000,
+                delay: 5000
+            });
+        }
+    });
 
-	
-
-
-
-
-
-
-
-    $('#form-add-estudiante').on('submit',NuevoEstudiante);
-    function NuevoEstudiante( e )
-    {
-    	if(!guardandoestudiante){
-    		$('#modal-add-estudiante #btn-guardar').button("loading");
-            guardandoestudiante = true;
-
-	        e.preventDefault();
-	        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize() +"&role=5", function(result){
-	            if(result.result)
-	            {
-	                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-	                $("#modal-add-estudiante").modal("hide");
-	                $('#fichas-inscripciones-table').DataTable().ajax.reload(); 
-	                $("#form-add-estudiante")[0].reset();
-	                $("#form-add-estudiante").validate().resetForm();
-	                $("#form-add-estudiante").find('div').removeClass('has-error');
-	            }
-	            else
-	            {
-	                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-	            }
-    		 	$('#modal-add-estudiante #btn-guardar').button("reset");
-            	guardandoestudiante = false;
-	        });
-    	}else{
-            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
-    	}
+    function AgregarBoletaDeInscripciones(inscripcion) {
+        console.log(inscripcion);
+        var boletainscripciongrado = "#boleta-inscripcion-grado-";
+        var boletainscripcionestudiante = "#boleta-inscripcion-estudiante-primera-";
+        var boletainscripcionencargado = "#boleta-inscripcion-encargado-primera-";
+        var boletainscripcionusuario = "#boleta-inscripcion-usuario-primera-";
+        $(boletainscripcionestudiante + "nombre").text("");
+        $(boletainscripcionestudiante + "edad").text("");
+        $(boletainscripcionestudiante + "direccion").text("");
+        $(boletainscripcionestudiante + "email").text("");
+        $(boletainscripcionestudiante + "telefono").text("");
+        $(boletainscripcionencargado + "nombre").text("");
+        $(boletainscripcionencargado + "telefono").text("");
+        $(boletainscripcionencargado + "direccion").text("");
+        $(boletainscripciongrado + "nombre").text("");
+        $(boletainscripciongrado + "seccion").text("");
+        $(boletainscripciongrado + "nivel").text("");
+        $(boletainscripcionusuario + "nombre").text("")
+        $('#tabla-boleta-inscripciones tbody').html("");
+        var grado = inscripcion.grado;
+        var estudiante = inscripcion.estudiante;
+        var encargado = inscripcion.encargado;
+        var usuario = inscripcion.registro;
+        $(boletainscripcionestudiante + "nombre").text(estudiante.nombres);
+        $(boletainscripcionestudiante + "edad").text(estudiante.edad);
+        $(boletainscripcionestudiante + "email").text(estudiante.email);
+        $(boletainscripcionestudiante + "direccion").text(estudiante.direccion);
+        $(boletainscripcionestudiante + "telefono").text(estudiante.telefonos);
+        $(boletainscripcionencargado + "nombre").text(encargado.nombres);
+        $(boletainscripcionencargado + "direccion").text(encargado.direccion);
+        $(boletainscripcionencargado + "telefono").text(encargado.telefonos);
+        $(boletainscripciongrado + "nombre").text(grado.nombre);
+        $(boletainscripciongrado + "seccion").text(grado.seccion);
+        $(boletainscripciongrado + "nivel").text(grado.nivel);
+        $(boletainscripcionusuario + "nombre").text(usuario);
+        var conttablacargo = 0;
+        inscripcion.cargos.forEach(function(valor) {
+            conttablacargo++;
+            var trcargo = "<tr>";
+            trcargo += "<td>" + conttablacargo + "</td>";
+            trcargo += "<td class='text-center'>" + valor.descripcion + "</td>";
+            trcargo += "<td class='text-center'>" + valor.monto + "</td>"
+            trcargo += "</tr>";
+            $('#tabla-boleta-inscripciones tbody').append(trcargo);
+        });
+        AgregarContenidoASessionStorage("#content-boletainscripcion", JSON.stringify(inscripcion));
     }
+    $('#boton-imprimir-boleta-inscripcion-primera').on('click', function() {
+        html2canvas($('#contenido-imprimir-boleta-inscripcion-primera'), {
+            onrendered: function(canvas) {
+                var imagen = canvas.toDataURL()
+                var ventana = window.open('', 'imprimirinscripcion');
+                var img = ventana.document.createElement("img");
+                img.setAttribute("src", imagen);
+                ventana.document.body.appendChild(img);
+                ventana.document.close();
+                ventana.focus();
+                setTimeout(function() {
+                    ventana.window.print();
+                }, 300);
+            }
+        });
+    })
+    $('#form-add-estudiante').on('submit', NuevoEstudiante);
 
-
-
-    $('#informacion-alumno-id').on('click',function( e ){
-        uuiEditarEstudiante =  $(this).val();
+    function NuevoEstudiante(e) {
+        if (!guardandoestudiante) {
+            $('#modal-add-estudiante #btn-guardar').button("loading");
+            guardandoestudiante = true;
+            e.preventDefault();
+            genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize() + "&role=5", function(result) {
+                if (result.result) {
+                    $.notify({
+                        icon: "fa fa-check",
+                        message: result.message
+                    }, {
+                        type: "success",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                    $("#modal-add-estudiante").modal("hide");
+                    $('#fichas-inscripciones-table').DataTable().ajax.reload();
+                    $("#form-add-estudiante")[0].reset();
+                    $("#form-add-estudiante").validate().resetForm();
+                    $("#form-add-estudiante").find('div').removeClass('has-error');
+                } else {
+                    $.notify({
+                        icon: "fa fa-times",
+                        message: result.message
+                    }, {
+                        type: "danger",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                }
+                $('#modal-add-estudiante #btn-guardar').button("reset");
+                guardandoestudiante = false;
+            });
+        } else {
+            $.notify({
+                icon: "fa fa-info",
+                message: "Espere . Hay una petición procesandose."
+            }, {
+                type: "success",
+                z_index: 10000,
+                delay: 5000
+            });
+        }
+    }
+    $('#informacion-alumno-id').on('click', function(e) {
+        uuiEditarEstudiante = $(this).val();
         $("#form-edit-estudiante")[0].reset();
         $("#form-edit-estudiante").validate().resetForm();
         $("#form-edit-estudiante").find('div').removeClass('has-error');
         $('#form-edit-estudiante #user_id_edit').val("").trigger("change");
-        
-        genericAjax("GET", "ws/web/estudiantepadre/"+uuiEditarEstudiante, false, function(result){
-        	if(result.result)
-            {
-                jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+        genericAjax("GET", "ws/web/estudiantepadre/" + uuiEditarEstudiante, false, function(result) {
+            if (result.result) {
+                jQuery.notify({
+                    icon: "fa fa-check",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
                 $("#modal-edit-estudiante").modal('show');
                 $.each(result.records, function(index, el) {
-                    $("#form-edit-estudiante #"+index+"_edit").val(el);
+                    $("#form-edit-estudiante #" + index + "_edit").val(el);
                 });
-				
-                var foto = (result.records.foto != null ?  "usuarios/"+result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
-                $('#form-edit-estudiante #foto-Estudiante').attr("src",foto);
-                
+                var foto = (result.records.foto != null ? "usuarios/" + result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
+                $('#form-edit-estudiante #foto-Estudiante').attr("src", foto);
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
-
-                result.records.encargado != null ? $('#form-edit-estudiante #user_id_edit').val(result.records.encargado.id).trigger("change") :$('#form-edit-estudiante #user_id_edit').val("").trigger("change") ;
-                result.records.genero == 1 ? $('#masculino_edit').prop("checked",true) : $('#femenino_edit').prop("checked",true);
-            }
-            else
-            {
-                jQuery.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                result.records.encargado != null ? $('#form-edit-estudiante #user_id_edit').val(result.records.encargado.id).trigger("change") : $('#form-edit-estudiante #user_id_edit').val("").trigger("change");
+                result.records.genero == 1 ? $('#masculino_edit').prop("checked", true) : $('#femenino_edit').prop("checked", true);
+            } else {
+                jQuery.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
             }
         });
         e.preventDefault();
-	});	
+    });
+    $('#form-edit-estudiante').on('submit', editarDatosEstudiante);
 
-	$('#form-edit-estudiante').on('submit', editarDatosEstudiante);
-	function editarDatosEstudiante(e)
-	{
-		if(!editandoestudiante){
-			$('#modal-edit-estudiante #btn-editar').button("loading");
-			editandoestudiante = true;
-			e.preventDefault();
-			var form = new FormData($(this)[0]);    
-				
-				$.ajax({ 
-					url: $(this).attr("action")+"/"+uuiEditarEstudiante,
-					data: form,
-					processData: false,
-					contentType: false,
-					type: "POST",
-					success: function(result){
-						if(result.result)
-						{
-							$.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-							$("#modal-edit-estudiante").modal("hide");
-							ConsultarDatosEstudiante(idregistroinscripcion);
-						}else{
-							$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
-						}  
-						$('#modal-edit-estudiante #btn-editar').button("reset");
-						editandoestudiante = false; 
-					},
-					error: function(err){
-						$('#modal-edit-estudiante #btn-editar').button("reset");
-						editandoestudiante = false; 
-					}
-			});	
-		}else {
-            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});
-		}
-        
-		/*e.preventDefault();
+    function editarDatosEstudiante(e) {
+        if (!editandoestudiante) {
+            $('#modal-edit-estudiante #btn-editar').button("loading");
+            editandoestudiante = true;
+            e.preventDefault();
+            var form = new FormData($(this)[0]);
+            $.ajax({
+                url: $(this).attr("action") + "/" + uuiEditarEstudiante,
+                data: form,
+                processData: false,
+                contentType: false,
+                type: "POST",
+                success: function(result) {
+                    if (result.result) {
+                        $.notify({
+                            icon: "fa fa-check",
+                            message: result.message
+                        }, {
+                            type: "success",
+                            z_index: 10000,
+                            delay: 5000
+                        });
+                        $("#modal-edit-estudiante").modal("hide");
+                        ConsultarDatosEstudiante(idregistroinscripcion);
+                    } else {
+                        $.notify({
+                            icon: "fa fa-times",
+                            message: result.message
+                        }, {
+                            type: "danger",
+                            z_index: 10000,
+                            delay: 5000
+                        });
+                    }
+                    $('#modal-edit-estudiante #btn-editar').button("reset");
+                    editandoestudiante = false;
+                },
+                error: function(err) {
+                    $('#modal-edit-estudiante #btn-editar').button("reset");
+                    editandoestudiante = false;
+                }
+            });
+        } else {
+            $.notify({
+                icon: "fa fa-info",
+                message: "Espere . Hay una petición procesandose."
+            }, {
+                type: "info",
+                z_index: 10000,
+                delay: 5000
+            });
+        }
+        /*e.preventDefault();
         if(!editandoestudiante){
             $('#modal-edit-estudiante #btn-editar').button("loading");
             editandoestudiante = true;
@@ -587,123 +573,131 @@ $(document).ready(function() {
         }else{
             $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
         }*/
-	}
-
-
-
-	$('#informacion-encargado-id').on('click',function( e ){
+    }
+    $('#informacion-encargado-id').on('click', function(e) {
         uuiEditarEncargado = $(this).val();
         $("#form-edit-encargado")[0].reset();
         $("#form-edit-encargado").validate().resetForm();
         $("#form-edit-encargado").find('div').removeClass('has-error');
-
-        genericAjax("GET", "crud/users/"+uuiEditarEncargado, false, function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+        genericAjax("GET", "crud/users/" + uuiEditarEncargado, false, function(result) {
+            if (result.result) {
+                $.notify({
+                    icon: "fa fa-check",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
                 $("#modal-edit-encargado").modal('show');
                 $.each(result.records, function(index, el) {
-                    $("#form-edit-encargado #"+index+"_edit").val(el);
+                    $("#form-edit-encargado #" + index + "_edit").val(el);
                 });
-                
-
                 $('#municipio_id_edit').val(result.records.municipio_id).trigger("change");
-                if(result.records.genero == 0)
-                    $("#form-edit-encargado #femenino_edit").prop('checked', true);
-                else if(result.records.genero == 1)
-                    $("#form-edit-encargado #masculino_edit").prop('checked', true);
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                if (result.records.genero == 0) $("#form-edit-encargado #femenino_edit").prop('checked', true);
+                else if (result.records.genero == 1) $("#form-edit-encargado #masculino_edit").prop('checked', true);
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
             }
         });
         e.preventDefault();
-	});	
+    });
+    $('#form-edit-encargado').on('submit', editarDatosEncargado);
 
-	$('#form-edit-encargado').on('submit', editarDatosEncargado);
-	function editarDatosEncargado(e){
-
-        if(!editandoencargado){
+    function editarDatosEncargado(e) {
+        if (!editandoencargado) {
             e.preventDefault();
             $('#modal-edit-encargado #btn-editar').button("loading");
             editandoencargado = true;
-
-            genericAjax($(this).attr("method") , $(this).attr("action")+"/"+uuiEditarEncargado,$(this).serialize() ,function(result)
-            {
-                if(result.result)
-                {
-                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+            genericAjax($(this).attr("method"), $(this).attr("action") + "/" + uuiEditarEncargado, $(this).serialize(), function(result) {
+                if (result.result) {
+                    $.notify({
+                        icon: "fa fa-check",
+                        message: result.message
+                    }, {
+                        type: "success",
+                        z_index: 10000,
+                        delay: 5000
+                    });
                     $("#modal-edit-encargado").modal("hide");
                     ConsultarDatosEstudiante(idregistroinscripcion);
-                }
-                else
-                {
-                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                } else {
+                    $.notify({
+                        icon: "fa fa-times",
+                        message: result.message
+                    }, {
+                        type: "danger",
+                        z_index: 10000,
+                        delay: 5000
+                    });
                 }
                 $('#modal-edit-encargado #btn-editar').button("reset");
                 editandoencargado = false;
             });
-
-        }else{
-            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
+        } else {
+            $.notify({
+                icon: "fa fa-info",
+                message: "Espere . Hay una petición procesandose."
+            }, {
+                type: "info",
+                z_index: 10000,
+                delay: 5000
+            });
         }
-	}
+    }
+    /*.. acciones de pagina listado estudiantes inscritos...*/
+    $('#input-buscar-estudiante').focus();
+    $('#form-busqueda-estudiante').on('submit', function(e) {
+        e.preventDefault();
+        var spinner = new Spinner().spin()
+        $('#listado-inscripciones-table tbody').html(spinner.el)
+        $('#tabla-alumnos-solvencia tbody').html("");
+        $.get("paginate/inscripciones", $(this).serialize(), function(result) {
+            if (result.result) {
+                InnerHtmlEstudiantes(result.records);
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+                $('#listado-inscripciones-table tbody').html("")
+            }
+        });
+    })
+    var InnerHtmlEstudiantes = function(data) {
+        $('#listado-inscripciones-table tbody').html("")
+        if (data.length > 0) {
+            var innerhtml = "";
+            var cont = 0;
+            $.each(data, function(index, value) {
+                ++cont;
+                innerhtml += '<tr>';
+                innerhtml += '<td style="width:5%;">' + cont + '</td>';
+                innerhtml += '<td style="width:10%;">' + value.carnet + '</td>';
+                innerhtml += '<td style="width:20%;">' + value.estudiante + '</td>';
+                innerhtml += '<td style="width:30%;">' + value.grado + '</td>';
+                innerhtml += '<td style="width:5%;">' + value.es_becado + '</td>';
+                innerhtml += '<td style="width:7%;">' + value.estado + '</td>';
+                innerhtml += '<td style="width:20%;"><div class="btn btn-group">' + value.accion + '</div></td>';
+                innerhtml += '</tr>';
+            })
+            $('#listado-inscripciones-table tbody').html(innerhtml);
+        }
+    }
 
-
-
-
-
-
-
-	/*.. acciones de pagina listado estudiantes inscritos...*/
-
-		$('#input-buscar-estudiante').focus();
-		$('#form-busqueda-estudiante').on('submit',function(e){
-			e.preventDefault();
-			var spinner = new Spinner().spin()
-			$('#listado-inscripciones-table tbody').html(spinner.el)
-			
-			$('#tabla-alumnos-solvencia tbody').html("");
-			$.get("paginate/inscripciones",$(this).serialize(),function(result){
-				if(result.result){
-					InnerHtmlEstudiantes(result.records);
-				}else{
-		           $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-					$('#listado-inscripciones-table tbody').html("")
-				}
-
-			});
-		})
-
-
-		var InnerHtmlEstudiantes = function(data){
-			
-				$('#listado-inscripciones-table tbody').html("")
-			if(data.length > 0){
-				var innerhtml = "";
-				var cont = 0;
-				$.each(data,function(index,value){
-					++cont;
-					innerhtml +=  '<tr>';
-	                   innerhtml += '<td style="width:5%;">'+cont+'</td>';
-	                    innerhtml += '<td style="width:10%;">'+value.carnet+'</td>';
-	                    innerhtml += '<td style="width:20%;">'+value.estudiante+'</td>';
-	                    innerhtml += '<td style="width:30%;">'+value.grado+'</td>';
-	                    innerhtml += '<td style="width:5%;">'+value.es_becado+'</td>';
-	                    innerhtml += '<td style="width:7%;">'+value.estado+'</td>';
-	                    innerhtml += '<td style="width:20%;"><div class="btn btn-group">'+value.accion+'</div></td>';
-	                innerhtml += '</tr>';
-	 			})
-				$('#listado-inscripciones-table tbody').html(innerhtml);
-			}
-		}
-
-
-
-	    function TablaIndexListado()
-	    {
-	        /*designtable  = '#listado-inscripciones-table';
+    function TablaIndexListado() {
+        /*designtable  = '#listado-inscripciones-table';
 	        ajax = "paginate/inscripciones";
         	//jsonpositionorder = [1,"asc"];
         	ordering = false;
@@ -736,1472 +730,1379 @@ $(document).ready(function() {
 				   AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
 				   iniciocompletado = function(){};			     
 	        });*/
-	        AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
-	    }
-
-
-		$('#listado-inscripciones-table').on('click', '.btn-editar-inscripcion', function(event) {
-			
-			idfichaeditarfichaestudiante = $(this).data('idficha');
-			$.getJSON('ws/web/fichaestudiante/'+idfichaeditarfichaestudiante ,function(result) {
-				if(result.result)
-				{
-					$('#editar_inscripcion_edad_estudiante').text("");
-					$('#editar_inscripcion_ciclo_grado_id').val("");
-					$('#editar_inscripcion_estado').val("");
-					$('#editar_inscripcion_carnet').val("");
-					var resultado = result.records;
-					$('#editar_inscripcion_edad_estudiante').text(result.records.solo_estudiante.edad);
-					$('#editar_inscripcion_ciclo_grado_id').val(resultado.ciclo_grado_id).trigger("change");	
-					$('#editar_inscripcion_estado').val(resultado.estado).trigger("change");
-					resultado.es_becado == 1 ? $('#editar_es_becado').prop("checked",true) : $('#editar_es_becado').prop("checked",false);
-					
-					$('#editar_inscripcion_carnet').val(resultado.carnet);
-					$('#modal-edit-inscripcion-estudiante').modal("show");
-				}else{
-					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});	
-				}
-			});
-		});
-
-		$('#form-edit-inscripcion-estudiante').on('submit',function(e){
-			e.preventDefault();
-	        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize()+"&idficha="+idfichaeditarfichaestudiante, function(result){
-	            if(result.result)
-	            {
-	                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-	                $('#modal-edit-inscripcion-estudiante').modal("hide");
-	                //$('#listado-inscripciones-table').DataTable().ajax.reload(); 
-	                $("#form-edit-inscripcion-estudiante")[0].reset();
-	                $("#form-edit-inscripcion-estudiante").validate().resetForm();
-	                $("#form-edit-inscripcion-estudiante").find('div').removeClass('has-error');
-	            }
-	            else
-	            {
-	            	
-	                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-	            }
-	        });
-		});
-
-
-
-		/* Informacion ficha y pagos estudiante */
-			$('#listado-inscripciones-table').on('click','.btn-datos-inscripcion',function(){
-				var id = $(this).data("idficha");
-				ConsultarInscripcionYHistorialRecibosXFicha(id);
-			});
-
-			function ConsultarInscripcionYHistorialRecibosXFicha(id)
-			{
-				$.getJSON("ws/web/getinscripcionyhistorialrecibos/"+id,function(result){
-					if (result.result)
-					{
-						$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-						AgregarContenidoASessionStorage("#content-historialestudiante",JSON.stringify(id));
-						AgregarInformacionInscripcionYHistorialRecibosXFicha(result.records);
-						
-    						
-					}
-					else
-					{
-						$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});	
-					}
-				});
-			}
-			function AgregarInformacionInscripcionYHistorialRecibosXFicha(datos){
-				var datosestablecimiento =  JSON.parse(localStorage.getItem("datosestablecimiento")); 
-				var colorprimario = datosestablecimiento.configuracionboletanota.colorprimario;
-				var colorsecundario = datosestablecimiento.configuracionboletanota.colorsecundario;
-				var colornotaperdio = datosestablecimiento.configuracionboletanota.colornotaperdio;
-				var colornotagano = datosestablecimiento.configuracionboletanota.colornotagano;
-				
-
-				var content = '#content-historialestudiante';
-				$(content+ ' #boleta-inscripcion-idrecibo').text("");
-				$(content+ ' #boleta-inscripcion-estudiante-nombre').text("");
-				$(content+ ' #boleta-inscripcion-estudiante-direccion').text("");
-				$(content+ ' #boleta-inscripcion-estudiante-telefono').text("");
-				$(content+ ' #boleta-inscripcion-estudiante-edad').text("");
-				$(content+ ' #boleta-inscripcion-estudiante-email').text("");
-
-				$(content+ ' #boleta-inscripcion-encargado-nombre').text("");
-				$(content+ ' #boleta-inscripcion-encargado-telefono').text("");
-				$(content+ ' #boleta-inscripcion-encargado-direccion').text("");
-				
-				$(content+ ' #boleta-inscripcion-grado-nombre').text("");
-				$(content+ ' #boleta-inscripcion-grado-seccion').text("");
-				$(content+ ' #boleta-inscripcion-grado-nivel').text("");
-				$(content+ ' #tabla-boleta-inscripciones tbody').html("");
-
-				$(content+ ' #boleta-inscripcion-usuario-nombre').text("");
-
-				$(content+ ' #tabla-recibos-fichaestudiante tbody').html("");
-
-				$('#estudiante-boleta-nota-nombre').text("");
-				$('#estudiante-boleta-nota-grado').text("");
-
-
-				$('#lista-recibos').html("");
-
-				var informacionfichaygrado = datos.informacionfichaygrado;
-				console.log(informacionfichaygrado.estudiante)
-				$(content+ ' #boleta-inscripcion-estudiante-nombre').text(informacionfichaygrado.estudiante.nombre_completo);
-				$(content+ ' #boleta-inscripcion-estudiante-direccion').text(informacionfichaygrado.estudiante.direccion);
-				$(content+ ' #boleta-inscripcion-estudiante-telefono').text(informacionfichaygrado.estudiante.telefonos);
-				$(content+ ' #boleta-inscripcion-estudiante-edad').text(informacionfichaygrado.estudiante.edad);
-				$(content+ ' #boleta-inscripcion-estudiante-email').text(informacionfichaygrado.estudiante.email);
-
-				$(content+ ' #boleta-inscripcion-encargado-nombre').text(informacionfichaygrado.estudiante.nombre_completo_encargado);
-				$(content+ ' #boleta-inscripcion-encargado-telefono').text(informacionfichaygrado.estudiante.telefono_encargado);
-				$(content+ ' #boleta-inscripcion-encargado-direccion').text(informacionfichaygrado.estudiante.direccion_encargado);
-				
-				$(content+ ' #boleta-inscripcion-usuario-nombre').text(informacionfichaygrado.estudiante.registro);
-
-				$(content+ ' #boleta-inscripcion-grado-nombre').text(informacionfichaygrado.grado.grado);
-				$(content+ ' #boleta-inscripcion-grado-seccion').text(informacionfichaygrado.grado.seccion);
-				$(content+ ' #boleta-inscripcion-grado-nivel').text(informacionfichaygrado.grado.descripcion_nivel);
-				
-
-				$('#estudiante-boleta-nota-tabla').html("");
-				
-
-				var count = 0;
-				if(informacionfichaygrado.cargos_estudiante.length > 0)
-				{
-					$.each(informacionfichaygrado.cargos_estudiante, function (index, value){ 
-						count++;
-						var apptr = '<tr>';
-								apptr += '<td>'+count+'</td>';
-								apptr += '<td class="text-center">'+value.cargo+'</td>';
-								apptr += '<td class="text-center">'+value.monto+'</td>';
-							apptr += '</tr>';
-						$(content+ ' #tabla-boleta-inscripciones tbody').append(apptr);
-					});
-				}
-				else{
-					$(content+ ' #tabla-boleta-inscripciones tbody').html("<h3>No existen cargos asignados</h3>");
-				}
-
-				if(datos.historialrecibos.length > 0)
-				{
-					var listarecibosficha = '';
-					$.each(datos.historialrecibos, function (index, value) { 
-						listarecibosficha += '<div class="panel-group">';
-				    	   listarecibosficha += '<div class="panel panel-info">';	
-				    			listarecibosficha += '<div class="panel-heading">';
-				    			  listarecibosficha+=	'<h4 class="panel-title">';
-								       listarecibosficha += '<a data-toggle="collapse" href="#recibos-estudiante'+value.no_recibo+'">Recibo No.'+value.no_recibo+' |Cajero que emitio el recibo : '+value.cajero+' | Fecha de emision : '+value.fecha+' | Total del pago : '+value.sumatoriasubtotal+' </a>';
-								  listarecibosficha += '</h4>';		
-				    			listarecibosficha += '</div>';
-				    			listarecibosficha +='<div id="recibos-estudiante'+value.no_recibo+'" class="panel-collapse collapse">';
-										listarecibosficha += '<div class="content content-boxed">';
-									       listarecibosficha += '<div class="block">';
-									            listarecibosficha += '<div class="block-header">';
-									                listarecibosficha += '<ul class="block-options">';
-									                    listarecibosficha += '<li>';
-									                        listarecibosficha += '<button type="button"  class="boton-imprimir-boleta-recibo" data-idrecibo='+value.no_recibo+'><i class="si si-printer"></i> Imprimir Recibo</button>';
-									                    listarecibosficha += '</li>'
-									               listarecibosficha +=  '</ul>';
-									            listarecibosficha += '</div>';
-									            listarecibosficha += '<div class="block-content block-content-narrow" id="Contenido-impresion-boleta-recibo'+value.no_recibo+'" style="position:static">';
-									                listarecibosficha += '<div class="row items-push-2x">';
-														listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5 ">';
-															listarecibosficha += '<strong><p>Recibo No. '+value.no_recibo+'</p></strong>';
-														listarecibosficha += '</div>';
-									                listarecibosficha += '</div>';
-									                listarecibosficha += '<div class="row">';
-									                    listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5 " >';
-									                        listarecibosficha += '<strong><p>'+datosestablecimiento.establecimiento+'</p></strong>';
-									                        listarecibosficha += '<address>';
-									                            listarecibosficha += '<i class="fa fa-map-marker"></i>';
-									                            listarecibosficha += " "+datosestablecimiento.direccion;
-									                            listarecibosficha += '<br>';
-									                            listarecibosficha += '<i class="si si-link"></i>';
-									                            listarecibosficha += " "+datosestablecimiento.pagina+'<br>';
-									                           listarecibosficha +=  '<i class="si si-envelope"></i>';
-									                            listarecibosficha += " "+datosestablecimiento.correo+'<br>';
-									                            listarecibosficha += '<i class="si si-call-end"></i>'+datosestablecimiento.telefono;
-									                        listarecibosficha += '</address>';
-									                    listarecibosficha += '</div>';
-									                    listarecibosficha += '<div class="col-xs-3 col-sm-3 col-lg-3">';
-									                    	listarecibosficha +=  '<div class="logo">';
-									                            listarecibosficha += '<img src="'+datosestablecimiento.logo+'" class="col-sm-12">';
-									                        listarecibosficha +=  '</div>';
-									                    listarecibosficha += '</div>';
-									                    listarecibosficha += '<div class="col-xs-4 col-sm-4 col-lg-4 text-justify">';
-									                        listarecibosficha += '<p class="push-5" id="estudiante-nombre"><strong>Estudiante: </strong>'+value.estudiante+'</p>';
-									                        listarecibosficha += '<address>';
-									                        	listarecibosficha += "<strong>No. Carnet :</strong>"+value.carnet;
-									                        	listarecibosficha += '<br>';
-									                        	listarecibosficha += "<strong>Grado :</strong>"+value.grado;;
-									                        	listarecibosficha += '<br>';
-									                            listarecibosficha += '<strong>Telefono: </strong><span id="estudiante-telefono">'+value.estudiantetelefono+'</span>';
-									                            
-									                        listarecibosficha += '</address>';
-									                    listarecibosficha += '</div>';
-									                listarecibosficha += '</div>';
-									                  listarecibosficha += '<div class="row">';
-																listarecibosficha += '<div class="col-sm-12">';
-																	listarecibosficha += '<table style="width:100%">';
-											                        listarecibosficha += '<thead>';
-											                            listarecibosficha += '<tr>';
-											                                listarecibosficha += '<th class="text-left" style="width: 5%;"></th>';
-											                                listarecibosficha += '<th class"text-left" style="width:55%;">Pago</th>';
-											                                listarecibosficha += '<th class="text-center" style="width: 20%;">Precio</th>';
-											                                listarecibosficha += '<th class="text-center" style="width: 12%;">Cantidad</th>';
-											                                listarecibosficha += '<th class="text-right" style="width: 52%;">Subtotal</th>';
-											                            listarecibosficha += '</tr>';
-											                        listarecibosficha += '</thead>';
-											                        listarecibosficha += '<tbody>';
-
-											                        	$.each(value.detalles, function (indet, detalle){ 
-																			listarecibosficha += '<tr>';
-																				listarecibosficha += '<td class="text-left">'+(++indet)+'</td>';
-																				listarecibosficha += '<td class="text-left">'+(detalle.cargo)+'</td>';
-																				listarecibosficha += '<td class="text-center">'+(detalle.monto)+'</td>';
-																				listarecibosficha += '<td class="text-center">'+detalle.cantidad+'</td>';
-																				listarecibosficha += '<td class="text-right">'+detalle.subtotal+'</td>';
-																			listarecibosficha += '</tr>';
-																		});
-																		listarecibosficha += '<tr>';
-																			 listarecibosficha+= '<td colspan="3" style="border-top:1px solid black;"></td>';
-																			 listarecibosficha += '<td class="font-w600 text-left" style="border-top:1px solid black;">Total</td>';
-																			 listarecibosficha += '<td class="text-right" style="border-top:1px solid black;"> '+value.sumatoriasubtotal+'</td>';
-																		listarecibosficha += '</tr>';
-																		listarecibosficha += '<tr class="active">';
-																			 listarecibosficha+= '<td colspan="3"></td>';
-																			 listarecibosficha += '<td class="font-w600 text-left">Efectivo</td>';
-																			 listarecibosficha += '<td class="text-right">'+(value.vuelto)+'</td>';
-																		listarecibosficha +='</tr>';
-																		listarecibosficha +=	'<tr>';
-																			 listarecibosficha+= '<td colspan="3"></td>';
-																			 listarecibosficha += '<td class="font-w600 text-left">Devolucion</td>';
-																			 listarecibosficha += '<td class="text-right">'+value.total+'</td>';
-																		listarecibosficha +=	'</tr>';
-											                        listarecibosficha += '</tbody>';
-											                    listarecibosficha += '</table>';	
-															listarecibosficha += '</div>';
-									                  listarecibosficha += '</div>';
-									                  listarecibosficha += '<br>';
-									                  listarecibosficha += '<div style="position:static">';
-										                  listarecibosficha += '<div class="row">';
-											                listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
-												                 listarecibosficha += '<ul class="list-unstyled" style="float:left;">';
-												                        listarecibosficha += '<li>Atendido por <span class="text-muted">'+value.cajero+'</span></li>';
-												                        listarecibosficha += '<li><span class="text-muted">'+value.fecha+'</span></li>';
-												                listarecibosficha +=  '</ul>';
-												            listarecibosficha += '</div>';
-															listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
-	                            							listarecibosficha +=  	'<p style="float:right;"> Firma y Sello</p>';
-	                        								listarecibosficha += '</div>';
-												          listarecibosficha += '</div>';
-												          listarecibosficha += '<div class="row">';
-															 listarecibosficha += '<div class="col-sm-12 col-lg-12 col-md-12">';
-																	listarecibosficha += '<hr style="border-top:1px #black solid;">';
-																	listarecibosficha += '<p class="text-center" style="font-size:70%;">NOTA: Después de extenderse este recibo no se acepta ninguna devolución Exento de IVA Art. 8, Decreto No. 27-92 del Congreso de la República.</p>';
-															 listarecibosficha += '</div>';
-												          listarecibosficha += '</div>';
-												    listarecibosficha += '</div>';
-									           listarecibosficha += '</div>';
-									        listarecibosficha += '</div>';
-									    listarecibosficha += '</div>';
-							    listarecibosficha +='</div>';
-						   listarecibosficha += '</div>'; 	
-						listarecibosficha += '</div>';  	
-					});
-
-					$('#Block-ficha-recibos #lista-recibos').html(listarecibosficha);
-				}
-
-				if(!$.isEmptyObject(datos.nota)){
-
-					$('#contenido-promediocuadrodehonor').text("");
-
-					var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
-
-				    var promediocuadrodehonor = 0;
-					
-					$('#estudiante-boleta-nota-nombre').text(datos.nota.fichanombre);
-					$('#estudiante-boleta-nota-grado').text(datos.nota.gradonombre);
-
-					var gradonoessemestral = (datos.nota.gradoes_semestral != 1 && datos.nota.gradonivel != 9 && datos.nota.gradonivel != 10);
-					var  cantidadingresonotas = datos.nota.cantidad_ingreso_notas;
-
-
-
-						var tablaboletanotas = '<table width="100%;" class="tablahead tablenota">';
-				             tablaboletanotas += '<thead>';
-				               tablaboletanotas += '<tr>';
-				                 tablaboletanotas += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>';
-				                 tablaboletanotas += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
-				                 tablaboletanotas += '<th colspan='+cantidadingresonotas+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Nota</th>';
-				                 tablaboletanotas += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>';
-				               tablaboletanotas += '</tr>';
-				               tablaboletanotas += '<tr>';
-				                if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
-				                 	tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota1</th>';
-				                }
-				                if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
-				                 	tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota2</th>';
-				                }
-				                if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
-				                	tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota3</th>';
-				                }
-				                if(cantidadingresonotas == 4){
-					                 tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota4</th>';
-				               	 }
-				               tablaboletanotas += '</tr>';
-				             tablaboletanotas += '</thead>';
-				             tablaboletanotas += '<tbody>';
-				                var cont = 0;
-				                
-			                    var cantidadcursos = datos.nota.notas.length; 
-			                    var sumatorianota1 = 0;
-			                    var sumatorianota2 = 0;
-			                    var sumatorianota3 = 0;
-			                    var sumatorianota4 = 0;
-
-				             	 $.each(datos.nota.notas,function(index,value){
-									var nota1 = (es_decimal == 1 ? value.nota1 : parseInt(value.nota1.toFixed()));
-									var nota2 = (es_decimal == 1 ? value.nota2 : parseInt(value.nota2.toFixed()));
-									var nota3 = (es_decimal == 1 ? value.nota3 : parseInt(value.nota3.toFixed()));
-									var nota4 = (es_decimal == 1 ? value.nota4 : parseInt(value.nota4.toFixed()));
-				             		switch (cantidadingresonotas) {
-			                        	case 1:
-				                          var promedio = (nota1)/1;
-				                        break;
-				                        case 2:
-				                          var promedio = (nota1 + nota2) /2;
-				                        break;
-				                        case 3:
-				                          var promedio = (nota1 + nota2 + nota3) /3;
-				                        break;
-				                        case 4:
-				                          var promedio = (nota1 + nota2 + nota3 + nota4)/4;
-				                        break;
-			                      	}
-
-									if(es_decimal == 0){
-										promedio = parseInt(promedio.toFixed());
-									}else{
-										promedio = parseFloat(promedio.toFixed(2));
-									}
-
-			                      	sumatorianota1 += 	nota1;
-			                      	sumatorianota2 += 	nota2;
-			                      	sumatorianota3 += 	nota3;
-			                      	sumatorianota4 += 	nota4;
-
-
-				                   tablaboletanotas += '<tr>';
-				                     tablaboletanotas += '<td>'+(++cont)+'</td>';
-				                     tablaboletanotas += '<td>'+value.curso+'</td>';
-				                     if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
-				                     	tablaboletanotas += '<td style="color :'+(nota1 < 60 ? colornotaperdio : colornotagano)+'">'+nota1+'</td>';
-				                     }
-				                     if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
-				                     	tablaboletanotas += '<td style="color :'+(nota2 < 60 ? colornotaperdio : colornotagano)+'">'+nota2+'</td>';
-				                     }
-				                     if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
-				                     	tablaboletanotas += '<td style="color :'+(nota3 < 60 ? colornotaperdio : colornotagano)+'">'+nota3+'</td> ';
-				                     }
-				                     if(cantidadingresonotas == 4){
-					                     tablaboletanotas += '<td style="color :'+(nota4 < 60 ? colornotaperdio : colornotagano)+'">'+nota4+'</td>';
-				                   	 }
-				                   	  tablaboletanotas += '<td style="color :'+(promedio < 60 ? colornotaperdio : colornotagano)+'">'+promedio+'</td>';
-				                   tablaboletanotas += '</tr>';
-				             	})
-			             	 	var prom1 = (es_decimal == 1 ?  parseFloat(sumatorianota1/cantidadcursos) : parseInt((sumatorianota1/cantidadcursos).toFixed()));
-			                    var prom2 = (es_decimal == 1 ?  parseFloat(sumatorianota2/cantidadcursos) : parseInt((sumatorianota2/cantidadcursos).toFixed()));
-			                    var prom3 = (es_decimal == 1 ?  parseFloat(sumatorianota3/cantidadcursos) : parseInt((sumatorianota3/cantidadcursos).toFixed()));
-			                    var prom4 = (es_decimal == 1 ?  parseFloat(sumatorianota4/cantidadcursos) : parseInt((sumatorianota4/cantidadcursos).toFixed()));
-
-			                    if(cantidadingresonotas > 3){
-			                      promediocuadrodehonor = parseFloat((prom1+prom2+prom3)/3);
-			                    }else{
-			                      promediocuadrodehonor = parseFloat((prom1+prom2)/2);
-			                    }
-
-								if(es_decimal == 0){
-									promediocuadrodehonor = parseInt(promediocuadrodehonor.toFixed()); 
-								}else{
-									promediocuadrodehonor = parseFloat(promediocuadrodehonor.toFixed(2));
-								}
-
-				                tablaboletanotas += '<tr>';
-				                	 tablaboletanotas += '<td colspan="2"></td>';
-				                	 if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
-				                     	tablaboletanotas += '<td style="color :'+(prom1 < 60 ? colornotaperdio : colornotagano)+'">'+prom1+'</td>';
-				                     }
-				                     if(cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
-				                     	tablaboletanotas += '<td style="color :'+(prom2 < 60 ? colornotaperdio : colornotagano)+'">'+prom2+'</td>';
-				                     }
-				                     if(cantidadingresonotas == 3 || cantidadingresonotas == 4){
-				                     	tablaboletanotas += '<td style="color :'+(prom3 < 60 ? colornotaperdio : colornotagano)+'">'+prom3+'</td>';
-				                     }
-				                     if(cantidadingresonotas == 4){
-				                     	tablaboletanotas += '<td style="color :'+(prom4 < 60 ? colornotaperdio : colornotagano)+'">'+prom4+'</td>';
-				                     }
-				                     tablaboletanotas += '<td></td>';
-				                tablaboletanotas += '</tr>';
-
-				             tablaboletanotas += '</tbody>';
-				           tablaboletanotas += '</table>';
-					
-					$('#estudiante-boleta-nota-tabla').html(tablaboletanotas);
-					$('#contenido-promediocuadrodehonor').text(promediocuadrodehonor);
-				}		
-			}
-
-
-
-			$('#BotonImprimirBoletaInscripciones').on('click',function(){
-			 	html2canvas($('#contenido-imprimir-boleta-fichaestudiante'), 
-		        {
-		          onrendered: function(canvas) {
-		            var imagen = canvas.toDataURL()
-		            var ventana = window.open('','imprimirinscripcion');		           	
-		           	 var img = ventana.document.createElement("img");
-		                img.setAttribute("src",imagen);
-		                ventana.document.body.appendChild(img);
-		             	
-		             	ventana.document.close();
-		             	
-		             	ventana.focus();
-		             	setTimeout(function(){
-		             		ventana.window.print();
-		             	},300);
-		          	}
-		        });
-			})
-			$('#content-historialestudiante #lista-recibos').on('click','.boton-imprimir-boleta-recibo',function(){
-				var id = $(this).data('idrecibo');
-				html2canvas($('#Contenido-impresion-boleta-recibo'+id), 
-		        {
-		          onrendered: function(canvas) {
-		            var imagen = canvas.toDataURL()
-		            var ventana = window.open('','imprimirrecibos');		           	
-		           	 var img = ventana.document.createElement("img");
-		                img.setAttribute("src",imagen);
-		                ventana.document.body.appendChild(img);
-		             	
-		             	ventana.document.close();
-		             	
-		             	ventana.focus();
-		             	setTimeout(function(){
-		             		ventana.window.print();
-		             	},300);
-		          	}
-
-
-		        });
-			})
-			$('#content-historialestudiante #BotonImprimirBoletaNotas').on('click',function(){
-				html2canvas($('#imprimir-boleta-nota'), 
-		        {
-		          onrendered: function(canvas) {
-		            var imagen = canvas.toDataURL()
-		            var ventana = window.open('','imprimirrecibos');		           	
-		           	 var img = ventana.document.createElement("img");
-		                img.setAttribute("src",imagen);
-		                ventana.document.body.appendChild(img);
-		             	
-		             	ventana.document.close();
-		             	
-		             	ventana.focus();
-		             	setTimeout(function(){
-		             		ventana.window.print();
-		             	},300);
-		          	}
-
-
-		        });
-			})
-		/* fin informacion ficha y pagos */
-
-		/* Inicio edicion cargos */
-			$('#listado-inscripciones-table').on('click','.btn-cargos-inscripcion',function(){
-				var id= $(this).data("idficha");
-				getCargosXfichaDeEstudianteEdit(id)
-			});
-
-			
-			function getCargosXfichaDeEstudianteEdit(id)
-			{
-				$.getJSON("ws/web/getcargosxfichaestudiante/"+id, 
-					function (result) {
-						if(result.result)
-						{
-
-							$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-							AgregarInformacionCargosxfichadeestudianteedit(result.records)
-							$('#modal-edit-cargos-estudiante').modal("show");
-						}else{
-							$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-						}
-					}
-				);
-			}
-
-			function AgregarInformacionCargosxfichadeestudianteedit(datos)
-			{
-				$('#nombre-cargos-estudiante-edit').text("");
-				$('#table-cargos-estudiante-edit tbody').html("");
-
-
-				
-				$('#nombre-cargos-estudiante-edit').text(datos.estudiante);
-					var cont = 1;
-					$.each(datos.cargos, function (index, valor) { 
-						var  filcar = '<tr>';
-									filcar +='<td>'+cont+'</td>';
-									filcar +='<td>'+valor.cargo+'</td>';
-									filcar +='<td><input type="text" class="form-control" value='+valor.monto+' '+(valor.estado== 1 ? "disabled" : "" )+' id="inputeditarmontocargoficha'+valor.id+'" ></td>';
-									filcar +='<td>'+(valor.estado == 1 ? "<label class='label label-success'>Pagado</label>" : "<label class='label label-warning'>Pendiente</label>"  )+'</td>';
-									filcar +='<td>';
-									filcar +='<div class="btn-group-xs">';
-									  if(valor.estado == 1)
-									  {
-										filcar +='<button class="btn btn-xs btn-success disabled">';
-											filcar +='<i class="fa fa-send"></i>';
-										filcar +='</button>';
-										filcar +='<button class="btn btn-xs btn-danger disabled">';
-											filcar +='<i class="fa fa-trash-o"></i>';
-										filcar +='</button>';
-
-									  }
-									  else{
-										
-										filcar +='<button class="btn btn-xs btn-success btn-oneditarcargoestudiantes" value='+valor.id+' id="botoneditarcargoficha'+valor.id+'">';
-											filcar +='<i class="fa fa-send"></i>';
-										filcar +='</button>';
-										filcar +='<button class="btn btn-xs btn-danger btn-eliminarcargoestudiantes" value='+valor.id+'>';
-											filcar +='<i class="fa fa-trash-o"></i>';
-										filcar +='</button>';
-									  }
-									filcar +='</div>';
-								filcar +='</td>';
-							filcar +='</tr>';
-							$('#table-cargos-estudiante-edit tbody').append(filcar);
-							cont++;
-					});						
-			}
-			
-			$('#table-cargos-estudiante-edit tbody').on('click','.btn-oneditarcargoestudiantes',function(){
-				var idcargo = $(this).val();
-				var datos = $('#inputeditarmontocargoficha'+idcargo).val();
-			 	EnviarcargosFichaEditar(datos,idcargo)
-			});
-
-
-			function EnviarcargosFichaEditar(datos,id)
-			{
-				$.ajax({
-					type: "post",
-					url: "ws/web/cargosfichaeditar/"+id,
-					data : {monto: datos},
-					dataType: "json",
-					success: function (result) {
-						if(result.result)
-						{
-							getCargosXfichaDeEstudianteEdit(result.records);
-							$.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-						}
-						else
-						{
-							$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-						}
-					}
-				});
-			}
-
-
-		    $('#table-cargos-estudiante-edit tbody').on('click','.btn-eliminarcargoestudiantes',function(){
-				var idcargo = $(this).val();
-				var aceptar = confirm("Esta seguro que desea eliminar este cargo ?");
-				if(aceptar)
-				{
-					EliminarCargoFichaEditar(idcargo);
-				}	
-			});
-
-			function EliminarCargoFichaEditar(id)
-			{
-				$.get("ws/web/eliminarcargoxfichaestudiante/"+id,function(result){
-					if(result.result)
-					{
-						getCargosXfichaDeEstudianteEdit(result.records);
-						$.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-					}
-					else
-					{
-						$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-					}
-				});
-			}
-
-			
-		/* Fin edicion cargos */
-
-
-
-		/* pagos... */
-
-		    $('#listado-inscripciones-table').on('click','.btn-cobrar',function(){
-		    	var id = $(this).data("idestudiante")
-				ConsultarCargosXFichaDeEstudiante(id);
-		    });
-
-			function ConsultarCargosXFichaDeEstudiante(id)
-			{
-				$('#botonircontenido-anularrecibos').val("");
-				$.getJSON("ws/web/cargosficha/"+id,function(result){
-		    		if (result.result)
-					{
-						$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-		    			
-		    			$('#botonircontenido-anularrecibos').val(id);
-		    			AgregarContenidoASessionStorage("#content-pago",JSON.stringify(id));
-						
-						AgregarInformacionAlumnoParaPagos(result.records)
-						
-					}
-					else
-					{
-						$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});	
-					}
-		    	});
-			}
-
-
-			function  AgregarInformacionAlumnoParaPagos(datos)
-			{
-				var estudiantepago = "#estudiante-pago-";
-				$(estudiantepago+'imagen').attr("src","");
-				$(estudiantepago+'imagen').attr("link","");
-				
-				$(estudiantepago+'nombrecompleto').text("");
-				$(estudiantepago+'grado').text("");
-				$(estudiantepago+'ciclo').text("");
-
-				
-				listacargosenprocesodepago = [];
-				listacargos = [];
-				$('#tabla-cargos-pago tbody').html("");
-				$('#cargos-alumno-pago').html("");
-				$('#cobros-varios').html("");
-
-		    	MostrarFooterTablaSiHayCargos();
-		
-
-				var resultado = datos;
-
-				idregistropago = resultado.idficha;
-				console.log(resultado);
-				var photoPago = resultado.foto != null ? "usuarios/"+resultado.foto : resultado.genero == 0 ? "images/girl.png" : "images/boy.png"; 
-				$(estudiantepago+'imagen').attr("src",photoPago);
-				$(estudiantepago+'link').attr("href",photoPago);
-					
-				$(estudiantepago+'nombrecompleto').text(resultado.first_name + ' ' +resultado.last_name);
-				$(estudiantepago+'grado').text(resultado.grado + ' ' +resultado.jornada +' '+ resultado.seccion);
-				$(estudiantepago+'ciclo').text(resultado.ciclo);
-
-				var cargos = datos;
-				
-		    	var listacargos = '';
-		    	
-		    	if(!$.isEmptyObject(cargos.inscripcion))
-				{   
-					listacargos += '<div class="panel-group">';
-			    	   listacargos += '<div class="panel panel-info">';	
-			    			listacargos += '<div class="panel-heading">';
-			    			  listacargos+=	'<h4 class="panel-title text-center">';
-							       listacargos += '<a data-toggle="collapse" href="#cargos-inscripcion-list">Inscripción</a>';
-							  listacargos += '</h4>';
-			    			listacargos += '</div>';
-			    			listacargos +='<div id="cargos-inscripcion-list" class="panel-collapse collapse in">';
-						       listacargos +='<ul class="list-group">';
-									listacargos += AgregarCargoALista(cargos.inscripcion.cargo_id+"I",cargos.inscripcion,true,true);			
-						       listacargos +='</ul>'; 
-						    listacargos +='</div>';
-					   listacargos += '</div>'; 	
-					listacargos += '</div>';  		 		
-		    		
-		    	}
-		    	if(cargos.mensualidades.length > 0)
-		    	{
-		    		listacargos += '<div class="panel-group">';
-			    	   listacargos += '<div class="panel panel-info">';	
-			    			listacargos += '<div class="panel-heading">';
-			    			  listacargos+=	'<h4 class="panel-title text-center">';
-							       listacargos += '<a data-toggle="collapse" href="#cargos-mensualidades-list">Mensualidades</a>';
-							  listacargos += '</h4>';
-			    			listacargos += '</div>';
-			    			listacargos +='<div id="cargos-mensualidades-list" class="panel-collapse collapse in">';
-						       listacargos +='<ul class="list-group">';
-										$.each(cargos.mensualidades, function (indice, valor) { 
-											listacargos += AgregarCargoALista(indice+valor.ficha_inscripcion_cargo_id+"M",valor,true,false);
-										});
-						       listacargos +='</ul>'; 
-						    listacargos +='</div>';
-					   listacargos += '</div>'; 	
-					listacargos += '</div>';  		
-		    	}
-
-		    	if(cargos.otros.length > 0)
-		    	{
-					listacargos += '<div class="panel-group">';
-			    	   listacargos += '<div class="panel panel-info">';	
-			    			listacargos += '<div class="panel-heading">';
-			    			  listacargos+=	'<h4 class="panel-title text-center">';
-							       listacargos += '<a data-toggle="collapse" href="#cargos-otroscargos">Otros Cargos</a>';
-							  listacargos += '</h4>';
-			    			listacargos += '</div>';
-			    			listacargos +='<div id="cargos-otroscargos" class="panel-collapse collapse">';
-						       listacargos +='<ul class="list-group">';
-										$.each(cargos.otros, function (indice, valor) {
-											var id = valor.ficha_inscripcion_cargo_id != undefined ? valor.ficha_inscripcion_cargo_id : valor.cargo_id;
-											listacargos += AgregarCargoALista(indice+id+"O",valor,false,false);
-										});
-
-						       listacargos +='</ul>'; 
-						    listacargos +='</div>';
-					   listacargos += '</div>'; 	
-					listacargos += '</div>';  
-
-		    	}
-		    	$('#cargos-alumno-pago').html(listacargos)
-
-
-		    	if(cargos.varios.length > 0)
-		    	{
-		    		listacargosvarios = '<div class="panel-group">';
-			    	   listacargosvarios += '<div class="panel panel-info">';	
-			    			listacargosvarios += '<div class="panel-heading">';
-			    			  listacargosvarios+=	'<h4 class="panel-title text-center">';
-							       listacargosvarios += '<a data-toggle="collapse" href="#cargos-cargosvarios">Gastos Varios</a>';
-							  listacargosvarios += '</h4>';
-			    			listacargosvarios += '</div>';
-			    			listacargosvarios +='<div id="cargos-cargosvarios" class="panel-collapse collapse in">';
-						       listacargosvarios +='<ul class="list-group">';
-										$.each(cargos.varios, function (indice, valor) {
-											var id = valor.ficha_inscripcion_cargo_id != undefined ? valor.ficha_inscripcion_cargo_id : valor.cargo_id;
-											listacargosvarios += AgregarCargosVariosALista(indice+id+"V",valor);
-										}); 
-						       listacargosvarios +='</ul>'; 
-						    listacargosvarios +='</div>';
-					   listacargosvarios += '</div>'; 	
-					listacargosvarios += '</div>'; 
-
-					 $('#cobros-varios').html(listacargosvarios);	
-		    	}
-
-		    	DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades('.checkseleccionarcargosmeses',true)
-
-		    	//AgregarContenidoASessionStorage("#content-pago",JSON.stringify(datos));	
-			}
-
-
-
-
-		    function AgregarCargoALista(indice,valor,esmes,esinscripcion)
-		   	{
-		   		return  '<a href="javascript:void(0);" class="list-group-item">'+
-		   					'<span class="badge label '+(valor.vencio==1 ? "label-danger" : "label-success")+'">'+ConvertirMeses(parseInt(valor.mes_pago))+'</span>'+
-		   					'<span class="badge label label-info">Q.'+valor.monto+'</span>'+
-		    				//(esinscripcion ? '<span class="badge label label-info"><input type="checkbox" class="checkesinscripcionporabono" value='+indice+' title="Es un abono ?"></span>' : '')+
-		    				(esinscripcion ? '<span class="badge badge-info"><select class="form-control form-control-sm checkesinscripcionporabono" data-indice='+indice+'><option value="1">Normal</option><option value="2">Editada</option><option value="3">Abono</option></select></span>' : '')+
-		    				
-		    				'<label class="css-input css-checkbox css-checkbox-info">' +
-		    					 '<input  type="checkbox" class="checkseleccionarcargo '+(esmes == true? "checkseleccionarcargosmeses" : "")+'" '+(esmes == true? "disabled" : "")+'  '+(esmes == true? "data-esmes" : "")+' '+(esinscripcion == true ? "data-tipodeinscripcion='1'" : "")+'  value='+indice+' data-indice_c='+indice+'  data-informacioncargo=\''+(JSON.stringify(valor).replace(/\\'/g,"'"))+'\'  id="checkboxcargo'+indice+'" ><span></span>'+valor.descripcion+
-		    				 '</label>' +
-			    		'</a>';
-		   	}
-
-		   	function AgregarCargosVariosALista(indice,valor)
-		   	{
-		   		return  '<a href="javascript:void(0);" class="list-group-item">'+
-		   					'<span class="badge label '+(valor.vencio==1 ? "label-danger" : "label-success")+'">'+ConvertirMeses(parseInt(valor.mes_pago))+'</span>'+
-		   					'<span class="badge label label-info">Q.'+valor.monto+'</span>'+
-		   					'<span class="botonagregarcargosvarios" data-tipo="varios" data-indice_c='+indice+' data-informacioncargo=\''+(JSON.stringify(valor).replace(/\\'/g,"'"))+'\'><button class="btn btn-xs btn-success"><i class="fa fa-plus"></i></button>  '+valor.descripcion+'</span>'+
-			    		'</a>';
-		   	}
-
-
-		   	$('#cargos-alumno-pago').on('change','.checkesinscripcionporabono',function(){
-		   		var tipo = $(this).val();
-		   		var indice = $(this).data("indice");
-		   		$('#checkboxcargo'+indice).removeData('tipodeinscripcion');
-		   		$('#checkboxcargo'+indice).attr("data-tipodeinscripcion",tipo);
-		   	})
-
-		   	$('#cargos-alumno-pago').on('change','.checkseleccionarcargo',function(){
-
-				var indice = $(this).data("indice_c");
-		    	if($(this).is(":checked"))
-		    	{
-		    		AgregarCargoATabla($(this));
-		    		DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades('.checkseleccionarcargosmeses',true)
-		    	}
-		    	else
-		    	{
-		    		EliminarCargosEnTabla(indice)
-		    	}
-		    })
-
-
-
-		   	$('#cobros-varios').on('click','.botonagregarcargosvarios',function(){
-		    	var datos = $(this).data("informacioncargo");
-		    	AgregarCargoATabla($(this));
-		    })
-
-
-		    function AgregarCargoATabla(elemento)
-		    {
-		    	var precioeditable = false;
-		    	if($('#tabla-cargos-pago tbody tr').length <=7)
-		    	{
-					var datos = elemento.data("informacioncargo");
-					var indice = elemento.data("indice_c");
-					if(!validarSiExisteElCargoEnLaTabla(indice))
-					{
-						var tipodeinscripcion = elemento.data("tipodeinscripcion");
-
-						var addtr = "<tr id='filaCargoTabla"+indice+"' data-idcargo="+indice+" class='cargosdetabla'>";
-								addtr += "<td>"+datos.descripcion+"</td>";
-									addtr += "<td id='cantidadcargo"+indice+"'>";
-									if(elemento.data("tipo") && elemento.data("tipo") == "varios"){
-										addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
-											addtr += "<div class='form-material'>";
-												addtr += "<input type='text' class='form-control inputcargovariocantidad' value='1' data-idcargo="+indice+">";
-											addtr += "</div>";
-										addtr += "</div>";
-									}else
-									addtr += 1;
-									addtr += "</td>";
-									addtr += "<td id='montocargo"+indice+"'>";
-									if(tipodeinscripcion != undefined &&  (tipodeinscripcion == 2 || tipodeinscripcion == 3)){
-										addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
-											addtr += "<div class='form-material'>";
-												addtr += "<input type='text' class='form-control inputcargoprecio'  value="+datos.monto+" data-idcargo="+indice+">";
-											addtr += "</div>";
-										addtr += "</div>";
-									}else
-									addtr += "Q."+datos.monto;
-									addtr += "</td>";
-									//addtr += "<td id='montocargo"+indice+"'>Q."+datos.monto+"</td>";
-									addtr += "<td class='Subtotal' id='subtotalcargo"+indice+"'>Q."+(1*parseFloat(datos.monto))+"</td>";	
-								addtr += "<td><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo="+indice+" id='botoneliminarfilaentabla"+indice+"'><i class='fa fa-trash'></i></a></td>";
-							addtr += "</tr>";
-						$('#tabla-cargos-pago tbody').append(addtr);
-						CalcularTotalCargos();
-						//precioeditable  =  elemento.data("esprecioeditable") ? true :false;	
-						//esabono = elemento.data("esabono") ? true : false;
-						tipodeinscripcion = 
-						
-						listacargosenprocesodepago.push(
-						{id : indice, 
-						cargo_id : datos.cargo_id ,
-						ficha_inscripcion_cargo_id : datos.ficha_inscripcion_cargo_id,
-						nombre : datos.descripcion,
-						cantidad : 1 ,
-						tipo_pago_inscripcion : tipodeinscripcion,
-						monto : datos.monto });
-						MostrarFooterTablaSiHayCargos();
-					}
-				}else{
-					elemento.attr("checked",false)
-					$.notify({icon: "fa fa-times" , message: "Ya alcanzo el limite(8) de pagos en el recibo. Realize el recibo , luego genere otro ."},{type: "info", z_index: 10000, delay: 5000});
-				}
-			}
-			$('#tabla-cargos-pago tbody').on('change','.inputcargovariocantidad',CalcularSubtotalConCantidad);
-			function CalcularSubtotalConCantidad(){
-				var valorinput = $(this).val();
-				var indicecargo = $(this).data("idcargo");
-				var montocargo = parseFloat($('#montocargo'+indicecargo).text().replace("Q.",""));
-				
-				if(!Number(valorinput) || valorinput<=0 || valorinput == "")
-				{	
-					valorinput = 1;
-					$(this).val("1");
-				}
-
-				var subtotal = (parseFloat(valorinput) * montocargo);
-				$('#subtotalcargo'+indicecargo).text("Q."+subtotal);
-
-				//cambia el valor de cantidad en arreglo de cargos..
-				$.each(listacargosenprocesodepago, function (index, valor) { 
-					if(valor.id == indicecargo){
-						var json = {
-							id : valor.id, 
-							cargo_id : valor.cargo_id ,
-							ficha_inscripcion_cargo_id : valor.ficha_inscripcion_cargo_id,
-						    nombre : valor.nombre, 
-							cantidad : valorinput,
-							tipo_pago_inscripcion : valor.tipo_pago_inscripcion,
-							monto : valor.monto 
-						};
-						listacargosenprocesodepago[index] = json;
-						return false;
-					} 
-				});	
-				CalcularTotalCargos();
-			}
-
-			$('#tabla-cargos-pago tbody').on('change','.inputcargoprecio',CalcularSubtotalConMonto);
-			function CalcularSubtotalConMonto(){
-				var valorinput =  originalmonto = $(this).val();
-				var indicecargo = $(this).data("idcargo");
-				var cantidadcargo = parseFloat($('#cantidadcargo'+indicecargo).text());
-				
-				if(!Number(valorinput) || valorinput<=0 || valorinput == "")
-				{	
-					valorinput = 0;
-					$(this).val(0);
-				}
-
-				var subtotal = (parseFloat(valorinput) * cantidadcargo);
-				$('#subtotalcargo'+indicecargo).text("Q."+subtotal);
-
-				//cambia el valor de cantidad en arreglo de cargos..
-				$.each(listacargosenprocesodepago, function (index, valor) { 
-					if(valor.id == indicecargo){
-						var json = {
-							id : valor.id, 
-							cargo_id : valor.cargo_id ,
-							ficha_inscripcion_cargo_id : valor.ficha_inscripcion_cargo_id,
-						    nombre : valor.nombre, 
-							cantidad : valor.cantidad,
-							tipo_pago_inscripcion : valor.tipo_pago_inscripcion,
-							monto : valorinput 
-						};
-						listacargosenprocesodepago[index] = json;
-						return false;
-					} 
-				});	
-				CalcularTotalCargos();
-
-
-
-			}
-
-			function validarSiExisteElCargoEnLaTabla(indice)
-			{
-				var resultado = false;
-				if($('#tabla-cargos-pago tbody tr').length > 0){
-					$.each($('#tabla-cargos-pago tbody tr'),function (index, valor) { 
-						if($(this).data("idcargo") == indice)
-						{
-							resultado = true;
-							return false;
-						}
-						
-					});
-				}
-				else{
-					resultado = false;
-				}
-				
-				return resultado;	
-			}
-
-		    $('#tabla-cargos-pago').on('click','.btn-eliminarfilatabla',function(){
-		    	var idregistro = $(this).data('idcargo');
-		    	EliminarCargosEnTabla(idregistro);
-		    });
-
-		    function EliminarCargosEnTabla(idregistro)
-		    {
-		    		if($('#filaCargoTabla'+idregistro).remove())
-		    		{
-				        $('#checkboxcargo'+idregistro).attr("checked",false);
-				        var nuevalista = '';
-				        nuevalista = listacargosenprocesodepago.filter(function(valores){
-				    		return valores.id != idregistro ;
-				    	});
-				      	listacargosenprocesodepago = nuevalista;					
-				    	CalcularTotalCargos();
-		    			DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades('.checkseleccionarcargosmeses',true)
-				    }
-					MostrarFooterTablaSiHayCargos();  
-		    }
-
-
-			function CalcularTotalCargos()
-			{
-			 	var sumasubtotal=0;
-			 	var subtotalval = 0;
-			 	if($('.Subtotal').text().replace('Q','') == "" || $('.Subtotal').text().replace('Q','') <= 0)
-			 	{
-			 		$('#TotalpagoCargos').text("");
-			 	}
-			 	$('.Subtotal').each(function()
-			 	{
-		 			sumasubtotal = $(this).text().replace('Q.','');
-		 			subtotalval += parseFloat(sumasubtotal);
-		 			$('#TotalpagoCargos').text("Q."+subtotalval);
-			 	});
-			}
-
-
-			function MostrarFooterTablaSiHayCargos()
-			{
-				if($('#tabla-cargos-pago tbody tr').length >0 )
-				{
-					$('#tabla-cargos-pago tfoot').show();
-				}
-				else
-				{
-					$('#tabla-cargos-pago tfoot').hide();
-				}
-			}
-
-		/**Botones de accion de la tabla cargos pago **/
-			$('#Boton-limpiar-tabla').on('click',function(){
-				$('#tabla-cargos-pago tbody .cargosdetabla').each(function(){
-					EliminarCargosEnTabla($(this).data('idcargo'));
-				});
-			});
-	
-			$('#Boton-pago-cargos-tabla').on('click',function(){
-				var totalpago = $('#TotalpagoCargos').text();
-				$('#mostrar-total-pagos').text("");
-				$('#mostrar-total-pagos').text(totalpago);
-				$('#modal-crear-pago').modal("show");
-
-				$('#modal-crear-pago #efectivo-pago').focus();
-
-
-			})
-			$('#Boton-cancelar-tabla').on('click',function(){
-				if(confirm("Seguro que desea cancelar el pago"))
-				{
-					
-					TablaIndexListado();
-					 //AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
-					//$('#main-container').load("layouts/inscripcion");
-				}
-			})
-
-			//Modal-mostrar-total-pagos
-			$('#btn-guardar-pago').on('click',function(e){
-					e.preventDefault();
-
-					if(!pagoenproceso)
-					{
-
-						var efectivotransaccion = $('#efectivo-pago').val();	 
-						if(efectivotransaccion <=0 || !Number(efectivotransaccion))
-						{
-							$.notify({icon: "fa fa-times" , message: "Error: Usted ingreso letras o valores menores que cero"},{type: "danger", z_index: 10000, delay: 5000});
-						}
-						else{
-							if(efectivotransaccion >= parseFloat($('#TotalpagoCargos').text().replace('Q.','')))
-							{
-								$('#modal-crear-pago').modal("hide");
-
-								pagoenproceso = true;
-								$('#Boton-pago-cargos-tabla').button('loading');
-								genericAjax("POST", "ws/web/crearcobro" ,{id_ficha : idregistropago ,vuelto : efectivotransaccion, recibo_lineas : JSON.stringify(listacargosenprocesodepago)} , function(result){
-									if(result.result)
-									{
-										MostrarBoletaPago(result.records);
-										$.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-										$('#efectivo-pago').val("");
-											
-										pagoenproceso  = false;
-										
-	    								$('#Boton-pago-cargos-tabla').button('reset')
-									}
-									else
-									{
-										
-										pagoenproceso = false;
-	    								$('#Boton-pago-cargos-tabla').button('reset')
-										$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-									}
-								});
-							}
-							else{
-								$.notify({icon: "fa fa-times" , message: "El efectivo debe ser mayor o igual al del total de pago."},{type: "info", z_index: 10000, delay: 5000});
-							}
-						}
-					}
-					else{
-						$.notify({icon: "fa fa-times" , message: "Hay un pago en proceso, por favor espere, se le informara cuando haya terminado"},{type: "info", z_index: 10000, delay: 5000});
-					}	
-			});
-
-		/** fin botones accion**/
-		function MostrarBoletaPago(datos)
-		{
-			$('#content-boletapago #estudiante-nombre').text("");
-			$('#content-boletapago #estudiante-direccion').text("");
-			$('#content-boletapago #estudiante-telefono').text("");
-			$('#content-boletapago #estudiante-carnet').text("");
-			$('#content-boletapago #estudiante-grado').text("");
-			$('#content-boletapago #recibo-numero').text("");
-			$('#content-boletapago #tabla-cargos-boletapago tbody').html("");
-			$('#content-boletapago #usuario-nombre-cajero').text("");
-			$('#content-boletapago #recibo-fecha').text("");
-			$('#content-boletapago #recibo-numero').text(datos.no_recibo);
-			$('#content-boletapago #estudiante-nombre').text(datos.estudiante);
-			$('#content-boletapago #estudiante-direccion').text(datos.direccion);
-			$('#content-boletapago #estudiante-telefono').text(datos.telefonos);
-			$('#content-boletapago #estudiante-carnet').text(datos.carnet);
-			$('#content-boletapago #estudiante-grado').text(datos.grado);
-			$('#content-boletapago #usuario-nombre-cajero').text(datos.atendido_por);
-			$('#content-boletapago #recibo-fecha').text(datos.fecha_hora);
-			var detcargo = ''; 
-			
-
-				
-				var totalcargo = datos.detalle.cargos.length;
-					detcargo += '<div class="col-sm-12">';
-							detcargo += '<table  id="tabla-cargos-boletapago">';
-	                        detcargo += '<thead>';
-	                            detcargo += '<tr>';
-	                                detcargo += '<th class="text-left" style="width: 5%;"></th>';
-	                                detcargo += '<th class"text-left" style="width:50%;">Pago</th>';
-	                                detcargo += '<th class="text-center" style="width: 20%;">Precio</th>';
-	                                detcargo += '<th class="text-center" style="width: 20%;">Cantidad</th>';
-	                                detcargo += '<th class="text-center" style="width: 20%;">Subtotal</th>';
-	                            detcargo += '</tr>';
-	                        detcargo += '</thead>';
-	                        detcargo += '<tbody>';
-	                        	$.each(datos.detalle.cargos, function (index, valor){ 
-									detcargo += '<tr>';
-										detcargo += '<td class="text-left">'+(++index)+'</td>';
-										detcargo += '<td class="text-left">'+(valor.descripcion)+'</td>';
-										detcargo += '<td class="text-center">'+(valor.monto)+'</td>';
-										detcargo += '<td class="text-center">'+valor.cantidad+'</td>';
-										detcargo += '<td class="text-center">'+valor.subtotal+'</td>';
-									detcargo += '</tr>';
-								});
-								detcargo += '<tr>';
-									 detcargo += '<td colspan="4" class="font-w600 text-right" style="border-top:1px solid black;">Total</td>';
-									 detcargo += '<td class="text-center" style="border-top:1px solid black;">'+datos.sumatoriasubtotal+'</td>';
-								detcargo += '</tr>';
-								detcargo += '<tr class="active">';
-									 detcargo += '<td colspan="4" class="font-w600 text-right">Efectivo</td>';
-									 detcargo += '<td class="text-center">'+(datos.vuelto)+'</td>';
-								detcargo +='</tr>';
-								detcargo +=	'<tr>';
-									 detcargo += '<td colspan="4" class="font-w600 text-right">Devolucion</td>';
-									detcargo += '<td class="text-center">'+datos.total+'</td>';
-								detcargo +=	'</tr>';
-	                        detcargo += '</tbody>';
-	                    detcargo += '</table>';	
-					detcargo += '</div>';
-				/**/
-			$('#content-boletapago #ContenidoTablasDePago').html(detcargo);	
-			AgregarContenidoASessionStorage("#content-boletapago",JSON.stringify(datos));
-		}
-		$('#Boton-terminar-pago').on('click',TerminarProcesoPago);
-		function TerminarProcesoPago()
-		{
-			listacargosenprocesodepago = [];
-			idregistropago = 0;
-			cantidadcargosentabla = 0;
-			idfichaeditarfichaestudiante = 0;
-			sessionStorage.removeItem("efectivotransaccion");
-			TablaIndexListado();	
-		}
-
-
-		$('#Boton-imprimir-boletapago').on('click',function(){
-		 	html2canvas($('#Contenido-impresion-boletapago'), 
-	        {
-	          onrendered: function(canvas) {
-	            var imagen = canvas.toDataURL()
-	            var ventana = window.open('','imprimirinscripcion');		           	
-	           	 var img = ventana.document.createElement("img");
-	                img.setAttribute("src",imagen);
-	                ventana.document.body.appendChild(img);
-	             	
-	             	ventana.document.close();
-	             	
-	             	ventana.focus();
-	             	setTimeout(function(){
-	             		ventana.window.print();
-	             	},300);
-	          	}
-	        });
-		})
-
-		
-
-
-		function DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades(selectorclasecheckbox,tieneotrasfuncionalidades)
-		{
-			
-
-			var totalselects = $(selectorclasecheckbox+':checked').length;//$('.meseslista'+resultado.id+':checked').length;
-			 
-		 	var totalseleccionados = 0;
-		 	var totalnoseleccionados = 0;
-			$.each($(selectorclasecheckbox),function(index,value)
-			{
-				
-				 	if($(this).is(':checked'))
-				 	{
-
-				 		totalseleccionados = totalseleccionados + 1;
-				 		if(totalseleccionados == totalselects)
-				 		{
-
-
-				 			$(this).attr('disabled',false);
-				 			if(tieneotrasfuncionalidades)
-				 			{
-				 				$('#botoneliminarfilaentabla'+$(this).val()).removeClass("disabled");
-				 			}
-				 		}
-				 		else
-				 		{
-				 			$(this).attr('disabled',true);
-				 			if(tieneotrasfuncionalidades)
-				 			{
-				 				$('#botoneliminarfilaentabla'+$(this).val()).addClass("disabled");
-				 			}
-				 		}
-				 	}
-				 	else
-				 	{
-				 		totalnoseleccionados += 1;
-
-				 		if(totalnoseleccionados == 1)
-				 		{
-						  $(this).attr('disabled',false);
-				 		}
-				 		else
-				 		{
-						  $(this).attr('disabled',true);	
-				 		}
-			 		}
-			 	
-			});
-		}
-
-
-	  /** Anular Recibos  **/
-
-		$('#botonircontenido-anularrecibos').on('click',function(){
-			var id = $(this).val();
-			ConsultarRecibosXFicha(id);
-			//AgregarContenidoASessionStorage('#content-anularrecibosestudiante',JSON.stringify({datos : "_"}));
-		})
-
-		function ConsultarRecibosXFicha(id){
-			$.getJSON("ws/web/consultarrecibosxfichaestudiante/"+id,function(result){
-				if(result.result){
-					$('#boton-retornar-a-pagos-estudiante').val(id);
-					AgregarContenidoASessionStorage('#content-anularrecibosestudiante',JSON.stringify(id));
-					AgregarRecibosALista(result.records);
-					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-				}else{
-					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-
-				}
-			});
-		}
-
-		function AgregarRecibosALista(datos){
-			$('#datos-recibo-anular').hide()
-			$('#RecibosDelEstudiante').html("");
-			$('#boton-anularrecibo').html("");
-			$('#numero-recibo-anular').text("");
-			$('#Nombre-estudiante-anular').text("");
-			$.each(datos,function(index,valor){
-				 var appendrecibos = '<a href="javascript:void(0);" class="list-group-item busquedarecibosficha" data-idrecibo='+valor.id+' data-busqueda='+valor.no_recibo+'># '+valor.no_recibo+'</a>';
-                  $('#RecibosDelEstudiante').append(appendrecibos) 
-			})
-		}
-
-		$('#RecibosDelEstudiante').on('click','.busquedarecibosficha',function(){
-			var id = $(this).data("idrecibo");
-			ConsultarRecibo(id);
-		});
-
-
-		function ConsultarRecibo(id){
-			$('#datos-recibo-anular').hide()
-			$('#boton-anularrecibo').html("");
-			$('#numero-recibo-anular').text("");
-			$('#Nombre-estudiante-anular').text("");
-			$.getJSON("crud/recibos/"+id,function(result){
-				if(result.result){
-					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-					AgregarDetallesReciboAnular(result.records)
-
-				}else{
-					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-				}
-			});
-		}
-
-		function AgregarDetallesReciboAnular(datos){
-			$('#datos-recibo-anular').show()
-			
-			$('#numero-recibo-anular').text(datos.no_recibo);
-
-			$('#Nombre-estudiante-anular').text(datos.estudiante);
-			detcargo = '';
-			detcargo += '<div class="col-sm-12">';
-					detcargo += '<table  id="tabla-cargos-boletapago">';
-                    detcargo += '<thead>';
-                        detcargo += '<tr>';
-                            detcargo += '<th class="text-left" style="width: 5%;"></th>';
-                            detcargo += '<th class"text-left" style="width:50%;">Pago</th>';
-                            detcargo += '<th class="text-center" style="width: 20%;">Precio</th>';
-                            detcargo += '<th class="text-center" style="width: 20%;">Cantidad</th>';
-                            detcargo += '<th class="text-center" style="width: 20%;">Subtotal</th>';
-                        detcargo += '</tr>';
-                    detcargo += '</thead>';
-                    detcargo += '<tbody>';
-                    	$.each(datos.detalles, function (index, valor){ 
-							detcargo += '<tr>';
-								detcargo += '<td class="text-left">'+(++index)+'</td>';
-								detcargo += '<td class="text-left">'+(valor.cargo)+'</td>';
-								detcargo += '<td class="text-center">'+(valor.monto)+'</td>';
-								detcargo += '<td class="text-center">'+valor.cantidad+'</td>';
-								detcargo += '<td class="text-center">'+valor.subtotal+'</td>';
-							detcargo += '</tr>';
-						});
-						detcargo += '<tr>';
-							 detcargo += '<td colspan="4" class="font-w600 text-right" style="border-top:1px solid black;">Total</td>';
-							 detcargo += '<td class="text-center" style="border-top:1px solid black;">'+datos.sumatoriasubtotal+'</td>';
-						detcargo += '</tr>';
-						detcargo += '<tr class="active">';
-							 detcargo += '<td colspan="4" class="font-w600 text-right">Efectivo</td>';
-							 detcargo += '<td class="text-center">'+(datos.vuelto)+'</td>';
-						detcargo +='</tr>';
-						detcargo +=	'<tr>';
-							 detcargo += '<td colspan="4" class="font-w600 text-right">Devolucion</td>';
-							detcargo += '<td class="text-center">'+datos.total+'</td>';
-						detcargo +=	'</tr>';
-                    detcargo += '</tbody>';
-                detcargo += '</table>';	
-			detcargo += '</div>';
-			detcargo += '<hr style="border:1px solid black">';
-			$('#DetalleRecibosAnular').html(detcargo);
-			
-			if(datos.estado == 1){
-				var botonanularrecibo = "<button class='btn btn-danger col-xs-12' value="+datos.idrecibo+" id='boton-confirar-anular-recibo' data-loading-text='Anulando recibo ...'><h3>Anular Recibo</h3></button>";
-			}else{
-				var botonanularrecibo = "<h1 class='text-center text-danger'>A N U L A D O</h1>";
-			}
-
-			$('#boton-anularrecibo').html(botonanularrecibo);
-		}
-
-		$('#boton-anularrecibo').on('click','#boton-confirar-anular-recibo',function(){
-			var id= $(this).val();
-			if(confirm("ESTA SEGURO DE ANULAR EL RECIBO")){
-				AnularRecibo(id);				
-			}
-		})
-
-		function AnularRecibo(id){
-			if(!anulacionreciboenproceso){
-				anulacionreciboenproceso = true;
-				$('#boton-confirar-anular-recibo').button("loading");
-				$.get("ws/web/anularrecibo/"+id,function(result){
-					if(result.result){
-						$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-						$('#boton-confirar-anular-recibo').button("reset");
-						anulacionreciboenproceso = false;
-						ConsultarRecibo(result.records);
-
-					}else{
-						$('#boton-confirar-anular-recibo').button("reset");
-						anulacionreciboenproceso = false;
-						$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-					}
-				});
-			}else{
-				$.notify({icon: "fa fa-times" , message: "se esta anulando un recibo , por favor espere."},{type: "info", z_index: 10000, delay: 5000});
-			}
-		}
-
-
-	   $('#textobusquedarecibosficha').on('keyup',function(){
-	        var filter = $(this).val().toString().toUpperCase();
-	        $.each($('#RecibosDelEstudiante .busquedarecibosficha'),function(){
-	            var coindicencia = $(this).data("busqueda").toString().toUpperCase().indexOf(filter);
-	            
-	            if(coindicencia > -1){
-	                $(this).show();
-	            }
-	            else{
-	                $(this).hide();
-	            }
-	        });
-	   });
-
-		$('#boton-retornar-a-pagos-estudiante').on('click',function(){
-			var id = $(this).val();
-			ConsultarCargosXFichaDeEstudiante(id);
-		})
-				
-
-
-	  /*  Fin anular Recibos*/
-
-
-
-	/* .. fin acciones de la pagina.*/
-
-    function FormatearValoresnull(valornull)
-    {
-        if(valornull === null || valornull === "null")
-            return 0;
-        else
-            return parseInt(valornull);
+        AgregarContenidoASessionStorage('#content-listado', JSON.stringify({
+            datos: "_"
+        }));
+    }
+    $('#listado-inscripciones-table').on('click', '.btn-editar-inscripcion', function(event) {
+        idfichaeditarfichaestudiante = $(this).data('idficha');
+        $.getJSON('ws/web/fichaestudiante/' + idfichaeditarfichaestudiante, function(result) {
+            if (result.result) {
+                $('#editar_inscripcion_edad_estudiante').text("");
+                $('#editar_inscripcion_ciclo_grado_id').val("");
+                $('#editar_inscripcion_estado').val("");
+                $('#editar_inscripcion_carnet').val("");
+                var resultado = result.records;
+                $('#editar_inscripcion_edad_estudiante').text(result.records.solo_estudiante.edad);
+                $('#editar_inscripcion_ciclo_grado_id').val(resultado.ciclo_grado_id).trigger("change");
+                $('#editar_inscripcion_estado').val(resultado.estado).trigger("change");
+                resultado.es_becado == 1 ? $('#editar_es_becado').prop("checked", true) : $('#editar_es_becado').prop("checked", false);
+                $('#editar_inscripcion_carnet').val(resultado.carnet);
+                $('#modal-edit-inscripcion-estudiante').modal("show");
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }
+        });
+    });
+    $('#form-edit-inscripcion-estudiante').on('submit', function(e) {
+        e.preventDefault();
+        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize() + "&idficha=" + idfichaeditarfichaestudiante, function(result) {
+            if (result.result) {
+                $.notify({
+                    icon: "fa fa-check",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
+                $('#modal-edit-inscripcion-estudiante').modal("hide");
+                //$('#listado-inscripciones-table').DataTable().ajax.reload(); 
+                $("#form-edit-inscripcion-estudiante")[0].reset();
+                $("#form-edit-inscripcion-estudiante").validate().resetForm();
+                $("#form-edit-inscripcion-estudiante").find('div').removeClass('has-error');
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }
+        });
+    });
+    /* Informacion ficha y pagos estudiante */
+    $('#listado-inscripciones-table').on('click', '.btn-datos-inscripcion', function() {
+        var id = $(this).data("idficha");
+        ConsultarInscripcionYHistorialRecibosXFicha(id);
+    });
+
+    function ConsultarInscripcionYHistorialRecibosXFicha(id) {
+        $.getJSON("ws/web/getinscripcionyhistorialrecibos/" + id, function(result) {
+            if (result.result) {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
+                AgregarContenidoASessionStorage("#content-historialestudiante", JSON.stringify(id));
+                AgregarInformacionInscripcionYHistorialRecibosXFicha(result.records);
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }
+        });
     }
 
-	function ConvertirMeses(numero)
-	{
-		switch(numero)
-		{
-			case 1 : 
-				return "Enero";
-			break;
-			case 2 :
-				return "Febrero";
-			break;
-			case 3 :
-				return "Marzo";
-			break;
-			case 4:
-				return "Abril";
-			break;
-			case 5:
-				return "Mayo";
-			break;
-			case 6:
-				return "Junio";
-			break;
-			case 7:
-				return "Julio";
-			break;
-			case 8:
-				return "Agosto";
-			break;
-			case 9:
-				return "Septiembre";
-			break;
-			case 10:
-				return "Octubre";
-			break;
-			case 11 :
-				return "Noviembre";
-			break;
-			case 12:
-				return "Diciembre";		
-		}
-	}
+    function AgregarInformacionInscripcionYHistorialRecibosXFicha(datos) {
+        var datosestablecimiento = JSON.parse(localStorage.getItem("datosestablecimiento"));
+        var colorprimario = datosestablecimiento.configuracionboletanota.colorprimario;
+        var colorsecundario = datosestablecimiento.configuracionboletanota.colorsecundario;
+        var colornotaperdio = datosestablecimiento.configuracionboletanota.colornotaperdio;
+        var colornotagano = datosestablecimiento.configuracionboletanota.colornotagano;
+        var content = '#content-historialestudiante';
+        $(content + ' #boleta-inscripcion-idrecibo').text("");
+        $(content + ' #boleta-inscripcion-estudiante-nombre').text("");
+        $(content + ' #boleta-inscripcion-estudiante-direccion').text("");
+        $(content + ' #boleta-inscripcion-estudiante-telefono').text("");
+        $(content + ' #boleta-inscripcion-estudiante-edad').text("");
+        $(content + ' #boleta-inscripcion-estudiante-email').text("");
+        $(content + ' #boleta-inscripcion-encargado-nombre').text("");
+        $(content + ' #boleta-inscripcion-encargado-telefono').text("");
+        $(content + ' #boleta-inscripcion-encargado-direccion').text("");
+        $(content + ' #boleta-inscripcion-grado-nombre').text("");
+        $(content + ' #boleta-inscripcion-grado-seccion').text("");
+        $(content + ' #boleta-inscripcion-grado-nivel').text("");
+        $(content + ' #tabla-boleta-inscripciones tbody').html("");
+        $(content + ' #boleta-inscripcion-usuario-nombre').text("");
+        $(content + ' #tabla-recibos-fichaestudiante tbody').html("");
+        $('#estudiante-boleta-nota-nombre').text("");
+        $('#estudiante-boleta-nota-grado').text("");
+        $('#lista-recibos').html("");
+        var informacionfichaygrado = datos.informacionfichaygrado;
+        console.log(informacionfichaygrado.estudiante)
+        $(content + ' #boleta-inscripcion-estudiante-nombre').text(informacionfichaygrado.estudiante.nombre_completo);
+        $(content + ' #boleta-inscripcion-estudiante-direccion').text(informacionfichaygrado.estudiante.direccion);
+        $(content + ' #boleta-inscripcion-estudiante-telefono').text(informacionfichaygrado.estudiante.telefonos);
+        $(content + ' #boleta-inscripcion-estudiante-edad').text(informacionfichaygrado.estudiante.edad);
+        $(content + ' #boleta-inscripcion-estudiante-email').text(informacionfichaygrado.estudiante.email);
+        $(content + ' #boleta-inscripcion-encargado-nombre').text(informacionfichaygrado.estudiante.nombre_completo_encargado);
+        $(content + ' #boleta-inscripcion-encargado-telefono').text(informacionfichaygrado.estudiante.telefono_encargado);
+        $(content + ' #boleta-inscripcion-encargado-direccion').text(informacionfichaygrado.estudiante.direccion_encargado);
+        $(content + ' #boleta-inscripcion-usuario-nombre').text(informacionfichaygrado.estudiante.registro);
+        $(content + ' #boleta-inscripcion-grado-nombre').text(informacionfichaygrado.grado.grado);
+        $(content + ' #boleta-inscripcion-grado-seccion').text(informacionfichaygrado.grado.seccion);
+        $(content + ' #boleta-inscripcion-grado-nivel').text(informacionfichaygrado.grado.descripcion_nivel);
+        $('#estudiante-boleta-nota-tabla').html("");
+        var count = 0;
+        if (informacionfichaygrado.cargos_estudiante.length > 0) {
+            $.each(informacionfichaygrado.cargos_estudiante, function(index, value) {
+                count++;
+                var apptr = '<tr>';
+                apptr += '<td>' + count + '</td>';
+                apptr += '<td class="text-center">' + value.cargo + '</td>';
+                apptr += '<td class="text-center">' + value.monto + '</td>';
+                apptr += '</tr>';
+                $(content + ' #tabla-boleta-inscripciones tbody').append(apptr);
+            });
+        } else {
+            $(content + ' #tabla-boleta-inscripciones tbody').html("<h3>No existen cargos asignados</h3>");
+        }
+        if (datos.historialrecibos.length > 0) {
+            var listarecibosficha = '';
+            $.each(datos.historialrecibos, function(index, value) {
+                listarecibosficha += '<div class="panel-group">';
+                listarecibosficha += '<div class="panel panel-info">';
+                listarecibosficha += '<div class="panel-heading">';
+                listarecibosficha += '<h4 class="panel-title">';
+                listarecibosficha += '<a data-toggle="collapse" href="#recibos-estudiante' + value.no_recibo + '">Recibo No.' + value.no_recibo + ' |Cajero que emitio el recibo : ' + value.cajero + ' | Fecha de emision : ' + value.fecha + ' | Total del pago : ' + value.sumatoriasubtotal + ' </a>';
+                listarecibosficha += '</h4>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '<div id="recibos-estudiante' + value.no_recibo + '" class="panel-collapse collapse">';
+                listarecibosficha += '<div class="content content-boxed">';
+                listarecibosficha += '<div class="block">';
+                listarecibosficha += '<div class="block-header">';
+                listarecibosficha += '<ul class="block-options">';
+                listarecibosficha += '<li>';
+                listarecibosficha += '<button type="button"  class="boton-imprimir-boleta-recibo" data-idrecibo=' + value.no_recibo + '><i class="si si-printer"></i> Imprimir Recibo</button>';
+                listarecibosficha += '</li>'
+                listarecibosficha += '</ul>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '<div class="block-content block-content-narrow" id="Contenido-impresion-boleta-recibo' + value.no_recibo + '" style="position:static">';
+                listarecibosficha += '<div class="row items-push-2x">';
+                listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5 ">';
+                listarecibosficha += '<strong><p>Recibo No. ' + value.no_recibo + '</p></strong>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '<div class="row">';
+                listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5 " >';
+                listarecibosficha += '<strong><p>' + datosestablecimiento.establecimiento + '</p></strong>';
+                listarecibosficha += '<address>';
+                listarecibosficha += '<i class="fa fa-map-marker"></i>';
+                listarecibosficha += " " + datosestablecimiento.direccion;
+                listarecibosficha += '<br>';
+                listarecibosficha += '<i class="si si-link"></i>';
+                listarecibosficha += " " + datosestablecimiento.pagina + '<br>';
+                listarecibosficha += '<i class="si si-envelope"></i>';
+                listarecibosficha += " " + datosestablecimiento.correo + '<br>';
+                listarecibosficha += '<i class="si si-call-end"></i>' + datosestablecimiento.telefono;
+                listarecibosficha += '</address>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '<div class="col-xs-3 col-sm-3 col-lg-3">';
+                listarecibosficha += '<div class="logo">';
+                listarecibosficha += '<img src="' + datosestablecimiento.logo + '" class="col-sm-12">';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '<div class="col-xs-4 col-sm-4 col-lg-4 text-justify">';
+                listarecibosficha += '<p class="push-5" id="estudiante-nombre"><strong>Estudiante: </strong>' + value.estudiante + '</p>';
+                listarecibosficha += '<address>';
+                listarecibosficha += "<strong>No. Carnet :</strong>" + value.carnet;
+                listarecibosficha += '<br>';
+                listarecibosficha += "<strong>Grado :</strong>" + value.grado;;
+                listarecibosficha += '<br>';
+                listarecibosficha += '<strong>Telefono: </strong><span id="estudiante-telefono">' + value.estudiantetelefono + '</span>';
+                listarecibosficha += '</address>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '<div class="row">';
+                listarecibosficha += '<div class="col-sm-12">';
+                listarecibosficha += '<table style="width:100%">';
+                listarecibosficha += '<thead>';
+                listarecibosficha += '<tr>';
+                listarecibosficha += '<th class="text-left" style="width: 5%;"></th>';
+                listarecibosficha += '<th class"text-left" style="width:55%;">Pago</th>';
+                listarecibosficha += '<th class="text-center" style="width: 20%;">Precio</th>';
+                listarecibosficha += '<th class="text-center" style="width: 12%;">Cantidad</th>';
+                listarecibosficha += '<th class="text-right" style="width: 52%;">Subtotal</th>';
+                listarecibosficha += '</tr>';
+                listarecibosficha += '</thead>';
+                listarecibosficha += '<tbody>';
+                $.each(value.detalles, function(indet, detalle) {
+                    listarecibosficha += '<tr>';
+                    listarecibosficha += '<td class="text-left">' + (++indet) + '</td>';
+                    listarecibosficha += '<td class="text-left">' + (detalle.cargo) + '</td>';
+                    listarecibosficha += '<td class="text-center">' + (detalle.monto) + '</td>';
+                    listarecibosficha += '<td class="text-center">' + detalle.cantidad + '</td>';
+                    listarecibosficha += '<td class="text-right">' + detalle.subtotal + '</td>';
+                    listarecibosficha += '</tr>';
+                });
+                listarecibosficha += '<tr>';
+                listarecibosficha += '<td colspan="3" style="border-top:1px solid black;"></td>';
+                listarecibosficha += '<td class="font-w600 text-left" style="border-top:1px solid black;">Total</td>';
+                listarecibosficha += '<td class="text-right" style="border-top:1px solid black;"> ' + value.sumatoriasubtotal + '</td>';
+                listarecibosficha += '</tr>';
+                listarecibosficha += '<tr class="active">';
+                listarecibosficha += '<td colspan="3"></td>';
+                listarecibosficha += '<td class="font-w600 text-left">Efectivo</td>';
+                listarecibosficha += '<td class="text-right">' + (value.vuelto) + '</td>';
+                listarecibosficha += '</tr>';
+                listarecibosficha += '<tr>';
+                listarecibosficha += '<td colspan="3"></td>';
+                listarecibosficha += '<td class="font-w600 text-left">Devolucion</td>';
+                listarecibosficha += '<td class="text-right">' + value.total + '</td>';
+                listarecibosficha += '</tr>';
+                listarecibosficha += '</tbody>';
+                listarecibosficha += '</table>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '<br>';
+                listarecibosficha += '<div style="position:static">';
+                listarecibosficha += '<div class="row">';
+                listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
+                listarecibosficha += '<ul class="list-unstyled" style="float:left;">';
+                listarecibosficha += '<li>Atendido por <span class="text-muted">' + value.cajero + '</span></li>';
+                listarecibosficha += '<li><span class="text-muted">' + value.fecha + '</span></li>';
+                listarecibosficha += '</ul>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
+                listarecibosficha += '<p style="float:right;"> Firma y Sello</p>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '<div class="row">';
+                listarecibosficha += '<div class="col-sm-12 col-lg-12 col-md-12">';
+                listarecibosficha += '<hr style="border-top:1px #black solid;">';
+                listarecibosficha += '<p class="text-center" style="font-size:70%;">NOTA: Después de extenderse este recibo no se acepta ninguna devolución Exento de IVA Art. 8, Decreto No. 27-92 del Congreso de la República.</p>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+                listarecibosficha += '</div>';
+            });
+            $('#Block-ficha-recibos #lista-recibos').html(listarecibosficha);
+        }
+        if (!$.isEmptyObject(datos.nota)) {
+            $('#contenido-promediocuadrodehonor').text("");
+            var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
+            var promediocuadrodehonor = 0;
+            $('#estudiante-boleta-nota-nombre').text(datos.nota.fichanombre);
+            $('#estudiante-boleta-nota-grado').text(datos.nota.gradonombre);
+            var gradonoessemestral = (datos.nota.gradoes_semestral != 1 && datos.nota.gradonivel != 9 && datos.nota.gradonivel != 10);
+            var cantidadingresonotas = datos.nota.cantidad_ingreso_notas;
+            var tablaboletanotas = '<table width="100%;" class="tablahead tablenota">';
+            tablaboletanotas += '<thead>';
+            tablaboletanotas += '<tr>';
+            tablaboletanotas += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>';
+            tablaboletanotas += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
+            tablaboletanotas += '<th colspan=' + cantidadingresonotas + ' style="vertical-align: middle; text-align: center;" class="colorsecundario">Nota</th>';
+            tablaboletanotas += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>';
+            tablaboletanotas += '</tr>';
+            tablaboletanotas += '<tr>';
+            if (cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4) {
+                tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota1</th>';
+            }
+            if (cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4) {
+                tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota2</th>';
+            }
+            if (cantidadingresonotas == 3 || cantidadingresonotas == 4) {
+                tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota3</th>';
+            }
+            if (cantidadingresonotas == 4) {
+                tablaboletanotas += '<th style="text-align: center;" class="colorsecundario">Nota4</th>';
+            }
+            tablaboletanotas += '</tr>';
+            tablaboletanotas += '</thead>';
+            tablaboletanotas += '<tbody>';
+            var cont = 0;
+            var cantidadcursos = datos.nota.notas.length;
+            var sumatorianota1 = 0;
+            var sumatorianota2 = 0;
+            var sumatorianota3 = 0;
+            var sumatorianota4 = 0;
+            $.each(datos.nota.notas, function(index, value) {
+                var nota1 = (es_decimal == 1 ? value.nota1 : parseInt(value.nota1.toFixed()));
+                var nota2 = (es_decimal == 1 ? value.nota2 : parseInt(value.nota2.toFixed()));
+                var nota3 = (es_decimal == 1 ? value.nota3 : parseInt(value.nota3.toFixed()));
+                var nota4 = (es_decimal == 1 ? value.nota4 : parseInt(value.nota4.toFixed()));
+                switch (cantidadingresonotas) {
+                    case 1:
+                        var promedio = (nota1) / 1;
+                        break;
+                    case 2:
+                        var promedio = (nota1 + nota2) / 2;
+                        break;
+                    case 3:
+                        var promedio = (nota1 + nota2 + nota3) / 3;
+                        break;
+                    case 4:
+                        var promedio = (nota1 + nota2 + nota3 + nota4) / 4;
+                        break;
+                }
+                if (es_decimal == 0) {
+                    promedio = parseInt(promedio.toFixed());
+                } else {
+                    promedio = parseFloat(promedio.toFixed(2));
+                }
+                sumatorianota1 += nota1;
+                sumatorianota2 += nota2;
+                sumatorianota3 += nota3;
+                sumatorianota4 += nota4;
+                tablaboletanotas += '<tr>';
+                tablaboletanotas += '<td>' + (++cont) + '</td>';
+                tablaboletanotas += '<td>' + value.curso + '</td>';
+                if (cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4) {
+                    tablaboletanotas += '<td style="color :' + (nota1 < 60 ? colornotaperdio : colornotagano) + '">' + nota1 + '</td>';
+                }
+                if (cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4) {
+                    tablaboletanotas += '<td style="color :' + (nota2 < 60 ? colornotaperdio : colornotagano) + '">' + nota2 + '</td>';
+                }
+                if (cantidadingresonotas == 3 || cantidadingresonotas == 4) {
+                    tablaboletanotas += '<td style="color :' + (nota3 < 60 ? colornotaperdio : colornotagano) + '">' + nota3 + '</td> ';
+                }
+                if (cantidadingresonotas == 4) {
+                    tablaboletanotas += '<td style="color :' + (nota4 < 60 ? colornotaperdio : colornotagano) + '">' + nota4 + '</td>';
+                }
+                tablaboletanotas += '<td style="color :' + (promedio < 60 ? colornotaperdio : colornotagano) + '">' + promedio + '</td>';
+                tablaboletanotas += '</tr>';
+            })
+            var prom1 = (es_decimal == 1 ? parseFloat(sumatorianota1 / cantidadcursos) : parseInt((sumatorianota1 / cantidadcursos).toFixed()));
+            var prom2 = (es_decimal == 1 ? parseFloat(sumatorianota2 / cantidadcursos) : parseInt((sumatorianota2 / cantidadcursos).toFixed()));
+            var prom3 = (es_decimal == 1 ? parseFloat(sumatorianota3 / cantidadcursos) : parseInt((sumatorianota3 / cantidadcursos).toFixed()));
+            var prom4 = (es_decimal == 1 ? parseFloat(sumatorianota4 / cantidadcursos) : parseInt((sumatorianota4 / cantidadcursos).toFixed()));
+            if (cantidadingresonotas > 3) {
+                promediocuadrodehonor = parseFloat((prom1 + prom2 + prom3) / 3);
+            } else {
+                promediocuadrodehonor = parseFloat((prom1 + prom2) / 2);
+            }
+            if (es_decimal == 0) {
+                promediocuadrodehonor = parseInt(promediocuadrodehonor.toFixed());
+            } else {
+                promediocuadrodehonor = parseFloat(promediocuadrodehonor.toFixed(2));
+            }
+            tablaboletanotas += '<tr>';
+            tablaboletanotas += '<td colspan="2"></td>';
+            if (cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4) {
+                tablaboletanotas += '<td style="color :' + (prom1 < 60 ? colornotaperdio : colornotagano) + '">' + prom1 + '</td>';
+            }
+            if (cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4) {
+                tablaboletanotas += '<td style="color :' + (prom2 < 60 ? colornotaperdio : colornotagano) + '">' + prom2 + '</td>';
+            }
+            if (cantidadingresonotas == 3 || cantidadingresonotas == 4) {
+                tablaboletanotas += '<td style="color :' + (prom3 < 60 ? colornotaperdio : colornotagano) + '">' + prom3 + '</td>';
+            }
+            if (cantidadingresonotas == 4) {
+                tablaboletanotas += '<td style="color :' + (prom4 < 60 ? colornotaperdio : colornotagano) + '">' + prom4 + '</td>';
+            }
+            tablaboletanotas += '<td></td>';
+            tablaboletanotas += '</tr>';
+            tablaboletanotas += '</tbody>';
+            tablaboletanotas += '</table>';
+            $('#estudiante-boleta-nota-tabla').html(tablaboletanotas);
+            $('#contenido-promediocuadrodehonor').text(promediocuadrodehonor);
+        }
+    }
+    $('#BotonImprimirBoletaInscripciones').on('click', function() {
+        html2canvas($('#contenido-imprimir-boleta-fichaestudiante'), {
+            onrendered: function(canvas) {
+                var imagen = canvas.toDataURL()
+                var ventana = window.open('', 'imprimirinscripcion');
+                var img = ventana.document.createElement("img");
+                img.setAttribute("src", imagen);
+                ventana.document.body.appendChild(img);
+                ventana.document.close();
+                ventana.focus();
+                setTimeout(function() {
+                    ventana.window.print();
+                }, 300);
+            }
+        });
+    })
+    $('#content-historialestudiante #lista-recibos').on('click', '.boton-imprimir-boleta-recibo', function() {
+        var id = $(this).data('idrecibo');
+        html2canvas($('#Contenido-impresion-boleta-recibo' + id), {
+            onrendered: function(canvas) {
+                var imagen = canvas.toDataURL()
+                var ventana = window.open('', 'imprimirrecibos');
+                var img = ventana.document.createElement("img");
+                img.setAttribute("src", imagen);
+                ventana.document.body.appendChild(img);
+                ventana.document.close();
+                ventana.focus();
+                setTimeout(function() {
+                    ventana.window.print();
+                }, 300);
+            }
+        });
+    })
+    $('#content-historialestudiante #BotonImprimirBoletaNotas').on('click', function() {
+        html2canvas($('#imprimir-boleta-nota'), {
+            onrendered: function(canvas) {
+                var imagen = canvas.toDataURL()
+                var ventana = window.open('', 'imprimirrecibos');
+                var img = ventana.document.createElement("img");
+                img.setAttribute("src", imagen);
+                ventana.document.body.appendChild(img);
+                ventana.document.close();
+                ventana.focus();
+                setTimeout(function() {
+                    ventana.window.print();
+                }, 300);
+            }
+        });
+    })
+    $('#content-historialestudiante #BotonImprimirFicha').on('click', function() {
+        var header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' " + "xmlns:w='urn:schemas-microsoft-com:office:word' " + "xmlns='http://www.w3.org/TR/REC-html40'>" + "<head><meta charset='utf-8'><title>Export HTML to Word Document with JavaScript</title></head><body>";
+        var footer = "</body></html>";
+        var sourceHTML = header + document.getElementById("ficha-inscipcion").innerHTML + footer;
+        var source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+        var fileDownload = document.createElement("a");
+        document.body.appendChild(fileDownload);
+        fileDownload.href = source;
+        fileDownload.download = 'document.doc';
+        fileDownload.click();
+        document.body.removeChild(fileDownload);
+    });
+    /* fin informacion ficha, pagos y ficha de inscripcion */
+    /* Inicio edicion cargos */
+    $('#listado-inscripciones-table').on('click', '.btn-cargos-inscripcion', function() {
+        var id = $(this).data("idficha");
+        getCargosXfichaDeEstudianteEdit(id)
+    });
 
+    function getCargosXfichaDeEstudianteEdit(id) {
+        $.getJSON("ws/web/getcargosxfichaestudiante/" + id, function(result) {
+            if (result.result) {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
+                AgregarInformacionCargosxfichadeestudianteedit(result.records)
+                $('#modal-edit-cargos-estudiante').modal("show");
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }
+        });
+    }
+
+    function AgregarInformacionCargosxfichadeestudianteedit(datos) {
+        $('#nombre-cargos-estudiante-edit').text("");
+        $('#table-cargos-estudiante-edit tbody').html("");
+        $('#nombre-cargos-estudiante-edit').text(datos.estudiante);
+        var cont = 1;
+        $.each(datos.cargos, function(index, valor) {
+            var filcar = '<tr>';
+            filcar += '<td>' + cont + '</td>';
+            filcar += '<td>' + valor.cargo + '</td>';
+            filcar += '<td><input type="text" class="form-control" value=' + valor.monto + ' ' + (valor.estado == 1 ? "disabled" : "") + ' id="inputeditarmontocargoficha' + valor.id + '" ></td>';
+            filcar += '<td>' + (valor.estado == 1 ? "<label class='label label-success'>Pagado</label>" : "<label class='label label-warning'>Pendiente</label>") + '</td>';
+            filcar += '<td>';
+            filcar += '<div class="btn-group-xs">';
+            if (valor.estado == 1) {
+                filcar += '<button class="btn btn-xs btn-success disabled">';
+                filcar += '<i class="fa fa-send"></i>';
+                filcar += '</button>';
+                filcar += '<button class="btn btn-xs btn-danger disabled">';
+                filcar += '<i class="fa fa-trash-o"></i>';
+                filcar += '</button>';
+            } else {
+                filcar += '<button class="btn btn-xs btn-success btn-oneditarcargoestudiantes" value=' + valor.id + ' id="botoneditarcargoficha' + valor.id + '">';
+                filcar += '<i class="fa fa-send"></i>';
+                filcar += '</button>';
+                filcar += '<button class="btn btn-xs btn-danger btn-eliminarcargoestudiantes" value=' + valor.id + '>';
+                filcar += '<i class="fa fa-trash-o"></i>';
+                filcar += '</button>';
+            }
+            filcar += '</div>';
+            filcar += '</td>';
+            filcar += '</tr>';
+            $('#table-cargos-estudiante-edit tbody').append(filcar);
+            cont++;
+        });
+    }
+    $('#table-cargos-estudiante-edit tbody').on('click', '.btn-oneditarcargoestudiantes', function() {
+        var idcargo = $(this).val();
+        var datos = $('#inputeditarmontocargoficha' + idcargo).val();
+        EnviarcargosFichaEditar(datos, idcargo)
+    });
+
+    function EnviarcargosFichaEditar(datos, id) {
+        $.ajax({
+            type: "post",
+            url: "ws/web/cargosfichaeditar/" + id,
+            data: {
+                monto: datos
+            },
+            dataType: "json",
+            success: function(result) {
+                if (result.result) {
+                    getCargosXfichaDeEstudianteEdit(result.records);
+                    $.notify({
+                        icon: "fa fa-check",
+                        message: result.message
+                    }, {
+                        type: "success",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                } else {
+                    $.notify({
+                        icon: "fa fa-times",
+                        message: result.message
+                    }, {
+                        type: "danger",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                }
+            }
+        });
+    }
+    $('#table-cargos-estudiante-edit tbody').on('click', '.btn-eliminarcargoestudiantes', function() {
+        var idcargo = $(this).val();
+        var aceptar = confirm("Esta seguro que desea eliminar este cargo ?");
+        if (aceptar) {
+            EliminarCargoFichaEditar(idcargo);
+        }
+    });
+
+    function EliminarCargoFichaEditar(id) {
+        $.get("ws/web/eliminarcargoxfichaestudiante/" + id, function(result) {
+            if (result.result) {
+                getCargosXfichaDeEstudianteEdit(result.records);
+                $.notify({
+                    icon: "fa fa-check",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }
+        });
+    }
+    /* Fin edicion cargos */
+    /* pagos... */
+    $('#listado-inscripciones-table').on('click', '.btn-cobrar', function() {
+        var id = $(this).data("idestudiante")
+        ConsultarCargosXFichaDeEstudiante(id);
+    });
+
+    function ConsultarCargosXFichaDeEstudiante(id) {
+        $('#botonircontenido-anularrecibos').val("");
+        $.getJSON("ws/web/cargosficha/" + id, function(result) {
+            if (result.result) {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
+                $('#botonircontenido-anularrecibos').val(id);
+                AgregarContenidoASessionStorage("#content-pago", JSON.stringify(id));
+                AgregarInformacionAlumnoParaPagos(result.records)
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }
+        });
+    }
+
+    function AgregarInformacionAlumnoParaPagos(datos) {
+        var estudiantepago = "#estudiante-pago-";
+        $(estudiantepago + 'imagen').attr("src", "");
+        $(estudiantepago + 'imagen').attr("link", "");
+        $(estudiantepago + 'nombrecompleto').text("");
+        $(estudiantepago + 'grado').text("");
+        $(estudiantepago + 'ciclo').text("");
+        listacargosenprocesodepago = [];
+        listacargos = [];
+        $('#tabla-cargos-pago tbody').html("");
+        $('#cargos-alumno-pago').html("");
+        $('#cobros-varios').html("");
+        MostrarFooterTablaSiHayCargos();
+        var resultado = datos;
+        idregistropago = resultado.idficha;
+        console.log(resultado);
+        var photoPago = resultado.foto != null ? "usuarios/" + resultado.foto : resultado.genero == 0 ? "images/girl.png" : "images/boy.png";
+        $(estudiantepago + 'imagen').attr("src", photoPago);
+        $(estudiantepago + 'link').attr("href", photoPago);
+        $(estudiantepago + 'nombrecompleto').text(resultado.first_name + ' ' + resultado.last_name);
+        $(estudiantepago + 'grado').text(resultado.grado + ' ' + resultado.jornada + ' ' + resultado.seccion);
+        $(estudiantepago + 'ciclo').text(resultado.ciclo);
+        var cargos = datos;
+        var listacargos = '';
+        if (!$.isEmptyObject(cargos.inscripcion)) {
+            listacargos += '<div class="panel-group">';
+            listacargos += '<div class="panel panel-info">';
+            listacargos += '<div class="panel-heading">';
+            listacargos += '<h4 class="panel-title text-center">';
+            listacargos += '<a data-toggle="collapse" href="#cargos-inscripcion-list">Inscripción</a>';
+            listacargos += '</h4>';
+            listacargos += '</div>';
+            listacargos += '<div id="cargos-inscripcion-list" class="panel-collapse collapse in">';
+            listacargos += '<ul class="list-group">';
+            listacargos += AgregarCargoALista(cargos.inscripcion.cargo_id + "I", cargos.inscripcion, true, true);
+            listacargos += '</ul>';
+            listacargos += '</div>';
+            listacargos += '</div>';
+            listacargos += '</div>';
+        }
+        if (cargos.mensualidades.length > 0) {
+            listacargos += '<div class="panel-group">';
+            listacargos += '<div class="panel panel-info">';
+            listacargos += '<div class="panel-heading">';
+            listacargos += '<h4 class="panel-title text-center">';
+            listacargos += '<a data-toggle="collapse" href="#cargos-mensualidades-list">Mensualidades</a>';
+            listacargos += '</h4>';
+            listacargos += '</div>';
+            listacargos += '<div id="cargos-mensualidades-list" class="panel-collapse collapse in">';
+            listacargos += '<ul class="list-group">';
+            $.each(cargos.mensualidades, function(indice, valor) {
+                listacargos += AgregarCargoALista(indice + valor.ficha_inscripcion_cargo_id + "M", valor, true, false);
+            });
+            listacargos += '</ul>';
+            listacargos += '</div>';
+            listacargos += '</div>';
+            listacargos += '</div>';
+        }
+        if (cargos.otros.length > 0) {
+            listacargos += '<div class="panel-group">';
+            listacargos += '<div class="panel panel-info">';
+            listacargos += '<div class="panel-heading">';
+            listacargos += '<h4 class="panel-title text-center">';
+            listacargos += '<a data-toggle="collapse" href="#cargos-otroscargos">Otros Cargos</a>';
+            listacargos += '</h4>';
+            listacargos += '</div>';
+            listacargos += '<div id="cargos-otroscargos" class="panel-collapse collapse">';
+            listacargos += '<ul class="list-group">';
+            $.each(cargos.otros, function(indice, valor) {
+                var id = valor.ficha_inscripcion_cargo_id != undefined ? valor.ficha_inscripcion_cargo_id : valor.cargo_id;
+                listacargos += AgregarCargoALista(indice + id + "O", valor, false, false);
+            });
+            listacargos += '</ul>';
+            listacargos += '</div>';
+            listacargos += '</div>';
+            listacargos += '</div>';
+        }
+        $('#cargos-alumno-pago').html(listacargos)
+        if (cargos.varios.length > 0) {
+            listacargosvarios = '<div class="panel-group">';
+            listacargosvarios += '<div class="panel panel-info">';
+            listacargosvarios += '<div class="panel-heading">';
+            listacargosvarios += '<h4 class="panel-title text-center">';
+            listacargosvarios += '<a data-toggle="collapse" href="#cargos-cargosvarios">Gastos Varios</a>';
+            listacargosvarios += '</h4>';
+            listacargosvarios += '</div>';
+            listacargosvarios += '<div id="cargos-cargosvarios" class="panel-collapse collapse in">';
+            listacargosvarios += '<ul class="list-group">';
+            $.each(cargos.varios, function(indice, valor) {
+                var id = valor.ficha_inscripcion_cargo_id != undefined ? valor.ficha_inscripcion_cargo_id : valor.cargo_id;
+                listacargosvarios += AgregarCargosVariosALista(indice + id + "V", valor);
+            });
+            listacargosvarios += '</ul>';
+            listacargosvarios += '</div>';
+            listacargosvarios += '</div>';
+            listacargosvarios += '</div>';
+            $('#cobros-varios').html(listacargosvarios);
+        }
+        DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades('.checkseleccionarcargosmeses', true)
+        //AgregarContenidoASessionStorage("#content-pago",JSON.stringify(datos));	
+    }
+
+    function AgregarCargoALista(indice, valor, esmes, esinscripcion) {
+        return '<a href="javascript:void(0);" class="list-group-item">' + '<span class="badge label ' + (valor.vencio == 1 ? "label-danger" : "label-success") + '">' + ConvertirMeses(parseInt(valor.mes_pago)) + '</span>' + '<span class="badge label label-info">Q.' + valor.monto + '</span>' +
+            //(esinscripcion ? '<span class="badge label label-info"><input type="checkbox" class="checkesinscripcionporabono" value='+indice+' title="Es un abono ?"></span>' : '')+
+            (esinscripcion ? '<span class="badge badge-info"><select class="form-control form-control-sm checkesinscripcionporabono" data-indice=' + indice + '><option value="1">Normal</option><option value="2">Editada</option><option value="3">Abono</option></select></span>' : '') + '<label class="css-input css-checkbox css-checkbox-info">' + '<input  type="checkbox" class="checkseleccionarcargo ' + (esmes == true ? "checkseleccionarcargosmeses" : "") + '" ' + (esmes == true ? "disabled" : "") + '  ' + (esmes == true ? "data-esmes" : "") + ' ' + (esinscripcion == true ? "data-tipodeinscripcion='1'" : "") + '  value=' + indice + ' data-indice_c=' + indice + '  data-informacioncargo=\'' + (JSON.stringify(valor).replace(/\\'/g, "'")) + '\'  id="checkboxcargo' + indice + '" ><span></span>' + valor.descripcion + '</label>' + '</a>';
+    }
+
+    function AgregarCargosVariosALista(indice, valor) {
+        return '<a href="javascript:void(0);" class="list-group-item">' + '<span class="badge label ' + (valor.vencio == 1 ? "label-danger" : "label-success") + '">' + ConvertirMeses(parseInt(valor.mes_pago)) + '</span>' + '<span class="badge label label-info">Q.' + valor.monto + '</span>' + '<span class="botonagregarcargosvarios" data-tipo="varios" data-indice_c=' + indice + ' data-informacioncargo=\'' + (JSON.stringify(valor).replace(/\\'/g, "'")) + '\'><button class="btn btn-xs btn-success"><i class="fa fa-plus"></i></button>  ' + valor.descripcion + '</span>' + '</a>';
+    }
+    $('#cargos-alumno-pago').on('change', '.checkesinscripcionporabono', function() {
+        var tipo = $(this).val();
+        var indice = $(this).data("indice");
+        $('#checkboxcargo' + indice).removeData('tipodeinscripcion');
+        $('#checkboxcargo' + indice).attr("data-tipodeinscripcion", tipo);
+    })
+    $('#cargos-alumno-pago').on('change', '.checkseleccionarcargo', function() {
+        var indice = $(this).data("indice_c");
+        if ($(this).is(":checked")) {
+            AgregarCargoATabla($(this));
+            DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades('.checkseleccionarcargosmeses', true)
+        } else {
+            EliminarCargosEnTabla(indice)
+        }
+    })
+    $('#cobros-varios').on('click', '.botonagregarcargosvarios', function() {
+        var datos = $(this).data("informacioncargo");
+        AgregarCargoATabla($(this));
+    })
+
+    function AgregarCargoATabla(elemento) {
+        var precioeditable = false;
+        if ($('#tabla-cargos-pago tbody tr').length <= 7) {
+            var datos = elemento.data("informacioncargo");
+            var indice = elemento.data("indice_c");
+            if (!validarSiExisteElCargoEnLaTabla(indice)) {
+                var tipodeinscripcion = elemento.data("tipodeinscripcion");
+                var addtr = "<tr id='filaCargoTabla" + indice + "' data-idcargo=" + indice + " class='cargosdetabla'>";
+                addtr += "<td>" + datos.descripcion + "</td>";
+                addtr += "<td id='cantidadcargo" + indice + "'>";
+                if (elemento.data("tipo") && elemento.data("tipo") == "varios") {
+                    addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
+                    addtr += "<div class='form-material'>";
+                    addtr += "<input type='text' class='form-control inputcargovariocantidad' value='1' data-idcargo=" + indice + ">";
+                    addtr += "</div>";
+                    addtr += "</div>";
+                } else addtr += 1;
+                addtr += "</td>";
+                addtr += "<td id='montocargo" + indice + "'>";
+                if (tipodeinscripcion != undefined && (tipodeinscripcion == 2 || tipodeinscripcion == 3)) {
+                    addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
+                    addtr += "<div class='form-material'>";
+                    addtr += "<input type='text' class='form-control inputcargoprecio'  value=" + datos.monto + " data-idcargo=" + indice + ">";
+                    addtr += "</div>";
+                    addtr += "</div>";
+                } else addtr += "Q." + datos.monto;
+                addtr += "</td>";
+                //addtr += "<td id='montocargo"+indice+"'>Q."+datos.monto+"</td>";
+                addtr += "<td class='Subtotal' id='subtotalcargo" + indice + "'>Q." + (1 * parseFloat(datos.monto)) + "</td>";
+                addtr += "<td><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo=" + indice + " id='botoneliminarfilaentabla" + indice + "'><i class='fa fa-trash'></i></a></td>";
+                addtr += "</tr>";
+                $('#tabla-cargos-pago tbody').append(addtr);
+                CalcularTotalCargos();
+                //precioeditable  =  elemento.data("esprecioeditable") ? true :false;	
+                //esabono = elemento.data("esabono") ? true : false;
+                tipodeinscripcion = listacargosenprocesodepago.push({
+                    id: indice,
+                    cargo_id: datos.cargo_id,
+                    ficha_inscripcion_cargo_id: datos.ficha_inscripcion_cargo_id,
+                    nombre: datos.descripcion,
+                    cantidad: 1,
+                    tipo_pago_inscripcion: tipodeinscripcion,
+                    monto: datos.monto
+                });
+                MostrarFooterTablaSiHayCargos();
+            }
+        } else {
+            elemento.attr("checked", false)
+            $.notify({
+                icon: "fa fa-times",
+                message: "Ya alcanzo el limite(8) de pagos en el recibo. Realize el recibo , luego genere otro ."
+            }, {
+                type: "info",
+                z_index: 10000,
+                delay: 5000
+            });
+        }
+    }
+    $('#tabla-cargos-pago tbody').on('change', '.inputcargovariocantidad', CalcularSubtotalConCantidad);
+
+    function CalcularSubtotalConCantidad() {
+        var valorinput = $(this).val();
+        var indicecargo = $(this).data("idcargo");
+        var montocargo = parseFloat($('#montocargo' + indicecargo).text().replace("Q.", ""));
+        if (!Number(valorinput) || valorinput <= 0 || valorinput == "") {
+            valorinput = 1;
+            $(this).val("1");
+        }
+        var subtotal = (parseFloat(valorinput) * montocargo);
+        $('#subtotalcargo' + indicecargo).text("Q." + subtotal);
+        //cambia el valor de cantidad en arreglo de cargos..
+        $.each(listacargosenprocesodepago, function(index, valor) {
+            if (valor.id == indicecargo) {
+                var json = {
+                    id: valor.id,
+                    cargo_id: valor.cargo_id,
+                    ficha_inscripcion_cargo_id: valor.ficha_inscripcion_cargo_id,
+                    nombre: valor.nombre,
+                    cantidad: valorinput,
+                    tipo_pago_inscripcion: valor.tipo_pago_inscripcion,
+                    monto: valor.monto
+                };
+                listacargosenprocesodepago[index] = json;
+                return false;
+            }
+        });
+        CalcularTotalCargos();
+    }
+    $('#tabla-cargos-pago tbody').on('change', '.inputcargoprecio', CalcularSubtotalConMonto);
+
+    function CalcularSubtotalConMonto() {
+        var valorinput = originalmonto = $(this).val();
+        var indicecargo = $(this).data("idcargo");
+        var cantidadcargo = parseFloat($('#cantidadcargo' + indicecargo).text());
+        if (!Number(valorinput) || valorinput <= 0 || valorinput == "") {
+            valorinput = 0;
+            $(this).val(0);
+        }
+        var subtotal = (parseFloat(valorinput) * cantidadcargo);
+        $('#subtotalcargo' + indicecargo).text("Q." + subtotal);
+        //cambia el valor de cantidad en arreglo de cargos..
+        $.each(listacargosenprocesodepago, function(index, valor) {
+            if (valor.id == indicecargo) {
+                var json = {
+                    id: valor.id,
+                    cargo_id: valor.cargo_id,
+                    ficha_inscripcion_cargo_id: valor.ficha_inscripcion_cargo_id,
+                    nombre: valor.nombre,
+                    cantidad: valor.cantidad,
+                    tipo_pago_inscripcion: valor.tipo_pago_inscripcion,
+                    monto: valorinput
+                };
+                listacargosenprocesodepago[index] = json;
+                return false;
+            }
+        });
+        CalcularTotalCargos();
+    }
+
+    function validarSiExisteElCargoEnLaTabla(indice) {
+        var resultado = false;
+        if ($('#tabla-cargos-pago tbody tr').length > 0) {
+            $.each($('#tabla-cargos-pago tbody tr'), function(index, valor) {
+                if ($(this).data("idcargo") == indice) {
+                    resultado = true;
+                    return false;
+                }
+            });
+        } else {
+            resultado = false;
+        }
+        return resultado;
+    }
+    $('#tabla-cargos-pago').on('click', '.btn-eliminarfilatabla', function() {
+        var idregistro = $(this).data('idcargo');
+        EliminarCargosEnTabla(idregistro);
+    });
+
+    function EliminarCargosEnTabla(idregistro) {
+        if ($('#filaCargoTabla' + idregistro).remove()) {
+            $('#checkboxcargo' + idregistro).attr("checked", false);
+            var nuevalista = '';
+            nuevalista = listacargosenprocesodepago.filter(function(valores) {
+                return valores.id != idregistro;
+            });
+            listacargosenprocesodepago = nuevalista;
+            CalcularTotalCargos();
+            DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades('.checkseleccionarcargosmeses', true)
+        }
+        MostrarFooterTablaSiHayCargos();
+    }
+
+    function CalcularTotalCargos() {
+        var sumasubtotal = 0;
+        var subtotalval = 0;
+        if ($('.Subtotal').text().replace('Q', '') == "" || $('.Subtotal').text().replace('Q', '') <= 0) {
+            $('#TotalpagoCargos').text("");
+        }
+        $('.Subtotal').each(function() {
+            sumasubtotal = $(this).text().replace('Q.', '');
+            subtotalval += parseFloat(sumasubtotal);
+            $('#TotalpagoCargos').text("Q." + subtotalval);
+        });
+    }
+
+    function MostrarFooterTablaSiHayCargos() {
+        if ($('#tabla-cargos-pago tbody tr').length > 0) {
+            $('#tabla-cargos-pago tfoot').show();
+        } else {
+            $('#tabla-cargos-pago tfoot').hide();
+        }
+    }
+    /**Botones de accion de la tabla cargos pago **/
+    $('#Boton-limpiar-tabla').on('click', function() {
+        $('#tabla-cargos-pago tbody .cargosdetabla').each(function() {
+            EliminarCargosEnTabla($(this).data('idcargo'));
+        });
+    });
+    $('#Boton-pago-cargos-tabla').on('click', function() {
+        var totalpago = $('#TotalpagoCargos').text();
+        $('#mostrar-total-pagos').text("");
+        $('#mostrar-total-pagos').text(totalpago);
+        $('#modal-crear-pago').modal("show");
+        $('#modal-crear-pago #efectivo-pago').focus();
+    })
+    $('#Boton-cancelar-tabla').on('click', function() {
+        if (confirm("Seguro que desea cancelar el pago")) {
+            TablaIndexListado();
+            //AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
+            //$('#main-container').load("layouts/inscripcion");
+        }
+    })
+    //Modal-mostrar-total-pagos
+    $('#btn-guardar-pago').on('click', function(e) {
+        e.preventDefault();
+        if (!pagoenproceso) {
+            var efectivotransaccion = $('#efectivo-pago').val();
+            if (efectivotransaccion <= 0 || !Number(efectivotransaccion)) {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: "Error: Usted ingreso letras o valores menores que cero"
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            } else {
+                if (efectivotransaccion >= parseFloat($('#TotalpagoCargos').text().replace('Q.', ''))) {
+                    $('#modal-crear-pago').modal("hide");
+                    pagoenproceso = true;
+                    $('#Boton-pago-cargos-tabla').button('loading');
+                    genericAjax("POST", "ws/web/crearcobro", {
+                        id_ficha: idregistropago,
+                        vuelto: efectivotransaccion,
+                        recibo_lineas: JSON.stringify(listacargosenprocesodepago)
+                    }, function(result) {
+                        if (result.result) {
+                            MostrarBoletaPago(result.records);
+                            $.notify({
+                                icon: "fa fa-check",
+                                message: result.message
+                            }, {
+                                type: "success",
+                                z_index: 10000,
+                                delay: 5000
+                            });
+                            $('#efectivo-pago').val("");
+                            pagoenproceso = false;
+                            $('#Boton-pago-cargos-tabla').button('reset')
+                        } else {
+                            pagoenproceso = false;
+                            $('#Boton-pago-cargos-tabla').button('reset')
+                            $.notify({
+                                icon: "fa fa-times",
+                                message: result.message
+                            }, {
+                                type: "danger",
+                                z_index: 10000,
+                                delay: 5000
+                            });
+                        }
+                    });
+                } else {
+                    $.notify({
+                        icon: "fa fa-times",
+                        message: "El efectivo debe ser mayor o igual al del total de pago."
+                    }, {
+                        type: "info",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                }
+            }
+        } else {
+            $.notify({
+                icon: "fa fa-times",
+                message: "Hay un pago en proceso, por favor espere, se le informara cuando haya terminado"
+            }, {
+                type: "info",
+                z_index: 10000,
+                delay: 5000
+            });
+        }
+    });
+    /** fin botones accion**/
+    function MostrarBoletaPago(datos) {
+        $('#content-boletapago #estudiante-nombre').text("");
+        $('#content-boletapago #estudiante-direccion').text("");
+        $('#content-boletapago #estudiante-telefono').text("");
+        $('#content-boletapago #estudiante-carnet').text("");
+        $('#content-boletapago #estudiante-grado').text("");
+        $('#content-boletapago #recibo-numero').text("");
+        $('#content-boletapago #tabla-cargos-boletapago tbody').html("");
+        $('#content-boletapago #usuario-nombre-cajero').text("");
+        $('#content-boletapago #recibo-fecha').text("");
+        $('#content-boletapago #recibo-numero').text(datos.no_recibo);
+        $('#content-boletapago #estudiante-nombre').text(datos.estudiante);
+        $('#content-boletapago #estudiante-direccion').text(datos.direccion);
+        $('#content-boletapago #estudiante-telefono').text(datos.telefonos);
+        $('#content-boletapago #estudiante-carnet').text(datos.carnet);
+        $('#content-boletapago #estudiante-grado').text(datos.grado);
+        $('#content-boletapago #usuario-nombre-cajero').text(datos.atendido_por);
+        $('#content-boletapago #recibo-fecha').text(datos.fecha_hora);
+        var detcargo = '';
+        var totalcargo = datos.detalle.cargos.length;
+        detcargo += '<div class="col-sm-12">';
+        detcargo += '<table  id="tabla-cargos-boletapago">';
+        detcargo += '<thead>';
+        detcargo += '<tr>';
+        detcargo += '<th class="text-left" style="width: 5%;"></th>';
+        detcargo += '<th class"text-left" style="width:50%;">Pago</th>';
+        detcargo += '<th class="text-center" style="width: 20%;">Precio</th>';
+        detcargo += '<th class="text-center" style="width: 20%;">Cantidad</th>';
+        detcargo += '<th class="text-center" style="width: 20%;">Subtotal</th>';
+        detcargo += '</tr>';
+        detcargo += '</thead>';
+        detcargo += '<tbody>';
+        $.each(datos.detalle.cargos, function(index, valor) {
+            detcargo += '<tr>';
+            detcargo += '<td class="text-left">' + (++index) + '</td>';
+            detcargo += '<td class="text-left">' + (valor.descripcion) + '</td>';
+            detcargo += '<td class="text-center">' + (valor.monto) + '</td>';
+            detcargo += '<td class="text-center">' + valor.cantidad + '</td>';
+            detcargo += '<td class="text-center">' + valor.subtotal + '</td>';
+            detcargo += '</tr>';
+        });
+        detcargo += '<tr>';
+        detcargo += '<td colspan="4" class="font-w600 text-right" style="border-top:1px solid black;">Total</td>';
+        detcargo += '<td class="text-center" style="border-top:1px solid black;">' + datos.sumatoriasubtotal + '</td>';
+        detcargo += '</tr>';
+        detcargo += '<tr class="active">';
+        detcargo += '<td colspan="4" class="font-w600 text-right">Efectivo</td>';
+        detcargo += '<td class="text-center">' + (datos.vuelto) + '</td>';
+        detcargo += '</tr>';
+        detcargo += '<tr>';
+        detcargo += '<td colspan="4" class="font-w600 text-right">Devolucion</td>';
+        detcargo += '<td class="text-center">' + datos.total + '</td>';
+        detcargo += '</tr>';
+        detcargo += '</tbody>';
+        detcargo += '</table>';
+        detcargo += '</div>';
+        /**/
+        $('#content-boletapago #ContenidoTablasDePago').html(detcargo);
+        AgregarContenidoASessionStorage("#content-boletapago", JSON.stringify(datos));
+    }
+    $('#Boton-terminar-pago').on('click', TerminarProcesoPago);
+
+    function TerminarProcesoPago() {
+        listacargosenprocesodepago = [];
+        idregistropago = 0;
+        cantidadcargosentabla = 0;
+        idfichaeditarfichaestudiante = 0;
+        sessionStorage.removeItem("efectivotransaccion");
+        TablaIndexListado();
+    }
+    $('#Boton-imprimir-boletapago').on('click', function() {
+        html2canvas($('#Contenido-impresion-boletapago'), {
+            onrendered: function(canvas) {
+                var imagen = canvas.toDataURL()
+                var ventana = window.open('', 'imprimirinscripcion');
+                var img = ventana.document.createElement("img");
+                img.setAttribute("src", imagen);
+                ventana.document.body.appendChild(img);
+                ventana.document.close();
+                ventana.focus();
+                setTimeout(function() {
+                    ventana.window.print();
+                }, 300);
+            }
+        });
+    })
+
+    function DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades(selectorclasecheckbox, tieneotrasfuncionalidades) {
+        var totalselects = $(selectorclasecheckbox + ':checked').length; //$('.meseslista'+resultado.id+':checked').length;
+        var totalseleccionados = 0;
+        var totalnoseleccionados = 0;
+        $.each($(selectorclasecheckbox), function(index, value) {
+            if ($(this).is(':checked')) {
+                totalseleccionados = totalseleccionados + 1;
+                if (totalseleccionados == totalselects) {
+                    $(this).attr('disabled', false);
+                    if (tieneotrasfuncionalidades) {
+                        $('#botoneliminarfilaentabla' + $(this).val()).removeClass("disabled");
+                    }
+                } else {
+                    $(this).attr('disabled', true);
+                    if (tieneotrasfuncionalidades) {
+                        $('#botoneliminarfilaentabla' + $(this).val()).addClass("disabled");
+                    }
+                }
+            } else {
+                totalnoseleccionados += 1;
+                if (totalnoseleccionados == 1) {
+                    $(this).attr('disabled', false);
+                } else {
+                    $(this).attr('disabled', true);
+                }
+            }
+        });
+    }
+    /** Anular Recibos  **/
+    $('#botonircontenido-anularrecibos').on('click', function() {
+        var id = $(this).val();
+        ConsultarRecibosXFicha(id);
+        //AgregarContenidoASessionStorage('#content-anularrecibosestudiante',JSON.stringify({datos : "_"}));
+    })
+
+    function ConsultarRecibosXFicha(id) {
+        $.getJSON("ws/web/consultarrecibosxfichaestudiante/" + id, function(result) {
+            if (result.result) {
+                $('#boton-retornar-a-pagos-estudiante').val(id);
+                AgregarContenidoASessionStorage('#content-anularrecibosestudiante', JSON.stringify(id));
+                AgregarRecibosALista(result.records);
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }
+        });
+    }
+
+    function AgregarRecibosALista(datos) {
+        $('#datos-recibo-anular').hide()
+        $('#RecibosDelEstudiante').html("");
+        $('#boton-anularrecibo').html("");
+        $('#numero-recibo-anular').text("");
+        $('#Nombre-estudiante-anular').text("");
+        $.each(datos, function(index, valor) {
+            var appendrecibos = '<a href="javascript:void(0);" class="list-group-item busquedarecibosficha" data-idrecibo=' + valor.id + ' data-busqueda=' + valor.no_recibo + '># ' + valor.no_recibo + '</a>';
+            $('#RecibosDelEstudiante').append(appendrecibos)
+        })
+    }
+    $('#RecibosDelEstudiante').on('click', '.busquedarecibosficha', function() {
+        var id = $(this).data("idrecibo");
+        ConsultarRecibo(id);
+    });
+
+    function ConsultarRecibo(id) {
+        $('#datos-recibo-anular').hide()
+        $('#boton-anularrecibo').html("");
+        $('#numero-recibo-anular').text("");
+        $('#Nombre-estudiante-anular').text("");
+        $.getJSON("crud/recibos/" + id, function(result) {
+            if (result.result) {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
+                AgregarDetallesReciboAnular(result.records)
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }
+        });
+    }
+
+    function AgregarDetallesReciboAnular(datos) {
+        $('#datos-recibo-anular').show()
+        $('#numero-recibo-anular').text(datos.no_recibo);
+        $('#Nombre-estudiante-anular').text(datos.estudiante);
+        detcargo = '';
+        detcargo += '<div class="col-sm-12">';
+        detcargo += '<table  id="tabla-cargos-boletapago">';
+        detcargo += '<thead>';
+        detcargo += '<tr>';
+        detcargo += '<th class="text-left" style="width: 5%;"></th>';
+        detcargo += '<th class"text-left" style="width:50%;">Pago</th>';
+        detcargo += '<th class="text-center" style="width: 20%;">Precio</th>';
+        detcargo += '<th class="text-center" style="width: 20%;">Cantidad</th>';
+        detcargo += '<th class="text-center" style="width: 20%;">Subtotal</th>';
+        detcargo += '</tr>';
+        detcargo += '</thead>';
+        detcargo += '<tbody>';
+        $.each(datos.detalles, function(index, valor) {
+            detcargo += '<tr>';
+            detcargo += '<td class="text-left">' + (++index) + '</td>';
+            detcargo += '<td class="text-left">' + (valor.cargo) + '</td>';
+            detcargo += '<td class="text-center">' + (valor.monto) + '</td>';
+            detcargo += '<td class="text-center">' + valor.cantidad + '</td>';
+            detcargo += '<td class="text-center">' + valor.subtotal + '</td>';
+            detcargo += '</tr>';
+        });
+        detcargo += '<tr>';
+        detcargo += '<td colspan="4" class="font-w600 text-right" style="border-top:1px solid black;">Total</td>';
+        detcargo += '<td class="text-center" style="border-top:1px solid black;">' + datos.sumatoriasubtotal + '</td>';
+        detcargo += '</tr>';
+        detcargo += '<tr class="active">';
+        detcargo += '<td colspan="4" class="font-w600 text-right">Efectivo</td>';
+        detcargo += '<td class="text-center">' + (datos.vuelto) + '</td>';
+        detcargo += '</tr>';
+        detcargo += '<tr>';
+        detcargo += '<td colspan="4" class="font-w600 text-right">Devolucion</td>';
+        detcargo += '<td class="text-center">' + datos.total + '</td>';
+        detcargo += '</tr>';
+        detcargo += '</tbody>';
+        detcargo += '</table>';
+        detcargo += '</div>';
+        detcargo += '<hr style="border:1px solid black">';
+        $('#DetalleRecibosAnular').html(detcargo);
+        if (datos.estado == 1) {
+            var botonanularrecibo = "<button class='btn btn-danger col-xs-12' value=" + datos.idrecibo + " id='boton-confirar-anular-recibo' data-loading-text='Anulando recibo ...'><h3>Anular Recibo</h3></button>";
+        } else {
+            var botonanularrecibo = "<h1 class='text-center text-danger'>A N U L A D O</h1>";
+        }
+        $('#boton-anularrecibo').html(botonanularrecibo);
+    }
+    $('#boton-anularrecibo').on('click', '#boton-confirar-anular-recibo', function() {
+        var id = $(this).val();
+        if (confirm("ESTA SEGURO DE ANULAR EL RECIBO")) {
+            AnularRecibo(id);
+        }
+    })
+
+    function AnularRecibo(id) {
+        if (!anulacionreciboenproceso) {
+            anulacionreciboenproceso = true;
+            $('#boton-confirar-anular-recibo').button("loading");
+            $.get("ws/web/anularrecibo/" + id, function(result) {
+                if (result.result) {
+                    $.notify({
+                        icon: "fa fa-times",
+                        message: result.message
+                    }, {
+                        type: "success",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                    $('#boton-confirar-anular-recibo').button("reset");
+                    anulacionreciboenproceso = false;
+                    ConsultarRecibo(result.records);
+                } else {
+                    $('#boton-confirar-anular-recibo').button("reset");
+                    anulacionreciboenproceso = false;
+                    $.notify({
+                        icon: "fa fa-times",
+                        message: result.message
+                    }, {
+                        type: "danger",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                }
+            });
+        } else {
+            $.notify({
+                icon: "fa fa-times",
+                message: "se esta anulando un recibo , por favor espere."
+            }, {
+                type: "info",
+                z_index: 10000,
+                delay: 5000
+            });
+        }
+    }
+    $('#textobusquedarecibosficha').on('keyup', function() {
+        var filter = $(this).val().toString().toUpperCase();
+        $.each($('#RecibosDelEstudiante .busquedarecibosficha'), function() {
+            var coindicencia = $(this).data("busqueda").toString().toUpperCase().indexOf(filter);
+            if (coindicencia > -1) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+    $('#boton-retornar-a-pagos-estudiante').on('click', function() {
+        var id = $(this).val();
+        ConsultarCargosXFichaDeEstudiante(id);
+    })
+    /*  Fin anular Recibos*/
+    /* .. fin acciones de la pagina.*/
+    function FormatearValoresnull(valornull) {
+        if (valornull === null || valornull === "null") return 0;
+        else return parseInt(valornull);
+    }
+
+    function ConvertirMeses(numero) {
+        switch (numero) {
+            case 1:
+                return "Enero";
+                break;
+            case 2:
+                return "Febrero";
+                break;
+            case 3:
+                return "Marzo";
+                break;
+            case 4:
+                return "Abril";
+                break;
+            case 5:
+                return "Mayo";
+                break;
+            case 6:
+                return "Junio";
+                break;
+            case 7:
+                return "Julio";
+                break;
+            case 8:
+                return "Agosto";
+                break;
+            case 9:
+                return "Septiembre";
+                break;
+            case 10:
+                return "Octubre";
+                break;
+            case 11:
+                return "Noviembre";
+                break;
+            case 12:
+                return "Diciembre";
+        }
+    }
 });

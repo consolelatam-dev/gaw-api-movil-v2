@@ -12,14 +12,14 @@
                 </div>
                 <div class="block-content">
                     <form class="js-validation-add form-horizontal push-10-t" id="form-edit-municipio" role="form" method="PUT" action="{{url('crud/municipios')}}" name="form-add-municipio">
-                        
+
                         {{ csrf_field() }}
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-info">
-                                    <select class="form-control"  name="departamento_id" id="departamento_idEditar" style="width: 100%;" data-placeholder="Seleccione un departamento">   
+                                    <select class="form-control"  name="departamento_id" id="departamento_id_edit" style="width: 100%;" data-placeholder="Seleccione un departamento">
                                     </select>
-                                    <label for="departamento_id">departamento del municipio</label>
+                                    <label for="departamento_id_edit">departamento del municipio</label>
                                 </div>
                             </div>
                         </div>
@@ -45,7 +45,7 @@
 <script type="text/javascript">
         $('.js-masked-phone').mask('99999999');
         App.initHelpers(['datepicker']);
-        $('#departamento_idEditar').select2();
+        $('#departamento_id_edit').select2();
 
         datos = function(){
             $.getJSON("crud/departamentos",function(result){
@@ -54,9 +54,9 @@
                     var opt = "";
                     $.each(result.records,function(index,value){
                         opt += "<option value="+value.id+">"+value.nombre+"</option>";
-                        
+
                     });
-                    $('#departamento_idEditar').html(opt);
+                    $('#departamento_id_edit').html(opt);
                 }
             });
         }();
@@ -100,6 +100,6 @@
                 maxlength: 'No puede contener mas de 150 Letras.'
             },
         }
-    }); 
+    });
 
 </script>

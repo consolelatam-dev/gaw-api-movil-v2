@@ -14,22 +14,18 @@ class Cursos extends Model
     protected $table = 'cursos';
 
     protected $fillable = [
-    	'nombre',
-    	'descripcion',
-    	'activo'
+        'nombre',
+        'descripcion',
+        'activo',
     ];
 
-
-
-   public function setNombreAttribute($value)
+    public function setNombreAttribute($value)
     {
-         $this->attributes['nombre'] = ucwords(strtolower($value));
+        $this->attributes['nombre'] = ucwords(mb_strtolower($value));
     }
 
     public function setDescripcionAttribute($value)
     {
-        $this->attributes['descripcion'] = ucfirst(strtolower($value));
+        $this->attributes['descripcion'] = ucfirst(mb_strtolower($value));
     }
 }
-
-	

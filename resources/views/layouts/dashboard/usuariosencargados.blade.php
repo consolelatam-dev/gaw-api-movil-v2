@@ -1,20 +1,20 @@
 <style type="text/css">
-	#contenido-lista-estudiantes-a-cargo{
-		 overflow-y: scroll;
+    #contenido-lista-estudiantes-a-cargo{
+         overflow-y: scroll;
           height: 160px;
 
-	}
+    }
 </style>
 <?php
-    $dias = array("Domingo","Lunes","Martes","Miercoles","Jueves","Viernes","Sábado");
-    $meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
+$dias  = array("Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado");
+$meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
 ?>
 
 <div class="content contet-bordered">
  <div class="block">
- 	<div class="block-title">
- 		<h3 class="text-center">Bienvenido <em> {{Auth::user()->nombrecompleto}} </em></h3>
- 	</div>
+    <div class="block-title">
+        <h3 class="text-center">Bienvenido <em> {{Auth::user()->nombrecompleto}} </em></h3>
+    </div>
      <div class="block-content">
         <div class="row">
             <div class="col-sm-12 col-lg-6 col-md-6" >
@@ -24,47 +24,47 @@
                     </div>
                     <div class="block-content" id="contenido-informacion-alumno">
                         <div class="row">
-                        	<div class="col-sm-12">
-                        		<div id="contenido-lista-estudiantes-a-cargo">
-                        			<ul class="nav-users push">
-                        			@if(count(Auth::user()->hijos) > 0)
+                            <div class="col-sm-12">
+                                <div id="contenido-lista-estudiantes-a-cargo">
+                                    <ul class="nav-users push">
+                                    @if(count(Auth::user()->hijos) > 0)
 
-                        				@foreach(Auth::user()->hijos as $hijo)
-  											<?php $fotoperfil = (((!is_null($hijo->foto) && $hijo->foto != "")  ?  "usuarios/".$hijo->foto :  ( $hijo->genero == 1 ?  "images/boy.png" : "images/girl.png")))?>                    					
-	                                        <li class="lista-hijos" data-iduser="{{$hijo->id}}">
-	                                            <a href="javascript:void(0);">
-	                                                <img class="img-avatar" src="{{$fotoperfil}}">
-	                                                <i class="fa fa-circle text-success"></i>{{$hijo->nombrecompleto}}
-	                                                <div class="font-w400 text-muted"><small>{{$hijo->email}}</small></div>
-	                                            </a>
-	                                        </li>
-                        				@endforeach
+                                        @foreach(Auth::user()->hijos as $hijo)
+                                            <?php $fotoperfil = (((!is_null($hijo->foto) && $hijo->foto != "") ? "usuarios/" . $hijo->foto : ($hijo->genero == 1 ? "images/boy.png" : "images/girl.png")))?>
+                                            <li class="lista-hijos" data-iduser="{{$hijo->id}}">
+                                                <a href="javascript:void(0);">
+                                                    <img class="img-avatar" src="{{$fotoperfil}}">
+                                                    <i class="fa fa-circle text-success"></i>{{$hijo->nombrecompleto}}
+                                                    <div class="font-w400 text-muted"><small>{{$hijo->email}}</small></div>
+                                                </a>
+                                            </li>
+                                        @endforeach
 
-                        			@else
-                        				<h3>Usted no tiene ningún hijo inscrito.</h3>
+                                    @else
+                                        <h3>Usted no tiene ningún hijo inscrito.</h3>
 
-                        			@endif
+                                    @endif
                                     </ul>
-                        		</div>
-                        	</div>
-                            
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
-            </div> 
+            </div>
             <div class="col-sm-12 col-lg-6 col-md-6" >
                 <div class="block  block-bordered" >
                     <div class="block-header">
                         <h2 class="block-title text-center">Filtros</h2>
                     </div>
                     <div class="block-content" id="contenido-informacion-alumno">
-                        <div class="h4 text-success text-center animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?></span></small></div>
+                        <div class="h4 text-success text-center animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " " . $dias[date('w')] . " " . date('d') . " de " . $meses[date('n') - 1]; ?></span></small></div>
                         <div class="row">
                             <div class="col-xs-6 col-sm-6">
                                 <p>Ciclo</p>
                                 <div class="form-material form-material-success">
-                                    <select id="ciclo_id" class="form-control" style="width:100%;" name="ciclo_id" data-placeholder="Seleccione un ciclo"> 
-                                        
+                                    <select id="ciclo_id" class="form-control" style="width:100%;" name="ciclo_id" data-placeholder="Seleccione un ciclo">
+
                                     </select>
                                 </div>
                             </div>
@@ -126,13 +126,13 @@
                     </ul>
                     <div class="tab-content">
                         <div class="tab-pane active" id="contenido-notas">
-                           <div class="table table-responsive"> 
+                           <div class="table table-responsive">
                            <h3 class="text-center">Notas</h3>
                                 <table class="table table-hover table-bordered" id="Table-notas-alumnos">
                                     <thead></thead>
                                     <tbody></tbody>
                                 </table>
-                           </div>   
+                           </div>
                         </div>
                         <div class="tab-pane" id="contenido-solvencia">
                             <h3 class=""></h3>
@@ -141,9 +141,9 @@
                                 <div class="col-sm-4 col-md-4 col-lg-4">
                                     <h3 class="text-center">Pagos</h3>
                                     <ul class="list-unstyled" id="mensualidadespagadasyporpagar">
-                                    </ul>    
+                                    </ul>
                                 </div>
-                                <div class="col-sm-4 col-md-4 col-lg-4"></div>          
+                                <div class="col-sm-4 col-md-4 col-lg-4"></div>
                             </div>
                         </div>
                         <div class="tab-pane" id="contenido-faltas">
@@ -157,18 +157,18 @@
                                         <th>Descripción</th>
                                         <th>Resolución</th>
                                         <th>usuario registro</th>
-                                        <th>usuario resolvió</th>    
+                                        <th>usuario resolvió</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    
+
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
-            </div>   
-        </div>  
+            </div>
+        </div>
      </div>
  </div>
 </div>

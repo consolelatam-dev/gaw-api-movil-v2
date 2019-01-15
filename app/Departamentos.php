@@ -20,6 +20,6 @@ class Departamentos extends Model
 
      public function setNombreAttribute($value)
     {
-         $this->attributes['nombre'] = ucwords(strtolower($value));
+         $this->attributes['nombre'] = ucwords(mb_strtolower($value));
     }
 }

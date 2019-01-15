@@ -16,7 +16,7 @@
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material success-material">
-                                    <select class="form-control"  name="municipio_id" id="municipio_id" style="width: 100%;" data-placeholder="Seleccione un municipio">   
+                                    <select class="form-control"  name="municipio_id" id="municipio_id" style="width: 100%;" data-placeholder="Seleccione un municipio">
                                     </select>
                                     <label for="id_user">Municipio del encargado</label>
                                 </div>
@@ -32,7 +32,7 @@
                           </div>
                         </div>
                         <div class="form-group">
-                          <div class="col-xs-12"> 
+                          <div class="col-xs-12">
                             <div class="form-material form-material-success">
                                 <input class="form-control" type="text" id="last_name" name="last_name" placeholder="Ingrese el apellido de encargado..">
                                 <label for="last_name">Apellidos</label>
@@ -48,16 +48,16 @@
                             </div>
                         </div>
 
-                        <div class="form-group col-sm-6">
+                        <div class="form-group col-md-12">
                             <div class="form-material form-material-success">
                                 <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese el correo electronico...">
                                 <label for="email">Email</label>
                             </div>
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="form-group col-md-12">
                             <div class="form-material form-material-success">
-                                <input class="form-control telefono-masked" type="text" id="telefonos" name="telefonos" placeholder="99999999">
-                                <label for="telefonos">Teléfono</label>
+                                <input class="js-tags-input form-control" type="text" id="telefonos" name="telefonos">
+                                <label for="telefonos">Teléfonos (Presione Enter)</label>
                             </div>
                         </div>
                         <div class="form-group col-md-6">
@@ -96,7 +96,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                <button id="btn-guardar" class="btn btn-sm btn-success" type="submit" form="form-add-encargado" aria-hidden="true" data-loading-text="Guardando encargado.."><i class="fa fa-check"></i> Guardar</button>
+                <button id="btn-guardar-encargado" class="btn btn-sm btn-success" type="submit" form="form-add-encargado" aria-hidden="true" data-loading-text="Guardando encargado.."><i class="fa fa-check"></i> Guardar</button>
             </div>
         </div>
     </div>
@@ -105,7 +105,7 @@
         $('.telefono-masked').mask('99999999');
         $('.cui-masked').mask('9999999999999');
         $('.iggs-masked').mask('9999999999999');
-	    App.initHelpers(['datepicker']);
+        App.initHelpers(['datepicker','tags-inputs']);
         $('#municipio_id').select2();
 
         datos = function(){
@@ -115,7 +115,7 @@
                     var opt = "<option>Seleccione municipio</option>";
                     $.each(result.records,function(index,value){
                         opt += "<option value="+value.id+">"+value.descripcion+"</option>";
-                        
+
                     });
                     $('#municipio_id').html(opt);
                 }
@@ -124,14 +124,14 @@
                 }
             });
         }();
-        
 
-		$('#form-add-encargado').on('submit',function(e){
-			e.preventDefault();
-			$(this).valid();
-		});
 
-    	$('#form-add-encargado').validate({
+        $('#form-add-encargado').on('submit',function(e){
+            e.preventDefault();
+            $(this).valid();
+        });
+
+        $('#form-add-encargado').validate({
             errorClass: 'help-block text-right animated fadeInDown',
             errorElement: 'div',
             errorPlacement: function(error, e) {
@@ -162,10 +162,6 @@
                 },
                 'fecha_nacimiento': {
                     required: true
-                },
-                'telefonos': {
-                    minlength: 8,
-                    maxlength: 16
                 },
                 'direccion': {
                     minlength: 4,
@@ -199,10 +195,6 @@
                 'fecha_nacimiento': {
                     required: 'Por favor ingrese su fecha de nacimiento'
                 },
-                'telefonos': {
-                    minlength: 'Su teléfono debe tener mas de 8 digitos.',
-                    maxlength: 'Su teléfono no debe tener mas de 16 digitos.'
-                },
                 'direccion': {
                     minlength: 'Su direccion debe tener mas de 5 letras.',
                     maxlength: 'Su direccion no debe tener mas de 75 letras.'
@@ -211,5 +203,5 @@
                     required: 'Por favor ingrese su genero'
                 }
             }
-        }); 
+        });
 </script>

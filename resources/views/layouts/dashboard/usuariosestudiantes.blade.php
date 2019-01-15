@@ -1,6 +1,6 @@
 <?php
-    $dias = array("Domingo","Lunes","Martes","Miercoles","Jueves","Viernes","Sábado");
-    $meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
+$dias  = array("Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado");
+$meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
 ?>
 
 <div class="content contet-bordered">
@@ -14,7 +14,7 @@
                     </div>
                     <div class="block-content" id="contenido-informacion-alumno">
                         <div class="row">
-                             <?php $fotopefil = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "")  ?  "usuarios/".Auth::user()->foto :  ( Auth::user()->genero == 1 ?  "images/boy.png" : "images/girl.png")))?>
+                             <?php $fotopefil = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "") ? "usuarios/" . Auth::user()->foto : (Auth::user()->genero == 1 ? "images/boy.png" : "images/girl.png")))?>
 
                             <div class="col-sm-3 col-md-3 col-lg-3">
                                 <img class="img-avatar img-avatar96"  src="{{$fotopefil}}">
@@ -30,20 +30,20 @@
                         </div>
                     </div>
                 </div>
-            </div> 
+            </div>
             <div class="col-sm-12 col-lg-6 col-md-6" >
                 <div class="block  block-bordered" >
                     <div class="block-header">
                         <h2 class="block-title text-center">Filtros</h2>
                     </div>
                     <div class="block-content" id="contenido-informacion-alumno">
-                        <div class="h4 text-success text-center animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " ".$dias[date('w')]." ".date('d')." de ".$meses[date('n')-1]; ?></span></small></div>
+                        <div class="h4 text-success text-center animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " " . $dias[date('w')] . " " . date('d') . " de " . $meses[date('n') - 1]; ?></span></small></div>
                         <div class="row">
                             <div class="col-xs-6 col-sm-6">
                                 <p>Ciclo</p>
                                 <div class="form-material form-material-success">
-                                    <select id="ciclo_id" class="form-control" style="width:100%;" name="ciclo_id" data-placeholder="Seleccione un ciclo"> 
-                                        
+                                    <select id="ciclo_id" class="form-control" style="width:100%;" name="ciclo_id" data-placeholder="Seleccione un ciclo">
+
                                     </select>
                                 </div>
                             </div>
@@ -105,13 +105,13 @@
                     </ul>
                     <div class="tab-content">
                         <div class="tab-pane active" id="contenido-notas">
-                           <div class="table table-responsive"> 
+                           <div class="table table-responsive">
                            <h3 class="text-center">Notas</h3>
                                 <table class="table table-hover table-bordered" id="Table-notas-alumnos">
                                     <thead></thead>
                                     <tbody></tbody>
                                 </table>
-                           </div>   
+                           </div>
                         </div>
                         <div class="tab-pane" id="contenido-solvencia">
                             <h3 class=""></h3>
@@ -120,9 +120,9 @@
                                 <div class="col-sm-4 col-md-4 col-lg-4">
                                     <h3 class="text-center">Pagos</h3>
                                     <ul class="list-unstyled" id="mensualidadespagadasyporpagar">
-                                    </ul>    
+                                    </ul>
                                 </div>
-                                <div class="col-sm-4 col-md-4 col-lg-4"></div>          
+                                <div class="col-sm-4 col-md-4 col-lg-4"></div>
                             </div>
                         </div>
                         <div class="tab-pane" id="contenido-faltas">
@@ -136,18 +136,18 @@
                                         <th>Descripción</th>
                                         <th>Resolución</th>
                                         <th>usuario registro</th>
-                                        <th>usuario resolvió</th>    
+                                        <th>usuario resolvió</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    
+
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
-            </div>   
-        </div>  
+            </div>
+        </div>
      </div>
  </div>
 </div>

@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
 use App\Traits\ValidateAbleTrait;
+use Illuminate\Foundation\Http\FormRequest;
 
 class DepartamentosRequestUpdate extends FormRequest
 {
@@ -28,7 +27,7 @@ class DepartamentosRequestUpdate extends FormRequest
     {
         return [
             'pais_id' => 'sometimes|required|numeric',
-            'nombre' => 'sometimes|unique:departamentos|required|string|min:2|max:150'
+            'nombre'  => 'sometimes|required|string|min:2|max:150',
         ];
     }
 }

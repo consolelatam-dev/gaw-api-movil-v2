@@ -130,13 +130,13 @@
                                 <div class="form-group">
                                     <div class="col-xs-12">
                                         <div class="form-material form-material-primary ">
-                                            <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese su correo electronico">
-                                            <label for="email">Correo electronico</label>
+                                            <input class="form-control" type="email" id="email_recuperacion" name="email" placeholder="Ingrese su correo electronico">
+                                            <label for="email_recuperacion">Correo electronico</label>
                                         </div>
                                     </div>
                                 </div>
                             </form>
-                        </div>                   
+                        </div>
                         <div class="modal-footer">
                             <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
                             <button class="btn btn-primary" type="submit" id="btn-solicitar-password"><i class="si si-envelope-open pull-right"></i> Solicitar</button>
@@ -162,7 +162,7 @@
                             <h1 class="h2 font-w600 push-30-t push-5"> GAW  </h1>
                             <p>Ingrese los datos que se le solicitan.</p>
                             <div class="alert alert-info">
-                                <i class="fa fa-info"></i> Trate de ingresar todos los datos que se le solicite, ayudara mucho a validar su cuenta mas rápido. También trate de ingresar un comentario con lo que cree que ayudara para que validen su identidad, podria ser el nombre de un hijo si es encargado, o si es estudiante podría ingresar el grado actual en el que estudía .   
+                                <i class="fa fa-info"></i> Trate de ingresar todos los datos que se le solicite, ayudara mucho a validar su cuenta mas rápido. También trate de ingresar un comentario con lo que cree que ayudara para que validen su identidad, podria ser el nombre de un hijo si es encargado, o si es estudiante podría ingresar el grado actual en el que estudía .
                             </div>
                             <form class="js-validation-solicitar-credencial form-horizontal push-30-t push-50"  id="form-solicitar-cuenta">
                                 <div class="form-group">
@@ -174,7 +174,7 @@
                                     <label class="css-input css-radio css-radio-info push-10-r">
                                         <input type="radio" name="tipousuario" value="2"><span></span> Encargado
                                     </label>
-                                       
+
                                    </div>
                                 </div>
                                 <div class="form-group">
@@ -199,8 +199,8 @@
                                 </div>
                                 <div class="form-group col-sm-6">
                                     <div class="form-material form-material-info">
-                                        <input class="form-control" type="email" id="email" name="email" placeholder="Ingrese su correo electronico...">
-                                        <label for="email">Email  </label>
+                                        <input class="form-control" type="email" id="email_solicitud" name="email" placeholder="Ingrese su correo electronico...">
+                                        <label for="email_solicitud">Email  </label>
                                     </div>
                                 </div>
                                 <div class="form-group col-md-6">
@@ -229,7 +229,7 @@
                                     </div>
                                 </div>
                             </form>
-                        </div>                   
+                        </div>
                         <div class="modal-footer">
                             <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
                             <button class="btn btn-primary" type="submit" id="btn-solicitar-cuenta"><i class="si si-envelope-open pull-right"></i> Solicitar</button>
@@ -254,7 +254,7 @@
                         <div class="block-content block-content-full block-content-narrow">
                             <h1 class="h2 font-w600 push-30-t push-5"> GAW  </h1>
                             <p>Ingrese su correo electronico y vea el estado de su solicitud.</p>
-                        
+
                             <form class="js-validation-transaccion-credencial form-horizontal push-30-t push-50"  id="form-transaccion-cuenta">
                                 <div class="form-group">
                                     <div class="input-group input-group-lg has-info">
@@ -266,7 +266,7 @@
                                 </div>
                             </form>
                             <div class="progress">
-                                  <div class="progress-bar progress-bar-info" role="progressbar" 
+                                  <div class="progress-bar progress-bar-info" role="progressbar"
                                   aria-valuemin="0" aria-valuemax="100" id="progreso-resolucion" hidden="">
                                     50% (<i class="fa fa-eye"></i>)
                                   </div>
@@ -280,7 +280,7 @@
                                          <blockquote class="text-justify">
                                             <p class="texto-administracion"></p>
                                             <footer>comentario desde administración</footer>
-                                          </blockquote>      
+                                          </blockquote>
                                        </div>
                                    </div>
                                    <div class="row">
@@ -295,7 +295,7 @@
                                                     <label class="css-input css-radio css-radio-info push-10-r">
                                                         <input type="radio" name="tipousuario" value="2" id="check-tipousuario-encargado"><span></span> Encargado
                                                     </label>
-                                                       
+
                                                    </div>
                                                 </div>
                                                 <div class="form-group">
@@ -350,9 +350,9 @@
                                                     </div>
                                                 </div>
                                                 <div class="btn-group">
-                                                   <button class="btn btn-primary" type="button" id="btn-editar-transaccion-cuenta"><i class="si si-envelope-open pull-right" data-loading-text="<i class='fa fa-send'></i>"></i> Reenviar solicitud</button> 
+                                                   <button class="btn btn-primary" type="button" id="btn-editar-transaccion-cuenta"><i class="si si-envelope-open pull-right" data-loading-text="<i class='fa fa-send'></i>"></i> Reenviar solicitud</button>
                                                 </div>
-                                            </form>       
+                                            </form>
                                    </div>
                             </div>
                             <div id="contenido-caso3" hidden="">
@@ -379,7 +379,7 @@
                                         </div>
                                     </div>
                                     <div class="btn-group">
-                                       <button class="btn btn-primary" id="btn-transaccion-cuenta" type="button"><i class="si si-envelope-open pull-right" datda-loading-text="<i class='fa fa-send'></i>"></i>Solicitud de contraseña</button> 
+                                       <button class="btn btn-primary" id="btn-transaccion-cuenta" type="button"><i class="si si-envelope-open pull-right" datda-loading-text="<i class='fa fa-send'></i>"></i>Solicitud de contraseña</button>
                                     </div>
                                 </form>
                             </div>
@@ -393,11 +393,11 @@
                                         <blockquote class="text-justify">
                                             <p class="texto-administracion"></p>
                                             <footer>comentario desde administración</footer>
-                                          </blockquote> 
+                                          </blockquote>
                                     </div>
                                 </div>
                             </div>
-                        </div>    
+                        </div>
                      </div>
                 </div>
             </div>
@@ -440,19 +440,19 @@
         <script src="{{ asset('assets/js/core/jquery.placeholder.min.js') }}"></script>
         <script src="{{ asset('assets/js/core/js.cookie.min.js') }}"></script>
         <script src="{{ asset('assets/js/app.js') }}"></script>
-        <script type="text/javascript" src="https://www.google.com/recaptcha/api.js"></script>
+        <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" type="text/javascript" async defer></script>
 
         <!-- Page JS Plugins -->
         <script src="{{ asset('assets/js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
         <script src="{{ asset('assets/js/plugins/bootstrap-notify/bootstrap-notify.min.js') }}"></script>
-        
+
         <script src="{{ asset('assets/js/plugins/bootstrap-datepicker/bootstrap-datepicker.min.js') }}"></script>
         <!-- Page JS Code -->
         <script src="{{ asset('app/js/scriptsglobales.js') }}"></script>
         <script src="{{ asset('app/js/generic.js')}}"></script>
         <script src="{{ asset('app/js/login.js') }}"></script>
         <script type="text/javascript">
-            
+
             $(function(){
                 App.initHelpers('notify');
                 App.initHelpers(['datepicker']);
@@ -461,4 +461,3 @@
     </body>
 
 </html>
-
