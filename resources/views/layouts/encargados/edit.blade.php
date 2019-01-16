@@ -53,7 +53,7 @@
                         </div>
                         <div class="form-group col-md-6">
                             <div class="form-material form-material-info">
-                                <input class="form-control cui-masked" type="text" id="cui_edit" name="cui" placeholder="2222-12345-1234">
+                                <input class="form-control cui-masked" type="text" id="cui_edit" name="cui" placeholder="2222123451234">
                                 <label for="cui_edit">CUI</label>
                             </div>
                         </div>
@@ -93,7 +93,7 @@
 <script type="text/javascript">
 
         $('.telefono-masked').mask('99999999');
-        $('.cui-masked').mask('9999-99999-9999');
+        $('.cui-masked').mask('9999999999999');
         $('.iggs-masked').mask('9999999999999');
         App.initHelpers(['datepicker','tags-inputs']);
         $('#municipio_id_edit').select2();
