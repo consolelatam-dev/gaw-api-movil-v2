@@ -17,32 +17,32 @@
                                 <div class="form-material form-material-info">
                                     <select class="form-control"  name="municipio_id" id="municipio_id_edit" style="width: 100%;" data-placeholder="Seleccione un municipio">
                                     </select>
-                                    <label for="id_user">Municipio del encargado</label>
+                                    <label for="municipio_id_edit">Municipio del encargado</label>
                                 </div>
                         </div>
 
                         <div class="form-group col-lg-12">
                             <div class="form-material form-material-info">
                                 <input class="form-control" type="text" id="first_name_edit" name="first_name" placeholder="Ingrese su nombre completo..">
-                                <label for="first_name">Nombres</label>
+                                <label for="first_name_edit">Nombres</label>
                             </div>
                         </div>
                         <div class="form-group col-lg-12">
                             <div class="form-material form-material-info">
                                 <input class="form-control" type="text" id="last_name_edit" name="last_name" placeholder="Ingrese su apellido completo..">
-                                <label for="last_name">Apellidos</label>
+                                <label for="last_name_edit">Apellidos</label>
                             </div>
                         </div>
                         <div class="form-group col-lg-12">
                             <div class="form-material form-material-info">
                                 <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
-                                <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                <label for="fecha_nacimiento_edit">Fecha de nacimiento</label>
                             </div>
                         </div>
                         <div class="form-group col-sm-12">
                             <div class="form-material form-material-info">
                                 <input class="form-control" type="email" id="email_edit" name="email" placeholder="Ingrese el correo electronico...">
-                                <label for="email">Email</label>
+                                <label for="email_edit">Email</label>
                             </div>
                         </div>
                         <div class="form-group  col-xs-12">
@@ -53,20 +53,20 @@
                         </div>
                         <div class="form-group col-md-6">
                             <div class="form-material form-material-info">
-                                <input class="form-control cui-masked" type="text" id="cui_edit" name="cui" placeholder="2222123451234">
-                                <label for="cui">CUI</label>
+                                <input class="form-control cui-masked" type="text" id="cui_edit" name="cui" placeholder="2222-12345-1234">
+                                <label for="cui_edit">CUI</label>
                             </div>
                         </div>
                         <div class="form-group col-md-6">
                             <div class="form-material form-material-info">
                                 <input class="form-control iggs-masked" type="text" id="no_igss_edit" name="no_igss" placeholder="1234567890123">
-                                <label for="no_igss">IGSS</label>
+                                <label for="no_igss_edit">IGSS</label>
                             </div>
                         </div>
                         <div class="form-group col-xs-12">
                                 <div class="form-material form-material-info">
                                     <textarea class="form-control" id="direccion_edit" name="direccion" rows="3" placeholder="Ingrese la direccion"></textarea>
-                                    <label for="direccion">Dirección</label>
+                                    <label for="direccion_edit">Dirección</label>
                                 </div>
                         </div>
                         <div class="form-group">
@@ -93,7 +93,7 @@
 <script type="text/javascript">
 
         $('.telefono-masked').mask('99999999');
-        $('.cui-masked').mask('9999999999999');
+        $('.cui-masked').mask('9999-99999-9999');
         $('.iggs-masked').mask('9999999999999');
         App.initHelpers(['datepicker','tags-inputs']);
         $('#municipio_id_edit').select2();
@@ -132,27 +132,30 @@
                 jQuery(e).closest('.help-block').remove();
             },
             rules: {
-                'municipio_id': {
+                'municipio_id_edit': {
                     required: false
                 },
-                'first_name': {
+                'first_name_edit': {
                     required: true,
                     minlength: 2,
                     maxlength: 50
                 },
-                'last_name': {
+                'last_name_edit': {
                     required: true,
                     minlength: 2,
                     maxlength: 50
                 },
-                'fecha_nacimiento': {
+                'email_edit': {
+                    required: true,
+                    email: true
+                },
+                'fecha_nacimiento_edit': {
                     required: true
                 },
-                'telefonos': {
-                    minlength: 8,
-                    maxlength: 16
+                'cui_edit' : {
+                    required: true
                 },
-                'direccion': {
+                'direccion_edit': {
                     minlength: 4,
                     maxlength: 75,
                     required : false,
@@ -163,30 +166,29 @@
                 }
             },
             messages: {
-                'municipio_id': {
+                'municipio_id_edit': {
                     required: 'El municipio es obligatorio.'
                 },
-                'first_name': {
+                'first_name_edit': {
                     required: 'Por favor ingrese su nombre completo.',
                     minlength: 'Su nombre debe tener más de 2 letras.',
                     maxlength: 'Su nombre no debe tener mas de 50 letras.'
                 },
-                'last_name': {
+                'last_name_edit': {
                     required: 'Por favor ingrese su apellido completo.',
                     minlength: 'Su apellido debe tener más de 2 letras.',
                     maxlength: 'Su apellido no debe tener mas de 50 letras.'
                 },
-                'email': {
+                'email_edit': {
                     email: 'Por favor ingrese un correo valido.'
                 },
-                'fecha_nacimiento': {
+                'fecha_nacimiento_edit': {
                     required: 'Por favor ingrese su fecha de nacimiento'
                 },
-                'telefonos': {
-                    minlength: 'Su teléfono debe tener mas de 8 digitos.',
-                    maxlength: 'Su teléfono no debe tener mas de 16 digitos.'
+                'cui_edit':{
+                    required: 'Por favor ingrese su codigo unico de identificación (CUI).'
                 },
-                'direccion': {
+                'direccion_edit': {
                     required : 'La direccion es requerida',
                     minlength: 'Su direccion debe tener mas de 5 letras.',
                     maxlength: 'Su direccion no debe tener mas de 75 letras.'

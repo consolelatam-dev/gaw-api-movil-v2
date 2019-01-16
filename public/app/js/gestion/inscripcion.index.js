@@ -257,9 +257,9 @@ $(document).ready(function() {
                 /*var gradonoessemestral = (grado.grado.es_semestral != 1 && grado.grado.nivel != 9 && grado.grado.nivel != 10);
                 var promediototal = CalcularPromedioNotaHistorial(gradonoessemestral,valor.notas);
                 if(promediototal < 60){
-                	ganoOperdio = "<label class='label label-danger'>"+promediototal.toFixed(2)+"</label>";
+                    ganoOperdio = "<label class='label label-danger'>"+promediototal.toFixed(2)+"</label>";
                 }else{
-                	ganoOperdio = "<label class='label label-success'>"+promediototal.toFixed(2)+"</label>";
+                    ganoOperdio = "<label class='label label-success'>"+promediototal.toFixed(2)+"</label>";
                 }*/
                 var contenidoRecuperacion = (valor.tiene_recuperacion ? '<button class="btn btn-danger botonvercursosperdidos" data-datosalumno=\'' + (JSON.stringify(valor).replace(/\\'/g, "'")) + '\'>' + valor.datos_recuperacion.cantidad_notasperdidas + ' Cursos <i class="fa fa-eye"></i></button>' : 'N/T');
                 historyestudiante += '<tr>';
@@ -478,13 +478,13 @@ $(document).ready(function() {
                 });
                 $("#modal-edit-estudiante").modal('show');
                 $.each(result.records, function(index, el) {
-                    $("#form-edit-estudiante #" + index + "_edit").val(el);
+                    $("#form-edit-estudiante #" + index + "_edit_estudiante").val(el);
                 });
                 var foto = (result.records.foto != null ? "usuarios/" + result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
                 $('#form-edit-estudiante #foto-Estudiante').attr("src", foto);
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
-                result.records.encargado != null ? $('#form-edit-estudiante #user_id_edit').val(result.records.encargado.id).trigger("change") : $('#form-edit-estudiante #user_id_edit').val("").trigger("change");
-                result.records.genero == 1 ? $('#masculino_edit').prop("checked", true) : $('#femenino_edit').prop("checked", true);
+                result.records.encargado != null ? $('#form-edit-estudiante #user_id_edit_estudiante').val(result.records.encargado.id).trigger("change") : $('#form-edit-estudiante #user_id_edit_estudiante').val("").trigger("change");
+                result.records.genero == 1 ? $('#masculino_edit_estudiante').prop("checked", true) : $('#femenino_edit_estudiante').prop("checked", true);
             } else {
                 jQuery.notify({
                     icon: "fa fa-times",
@@ -698,38 +698,38 @@ $(document).ready(function() {
 
     function TablaIndexListado() {
         /*designtable  = '#listado-inscripciones-table';
-	        ajax = "paginate/inscripciones";
-        	//jsonpositionorder = [1,"asc"];
-        	ordering = false;
-	        columns = [
-	            { data: 'rownum', name: 'rownum', class: "text-center hidden-xs", "width":"10%"},
-	            { data: 'carnet' , name: 'carnet' , class: "text-center hidden-xs", "width":"20%"},
-	            { data: 'estudiante', name: 'estudiante', class: "hidden-xs" ,"width":"20%"},
-	            { data: 'grado', name: 'grado', class: "hidden-xs" , "width" : "10%"},
-	            { data: 'encargado', name: 'encargado', class: "hidden-xs" , "width" : "10%"},
-	            { data: 'inscribio', name: 'inscribio', class: "hidden-xs" , "width" : "10%" },
-	            { data: 'becado' , name : 'becado' , class:"text-center hidden-xs", "width":"5%",orderable: false, searchable: false},
-	            { data: 'estadoficha', name: 'estadoficha', class: "text-center hidden-xs", "width" :"10%",orderable: false, searchable: false},
-	            {data : 'action' , name : 'action', class : "text-center hidden-xs",orderable: false, searchable: false , "width":"30%"}
-	        ];
+            ajax = "paginate/inscripciones";
+            //jsonpositionorder = [1,"asc"];
+            ordering = false;
+            columns = [
+                { data: 'rownum', name: 'rownum', class: "text-center hidden-xs", "width":"10%"},
+                { data: 'carnet' , name: 'carnet' , class: "text-center hidden-xs", "width":"20%"},
+                { data: 'estudiante', name: 'estudiante', class: "hidden-xs" ,"width":"20%"},
+                { data: 'grado', name: 'grado', class: "hidden-xs" , "width" : "10%"},
+                { data: 'encargado', name: 'encargado', class: "hidden-xs" , "width" : "10%"},
+                { data: 'inscribio', name: 'inscribio', class: "hidden-xs" , "width" : "10%" },
+                { data: 'becado' , name : 'becado' , class:"text-center hidden-xs", "width":"5%",orderable: false, searchable: false},
+                { data: 'estadoficha', name: 'estadoficha', class: "text-center hidden-xs", "width" :"10%",orderable: false, searchable: false},
+                {data : 'action' , name : 'action', class : "text-center hidden-xs",orderable: false, searchable: false , "width":"30%"}
+            ];
 
-	        iniciocompletado = function () {
-	            this.api().columns([1,2,3]).every(function () {
-	                var column = this;
-	                var input = document.createElement("input");
-	                $(input).addClass("form-control").attr("placeholder","Buscar..");
-	                $(input).appendTo($(column.header()).empty())
-	                .on('keyup', function () {
-	                    column.search($(this).val(), false, false, true).draw();
-	                });
-	            });
-	        }
-	        console.log(iniciocompletado)
+            iniciocompletado = function () {
+                this.api().columns([1,2,3]).every(function () {
+                    var column = this;
+                    var input = document.createElement("input");
+                    $(input).addClass("form-control").attr("placeholder","Buscar..");
+                    $(input).appendTo($(column.header()).empty())
+                    .on('keyup', function () {
+                        column.search($(this).val(), false, false, true).draw();
+                    });
+                });
+            }
+            console.log(iniciocompletado)
 
-	        $.getScript( "assets/js/pages/base_tables_datatables.js",function(){
-				   AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
-				   iniciocompletado = function(){};			     
-	        });*/
+            $.getScript( "assets/js/pages/base_tables_datatables.js",function(){
+                   AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
+                   iniciocompletado = function(){};              
+            });*/
         AgregarContenidoASessionStorage('#content-listado', JSON.stringify({
             datos: "_"
         }));
@@ -1455,7 +1455,7 @@ $(document).ready(function() {
             $('#cobros-varios').html(listacargosvarios);
         }
         DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades('.checkseleccionarcargosmeses', true)
-        //AgregarContenidoASessionStorage("#content-pago",JSON.stringify(datos));	
+        //AgregarContenidoASessionStorage("#content-pago",JSON.stringify(datos));   
     }
 
     function AgregarCargoALista(indice, valor, esmes, esinscripcion) {
@@ -1520,7 +1520,7 @@ $(document).ready(function() {
                 addtr += "</tr>";
                 $('#tabla-cargos-pago tbody').append(addtr);
                 CalcularTotalCargos();
-                //precioeditable  =  elemento.data("esprecioeditable") ? true :false;	
+                //precioeditable  =  elemento.data("esprecioeditable") ? true :false;   
                 //esabono = elemento.data("esabono") ? true : false;
                 tipodeinscripcion = listacargosenprocesodepago.push({
                     id: indice,
