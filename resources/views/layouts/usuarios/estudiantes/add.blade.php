@@ -62,7 +62,7 @@
                         <div class="form-group col-md-12">
                             <div class="form-material form-material-success">
                                 <input class="js-tags-input form-control" type="text" id="telefonos_estudiante" name="telefonos">
-                                <label for="telefonos_estudiante">Teléfono</label>
+                                <label for="telefonos_estudiante">Teléfonos (Presione Enter)</label>
                             </div>
                         </div>
                         <div class="form-group">
@@ -144,7 +144,7 @@ $(function(){
         }
     });
 
-    $('#form-add-encargado').on('submit',guardar);
+    /* $('#form-add-encargado').on('submit',guardar);
     function guardar(e)
     {
         if(!guardandoestudiante){
@@ -172,7 +172,7 @@ $(function(){
         }else{
             $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
         }
-    }
+    } */
 
 
     $("#form-add-estudiante").on('submit', function( e ){

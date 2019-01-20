@@ -27,8 +27,8 @@ $(document).ready(function() {
             name: 'nombrecompleto',
             class: "font-w600"
         }, {
-            data: 'telefonos',
-            name: 'telefonos',
+            data: 'telefonos_usuario',
+            name: 'telefonos_usuario',
             class: "hidden-xs hidden-sm"
         }, {
             data: 'email',
@@ -113,6 +113,7 @@ $(document).ready(function() {
                 $.each(result.records, function(index, el) {
                     $("#form-edit-estudiante #" + index + "_edit_estudiante").val(el);
                 });
+                $("#telefonos_edit_estudiante").importTags(result.records.telefonos);
                 var foto = (result.records.foto != null ? "usuarios/" + result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
                 $('#foto-Estudiante').attr("src", foto);
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");

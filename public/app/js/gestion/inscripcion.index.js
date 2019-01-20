@@ -140,8 +140,8 @@ $(document).ready(function() {
             name: 'nombrecompleto',
             class: "font-w600 hidden-xs"
         }, {
-            data: 'telefonos',
-            name: 'telefonos',
+            data: 'telefonos_usuario',
+            name: 'telefonos_usuario',
             class: "hidden-xs"
         }, {
             data: 'email',
@@ -216,7 +216,7 @@ $(document).ready(function() {
         $(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
         $(informacionalumno + "edad").text(resultado.edad + " años");
         $(informacionalumno + "direccion").text(resultado.direccion);
-        $(informacionalumno + "telefonos").text(resultado.telefonos);
+        $(informacionalumno + "telefonos").html(resultado.telefonos.replace(/,/g, "<br>"));
         $(informacionalumno + "email").text(resultado.email);
         resultado.genero == 1 ? sexoalumno = "Masculino" : sexoalumno = "Femenino";
         $(informacionalumno + "sexo").text(sexoalumno);
@@ -230,7 +230,7 @@ $(document).ready(function() {
         encargado.genero == 1 ? sexoencargado = "Masculino" : sexoencargado = "Femenino";
         $(informacionencargado + "sexo").text(sexoencargado);
         $(informacionencargado + "direccion").text(encargado.direccion);
-        $(informacionencargado + "telefonos").text(encargado.telefonos);
+        $(informacionencargado + "telefonos").html(encargado.telefonos.replace(/,/g, "<br>"));
         $(informacionencargado + "email").text(encargado.email);
         $(informacionencargado + "id").val(resultado.user_id);
         if (datos.historialfichasestudiante.length > 0) {
@@ -418,7 +418,7 @@ $(document).ready(function() {
 
     function NuevoEstudiante(e) {
         if (!guardandoestudiante) {
-            $('#modal-add-estudiante #btn-guardar').button("loading");
+            $('#modal-add-estudiante #btn-guardar-estudiante').button("loading");
             guardandoestudiante = true;
             e.preventDefault();
             genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize() + "&role=5", function(result) {
@@ -446,7 +446,7 @@ $(document).ready(function() {
                         delay: 5000
                     });
                 }
-                $('#modal-add-estudiante #btn-guardar').button("reset");
+                $('#modal-add-estudiante #btn-guardar-estudiante').button("reset");
                 guardandoestudiante = false;
             });
         } else {
@@ -480,6 +480,7 @@ $(document).ready(function() {
                 $.each(result.records, function(index, el) {
                     $("#form-edit-estudiante #" + index + "_edit_estudiante").val(el);
                 });
+                $("#telefonos_edit_estudiante").importTags(result.records.telefonos);
                 var foto = (result.records.foto != null ? "usuarios/" + result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
                 $('#form-edit-estudiante #foto-Estudiante').attr("src", foto);
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
@@ -593,6 +594,7 @@ $(document).ready(function() {
                 $.each(result.records, function(index, el) {
                     $("#form-edit-encargado #" + index + "_edit").val(el);
                 });
+                $("#telefonos_edit").importTags(result.records.telefonos);
                 $('#municipio_id_edit').val(result.records.municipio_id).trigger("change");
                 if (result.records.genero == 0) $("#form-edit-encargado #femenino_edit").prop('checked', true);
                 else if (result.records.genero == 1) $("#form-edit-encargado #masculino_edit").prop('checked', true);
