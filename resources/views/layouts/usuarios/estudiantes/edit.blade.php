@@ -18,7 +18,7 @@
                                 <div class="form-group">
                                     <div class="col-xs-12">
                                         <div class="form-material form-material-info">
-                                            <input class="form-control" type="text" id="carnet_edit_estudiante" name="carnet" placeholder="Carnet..">
+                                            <input class="form-control" type="text" id="carnet_edit_estudiante" name="carnet" readonly="">
                                             <label for="carnet_edit_estudiante">Carnet</label>
                                         </div>
                                     </div>
@@ -70,22 +70,22 @@
                                     <label for="last_name_edit_estudiante">Apellidos</label>
                                 </div>
                         </div>
-                            <div class="form-group col-sm-6">
+                            <div class="form-group col-sm-12">
                                 <div class="form-material form-material-info">
                                     <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit_estudiante" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
                                     <label for="fecha_nacimiento_edit_estudiante">Fecha de nacimiento</label>
                                 </div>
                             </div>
-                        <div class="form-group col-sm-6">
+                        <div class="form-group col-sm-12">
                             <div class="form-material form-material-info">
                                 <input class="form-control" type="email" id="email_edit_estudiante" name="email" placeholder="Ingrese el correo electronico...">
                                 <label for="email_edit_estudiante">Email</label>
                             </div>
                         </div>
-                            <div class="form-group col-sm-6">
+                            <div class="form-group col-sm-12">
                                 <div class="form-material form-material-info">
-                                    <input class="js-masked-phone form-control" type="text" id="telefonos_edit_estudiante" name="telefonos" placeholder="99999999">
-                                    <label for="telefonos_edit_estudiante">Teléfono</label>
+                                    <input class="js-tags-input form-control" type="text" id="telefonos_edit_estudiante" name="telefonos" >
+                                    <label for="telefonos_edit_estudiante">Teléfonos</label>
                                 </div>
                             </div>
 
@@ -120,6 +120,7 @@
 </div>
 
 <script type="text/javascript">
+    App.initHelpers(['tags-inputs']);
     $('.js-masked-phone').mask('99999999');
     $('#user_id_edit_estudiante').select2();
 

@@ -54,11 +54,7 @@ class User extends Authenticatable
         'password', 'remember_token',
     ];
 
-    public function setCarnetAttribute($value)
-    {
-        $this->attributes['carnet'] = empty($this->attributes['carnet']) ? null : strtoupper($value);
-    }
-
+    
     public function getCajeroAttribute()
     {
         return strtoupper($this->attributes['first_name']) . " " . strtoupper($this->attributes['last_name']);

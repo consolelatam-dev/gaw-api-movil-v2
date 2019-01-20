@@ -31,7 +31,7 @@ class UserRequestStoreParent extends FormRequest
             'last_name'        => 'required|alpha_spaces|min:2|max:50',
             'fecha_nacimiento' => 'date_format:"d-m-Y"',
             'email'            => 'email|unique:users',
-            'cui'              => 'required|digits_between:13,13|unique:users',
+            'cui'              => 'required|digits_between:13,13',
             'no_igss'          => 'digits_between:12,13',
             'telefonos'        => 'string',
             'direccion'        => 'string|between:4,75',

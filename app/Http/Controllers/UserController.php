@@ -415,6 +415,7 @@ class UserController extends Controller
             $nuevoRegistro->fill($request->all());
             $nuevoRegistro->email            = (empty($request->email) || $request->email == "") ? null : $request->email;
             $nuevoRegistro->fecha_nacimiento = Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
+            $nuevoRegistro->carnet = $this->generarCarnetUsuario();
             $nuevoRegistro->role             = 5;
             $nuevoRegistro->save();
 
@@ -486,7 +487,7 @@ class UserController extends Controller
         try {
             \DB::beginTransaction();
             $user             = User::find(Hashids::decode($id)[0]);
-            $fecha_nacimiento = empty($request->fecha_nacimiento) ? $registro->fecha_nacimiento : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
+            $fecha_nacimiento = empty($request->fecha_nacimiento) ? $user->fecha_nacimiento : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
             if ($user) {
                 $subio = false;
                 $foto  = "";
@@ -506,18 +507,18 @@ class UserController extends Controller
                 $actualizado = $user->update([
                     'municipio_id'     => $request->input('municipio_id', $user->municipio_id),
                     'user_id'          => $request->input('user_id', $user->user_id),
-                    'first_name'       => $request->input("first_name", $user->first_name),
-                    'last_name'        => $request->input("last_name", $user->last_name),
+                    'first_name'       => $request->input('first_name', $user->first_name),
+                    'last_name'        => $request->input('last_name', $user->last_name),
                     'email'            => empty($request->email) ? (unset) $request->email : (!empty($request->email) ? $request->email : $user->email),
                     'fecha_nacimiento' => empty($request->fecha_nacimiento) ? $user->fecha_nacimiento : $fecha_nacimiento,
-                    'telefonos'        => $request->input("telefonos", $user->telefonos),
-                    'direccion'        => $request->input("direccion", $user->direccion),
+                    'telefonos'        => $request->input('telefonos', $user->telefonos),
+                    'direccion'        => $request->input('direccion', $user->direccion),
                     'cui'              => $request->input('cui', $user->genero),
                     'no_iggs'          => $request->input('no_iggs', $user->no_iggs),
                     'foto'             => $subio ? $foto : $user->foto,
                     'genero'           => $request->input('genero', $user->genero),
                     'disciplina_tempt' => $request->input('disciplina_tempt', $user->disciplina_tempt),
-                    'carnet'           => $request->input('carnet', $user->carnet),
+                    /* 'carnet'           => (($user->role < 6) && (is_null($user->carnet) || empty($user->carnet) || $user->carnet == '')) ? $this->generarCarnetUsuario() : $user->carnet, */
                 ]);
                 if ($actualizado) {
                     \DB::commit();
@@ -706,6 +707,9 @@ class UserController extends Controller
             ->addColumn('nombrecompleto', function ($admin) {
                 return $admin->nombrecompleto;
             })
+            ->addColumn('telefonos_usuario', function ($users) {
+                return str_replace(',', '<br />', $users->telefonos);
+            })
             ->addColumn('action', function ($admin) {
                 $uuid     = Hashids::encode($admin->id);
                 $editar   = '<a class="btn btn-info push-5-r push-10 btn-editar"  data-idregistro="' . $uuid . '"><i class="fa fa-pencil"></i></a>';
@@ -735,6 +739,9 @@ class UserController extends Controller
         $datatables = Datatables::of($users)
             ->addColumn('nombrecompleto', function ($admin) {
                 return $admin->nombrecompleto;
+            })
+            ->addColumn('telefonos_usuario', function ($users) {
+                return str_replace(',', '<br />', $users->telefonos);
             })
             ->addColumn('action', function ($admin) {
                 $uuid             = Hashids::encode($admin->id);
@@ -1319,6 +1326,12 @@ class UserController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
+    }
+
+    private function generarCarnetUsuario()
+    {
+        $fecha = Carbon::now()->format('Ymd');
+        return $fecha . str_pad((User::where('role', '<', '6')->withTrashed()->count() + 1), 5, "0", STR_PAD_LEFT);
     }
 
 }

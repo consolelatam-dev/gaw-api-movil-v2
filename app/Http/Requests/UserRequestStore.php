@@ -34,7 +34,7 @@ class UserRequestStore extends FormRequest
             'fecha_nacimiento' => 'required|date_format:"d-m-Y"',
             'telefonos' => 'string',
             'direccion' => 'string|between:4,75',
-            'cui' => 'required_with:role,1,2,3,4|digits_between:13,13|unique:users',
+            'cui' => 'required_with:role,1,2,3,4|digits_between:13,13',
             'no_igss' => 'nullable|required_with:role,1,2,3,4|digits_between:12,13',
             'foto' => 'image|mimes:jpeg,png|between:10,1000',
             'genero' => 'required|numeric|between:0,1',

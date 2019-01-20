@@ -1,7 +1,7 @@
 <div class="block-content" id="content-addinscripcion"  hidden="">
     <div class="row items-push">
             <div class="form-group col-sm-12 col-md-6 col-lg-2">
-                <button class="btn btn btn-success btn-content-listado" type="button"><i class="fa fa-list-ul"> Estudiantes</i></button>    
+                <button class="btn btn btn-success btn-content-listado" type="button"><i class="fa fa-list-ul"> Estudiantes</i></button>
             </div>
     </div>
     <div class="row items-push">
@@ -16,16 +16,16 @@
                             <div class="row items-push js-gallery" id="DetalleSancionFotos">
                                 <div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
                                     <a class="img-link img-thumb" href="" id="informacion-alumno-link">
-                                        <img class="img-avatar img-avatar96"  id="informacion-alumno-foto">    
+                                        <img class="img-avatar img-avatar96"  id="informacion-alumno-foto">
                                     </a>
-                                </div>  
+                                </div>
                             </div>
                         </div>
                         <div class="col-sm-9 col-md-9 col-lg-9">
                             <!--<h4>Código<small id="informacion-alumno-codigo"></small></h4><br>-->
-                            <h4>Nombre : <small id="informacion-alumno-nombrecompleto"></small></h4><br>
-                            <h4>Edad :<small id="informacion-alumno-edad"></small></h4>
-                            <h4>Sexo : <small id="informacion-alumno-sexo"></small></h4>
+                            <h4>Nombre: <small id="informacion-alumno-nombrecompleto"></small></h4><br>
+                            <h4>Edad:<small id="informacion-alumno-edad"></small></h4>
+                            <h4>Sexo: <small id="informacion-alumno-sexo"></small></h4>
                         </div>
                         <div class="col-sm"></div>
                     </div>
@@ -34,11 +34,11 @@
                         <br>
                         <div class="col-sm-12">
                             <address class="text-left">
-                                <h5>Dirección : <small id="informacion-alumno-direccion"></small></h5>
-                                <h5>Teléfonos: <small id="informacion-alumno-telefonos"></small></h5>
-                                <h5>Email : <small id="informacion-alumno-email"></small>
+                                <h5>Dirección: <small id="informacion-alumno-direccion"></small></h5>
+                                <h5>Teléfonos: <small id="informacion-alumno-telefonos" style="display: block;"></small></h5>
+                                <h5>Email: <small id="informacion-alumno-email"></small>
                             </address>
-                        </div> 
+                        </div>
                     </div>
                     <div class="row">
                         <div class="block block-bordered">
@@ -48,18 +48,18 @@
                             <div class="block-content">
                                 <div class="row">
                                         <div  class="col-sm-8">
-                                            <h4>Nombre : <small id="informacion-encargado-nombrecompleto"></small></h4>
-                                            <h4>Edad : <small id="informacion-encargado-edad"></small></h4>
+                                            <h4>Nombre: <small id="informacion-encargado-nombrecompleto"></small></h4>
+                                            <h4>Edad: <small id="informacion-encargado-edad"></small></h4>
                                             <h4>Sexo: <small id="informacion-encargado-sexo"></small></h4>
                                         </div>
                                         <div class="col-sm-4">
                                             <address class="text-left">
-                                                    <h5>Dirección : <small id="informacion-encargado-direccion"></small></h5>
-                                                    <h5>Teléfonos : <small id="informacion-encargado-telefonos"></small></h5>
-                                                    <h5>Email : <small id="informacion-encargado-email"></small></h5>
+                                                    <h5>Dirección: <small id="informacion-encargado-direccion"></small></h5>
+                                                    <h5>Teléfonos: <small id="informacion-encargado-telefonos" style="display: block;"></small></h5>
+                                                    <h5>Email: <small id="informacion-encargado-email"></small></h5>
                                             </address>
                                         </div>
-                                </div>  
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -72,12 +72,12 @@
                     <h3 class="block-title text-center">Inscripción Estudiante</h3>
                 </div>
                 <div class="block-content">
-                  <form class="form" name="form-add-inscripcion" id="form-add-inscripcion" method="POST" action="{{ url('ws/web/inscribirestudiante') }}"> 
+                  <form class="form" name="form-add-inscripcion" id="form-add-inscripcion" method="POST" action="{{ url('ws/web/inscribirestudiante') }}">
                           {{ csrf_field() }}
                         <input type="hidden" id="form-add-inscripcion-id" name="estudiante_id">
                         <div class="form-group">
                                 <div class="form-material success-material">
-                                    <select class="form-control"  name="ciclo_grado_id" id="ciclo_grado_id" style="width: 100%;" data-placeholder="Seleccione un grado">   
+                                    <select class="form-control"  name="ciclo_grado_id" id="ciclo_grado_id" style="width: 100%;" data-placeholder="Seleccione un grado">
                                     </select>
                                     <label for="ciclo_grado_id">Grados disponibles</label>
                                 </div>
@@ -118,7 +118,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                
+
                                             </tbody>
                                         </table>
                                 </div>
@@ -127,7 +127,7 @@
                 </div>
             </div>
         </div>
-	</div>
+    </div>
 </div>
 
 <div class="modal fade" id="modal-ver-cursosperdidos" tabindex="-1" role="dialog" aria-hidden="true">
@@ -184,7 +184,7 @@
 
 <script>
     (function(){
-        
+
 
         $.getJSON("ws/web/grados",function(result){
             $('#ciclo_grado_id').html("");
