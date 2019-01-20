@@ -42,7 +42,7 @@
                         <div class="form-group">
                             <div class="col-md-12">
                                 <div class="form-material form-material-success">
-                                    <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
+                                    <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" value="01-01-1960" placeholder="dd-mm-yyyy">
                                     <label for="fecha_nacimiento">Fecha de nacimiento</label>
                                 </div>
                             </div>
@@ -62,7 +62,7 @@
                         </div>
                         <div class="form-group col-md-6">
                             <div class="form-material form-material-success">
-                                <input class="form-control cui-masked" type="text" id="cui" name="cui" placeholder="2222123451234">
+                                <input class="form-control cui-masked" type="text" id="cui" name="cui" placeholder="2222123451234" value="1111222223333">
                                 <label for="cui">CUI</label>
                             </div>
                         </div>

@@ -152,7 +152,7 @@
                 'fecha_nacimiento_edit': {
                     required: true
                 },
-                'cui_edit' : {
+                'cui_edit': {
                     required: true
                 },
                 'direccion_edit': {
@@ -185,7 +185,7 @@
                 'fecha_nacimiento_edit': {
                     required: 'Por favor ingrese su fecha de nacimiento'
                 },
-                'cui_edit':{
+                'cui_edit': {
                     required: 'Por favor ingrese su codigo unico de identificación (CUI).'
                 },
                 'direccion_edit': {
