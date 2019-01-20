@@ -140,8 +140,8 @@ $(document).ready(function() {
             name: 'nombrecompleto',
             class: "font-w600 hidden-xs"
         }, {
-            data: 'telefonos_usuario',
-            name: 'telefonos_usuario',
+            data: 'telefonos',
+            name: 'telefonos',
             class: "hidden-xs"
         }, {
             data: 'email',

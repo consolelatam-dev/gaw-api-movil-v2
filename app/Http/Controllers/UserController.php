@@ -415,7 +415,7 @@ class UserController extends Controller
             $nuevoRegistro->fill($request->all());
             $nuevoRegistro->email            = (empty($request->email) || $request->email == "") ? null : $request->email;
             $nuevoRegistro->fecha_nacimiento = Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
-            $nuevoRegistro->carnet = $this->generarCarnetUsuario();
+            $nuevoRegistro->carnet           = $this->generarCarnetUsuario();
             $nuevoRegistro->role             = 5;
             $nuevoRegistro->save();
 
@@ -707,7 +707,7 @@ class UserController extends Controller
             ->addColumn('nombrecompleto', function ($admin) {
                 return $admin->nombrecompleto;
             })
-            ->addColumn('telefonos_usuario', function ($users) {
+            ->addColumn('telefonos', function ($users) {
                 return str_replace(',', '<br />', $users->telefonos);
             })
             ->addColumn('action', function ($admin) {
@@ -740,8 +740,8 @@ class UserController extends Controller
             ->addColumn('nombrecompleto', function ($admin) {
                 return $admin->nombrecompleto;
             })
-            ->addColumn('telefonos_usuario', function ($users) {
-                return str_replace(',', '<br />', $users->telefonos);
+            ->addColumn('telefonos', function ($admin) {
+                return str_replace(',', '<br />', $admin->telefonos);
             })
             ->addColumn('action', function ($admin) {
                 $uuid             = Hashids::encode($admin->id);
@@ -774,7 +774,7 @@ class UserController extends Controller
             ->addColumn('nombrecompleto', function ($users) {
                 return $users->nombrecompleto;
             })
-            ->addColumn('telefonos_usuario', function ($users) {
+            ->addColumn('telefonos', function ($users) {
                 return str_replace(',', '<br />', $users->telefonos);
             })
             ->addColumn('action', function ($admin) {

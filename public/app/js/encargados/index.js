@@ -22,8 +22,8 @@ $(document).ready(function() {
             name: 'nombrecompleto',
             class: "font-w600"
         }, {
-            data: 'telefonos_usuario',
-            name: 'telefonos_usuario',
+            data: 'telefonos',
+            name: 'telefonos',
             class: "hidden-xs hidden-sm"
         }, {
             data: 'email',
