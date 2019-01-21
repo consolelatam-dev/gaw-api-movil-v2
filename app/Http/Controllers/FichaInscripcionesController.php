@@ -340,8 +340,6 @@ class FichaInscripcionesController extends Controller
                 if ($ficha) {
                     $estudiante = User::find($ficha->estudiante_id);
 
-                    $this->asignarCarnet($estudiante);
-
                     if ($request->ciclo_grado_id == $ficha->ciclo_grado_id) {
                         if ($request->estado == 3) {
                             if ($this->expulsado($ficha)) {
