@@ -46,8 +46,9 @@
 												</li>
 						                    </ul>
 											<div class="block-title text-center">
-												Filtros
+												Filtros 
 											</div>
+											<label><i class="fa fa-warning text-warning"> *Campos obligatorios</i></label>
 										</div>
 										<div class="block-content">
 											<div class="row">
@@ -60,14 +61,14 @@
 														<div class="row">
 															<div class="form-group col-sm-6">
 																<div class="form-material form-material-success">
-																	<input class="js-datepicker form-control" type="text" id="fecha_inicio" name="fecha_inicio" data-date-format="dd-mm-yyyy hh:ii" placeholder="dd-mm-yyyy">
-																	<label for="fecha_nacimiento">Fecha inicio</label>
+																	<input class="js-datepicker form-control" type="text" id="fecha_inicio" name="fecha_inicio" data-date-format="dd/mm/yyyy" placeholder="dd/mm/yyyy" readonly="">
+																	<label for="fecha_inicio">Fecha inicio *</label>
 																</div>
 															</div>
 															<div class="form-group col-sm-6">
 																<div class="form-material form-material-success">
-																	<input class="js-datepicker form-control" type="text" id="fecha_fin" name="fecha_fin" data-date-format="dd-mm-yyyy hh:ii" placeholder="dd-mm-yyyy">
-																	<label for="fecha_nacimiento">Fecha fin</label>
+																	<input class="js-datepicker form-control" type="text" id="fecha_fin" name="fecha_fin" data-date-format="dd/mm/yyyy" placeholder="dd/mm/yyyy" readonly="">
+																	<label for="fecha_fin">Fecha fin *</label>
 																</div>
 															</div>
 														</div>
@@ -88,7 +89,7 @@
 																			<option value="2">Salida</option>
 																			<option value="3">Permisos</option>
 																		</select>
-																		<label for="grado">Estado</label>
+																		<label for="grado">Estado *</label>
 																	</div>
 																</div>
 															</div>
@@ -109,13 +110,13 @@
 																		<select id="reportecobrosfiltroporciclo" class="form-control" style="width:100%;" name="ciclo">
 																			
 																		</select>
-																		<label for="fecha_nacimiento">Ciclo</label>
+																		<label for="reportecobrosfiltroporciclo">Ciclo *</label>
 																	</div>
 																</div>
 																<div class="form-group col-sm-6">
 																	<div class="form-material form-material-success">
 																		<select id="reportecobrosfiltropornivel" class="form-control" style="width:100%;">
-																			<option value="0">Todos</option>
+																			<option value="">Seleccione Nivel</option>
 																			<option value="1">Pre Primaria</option>
 																			<option value="2">Primaria</option>
 																			<option value="3">Basico Matutino</option>
@@ -127,7 +128,7 @@
 																			<option value="9">Basico Por Madurez Fin De Semana</option>
 																			<option value="10">Diversificado Por Madurez Fin De Semana</option>
 																		</select>
-																		<label for="nivel">Nivel</label>
+																		<label for="nivel">Nivel *</label>
 																	</div>
 																</div>
 															</div>
@@ -174,9 +175,9 @@
 															<div class="form-group col-sm-12">
 																<div class="form-material form-material-success">
 																	<select class="form-control" style="width:100%;" id="reportecobrosfiltroporgrado" name="grado">
-																		<option value="0">Todos</option>
+																		<option value="">Seleccione grado</option>
 																	</select>
-																	<label for="grado">Grado</label>
+																	<label for="grado">Grado *</label>
 																</div>
 															</div>
 														</div>

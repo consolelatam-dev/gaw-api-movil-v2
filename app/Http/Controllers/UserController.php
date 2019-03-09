@@ -380,6 +380,7 @@ class UserController extends Controller
 
             $nuevoRegistro->fecha_nacimiento = Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
             $nuevoRegistro->foto             = $subio ? $nombre : $nombre;
+            $nuevoRegistro->carnet           = $this->generarCarnetUsuario();
             $nuevoRegistro->save();
 
             if (!$nuevoRegistro) {
@@ -712,9 +713,10 @@ class UserController extends Controller
             })
             ->addColumn('action', function ($admin) {
                 $uuid     = Hashids::encode($admin->id);
+                $parents = '<a class="btn btn-default push-5-r push-10 btn-parents" href="#modal-eliminar" data-toggle="modal" data-idregistro="' . $uuid . '"><i class="fa fa-users"></i></a>';
                 $editar   = '<a class="btn btn-info push-5-r push-10 btn-editar"  data-idregistro="' . $uuid . '"><i class="fa fa-pencil"></i></a>';
                 $eliminar = '<a class="btn btn-danger push-5-r push-10 btn-eliminar" href="#modal-eliminar" data-toggle="modal" data-idregistro="' . $uuid . '"><i class="fa fa-times"></i></a>';
-                return $editar . " " . $eliminar;
+                return $parents . " ". $editar . " " . $eliminar;
             });
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
