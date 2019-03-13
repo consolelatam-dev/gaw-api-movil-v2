@@ -130,7 +130,7 @@
                                 <div class="form-group">
                                     <div class="col-xs-12">
                                         <div class="form-material form-material-primary ">
-                                            <input class="form-control" type="email" id="email_recuperacion" name="email" placeholder="Ingrese su correo electronico">
+                                            <input class="form-control" type="email" id="email_recuperacion" name="email_recuperacion" placeholder="Ingrese su correo electronico">
                                             <label for="email_recuperacion">Correo electronico</label>
                                         </div>
                                     </div>
