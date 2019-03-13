@@ -1211,7 +1211,7 @@ class UserController extends Controller
     {
         try
         {
-            if (!empty($request->email_recuperacion)) {
+            if ($request->email_recuperacion) {
                 $existe_usuario = User::where('email', $request->email_recuperacion)->first();
 
                 if ($existe_usuario) {
