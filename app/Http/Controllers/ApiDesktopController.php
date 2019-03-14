@@ -43,10 +43,10 @@ class ApiDesktopController extends Controller
                         $asistencias = json_decode($request->asistencias, true);
                         $guardados = array();
                         foreach ($asistencias as $key => $asistencia){
-                            $usuario = User::where('carnet',$asistencia['carnet'])->first();
-                            if (!empty($usuario)) {
+                            $usuario = User::where('carnet',$asistencia['carnet'])->first();   
+                            if($usuario){
                                 if ($usuario->role == 5) {
-                                    $ciclo_id  = $ciclo->id;
+                                    $ciclo_id  = $this->cicloActual()->id;
                                     $findFicha = FichaInscripciones::with(['gradoa' => function ($query) use ($ciclo_id) {
                                         $query->where('ciclo_id', $ciclo_id);
                                     }])->whereHas('gradoa', function ($query) use ($ciclo_id) {
@@ -78,10 +78,10 @@ class ApiDesktopController extends Controller
                             $this->message    = "Se completo la transferencia de las asistencias exitosamente.";
                             $this->result     = true;
                             $this->statusCode = 200;
-                            $this->records    = $guardados;
+                            $this->records    = count($guardados);
                         } else {
                             \DB::rollback();
-                            $this->message    = "No fue posible realizar la transferencia.";
+                            $this->message    = "No se cargo ninguna asistencia.";
                             $this->result     = false;
                             $this->statusCode = 200;
                         }
