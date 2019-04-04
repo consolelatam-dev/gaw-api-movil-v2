@@ -20,9 +20,11 @@ use Hashids;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
+use App\Traits\LogFichaStoreTrait;
 
 class FichaInscripcionesController extends Controller
 {
+    use LogFichaStoreTrait;
     private $message             = '';
     private $result              = false;
     private $records             = array();
@@ -349,6 +351,7 @@ class FichaInscripcionesController extends Controller
                                 $this->message    = "Se expulso correctamente el estudiante.";
                                 $this->result     = true;
                                 $this->statusCode = 200;
+                                $this->ActivityLog($ficha, 'Se expulso correctamente el estudiante. Observaciones: '.$request->observaciones_edicion_ficha, false);
                             } else {
                                 \DB::rollback();
                                 $this->message    = $this->message_editarficha;
@@ -364,6 +367,7 @@ class FichaInscripcionesController extends Controller
                                     $this->message    = "Se le asigno beca a la ficha.";
                                     $this->result     = true;
                                     $this->statusCode = 200;
+                                    $this->ActivityLog($ficha, 'Se le asigno beca a la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
                                 } else {
                                     \DB::rollback();
                                     $this->message    = $this->message_editarficha;
@@ -378,6 +382,7 @@ class FichaInscripcionesController extends Controller
                                     $this->message    = "Se le elimino la beca a la ficha.";
                                     $this->result     = true;
                                     $this->statusCode = 200;
+                                    $this->ActivityLog($ficha, 'Se le elimino la beca a la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
                                 } else {
                                     \DB::rollback();
                                     $this->message    = $this->message_editarficha;
@@ -391,6 +396,7 @@ class FichaInscripcionesController extends Controller
                                 $this->message    = "Se edito correctamente la ficha.";
                                 $this->result     = true;
                                 $this->statusCode = 200;
+                                $this->ActivityLog($ficha, 'Se edito correctamente la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
                             }
                         }
                     } else {
@@ -399,6 +405,7 @@ class FichaInscripcionesController extends Controller
                             $this->message    = "Se cambio de grado correctamente a la ficha.";
                             $this->result     = true;
                             $this->statusCode = 200;
+                            $this->ActivityLog($ficha, 'Se cambio de grado correctamente a la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
                         } else {
                             \DB::rollback();
                             $this->message    = $this->message_editarficha;
@@ -692,7 +699,7 @@ class FichaInscripcionesController extends Controller
 
             $moneda = new \NumberFormatter('es_GT', \NumberFormatter::CURRENCY);
 
-            $ficha               = FichaInscripciones::with('estudiante', 'ciclo_grado', 'notas', 'registro')->find(Hashids::decode($id))[0];
+            $ficha               = FichaInscripciones::with('estudiante', 'ciclo_grado', 'notas', 'registro','log')->find(Hashids::decode($id))[0];
             $estudiante          = $ficha->estudiante;
             $nivelgrado          = $ficha->ciclo_grado->grado->nivel;
             $registro            = $ficha->registro;
@@ -836,7 +843,11 @@ class FichaInscripcionesController extends Controller
                 }
             }
 
-            $arreglodatos = array('informacionfichaygrado' => $datos, 'historialrecibos' => $pagosyrecibosrealizados, 'nota' => $informacionestudianteynota);
+            $arreglodatos = array(
+                    'informacionfichaygrado' => $datos, 
+                    'historialrecibos' => $pagosyrecibosrealizados, 
+                    'nota' => $informacionestudianteynota,
+                    'bitacora' => $ficha->log);
 
             $this->message    = "Datos consultados exitosamente !";
             $this->result     = true;
@@ -1229,5 +1240,14 @@ class FichaInscripcionesController extends Controller
             $arrAux[$key] = strtolower($arrAux[$key]);
         }
         array_multisort($arrAux, $order, $arrIni);
+    }
+
+    private function ActivityLog($ficha, $description, $system){
+        $data = [
+            'id' => $ficha['id'],
+            'description' => $description,
+            'system' => $system
+        ];
+        $this->setLog($data);
     }
 }

@@ -47,6 +47,14 @@
 								</label>
 							</div>
 						</div>
+						<div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-success">
+                                    <textarea class="form-control" id="observaciones-edicion-ficha" name="observaciones_edicion_ficha" rows="3" placeholder="Observaciones..."></textarea>
+                                    <label for="observaciones-edicion-ficha">Observaciones</label>
+                                </div>
+                            </div>
+                        </div>
 					</form>
 				</div>
 			</div>

@@ -371,8 +371,18 @@ $colornotagano   = Session::get('datosestablecimiento')['configuracionboletanota
 					                        	<i class="si si-cloud-download"></i> Descargar Bitacora
 					                        </button>
 					                    </li>
-					                </ul>
-					            </div>					            
+									</ul>
+								</div>	
+								<table class="table table-bordered table-striped js-dataTable-full display responsive table-hover" width="100%" id="bitacora_ficha">
+									<thead>
+										<tr>
+											<th class="text-center">#</th>
+											<th>Usuario</th >
+											<th class="hidden-xs hidden-sm">Descripción</th>
+											<th class="hidden-xs hidden-sm hidden-md">Sistema</th>
+										</tr>
+									</thead>
+								</table>				            
 					      	</div>
 						</div>
 					</div>

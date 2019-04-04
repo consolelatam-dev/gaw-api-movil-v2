@@ -30,7 +30,8 @@ class EditarInscripcionRequest extends FormRequest
             'ciclo_grado_id' => 'sometimes|required|numeric',
             'carnet' => 'string',
             'es_becado' => 'numeric|between:0,1',
-            'estado' => 'numeric|between:1,3'
+            'estado' => 'numeric|between:1,3',
+            'observaciones_edicion_ficha' => 'required'
         ];
     }
 }

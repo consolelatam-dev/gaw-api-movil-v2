@@ -1123,6 +1123,21 @@ $(document).ready(function() {
             $('#estudiante-boleta-nota-tabla').html(tablaboletanotas);
             $('#contenido-promediocuadrodehonor').text(promediocuadrodehonor);
         }
+
+        if (datos.bitacora.length > 0) {
+            $("#bitacora_ficha").dataTable().fnClearTable();
+			count = 1;					
+			$.each(datos.bitacora, function( index, value)
+			{		
+				$("#bitacora_ficha").dataTable().fnAddData([ 
+					count++,
+					value.user.nombrecompleto,
+                    value.description,	
+                    value.system ? 'SI' : 'NO'
+					]);
+			});
+
+        }
     }
     $('#BotonImprimirBoletaInscripciones').on('click', function() {
         html2canvas($('#contenido-imprimir-boleta-fichaestudiante'), {
