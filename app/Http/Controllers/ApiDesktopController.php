@@ -75,7 +75,7 @@ class ApiDesktopController extends Controller
                         }
                         if (count($guardados) > 0) {
                             \DB::commit();
-                            $this->message    = "Se completo la transferencia de las asistencias exitosamente.";
+                            $this->message    = "Se completo la transferencia de las asistencias exitosamente. Asistencias: ". count($guardados);
                             $this->result     = true;
                             $this->statusCode = 200;
                             $this->records    = count($guardados);

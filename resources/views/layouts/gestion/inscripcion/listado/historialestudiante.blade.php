@@ -132,7 +132,10 @@ $colornotagano   = Session::get('datosestablecimiento')['configuracionboletanota
 	            </li>
 	            <li class="">
 	            	<a href="#fichaInscripcion">Ficha</a>
-	            </li>
+				</li>
+				<li class="">
+	            	<a href="#bitacoraFichaInscripcion">Bitacora</a>
+				</li>
 	        </ul>
 	        <div class=" tab-content">
 	            <div class="tab-pane active" id="boletainscripcion" >
@@ -350,6 +353,26 @@ $colornotagano   = Session::get('datosestablecimiento')['configuracionboletanota
 					                    </div>
 					                </div>
 					            </div>
+					      	</div>
+						</div>
+					</div>
+				</div>
+				<div class="tab-pane" id="bitacoraFichaInscripcion">
+	            	<div class="block block-bordered" id="Block-ficha">
+						<div class="block-header bg-flat-light">
+							<h2 class="block-title text-center text-white">Bitacora</h2>
+						</div>
+						<div class="block-content">
+							<div class="block">
+					            <div class="block-header">
+					                <ul class="block-options">
+					                    <li>
+					                        <button type="button" id="BotonImprimirBitacora">
+					                        	<i class="si si-cloud-download"></i> Descargar Bitacora
+					                        </button>
+					                    </li>
+					                </ul>
+					            </div>					            
 					      	</div>
 						</div>
 					</div>
