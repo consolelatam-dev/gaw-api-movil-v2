@@ -3,11 +3,9 @@ $(document).ready(function(){
 	generandoreporteconsulta = false;
 	var TablaOculta = true;
 	var datosReporteConsultado = [];
-	App.initHelpers(['datepicker']);
-	
-	today = new Date().toLocaleDateString();
-	$('.js-datepicker').val(today);
-
+	$('.js-datepicker').datetimepicker({
+		defaultDate: Date.now()
+	});
 	$('#reportecobrosfiltropornivel').select2();
 	$('.toottip').tooltip();
 	
@@ -80,8 +78,7 @@ $(document).ready(function(){
 			{
 				$(result.records)
 				{
-					//var opt = '<option value="0">Todos</option>';
-					var opt = '';// '<option value="'+result.records[0].id+'">'+result.records[0].ciclo+'</option>';
+					var opt = '<option value="0">Todos</option>';
 					$.each(result.records,function(indice,valor){
 						opt += '<option value='+valor.id+'>'+valor.ciclo+'</option>';
 					});
@@ -100,7 +97,7 @@ $(document).ready(function(){
 	function ConsultarTodosLosGradosXCicloYNivel()
 	{
 
-		$('#reportecobrosfiltroporgrado').html('<option value="">Seleccione grado</option>').trigger("change");
+		$('#reportecobrosfiltroporgrado').html('<option value="0">Todos</option>').trigger("change");
 		$('#resportecobrosfiltroporficha').html('<option value="0">Todos</option>').trigger("change");
 
 
@@ -126,7 +123,7 @@ $(document).ready(function(){
 	{
 		if(datos != null)
 		{
-			var optgrad = '<option value="">Seleccione grado</option>';
+			var optgrad = '<option value="0">Todos</option>';
 			$.each(datos,function(index,valor){
 				optgrad += '<option value='+valor.id+'>'+valor.descripciongrado+'</option>';
 			});
@@ -135,7 +132,7 @@ $(document).ready(function(){
 		}
 		else
 		{
-			$('#reportecobrosfiltroporgrado').html('<option value="">Seleccione grado</option>');
+			$('#reportecobrosfiltroporgrado').html('<option value="0">Todos</option>');
 			
 		}
 	}
@@ -380,7 +377,7 @@ $(document).ready(function(){
 		$('#fecha_fin').val("");
 		$('#reportecobrosfiltroporciclo').val("0").trigger("change");
 		$('#reportecobrosfiltropornivel').val("0").trigger("change");
-		$('#reportecobrosfiltroporgrado').html('<option value="">Seleccion grado</option>').trigger("change");
+		$('#reportecobrosfiltroporgrado').html('<option value="0">Todos</option>').trigger("change");
 		$('#resportecobrosfiltroporficha').html('<option value="0">Todos</option>').trigger("change");
 		$('#reportecobrosfiltroporcajero').val("0").trigger("change");
 		$('#reporteasistenciasfiltrotipousuario').val("0").trigger("change");

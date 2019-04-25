@@ -27,6 +27,7 @@ class UserRequestStoreStudent extends FormRequest
     public function rules()
     {
         return [
+            'user_id' => 'required|numeric',
             'municipio_id' => 'required|numeric',
             'first_name' => 'required|alpha_spaces|min:2|max:50', 
             'last_name' => 'required|alpha_spaces|min:2|max:50',

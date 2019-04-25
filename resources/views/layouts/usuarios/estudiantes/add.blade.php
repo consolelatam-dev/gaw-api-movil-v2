@@ -15,6 +15,15 @@
                         {{ csrf_field() }}
                         <div class="form-group">
                             <div class="col-xs-12">
+                                <div class="form-material form-material-success">
+                                    <select class="form-control"  name="user_id" id="SelectPadreFamilia" style="width: 100%;" data-placeholder="Seleccione un encargado">
+                                    </select>
+                                    <label for="user_id">Encargado del estudiante (Buscar por CUI)</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-xs-12">
                                 <div class="form-material success-material">
                                     <select class="form-control"  name="municipio_id" id="municipio_id_add_estudiante" style="width: 100%;" data-placeholder="Seleccione un municipio">
                                     </select>
@@ -90,7 +99,9 @@
 
 $(function(){
     App.initHelpers(['tags-inputs']);
+    guardandoestudiante = false;
     $('.js-masked-phone').mask('99999999');
+    $('#SelectPadreFamilia').select2();
 
 
     $.getJSON("crud/municipios",function(result){
@@ -108,7 +119,60 @@ $(function(){
         }
     });
 
-    
+    PadresDeFamilia();
+    function PadresDeFamilia()
+    {
+        $.getJSON("ws/web/usuariosporrol/"+6,function(result){
+                if(result.result)
+                {
+                    var opt = "<option>Seleccione encargado</option>";
+                    opt   +=  "<option value='addpadre' >Agregar encargado</option>";
+                    $.each(result.records,function(index,value){
+                        opt += "<option value="+value.id+">"+value.cui+" "+value.first_name + "  " +value.last_name+"</option>";
+
+                    });
+                    $('#SelectPadreFamilia').html(opt).select2();
+                }
+            })
+    }
+
+    $(document).on('change','#SelectPadreFamilia',function(){
+        if($(this).val() === "addpadre")
+        {
+            $('#modal-add-encargado').modal("show");
+            $('#modal-add-encargado').addClass("animated fadeInRight");
+        }
+    });
+
+    /* $('#form-add-encargado').on('submit',guardar);
+    function guardar(e)
+    {
+        if(!guardandoestudiante){
+             $('#modal-add-encargado #btn-guardar').button("loading");
+            guardandoestudiante = true;
+            e.preventDefault();
+            genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
+                if(result.result)
+                {
+                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+                    $("#modal-add-encargado").modal("hide");
+                    $("#form-add-encargado")[0].reset();
+                    $("#form-add-encargado").validate().resetForm();
+                    $("#form-add-encargado").find('div').removeClass('has-error');
+                    PadresDeFamilia();
+                }
+                else
+                {
+                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                }
+
+                 $('#modal-add-encargado #btn-guardar').button("reset");
+                guardandoestudiante = false;
+            });
+        }else{
+            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "success", z_index: 10000, delay: 5000});
+        }
+    } */
 
 
     $("#form-add-estudiante").on('submit', function( e ){
@@ -130,6 +194,9 @@ $(function(){
             $(e).closest('.help-block').remove();
         },
         rules: {
+            'user_id': {
+                required: true,
+            },
             'first_name_estudiante': {
                 required: true,
                 minlength: 2,
@@ -153,6 +220,9 @@ $(function(){
             }
         },
         messages: {
+            'user_id': {
+                required: 'Por favor seleccione un encargado .',
+            },
             'first_name_estudiante': {
                 required: 'Por favor ingrese un nombre.',
                 minlength: 'El nombre debe de tener un minimo  de 2 letras.',

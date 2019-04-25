@@ -80,8 +80,8 @@ class ReportesAsistenciasController extends Controller
 
 
      private function ConsultaReportes($request){
-	    $fecha_inicio = empty($request->fecha_inicio) ? 0 : Carbon::createFromFormat('d/m/Y', $request->fecha_inicio)->format('Y-m-d')." 00:00";
-	    $fecha_fin = empty($request->fecha_fin) ? 0 : Carbon::createFromFormat('d/m/Y', $request->fecha_fin)->format('Y-m-d')." 23:59";
+	    $fecha_inicio = empty($request->fecha_inicio) ? 0 : Carbon::createFromFormat('d-m-Y H:i', $request->fecha_inicio)->format('Y-m-d H:i').":00";
+	    $fecha_fin = empty($request->fecha_fin) ? 0 : Carbon::createFromFormat('d-m-Y H:i', $request->fecha_fin)->format('Y-m-d H:i').":59";
 	    $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
 	    $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
 	    $ficha = ($request->ficha === 0  || empty($request->ficha)) ? 0 : Hashids::decode($request->ficha)[0]; 
@@ -90,11 +90,23 @@ class ReportesAsistenciasController extends Controller
 		$estado = $request->estado ;
 		$query = "";
         if($request->tipo_consulta == 1){
-			if($ficha === 0){
-				$query = 'asis.fechahora BETWEEN "'.$fecha_inicio.'" AND "'.$fecha_fin.'" AND asis.estado = '.$estado.' AND cicl.id = '.$ciclo.' AND cg.id = '.$grado;
-				
-			} else {
-				$query = "asis.fechahora BETWEEN '".$fecha_inicio."' AND '".$fecha_fin."' AND fi.id = ".$ficha." AND asis.estado = ".$estado;
+			if(($fecha_inicio != 0 && $fecha_fin !=0) &&  $ciclo == 0 && $grado == 0 && $ficha == 0){ //fechas
+			   $query = 'asis.fechahora BETWEEN "'.$fecha_inicio.'" AND "'.$fecha_fin.'" AND asis.estado = '.$estado;
+			}
+			else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado == 0 && $ficha == 0){ //ciclos
+			   $query = 'cicl.id = '.$ciclo.' AND asis.estado = '.$estado;
+			}
+			else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado != 0 && $ficha == 0){ //grados
+			   $query = 'cg.id = '.$grado.' AND asis.estado = '.$estado;   
+			}
+			else if(($fecha_inicio == 0 && $fecha_fin ==0) &&  $ciclo != 0 && $grado != 0 && $ficha != 0){ //ficha estudiante
+				 $query = 'fi.id = '.$ficha.' AND asis.estado = '.$estado;
+			}
+			else if(($fecha_inicio != 0 && $fecha_fin != 0) &&  $ciclo != 0 && $grado != 0 && $ficha == 0){ //fecha y grados
+			   $query = 'asis.fechahora BETWEEN "'.$fecha_inicio.'" AND "'.$fecha_fin.'" AND cg.id = '.$grado.' AND asis.estado = '.$estado;
+			}
+			else if(($fecha_inicio != 0 && $fecha_fin != 0) &&  $ciclo != 0 && $grado != 0 && $ficha != 0){ //fecha y ficha
+			   $query = 'asis.fechahora BETWEEN "'.$fecha_inicio.'" AND "'.$fecha_fin.'" AND fi.id = '.$ficha.' AND asis.estado = '.$estado;
 			}
 		 	return $this->filtrarEstudiantes($query);
 		} else {
