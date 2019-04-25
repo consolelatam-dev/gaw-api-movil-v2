@@ -109,6 +109,23 @@
                             </div>
                         </div>
                     </form>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="block">
+                                <div class="block-header">
+                                    <ul class="block-options">
+                                        <li>
+                                            <button data-action="content_toggle" data-toggle="block-option"  type="button"></button>
+                                        </li>
+                                    </ul>
+                                    <h3 class="block-title">Parientes</h3>
+                                </div>
+                                <div class="block-content">
+                                    <p>Aqui ira el listado de parientes o familiares del estudiante</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">

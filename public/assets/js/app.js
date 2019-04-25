@@ -764,7 +764,7 @@ var App = function() {
         jQuery('.js-tags-input').tagsInput({
             height: '36px',
             width: '100%',
-            defaultText: 'Add tag',
+            defaultText: 'Agregar',
             removeWithBackspace: true,
             delimiter: [',']
         });

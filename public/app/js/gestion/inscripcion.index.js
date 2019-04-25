@@ -216,7 +216,7 @@ $(document).ready(function() {
         $(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
         $(informacionalumno + "edad").text(resultado.edad + " años");
         $(informacionalumno + "direccion").text(resultado.direccion);
-        $(informacionalumno + "telefonos").html(resultado.telefonos.replace(/,/g, "<br>"));
+        $(informacionalumno + "telefonos").html(resultado.telefonos ? resultado.telefonos.replace(/,/g, "<br>"): "");
         $(informacionalumno + "email").text(resultado.email);
         resultado.genero == 1 ? sexoalumno = "Masculino" : sexoalumno = "Femenino";
         $(informacionalumno + "sexo").text(sexoalumno);
@@ -230,7 +230,7 @@ $(document).ready(function() {
         encargado.genero == 1 ? sexoencargado = "Masculino" : sexoencargado = "Femenino";
         $(informacionencargado + "sexo").text(sexoencargado);
         $(informacionencargado + "direccion").text(encargado.direccion);
-        $(informacionencargado + "telefonos").html(encargado.telefonos.replace(/,/g, "<br>"));
+        $(informacionencargado + "telefonos").html(informacionencargado.telefonos ? encargado.telefonos.replace(/,/g, "<br>") : "");
         $(informacionencargado + "email").text(encargado.email);
         $(informacionencargado + "id").val(resultado.user_id);
         if (datos.historialfichasestudiante.length > 0) {
@@ -1122,6 +1122,23 @@ $(document).ready(function() {
             tablaboletanotas += '</table>';
             $('#estudiante-boleta-nota-tabla').html(tablaboletanotas);
             $('#contenido-promediocuadrodehonor').text(promediocuadrodehonor);
+        }
+
+        if (datos.bitacora.length > 0) {
+            $("#bitacora_ficha").dataTable().fnClearTable();
+			count = 1;					
+			$.each(datos.bitacora, function( index, value)
+			{		
+				$("#bitacora_ficha").dataTable().fnAddData([ 
+					count++,
+					value.user.nombrecompleto,
+                    value.description,	
+                    value.system ? 'SI' : 'NO',
+                    value.created_at
+					]);
+			});
+        } else {
+            $('#bitacora_ficha tbody').html("<h3>Sin registros</h3>");
         }
     }
     $('#BotonImprimirBoletaInscripciones').on('click', function() {

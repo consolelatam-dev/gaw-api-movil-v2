@@ -17,15 +17,9 @@ class FichaInscripciones extends Model
     	'estudiante_id',
     	'user_id',
     	'ciclo_grado_id',
-        //'carnet',
     	'es_becado',
     	'estado'
     ];
-
-    /*public function setCarnetAttribute($value)
-    {
-        $this->attributes['carnet'] = strtoupper($value);
-    }*/
 
 
 
@@ -115,5 +109,9 @@ class FichaInscripciones extends Model
 
     public function faltas(){
         return $this->hasMany('App\Faltas','ficha_inscripcion_id','id')->orderBy('created_at','DESC')->with('registro','resolvio');
+    }
+
+    public function log(){
+        return $this->hasMany('App\LogFicha','ficha_inscripcion_id','id')->orderBy('created_at','DESC')->with('user');
     }
 }

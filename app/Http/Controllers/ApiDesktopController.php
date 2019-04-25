@@ -42,6 +42,7 @@ class ApiDesktopController extends Controller
         try
         {
             \DB::beginTransaction();
+<<<<<<< HEAD
             $email = $request->input('email');
             $password = $request->input('password');        
             $seCompletoTransferencia = false;
@@ -82,6 +83,26 @@ class ApiDesktopController extends Controller
 
                                     if($findFicha){
                                         $nuevaAsistencia = new Asistencias();
+=======
+            if($this->login($request)){
+                if(!empty($this->cicloActual())) {
+                    if($request->asistencias){
+                        $asistencias = json_decode($request->asistencias, true);
+                        $guardados = array();
+                        foreach ($asistencias as $key => $asistencia){
+                            $usuario = User::where('carnet',$asistencia['carnet'])->first();   
+                            if($usuario){
+                                if ($usuario->role == 5) {
+                                    $ciclo_id  = $this->cicloActual()->id;
+                                    $findFicha = FichaInscripciones::with(['gradoa' => function ($query) use ($ciclo_id) {
+                                        $query->where('ciclo_id', $ciclo_id);
+                                    }])->whereHas('gradoa', function ($query) use ($ciclo_id) {
+                                        $query->where('ciclo_id', $ciclo_id);
+                                    })->whereRaw('estudiante_id = ? AND estado = 1', $usuario->id)->first();
+
+                                    if ($findFicha) {
+                                        $nuevaAsistencia                       = new Asistencias();
+>>>>>>> master
                                         $nuevaAsistencia->ficha_inscripcion_id = $findFicha->id;
                                         $nuevaAsistencia->observaciones = "Marcaje exitoso.";
                                         $nuevaAsistencia->estado = (!empty($asistencia['tipo']) ? $asistencia['tipo'] : 1);
@@ -89,6 +110,7 @@ class ApiDesktopController extends Controller
                                         $nuevaAsistencia->save();
                                         array_push($guardados, $nuevaAsistencia);
                                     }
+<<<<<<< HEAD
                                 } else{
                                     $nuevaAsistencia = new Asistencias();
                                         $nuevaAsistencia->user_id = $usuario->id;
@@ -98,12 +120,23 @@ class ApiDesktopController extends Controller
                                         $nuevaAsistencia->save();
 
                                         array_push($guardados, $nuevaAsistencia);
+=======
+                                } else {
+                                    $nuevaAsistencia                = new Asistencias();
+                                    $nuevaAsistencia->user_id       = $usuario->id;
+                                    $nuevaAsistencia->observaciones = "Marcaje exitoso.";
+                                    $nuevaAsistencia->estado        = (!empty($asistencia['tipo']) ? $asistencia['tipo'] : 1);
+                                    $nuevaAsistencia->fechahora     = Carbon::createFromFormat('d/m/Y H:i:s', $asistencia['fechahora'])->toDateTimeString();
+                                    $nuevaAsistencia->save();
+                                    array_push($guardados, $nuevaAsistencia);
+>>>>>>> master
                                 }
                             }
                         }
                         if(count($guardados) > 0)
                         {
                             \DB::commit();
+<<<<<<< HEAD
                             $this->message = "Se completo la transferencia de las asistencias exitosamente.";
                             $this->result = true;
                             $this->statusCode = 200;  
@@ -119,11 +152,25 @@ class ApiDesktopController extends Controller
                     }
                     else
                     {
+=======
+                            $this->message    = "Se completo la transferencia de las asistencias exitosamente. Asistencias: ". count($guardados);
+                            $this->result     = true;
+                            $this->statusCode = 200;
+                            $this->records    = count($guardados);
+                        } else {
+                            \DB::rollback();
+                            $this->message    = "No se cargo ninguna asistencia.";
+                            $this->result     = false;
+                            $this->statusCode = 200;
+                        }
+                    }else{
+>>>>>>> master
                         \DB::rollback();
                         $this->message = "No se esta enviando el paquete de asistencias.";
                         $this->result = false;
                         $this->statusCode = 200;
                     }
+<<<<<<< HEAD
                 }
                 else
                 {
@@ -140,6 +187,21 @@ class ApiDesktopController extends Controller
         }
         catch (\Exception $e) 
         {
+=======
+                }else{
+                    \DB::rollback();
+                    $this->result     = false;
+                    $this->message    = "No existe un ciclo";
+                    $this->statusCode = 200;
+                }
+            } else {
+                \DB::rollback();
+                $this->message    = "Sus  credenciales son incorrectas.";
+                $this->result     = false;
+                $this->statusCode = 200;
+            } 
+        } catch (\Exception $e) {
+>>>>>>> master
             \DB::rollback();
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
@@ -156,7 +218,19 @@ class ApiDesktopController extends Controller
         } 
     }
 
+<<<<<<< HEAD
 	 public function cargosFicha($id)
+=======
+    private function cicloActual(){
+        return Ciclos::where('ciclo', Carbon::now()->format('Y'))->first();
+    }
+
+    private function login($request){
+        return Auth::attempt(['email' => $request->email, 'password' => $request->password]);
+    }
+
+    public function cargosFicha($id)
+>>>>>>> master
     {
     	try
     	{
