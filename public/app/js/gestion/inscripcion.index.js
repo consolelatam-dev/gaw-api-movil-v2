@@ -1133,10 +1133,12 @@ $(document).ready(function() {
 					count++,
 					value.user.nombrecompleto,
                     value.description,	
-                    value.system ? 'SI' : 'NO'
+                    value.system ? 'SI' : 'NO',
+                    value.created_at
 					]);
 			});
-
+        } else {
+            $('#bitacora_ficha tbody').html("<h3>Sin registros</h3>");
         }
     }
     $('#BotonImprimirBoletaInscripciones').on('click', function() {

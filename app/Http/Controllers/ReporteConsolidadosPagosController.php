@@ -128,7 +128,7 @@ class ReporteConsolidadosPagosController extends Controller
 		$grado = CicloGrados::with('ciclo','grado','seccion','reportecargosconsolidadosfichaestudiantes')->find($idgrado);
 
 
-        $inscripcion =  Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica ',[$grado->grado->nivel])->first();
+        $inscripcion =  Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ?',[$grado->grado->nivel])->first();
 
 		$cargosGrado = CicloGradoCargos::with('cargo')->whereRaw('estado = 1 AND (ciclo_id = ? AND grado_id = ?)',[$grado->ciclo->id,$grado->grado->id])->get();
 		
@@ -257,7 +257,7 @@ class ReporteConsolidadosPagosController extends Controller
 						'sexo'	  => ($ficha->estudiante->genero === 0 ? "F" : "M"),
 						'seccion' => $grado->seccion->letra,
 						'telefono' => $ficha->estudiante->telefonos,
-						'encargado' => $ficha->estudiante->encargado->nombre_completo,
+						'encargado' => empty($ficha->estudiante->encargado->nombre_completo) ? "Sin encargado" : $ficha->estudiante->encargado->nombre_completo ,
 						'direccion' => $ficha->estudiante->direccion,
 						'cargos' => $arreglo_enviar
 					));

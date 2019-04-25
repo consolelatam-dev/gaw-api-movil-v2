@@ -189,6 +189,7 @@ class FichaInscripcionesController extends Controller
                             $this->message    = "Inscripcion satisfactoria.";
                             $this->result     = true;
                             $this->statusCode = 200;
+                            $this->ActivityLog($inscripcion->id, 'Inscripción del estudiante.', true);
                         } else {
                             \DB::rollback();
                             $this->message    = $this->message;
@@ -308,6 +309,7 @@ class FichaInscripcionesController extends Controller
                         $this->message    = "Inscripcion satisfactoria.";
                         $this->result     = true;
                         $this->statusCode = 200;
+                        $this->ActivityLog($inscripcion->id, 'Inscripción del estudiante.', true);
                     }
                 }
             } else {
@@ -351,7 +353,7 @@ class FichaInscripcionesController extends Controller
                                 $this->message    = "Se expulso correctamente el estudiante.";
                                 $this->result     = true;
                                 $this->statusCode = 200;
-                                $this->ActivityLog($ficha, 'Se expulso correctamente el estudiante. Observaciones: '.$request->observaciones_edicion_ficha, false);
+                                $this->ActivityLog($ficha['id'], 'Se expulso correctamente el estudiante. Observaciones: '.$request->observaciones_edicion_ficha, false);
                             } else {
                                 \DB::rollback();
                                 $this->message    = $this->message_editarficha;
@@ -367,7 +369,7 @@ class FichaInscripcionesController extends Controller
                                     $this->message    = "Se le asigno beca a la ficha.";
                                     $this->result     = true;
                                     $this->statusCode = 200;
-                                    $this->ActivityLog($ficha, 'Se le asigno beca a la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
+                                    $this->ActivityLog($ficha['id'], 'Se le asigno beca a la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
                                 } else {
                                     \DB::rollback();
                                     $this->message    = $this->message_editarficha;
@@ -382,7 +384,7 @@ class FichaInscripcionesController extends Controller
                                     $this->message    = "Se le elimino la beca a la ficha.";
                                     $this->result     = true;
                                     $this->statusCode = 200;
-                                    $this->ActivityLog($ficha, 'Se le elimino la beca a la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
+                                    $this->ActivityLog($ficha['id'], 'Se le elimino la beca a la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
                                 } else {
                                     \DB::rollback();
                                     $this->message    = $this->message_editarficha;
@@ -396,7 +398,7 @@ class FichaInscripcionesController extends Controller
                                 $this->message    = "Se edito correctamente la ficha.";
                                 $this->result     = true;
                                 $this->statusCode = 200;
-                                $this->ActivityLog($ficha, 'Se edito correctamente la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
+                                $this->ActivityLog($ficha['id'], 'Se edito correctamente la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
                             }
                         }
                     } else {
@@ -405,7 +407,7 @@ class FichaInscripcionesController extends Controller
                             $this->message    = "Se cambio de grado correctamente a la ficha.";
                             $this->result     = true;
                             $this->statusCode = 200;
-                            $this->ActivityLog($ficha, 'Se cambio de grado correctamente a la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
+                            $this->ActivityLog($ficha['id'], 'Se cambio de grado correctamente a la ficha. Observaciones: '.$request->observaciones_edicion_ficha, false);
                         } else {
                             \DB::rollback();
                             $this->message    = $this->message_editarficha;
@@ -733,7 +735,7 @@ class FichaInscripcionesController extends Controller
                 }
 
             }
-
+            
             $pagosyrecibosrealizados = array();
             foreach ($ficharecibos as $key => $value) {
                 $nombreCajero      = ucfirst($value->cajasesion->caja->cajero->first_name);
@@ -795,11 +797,11 @@ class FichaInscripcionesController extends Controller
                     'direccion'                 => (!empty($estudiante->direccion) ? $estudiante->direccion : 'N/T'),
                     'edad'                      => (!empty($estudiante->edad) ? $estudiante->edad : 'N/T'),
                     'email'                     => (!empty($estudiante->email) ? $estudiante->email : 'M/T'),
-                    'nombre_completo_encargado' => $estudiante->encargado->first_name . " " . $estudiante->encargado->last_name,
-                    'direccion_encargado'       => $estudiante->encargado->direccion,
-                    'telefono_encargado'        => $estudiante->encargado->telefonos,
+                    'nombre_completo_encargado' => empty($$estudiante->encargado) ? "N/T": ($estudiante->encargado->first_name . " " . $estudiante->encargado->last_name),
+                    'direccion_encargado'       => empty($estudiante->encargado->direccion) ? "N/T" : $estudiante->encargado->direccion,
+                    'telefono_encargado'        => empty($estudiante->encargado->telefonos) ? "N/T" : $estudiante->encargado->telefonos,
                     'registro'                  => $registro->first_name . " " . $registro->last_name,
-                    'telefonos'                 => $estudiante->encargado->telefonos,
+                    'telefonos'                 => empty($estudiante->encargado->telefonos) ? "N/T" : $estudiante->encargado->telefonos,
                 ),
                 'grado'                 => array(
                     'ciclo'             => $ciclogrado->ciclo->ciclo,
@@ -1244,7 +1246,7 @@ class FichaInscripcionesController extends Controller
 
     private function ActivityLog($ficha, $description, $system){
         $data = [
-            'id' => $ficha['id'],
+            'id' => $ficha,
             'description' => $description,
             'system' => $system
         ];
