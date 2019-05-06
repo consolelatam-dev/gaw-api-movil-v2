@@ -55,30 +55,34 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group col-md-6">
-                                <div class="form-material form-material-info">
-                                    <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
-                                    <label for="fecha_nacimiento">Fecha de nacimiento</label>
-                                </div>
-                        </div>
-                        <div class="form-group col-md-6">
-                                <div class="form-material form-material-info">
-                                    <input class="js-masked-phone form-control" type="text" id="telefonos" name="telefonos" placeholder="99999999">
-                                    <label for="telefonos">Teléfono</label>
-                                </div>
-                        </div>
-                        <div class="form-group col-md-6">
-                            <div class="form-material form-material-info">
-                                <input class="form-control" type="text" id="cui" name="cui" placeholder="2222123451234">
-                                <label for="cui">CUI</label>
+                        <div class="form-group">
+                            <div class="col-xs-6">
+                                    <div class="form-material form-material-info">
+                                        <input class="js-datepicker form-control" type="text" id="fecha_nacimiento" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
+                                        <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                    </div>
+                            </div>
+                            <div class="col-xs-6">
+                                    <div class="form-material form-material-info">
+                                        <input class="js-masked-phone form-control" type="text" id="telefonos" name="telefonos" placeholder="99999999">
+                                        <label for="telefonos">Teléfono</label>
+                                    </div>
                             </div>
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="text" id="cui" name="cui" placeholder="2222123451234">
+                                    <label for="cui">CUI</label>
+                                </div>
+                            </div>
+                        </div>
+                        {{--  <div class="form-group col-md-6">
                             <div class="form-material form-material-info">
                                 <input class="form-control" type="text" id="no_igss" name="no_igss" placeholder="1234567890123">
                                 <label for="no_igss">IGSS</label>
                             </div>
-                        </div>
+                        </div>  --}}
 
                         <div class="form-group">
                             <div class="col-xs-12">

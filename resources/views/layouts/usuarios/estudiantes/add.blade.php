@@ -47,22 +47,28 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group col-sm-12">
-                            <div class="form-material form-material-success">
-                                <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_estudiante" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
-                                <label for="fecha_nacimiento_estudiante">Fecha de nacimiento</label>
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-success">
+                                    <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_estudiante" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
+                                    <label for="fecha_nacimiento_estudiante">Fecha de nacimiento</label>
+                                </div>
                             </div>
                         </div>
-                        <div class="form-group col-sm-12">
-                            <div class="form-material form-material-success">
-                                <input class="form-control" type="email" id="email-estudiante" name="email" placeholder="Ingrese el correo electronico...">
-                                <label for="email-estudiante">Email</label>
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-success">
+                                    <input class="form-control" type="email" id="email-estudiante" name="email" placeholder="Ingrese el correo electronico...">
+                                    <label for="email-estudiante">Email</label>
+                                </div>
                             </div>
                         </div>
-                        <div class="form-group col-md-12">
-                            <div class="form-material form-material-success">
-                                <input class="js-tags-input form-control" type="text" id="telefonos_estudiante" name="telefonos">
-                                <label for="telefonos_estudiante">Teléfonos (Presione Enter)</label>
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-success">
+                                    <input class="js-tags-input form-control" type="text" id="telefonos_estudiante" name="telefonos">
+                                    <label for="telefonos_estudiante">Teléfonos (Presione Enter)</label>
+                                </div>
                             </div>
                         </div>
                         <div class="form-group">

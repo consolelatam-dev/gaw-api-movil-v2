@@ -14,7 +14,7 @@
                     <form class="js-validation-edit form-horizontal push-10-t" id="form-edit-estudiante" role="form" method="POST" name="form-edit-estudiante" action="{{url('ws/web/editar_usuario')}}"  enctype="multipart/form-data">
                             {{ csrf_field() }}
                         <div class="row">
-                            <div class="col-sm-8">
+                            <div class="col-xs-8">
                                 <div class="form-group">
                                     <div class="col-xs-12">
                                         <div class="form-material form-material-info">
@@ -33,9 +33,9 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-xs-4">
                                 <div class="row">
-                                    <div class="col-sm-12">
+                                    <div class="col-xs-12">
                                        <img class="img-avatar img-avatar96 center-block"  id="foto-Estudiante">
                                     </div>
                                  </div>
@@ -57,38 +57,44 @@
                                 </div>
                             </div>
                         </div>
-
-                        <div class="form-group col-sm-6">
-                                <div class="form-material form-material-info">
-                                    <input class="form-control" type="text" id="first_name_edit_estudiante" name="first_name" placeholder="Ingrese su nombre completo..">
-                                    <label for="first_name_edit_estudiante">Nombres</label>
-                                </div>
+                        <div class="form-group">
+                            <div class="col-xs-6">
+                                    <div class="form-material form-material-info">
+                                        <input class="form-control" type="text" id="first_name_edit_estudiante" name="first_name" placeholder="Ingrese su nombre completo..">
+                                        <label for="first_name_edit_estudiante">Nombres</label>
+                                    </div>
+                            </div>
+                            <div class="col-xs-6">
+                                    <div class="form-material form-material-info">
+                                        <input class="form-control" type="text" id="last_name_edit_estudiante" name="last_name" placeholder="Ingrese su apellido completo..">
+                                        <label for="last_name_edit_estudiante">Apellidos</label>
+                                    </div>
+                            </div>
                         </div>
-                        <div class="form-group col-sm-6">
-                                <div class="form-material form-material-info">
-                                    <input class="form-control" type="text" id="last_name_edit_estudiante" name="last_name" placeholder="Ingrese su apellido completo..">
-                                    <label for="last_name_edit_estudiante">Apellidos</label>
-                                </div>
-                        </div>
-                            <div class="form-group col-sm-12">
+                        <div class="form-group">
+                            <div class="col-xs-12">
                                 <div class="form-material form-material-info">
                                     <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit_estudiante" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
                                     <label for="fecha_nacimiento_edit_estudiante">Fecha de nacimiento</label>
                                 </div>
                             </div>
-                        <div class="form-group col-sm-12">
-                            <div class="form-material form-material-info">
-                                <input class="form-control" type="email" id="email_edit_estudiante" name="email" placeholder="Ingrese el correo electronico...">
-                                <label for="email_edit_estudiante">Email</label>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control" type="email" id="email_edit_estudiante" name="email" placeholder="Ingrese el correo electronico...">
+                                    <label for="email_edit_estudiante">Email</label>
+                                </div>
                             </div>
                         </div>
-                            <div class="form-group col-sm-12">
+                        <div class="form-group">
+                            <div class="col-xs-12">
                                 <div class="form-material form-material-info">
                                     <input class="js-tags-input form-control" type="text" id="telefonos_edit_estudiante" name="telefonos" >
                                     <label for="telefonos_edit_estudiante">Teléfonos</label>
                                 </div>
                             </div>
-
+                        </div>
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-info">

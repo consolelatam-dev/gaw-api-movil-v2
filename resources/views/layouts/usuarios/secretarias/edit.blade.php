@@ -47,39 +47,41 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <div class="col-sm-12">
+                            <div class="col-xs-12">
                                 <div class="form-material form-material-info">
                                     <input class="form-control" type="email" id="email_edit" name="email" placeholder="Ingrese el correo electronico..">
                                     <label for="email">Email</label>
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group col-md-6">
-                            <div class="form-material form-material-info">
-                                <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
-                                <label for="fecha_nacimiento">Fecha de nacimiento</label>
-                            </div>
-                        </div>                        
-                        <div class="form-group col-md-6">
-                            <div class="form-material form-material-info">
-                                <input class="form-control telefono-masked" type="text" id="telefonos_edit" name="telefonos" placeholder="99999999">
-                                <label for="telefonos">Teléfono</label>
-                            </div>
-                        </div>
-                        <div class="form-group col-md-6">
-                            <div class="form-material form-material-info">
-                                <input class="form-control cui-masked" type="text" id="cui_edit" name="cui" placeholder="2222123451234">
-                                <label for="cui">CUI</label>
+                        <div class="form-group">
+                            <div class="col-xs-6">
+                                <div class="form-material form-material-info">
+                                    <input class="js-datepicker form-control" type="text" id="fecha_nacimiento_edit" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
+                                    <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                </div>
+                            </div>                        
+                            <div class="col-xs-6">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control telefono-masked" type="text" id="telefonos_edit" name="telefonos" placeholder="99999999">
+                                    <label for="telefonos">Teléfono</label>
+                                </div>
                             </div>
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <div class="form-material form-material-info">
+                                    <input class="form-control cui-masked" type="text" id="cui_edit" name="cui" placeholder="2222123451234">
+                                    <label for="cui">CUI</label>
+                                </div>
+                            </div>
+                        </div>
+                       {{--   <div class="form-group col-md-6">
                             <div class="form-material form-material-info">
                                 <input class="form-control iggs-masked" type="text" id="no_igss_edit" name="no_igss" placeholder="1234567890123">
                                 <label for="no_igss">IGSS</label>
                             </div>
-                        </div>
-                        
-
+                        </div>  --}}
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-info">

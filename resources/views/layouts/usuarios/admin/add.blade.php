@@ -39,49 +39,55 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <div class="col-sm-12">
+                            <div class="col-xs-12">
                                 <div class="form-material form-material-success">
                                     <input class="form-control" type="email" id="email-admin" name="email" placeholder="Ingrese el correo electronico.">
                                     <label for="email-admin">Email</label>
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group col-xs-6">
+                        <div class="form-group">
+                            <div class="col-xs-6">
                                 <div class="form-material form-material-success">
                                     <input class="form-control" type="password" id="password" name="password" placeholder="Ingrese la contraseña.">
                                     <label for="password">Password</label>
                                 </div>
-                        </div>
-                        <div class="form-group col-xs-6">
+                            </div>
+                            <div class="col-xs-6">
                                 <div class="form-material form-material-success">
                                     <input class="form-control" type="password" id="password_confirmation" name="password_confirmation" placeholder="..por seguridad confirme su contraseña!">
                                     <label for="password_confirmation">Confirmar Password</label>
                                 </div>
+                            </div>
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="form-group">
+                            <div class="col-xs-6">
                                 <div class="form-material form-material-success">
                                     <input class="js-datepicker form-control" type="text" id="fecha_nacimiento-admin" name="fecha_nacimiento" data-date-format="dd-mm-yyyy" placeholder="dd-mm-yyyy">
                                     <label for="fecha_nacimiento-admin">Fecha de nacimiento</label>
                                 </div>
-                        </div>
-                        <div class="form-group col-md-6">
+                            </div>
+                            <div class="col-xs-6">
                                 <div class="form-material form-material-success">
                                     <input class="js-masked-phone form-control" type="text" id="telefonos-admin" name="telefonos" placeholder="99999999">
                                     <label for="telefonos-admin">Teléfono</label>
                                 </div>
+                            </div>
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="form-group">
+                            <div class="col-xs-12">
                                 <div class="form-material form-material-success">
                                     <input class="form-control" type="text" id="cui-admin" name="cui" placeholder="2222123451234">
                                     <label for="cui-admin">CUI</label>
                                 </div>
+                            </div>
                         </div>
-                        <div class="form-group col-md-6">
+                        {{--  <div class="form-group col-md-6">
                                 <div class="form-material form-material-success">
                                     <input class="form-control" type="text" id="no_igss-admin" name="no_igss" placeholder="1234567890123">
                                     <label for="no_igss-admin">IGSS</label>
                                 </div>
-                        </div>
+                        </div>  --}}
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-success">
