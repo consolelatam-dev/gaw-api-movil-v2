@@ -15,47 +15,47 @@
     </div>
     <div class="row items-push">
         <form action="base_forms_elements.html" method="post"  id="form-busqueda-estudiante">
-                    <div class="form-group">
-                        <div class="col-md-12">
-                            <label class="css-input css-radio css-radio-success push-10-r">
-                                <input type="radio" name="tipobusqueda" checked="" value="1"><span></span> Estudiante
-                            </label>
-                            <label class="css-input css-radio css-radio-success push-10-r">
-                                <input type="radio" name="tipobusqueda" value="2"><span></span> Carnet
-                            </label>
-                            <div class="input-group input-group-lg has-success">
-                                <input class="form-control" type="text" name="busqueda" placeholder="Buscar estudiante" id="input-buscar-estudiante">
-                                <span class="input-group-btn">
-                                    <button class="btn btn-success" type="submit"><i class="fa fa-search"></i></button>
-                                </span>
-                            </div>
-                        </div>
+            <div class="form-group">
+                <div class="col-md-12">
+                    <label class="css-input css-radio css-radio-success push-10-r">
+                        <input type="radio" name="tipobusqueda" checked="" value="1"><span></span> Estudiante
+                    </label>
+                    <label class="css-input css-radio css-radio-success push-10-r">
+                        <input type="radio" name="tipobusqueda" value="2"><span></span> Carnet
+                    </label>
+                    <div class="input-group input-group-lg has-success">
+                        <input class="form-control" type="text" name="busqueda" placeholder="Buscar estudiante" id="input-buscar-estudiante">
+                        <span class="input-group-btn">
+                            <button class="btn btn-success" type="submit"><i class="fa fa-search"></i></button>
+                        </span>
                     </div>
+                </div>
+            </div>
         </form>
         <div class="block-content" id="container">
-                <table class="table table-hover table-borderless">
-                    <thead>
-                        <tr>
-                            <th style="width:5%;" class="text-center hidden-xs">#</th>
-                            <th style="width:10%;" class="hidden-xs">Carnet</th>
-                            <th style="width:20%;" class="hidden-xs">Estudiante</th>
-                            <th style="width:20%;" class="hidden-xs">Grado</th>
-                            <!--<th style="width:10%;" class="hidden-xs">Encargado</th>
-                            <th style="width:10%" class="hidden-xs" class="hidden-xs">Inscribio</th>
-                            -->
-                            <th style="width:5%" class="hidden-xs" class="hidden-xs">becado</th>
-                            <th style="width:7%" class="hidden-xs" class="hidden-xs">Estado</th>
-                            <th style="width:20%;" class="hidden-xs">Acción</th>
-                        </tr>
-                    </thead>
+            <table class="table table-hover table-borderless">
+                <thead>
+                    <tr>
+                        <th style="width:5%;" class="text-center hidden-xs">#</th>
+                        <th style="width:10%;" class="hidden-xs">Carnet</th>
+                        <th style="width:20%;" class="hidden-xs">Estudiante</th>
+                        <th style="width:20%;" class="hidden-xs">Grado</th>
+                        <!--<th style="width:10%;" class="hidden-xs">Encargado</th>
+                        <th style="width:10%" class="hidden-xs" class="hidden-xs">Inscribio</th>
+                        -->
+                        <th style="width:5%" class="hidden-xs" class="hidden-xs">Becado</th>
+                        <th style="width:7%" class="hidden-xs" class="hidden-xs">Estado</th>
+                        <th style="width:20%;" class="hidden-xs">Acción</th>
+                    </tr>
+                </thead>
+            </table>
+            <div id="contenido-estudiantes-cargados">
+                <table class="table table-hover table-borderless" id="listado-inscripciones-table"  width="100%">
+                    <tbody>
+                        
+                    </tbody>
                 </table>
-                <div id="contenido-estudiantes-cargados">
-                    <table class="table table-hover table-borderless" id="listado-inscripciones-table"  width="100%">
-                        <tbody>
-                           
-                        </tbody>
-                    </table>
-                </div>
+            </div>
         </div>
     </div>
 </div>

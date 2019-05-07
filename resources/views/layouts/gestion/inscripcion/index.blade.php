@@ -40,8 +40,10 @@ if(!session()->has('ciclo'))
             <div class="row items-push">
                 <div class="form-group col-sm-12 col-md-3 col-lg-3">
                   <div class="btn-group"> 
-                    <button class="btn btn-md btn-success" type="button"  data-toggle="modal" data-target="#modal-add-estudiante"><i class="fa fa-plus"> Nuevo</i></button>
-                      <button class="btn btn-md btn-info btn-content-listado-inscritos" type="button" ><i class="fa fa-list-ul"> Inscritos</i></button>
+                    <button class="btn btn-md btn-success btn-add-student" type="button"><i class="fa fa-plus"> Nuevo</i>
+                    </button>
+                    <button class="btn btn-md btn-info btn-content-listado-inscritos" type="button" ><i class="fa fa-list-ul"> Inscritos</i>
+                    </button>
                   </div>
                 </div>
                 <div class="form-group col-sm-12 col-md-6 col-lg-6">
@@ -70,7 +72,8 @@ if(!session()->has('ciclo'))
         @include('layouts.gestion.inscripcion.boletapago')
         @include('layouts.gestion.inscripcion.listado')
         @include('layouts.gestion.inscripcion.listado.historialestudiante')
-        @include('layouts.gestion.inscripcion.listado.anularrecibos')    
+        @include('layouts.gestion.inscripcion.listado.anularrecibos')  
+        @include('layouts.gestion.inscripcion.addStudent')  
     </div>  
 </div>
 

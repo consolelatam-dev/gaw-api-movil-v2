@@ -120,11 +120,18 @@ $(document).ready(function() {
         sessionStorage.setItem("contenidoactivo", JSON.stringify(jsoncontenido));
         $(contenido).show();
     }
+
     $(".btn-content-listado").on('click', function(e) {
         TablaIndexEstudiantes();
     });
     $('.btn-content-listado-inscritos').on('click', function() {
         TablaIndexListado();
+    });
+
+    $('.btn-add-student').on('click', function(e){
+        $('#content-addinscripcion,#content-index,#content-pago,#content-boletainscripcion,#content-boletapago,#content-listado,#content-historialestudiante,#content-anularrecibosestudiante').hide();
+        sessionStorage.removeItem("contenidoactivo");
+        $("#add-student").show();
     });
 
     function TablaIndexEstudiantes() {
