@@ -191,12 +191,8 @@
             if(result.result)
             {
                 var optciclo = '<option></option>';
-                result.records.forEach(function(valor){
-                     var grado = valor.grado;
-                     var jornada = valor.jornada;
-                     var seccion = valor.seccion;
-                     var ciclo = valor.ciclo;
-                     optciclo += '<option value='+valor.id+'>'+grado.nombre + " "+seccion.letra+" "+grado.descripcion_nivel+" "+ciclo.ciclo+'</option>';
+                result.records.forEach(function(value){
+                     optciclo += '<option value='+value.id+'>'+value.gradocompleto+'</option>';
                 });
                 $('#ciclo_grado_id').html(optciclo);
             }

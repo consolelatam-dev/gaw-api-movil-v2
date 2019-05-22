@@ -91,10 +91,10 @@
 							<tr>
 								<!--<th class="hidden-xs" style="width: 5%;">No.</th>-->
 								<th class="hidden-xs" style="width: 20%;">Cargo</th>
-								<th class="hidden-xs" style="width: 20;">Cantidad</th>
-								<th class="hidden-xs"  style="width: 20%;">Precio</th>
+								<th class="hidden-xs" style="width: 20%;">Cantidad</th>
+								<th class="hidden-xs" style="width: 20%;">Precio</th>
 								<th class="hidden-xs" style="width: 20%;">Subtotal</th>
-								<th class="hidden-xs" style="width: 10%;"></th>
+								<th class="hidden-xs" style="width: 20%;"></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -106,8 +106,8 @@
 								<th style="width: 20%;"><a class="btn btn btn-warning col-sm-12" id="Boton-limpiar-tabla"><i class="fa fa-eraser fa-2x"></i></a></th>
 								<th style="width: 20%;"><a class="btn btn btn-danger col-sm-12" id="Boton-cancelar-tabla"><i class="fa fa-ban fa-2x"></i></a> </th>
 								<th style="width: 20%;"><a class="btn btn btn-success col-sm-12" id="Boton-pago-cargos-tabla" data-loading-text="Creando pago ..."><i class="fa fa-send fa-2x"></i></a></th>
-								<th colspan="2" style="30%"><h2 id="TotalpagoCargos" class="lead"></h2></th>
-								<th></th>
+								<th colspan="2" style="40%"><h2 id="TotalpagoCargos" class="lead"></h2></th>
+								
 							</tr>
 						</tfoot>
 					</table>

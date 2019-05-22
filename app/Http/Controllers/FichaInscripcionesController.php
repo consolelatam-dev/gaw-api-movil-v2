@@ -10,6 +10,7 @@ use App\FichaInscripciones;
 use App\FichaTraslados;
 use App\Http\Requests\EditarInscripcionRequest;
 use App\Http\Requests\InscribirEstudianteRequest;
+use App\Http\Requests\NewStudentAndInscriptionRequest;
 use App\Notas;
 use App\Recibos;
 use App\User;
@@ -318,6 +319,25 @@ class FichaInscripcionesController extends Controller
                 $this->result     = false;
                 $this->statusCode = 200;
             }
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result     = false;
+            $this->statusCode = 200;
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function newStudentAndInscription(NewStudentAndInscriptionRequest $request){
+        try{
+            \DB::beginTransaction();
+            $this->message = 'Se valido correctamente los parametros';
         } catch (\Exception $e) {
             \DB::rollback();
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';

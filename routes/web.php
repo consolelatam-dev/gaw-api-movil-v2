@@ -55,6 +55,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('estudiantes','UserController@getEstudiantes');
 			Route::get('listadodeinscripcion','UserController@getEstudiantesInscripcion');
 			Route::get('encargados','UserController@getEncargados');
+			Route::get('encargadoInscripcion','UserController@getEncargadosInscripcion');
 			Route::get('profesores','UserController@getProfesores');
 			Route::get('secciones','SeccionesController@getSecciones');
 			Route::get('grados','GradosController@getGrados');
@@ -149,6 +150,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('obtenerinformacioncajausuario','CajasController@ObtenerInformacionCajaDeUsuario');
 
 			Route::post('inscribirestudiante','FichaInscripcionesController@inscribirEstudiante');
+			Route::post('new-student-and-inscription','FichaInscripcionesController@newStudentAndInscription');
 			Route::post('editarinscripcion','FichaInscripcionesController@EditarInscripcionEstudiante');
 			Route::get('fichaestudiante/{id}','FichaInscripcionesController@fichaEstudiante');
 			Route::get('getinscripcionyhistorialrecibos/{id}','FichaInscripcionesController@getInscripcionYHistorialRecibos');

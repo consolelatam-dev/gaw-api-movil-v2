@@ -213,6 +213,7 @@ return [
         'parent_id'                        => 'identificación del encargado',
         'parentesco'                       => 'parentesco',
         'es_encargado'                     => 'es encargado',
+        'parents'                          => 'padres o encargados'
     ],
 
 ];

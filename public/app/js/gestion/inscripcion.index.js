@@ -111,7 +111,7 @@ $(document).ready(function() {
     }();
 
     function AgregarContenidoASessionStorage(contenido, datos) {
-        $('#content-addinscripcion,#content-index,#content-pago,#content-boletainscripcion,#content-boletapago,#content-listado,#content-historialestudiante,#content-anularrecibosestudiante').hide();
+        $('#content-addinscripcion,#content-index,#content-pago,#content-boletainscripcion,#content-boletapago,#content-listado,#content-historialestudiante,#content-anularrecibosestudiante,#add-student').hide();
         sessionStorage.removeItem("contenidoactivo");
         var jsoncontenido = {
             contenido: contenido,
@@ -1521,8 +1521,8 @@ $(document).ready(function() {
             if (!validarSiExisteElCargoEnLaTabla(indice)) {
                 var tipodeinscripcion = elemento.data("tipodeinscripcion");
                 var addtr = "<tr id='filaCargoTabla" + indice + "' data-idcargo=" + indice + " class='cargosdetabla'>";
-                addtr += "<td>" + datos.descripcion + "</td>";
-                addtr += "<td id='cantidadcargo" + indice + "'>";
+                addtr += "<td style='width: 20%;'>" + datos.descripcion + "</td>";
+                addtr += "<td style='width: 20%;' id='cantidadcargo" + indice + "'>";
                 if (elemento.data("tipo") && elemento.data("tipo") == "varios") {
                     addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
                     addtr += "<div class='form-material'>";
@@ -1531,7 +1531,7 @@ $(document).ready(function() {
                     addtr += "</div>";
                 } else addtr += 1;
                 addtr += "</td>";
-                addtr += "<td id='montocargo" + indice + "'>";
+                addtr += "<td style='width: 20%;' id='montocargo" + indice + "'>";
                 if (tipodeinscripcion != undefined && (tipodeinscripcion == 2 || tipodeinscripcion == 3)) {
                     addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
                     addtr += "<div class='form-material'>";
@@ -1541,8 +1541,8 @@ $(document).ready(function() {
                 } else addtr += "Q." + datos.monto;
                 addtr += "</td>";
                 //addtr += "<td id='montocargo"+indice+"'>Q."+datos.monto+"</td>";
-                addtr += "<td class='Subtotal' id='subtotalcargo" + indice + "'>Q." + (1 * parseFloat(datos.monto)) + "</td>";
-                addtr += "<td><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo=" + indice + " id='botoneliminarfilaentabla" + indice + "'><i class='fa fa-trash'></i></a></td>";
+                addtr += "<td style='width: 20%;' class='Subtotal' id='subtotalcargo" + indice + "'>Q." + (1 * parseFloat(datos.monto)) + "</td>";
+                addtr += "<td style='width: 20%;'><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo=" + indice + " id='botoneliminarfilaentabla" + indice + "'><i class='fa fa-trash'></i></a></td>";
                 addtr += "</tr>";
                 $('#tabla-cargos-pago tbody').append(addtr);
                 CalcularTotalCargos();

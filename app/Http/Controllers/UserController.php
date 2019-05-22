@@ -790,6 +790,51 @@ class UserController extends Controller
         return $datatables->make(true);
     }
 
+    public function getEncargadosInscripcion(Request $request)
+    {
+        try{
+            $search = $request->search;
+            $query = User::whereRaw('role = 6 AND (first_name LIKE ? OR last_name LIKE ? OR cui = ? OR telefonos LIKE ?)', ['%'.$search.'%', '%'.$search.'%', $search, '%'.$search.'%'
+            ])->orderBy('created_at','DESC')
+            ->get();
+            
+            if($query->count() > 0){
+                $records = array();
+                foreach($query as $key => $value){
+                    array_push($records, array(
+                        'id'                => $value->idhash,
+                        'nombrecompleto'    => $value->nombrecompleto,
+                        'telefonos'         => str_replace(',', '<br/>', $value->telefonos),
+                        'cui'               => $value->cui,
+                        'gender'            => $value->genero,
+                        'chooseManager'     => '<label class="css-input css-checkbox css-checkbox-lg css-checkbox-success" style="margin-left: 30%;"><input type="checkbox" class="parent-selected" data-uuid="'.$value->idhash.'" data-name="'.$value->nombrecompleto.'" data-phone="'.$value->telefonos.'" data-cui="'.$value->cui.'" data-gender="'.$value->genero.'"><span></span><label>',
+                        'btnEdit'          => '<a class="btn btn-info push-5-r push-10 btn-edit-parent"   data-uuid="' .$value->idhash.'"><i class="fa fa-pencil"></i></a>'
+                    ));
+                }
+                $this->records    = $records;
+                $this->message    = 'Busqueda satisfactoria.';
+                $this->result     = true;
+                $this->statusCode = 200;
+            } else {
+                $this->records    = array();
+                $this->message    = 'El encargado buscado no existe';
+                $this->result     = false;
+                $this->statusCode = 200;
+            }
+        } catch (\Exception $e) {
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result     = false;
+            $this->statusCode = 500;
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
     public function getSecretarias(Request $request)
     {
         \DB::statement(\DB::raw('set @rownum=0'));

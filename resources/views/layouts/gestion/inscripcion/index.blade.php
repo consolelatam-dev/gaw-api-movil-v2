@@ -74,11 +74,11 @@ if(!session()->has('ciclo'))
         @include('layouts.gestion.inscripcion.listado.historialestudiante')
         @include('layouts.gestion.inscripcion.listado.anularrecibos')  
         @include('layouts.gestion.inscripcion.addStudent')  
+        @include('layouts.gestion.inscripcion.editParent')
     </div>  
 </div>
 
 @include('layouts.usuarios.estudiantes.add')
 @include('layouts.encargados.add')
 @include('layouts.usuarios.estudiantes.edit')
-@include('layouts.encargados.edit')
 <script src="{{ asset('app/js/gestion/inscripcion.index.js') }}"></script>
