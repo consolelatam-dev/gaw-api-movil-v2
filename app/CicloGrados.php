@@ -82,4 +82,16 @@ class CicloGrados extends Model
     public function graficascuadrodehonoralumnosdestacados(){
         return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('notasgraficascuadrodehonor','solo_estudiante');   
     }
+
+    public function notPlacesOnGroup(){
+        return $this->cant_estudiantes >= $this->limite_estudiantes;
+    }
+
+    public function isEnabled(){
+        return $this->estado;
+    }
+
+    public function addStudentOnClass(){
+        $this->attributes['cant_estudiantes'] += 1;
+    }
 }

@@ -380,6 +380,7 @@ class UserController extends Controller
 
             $nuevoRegistro->fecha_nacimiento = Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
             $nuevoRegistro->foto             = $subio ? $nombre : $nombre;
+            $nuevoRegistro->generarCarnetUsuario();
             $nuevoRegistro->save();
 
             if (!$nuevoRegistro) {
@@ -415,7 +416,7 @@ class UserController extends Controller
             $nuevoRegistro->fill($request->all());
             $nuevoRegistro->email            = (empty($request->email) || $request->email == "") ? null : $request->email;
             $nuevoRegistro->fecha_nacimiento = Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
-            $nuevoRegistro->carnet           = $this->generarCarnetUsuario();
+            $nuevoRegistro->generarCarnetUsuario();
             $nuevoRegistro->role             = 5;
             $nuevoRegistro->save();
 
@@ -1371,12 +1372,6 @@ class UserController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
-    }
-
-    private function generarCarnetUsuario()
-    {
-        $fecha = Carbon::now()->format('Ymd');
-        return $fecha . str_pad((User::where('role', '<', '6')->withTrashed()->count() + 1), 5, "0", STR_PAD_LEFT);
     }
 
 }

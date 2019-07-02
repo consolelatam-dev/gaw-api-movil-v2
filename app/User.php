@@ -150,4 +150,42 @@ class User extends Authenticatable
     {
         return "50244792274"; //$this->telefonos;
     }
+
+    public function generarCarnetUsuario()
+    {
+        $fecha = Carbon::now()->format('Ymd');
+        $this->attributes['carnet'] = $fecha . str_pad((User::where('role', '<', '6')->withTrashed()->count() + 1), 5, "0", STR_PAD_LEFT);
+    }
+
+    //search user by id from parameter uuid encripted by library hashids
+    public static function getUserByUuid($uuid){
+        $id = Hashids::decode($uuid)[0];
+        return User::find($id);
+    }
+
+    //Roles
+    public function isAdmin(){
+        return $this->role === 1;
+    }
+
+    public function isSecratary(){
+        return $this->role === 2;
+    }
+
+    public function isTeacher(){
+        return $this->role === 3;
+    }
+
+    public function isStudent(){
+        return $this->role === 5;
+    }
+
+    public function isParent(){
+        return $this->role === 6;
+    }
+
+    //Es menor
+    public function isYoung(){
+        return $this->edad <= 18;
+    }
 }

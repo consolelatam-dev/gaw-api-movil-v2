@@ -19,6 +19,14 @@ class NewStudentAndInscriptionRequest extends FormRequest
         return true;
     }
 
+    public function sanitize()
+    {
+        $this->merge([
+            'parents' => json_decode($this->input('parents'), true)
+        ]);
+        return $this->all();
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -28,6 +36,7 @@ class NewStudentAndInscriptionRequest extends FormRequest
     {
         return [
             'parents' => 'required|json',
+            //'parents.uuid' => 'present|required',
             'municipio_id' => 'required|numeric',
             'first_name' => 'required|alpha_spaces|min:2|max:50',
             'last_name' => 'required|alpha_spaces|min:2|max:50',

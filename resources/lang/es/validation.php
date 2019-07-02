@@ -57,6 +57,7 @@ return [
     ],
     'not_in'               => 'El campo :attribute seleccionado es invalido.',
     'numeric'              => 'El campo :attribute debe ser un numero.',
+    'present'              => 'El campo :attribute debe estar presente.',
     'regex'                => 'El formato del campo :attribute es inválido.',
     'required'             => 'El campo :attribute es obligatorio',
     'required_if'          => 'El campo :attribute es obligatorio cuando el campo :other es :value.',
@@ -205,7 +206,8 @@ return [
         'parent_id'                        => 'identificación del encargado',
         'parentesco'                       => 'parentesco',
         'es_encargado'                     => 'es encargado',
-        'parents'                          => 'padres o encargados'
+        'parents'                          => 'padres o encargados',
+        'parents.uuid'                     => 'identificador de padres o encargados'
     ],
 
 ];

@@ -25,14 +25,14 @@
             </div>
         </div>
         <div class="col-xs-12 col-sm-12 col-lg-6 col-md-6">
-            <div class="form-group">
+            {{--  <div class="form-group">
                 <div class="col-xs-12">
                     <div class="form-material form-material-success">
                         <textarea class="form-control" id="detail-add-student" name="datos_varios" rows="10" placeholder="Ingrese las observaciones de la inscripción"></textarea>
                         <label for="detail-add-student">Observaciones</label>
                     </div>
                 </div>
-            </div>
+            </div>  --}}
         </div>
     </form>
 </div>

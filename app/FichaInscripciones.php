@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Auth;
 
 class FichaInscripciones extends Model
 {
@@ -113,5 +114,10 @@ class FichaInscripciones extends Model
 
     public function log(){
         return $this->hasMany('App\LogFicha','ficha_inscripcion_id','id')->orderBy('created_at','DESC')->with('user');
+    }
+
+
+    public static function usersAllowInscriptions(){
+        return Auth::user()->isAdmin() || Auth::user()->isSecretary();
     }
 }

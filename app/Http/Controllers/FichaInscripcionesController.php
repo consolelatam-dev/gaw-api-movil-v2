@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
 use App\Traits\LogFichaStoreTrait;
+use App\UserParents;
 
 class FichaInscripcionesController extends Controller
 {
@@ -337,7 +338,143 @@ class FichaInscripcionesController extends Controller
     public function newStudentAndInscription(NewStudentAndInscriptionRequest $request){
         try{
             \DB::beginTransaction();
-            $this->message = 'Se valido correctamente los parametros';
+
+            if(! FichaInscripciones::usersAllowInscriptions()){
+                return $this->message = "Solo administradores y secretarias pueden inscribir.";
+            }
+
+            $parents = json_decode($request->parents, true);
+            if(!$parents){
+                return $this->message = 'Asociar un encargado al estudiante.';
+            }
+
+            $student                        = new User();
+            $student->municipio_id          = $request->municipio_id;
+            $student->first_name            = $request->first_name;
+            $student->last_name             = $request->last_name;
+            $student->email                 = (empty($request->email) || $request->email == "") ? null : $request->email;
+            $student->fecha_nacimiento      = Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
+            $student->telefonos             = $request->telefonos;
+            $student->direccion             = $request->direccion;
+            $student->genero                = $request->genero;
+            $student->generarCarnetUsuario();
+            $student->role                  = 5; 
+            $student->save();
+
+            if(!$student){
+                return $this->message = "Ocurrio un error almacenando los datos del estudiante.";
+            }
+
+            foreach($parents as $parent ){
+                $parentStudent                  = new UserParents();
+                $parentStudent->user_id         = $student->id;
+                $parentStudent->parent_id       = User::getUserByUuid($parent['uuid'])->id;
+                $parentStudent->parentesco      = $parent['relationship'];
+                $parentStudent->es_encargado    = $parent['isManager'];
+                $parentStudent->observaciones   = $parent['isManager'] ? "Encargado(a) de alumno(a)" : "Familiar de alumno(a)";
+                $parentStudent->save();
+            }
+
+            $groupSelected = CicloGrados::with('grado', 'seccion')->find($request->ciclo_grado_id);
+            
+            if ($groupSelected->notPlacesOnGroup()){
+                return $this->message    = "Esta seccion ya no tiene cupos.";
+            }
+            
+            if(!$student->isStudent()){
+                return $this->message    = "Solo esta permitido inscribir estudiantes.";
+            }
+
+            if(!$groupSelected->isEnabled()){
+                return $this->message    = "Este grado no esta activo.";
+            }
+
+            if(!$groupSelected->grado->acceptedYoung() && $student->isYoung()){
+                return $this->message    = "No se puede inscribir porque el grado no acepta menores de edad.";
+            }
+            
+            $inscription                 = new FichaInscripciones();
+            $inscription->estudiante_id  = $student->id;
+            $inscription->user_id        = Auth::user()->id;
+            $inscription->ciclo_grado_id = $request->ciclo_grado_id;
+            $inscription->es_becado      = $request->input('es_becado', 0);
+            $inscription->estado         = 1;
+            $inscription->save();
+
+            $courses = DocenteCursos::where('ciclo_grado_id', $request->ciclo_grado_id)
+                                        ->where('estado', 1)
+                                            ->get();
+
+            if($courses){
+                foreach ($courses as  $course) {
+                    Notas::create([
+                        'ficha_inscripcion_id' => $inscription->id,
+                        'docente_curso_id'     => $course->id,
+                    ]);
+                }
+            }  
+            
+            $payments = CicloGradoCargos::whereRaw('ciclo_id = ? AND grado_id = ? AND estado = ?', [$groupSelected->ciclo_id, $groupSelected->grado_id, 1])->with('cargo')->get();
+
+            if ($payments) {
+                foreach ($payments as  $pay) {
+                    $paymentStudent                       = new FichaInscripcionCargos();
+                    $paymentStudent->ficha_inscripcion_id = $inscription->id;
+                    $paymentStudent->ciclo_grado_cargo_id = $pay->id;
+                    $paymentStudent->monto                = $request->es_becado == 1 ? ($pay->cargo->aplica_becados == 1 ? $pay->cargo->monto_becado : $pay->monto) : $pay->monto;
+                    $paymentStudent->estado               = 0;
+                    $paymentStudent->save();
+                }
+            }
+
+            $groupSelected->addStudentOnClass();
+            $groupSelected->save();
+            
+
+            $dataInscription = FichaInscripciones::with('estudiante', 'registro', 'grado', 'cargos')
+                                                    ->find($inscription->id);                                     
+            $currency = new \NumberFormatter('es_GT', \NumberFormatter::CURRENCY);
+            
+            $pays = array();
+            if (!empty($dataInscription->cargos) && count($dataInscription->cargos) > 0) {
+                foreach ($dataInscription->cargos as $key => $value) {
+                    array_push($pays, array(
+                        'descripcion'   => $value->cargo_grado->cargo->descripcion,
+                        'monto'         => $currency->formatCurrency($value->monto, 'GTQ'), 
+                        'mes_pago'      => $value->cargo_grado->cargo->mes_pago,
+                    ));
+                }
+            }
+
+            $collectPays = collect($pays)->sortBy('mes_pago');
+
+            $arrayPays = array(
+                    'registro'      => $dataInscription->registro->first_name . " " . $dataInscription->registro->last_name,
+                    'estudiante'    => array(
+                    'nombres'       => $dataInscription->estudiante->nombrecompleto,
+                    'direccion'     => (!empty($dataInscription->estudiante->direccion) ? $dataInscription->estudiante->direccion : 'N/T'),
+                    'telefonos'     => (!empty($dataInscription->estudiante->telefonos) ? $dataInscription->estudiante->telefonos : 'N/T'),
+                    'edad'          => (!empty($dataInscription->estudiante->edad) ? $dataInscription->estudiante->edad : 'N/T'),
+                    'email'         => (!empty($dataInscription->estudiante->email) ? $dataInscription->estudiante->email : 'N/T'),
+                ),
+                'encargado'  => array(
+
+                ),
+                'grado'      => array(
+                    'nombre'        => $dataInscription->grado->grado->nombre,
+                    'seccion'       => $dataInscription->grado->seccion->letra,
+                    'nivel'         => $dataInscription->grado->grado->descripcion_nivel,
+                ),
+                'cargos'     => $collectPays->values()->all(),
+            );
+
+            \DB::commit();
+            $this->records    = $arrayPays;
+            $this->message    = "Inscripcion satisfactoria.";
+            $this->result     = true;
+            $this->statusCode = 200;
+            $this->ActivityLog($inscription->id, 'Inscripción del estudiante.', true);
+
         } catch (\Exception $e) {
             \DB::rollback();
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';

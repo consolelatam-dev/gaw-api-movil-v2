@@ -64,4 +64,8 @@ class Grados extends Model
     {
         $this->attributes['descripcion'] = ucfirst(mb_strtolower($value));
     }
+
+    public function acceptedYoung(){
+        return $this->acepta_menores;
+    }
 }
