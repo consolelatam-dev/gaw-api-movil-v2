@@ -995,26 +995,26 @@ class UserController extends Controller
                         'uuid'              => $parent->parent->idhash,
                         'name'              => $parent->parent->nombrecompleto,
                         'cui'               => $parent->parent->cui,
-                        'phones'            => $parent->parent->telefonos ? str_replace(',', '<br/>', $parent->parent->telefonos) : 'N/D',
+                        'phones'            => $parent->parent->phones,
                         'relationship'      => $parent->relationship,
                         'is_manager'        => $parent->es_encargado,
                         'detail'            => $parent->observaciones,
                         'btn_edit_parent'   => '<a class="btn btn-info push-5-r push-10 btn-edit-parent btn-sm" data-uuid="' .$parent->parent->idhash.'" title="Editar datos del familiar"><i class="fa fa-pencil"></i></a>',
-                        'btn_delete_parent'   => '<a class="btn btn-danger push-5-r push-10 btn-delete-parent btn-sm" href="#modal-eliminar" data-toggle="modal" data-uuid="' .$parent->parent->idhash.'" title="Eliminar familiar"><i class="fa fa-pencil"></i></a>'
+                        'btn_delete_parent'   => '<a class="btn btn-danger push-5-r push-10 btn-delete-parent btn-sm" href="#modal-eliminar" data-toggle="modal" data-uuid="' .$parent->parent->idhash.'" title="Eliminar familiar"><i class="fa fa-trash"></i></a>'
                     ];
                     array_push($parents, $item);
                 }
                 $array_datosEstudiante = array(
                     'id'                        => Hashids::encode($registro->id),
                     'municipio_id'              => $registro->municipio_id,
-                    'carnet'                    => (!empty($registro->carnet) ? $registro->carnet : 'N/T'),
+                    'carnet'                    => (!empty($registro->carnet) ? $registro->carnet : 'N/D'),
                     'nombre_completo'           => $registro->nombrecompleto,
-                    'direccion'                 => (!empty($registro->direccion) ? $registro->direccion : "N/T"),
-                    'edad'                      => (!empty($registro->edad) ? $registro->edad : 'N/T'),
-                    'email'                     => (!empty($registro->email) ? $registro->email : 'N/T'),
-                    'telefonos'                 => (!empty($registro->telefonos) ? $registro->telefonos : 'N/T'),
-                    'genero'                    => $registro->genero,
-                    'foto'                      => $registro->foto,
+                    'direccion'                 => (!empty($registro->direccion) ? $registro->direccion : 'N/D'),
+                    'edad'                      => (!empty($registro->edad) ? $registro->edad : 'N/D'),
+                    'email'                     => (!empty($registro->email) ? '<a href="mailto:'.$registro->email.'">'.$registro->email."</a>" : 'N/D'),
+                    'phones'                 => $registro->phones,
+                    'genero'                    => $registro->sexo,
+                    'foto'                      => $registro->path_profile,
                     'parents'                   => $parents,
                     'historialfichasestudiante' => $array_historialEstudiante,
                 );
@@ -1319,9 +1319,9 @@ class UserController extends Controller
                             'id'        => $value->idhash,
                             'nombre'    => $value->nombrecompleto,
                             'edad'      => $value->edad,
-                            'direccion' => (!empty($value->direccion) ? $value->direccion : 'N/T'),
-                            'email'     => (!empty($value->email) ? $value->email : 'N/T'),
-                            'telefonos' => (!empty($value->telefonos) ? $value->telefonos : 'N/T'),
+                            'direccion' => (!empty($value->direccion) ? $value->direccion : 'N/D'),
+                            'email'     => (!empty($value->email) ? $value->email : 'N/D'),
+                            'telefonos' => (!empty($value->telefonos) ? $value->telefonos : 'N/D'),
                         ));
                     }
                 }
@@ -1331,9 +1331,9 @@ class UserController extends Controller
                         'id'        => $registro->encargado->idhash,
                         'nombre'    => $registro->encargado->nombrecompleto,
                         'edad'      => $registro->encargado->edad,
-                        'direccion' => (!empty($registro->encargado->direccion) ? $registro->encargado->direccion : 'N/T'),
-                        'email'     => (!empty($registro->encargado->email) ? $registro->encargado->email : 'N/T'),
-                        'telefonos' => (!empty($registro->encargado->telefonos) ? $registro->encargado->telefonos : 'N/T'),
+                        'direccion' => (!empty($registro->encargado->direccion) ? $registro->encargado->direccion : 'N/D'),
+                        'email'     => (!empty($registro->encargado->email) ? $registro->encargado->email : 'N/D'),
+                        'telefonos' => (!empty($registro->encargado->telefonos) ? $registro->encargado->telefonos : 'N/D'),
                     );
                 }
 
@@ -1352,9 +1352,9 @@ class UserController extends Controller
                     'role'      => $registro->role,
                     'nombre'    => $registro->nombrecompleto,
                     'edad'      => $registro->edad,
-                    'direccion' => (!empty($registro->direccion) ? $registro->direccion : 'N/T'),
-                    'email'     => (!empty($registro->email) ? $registro->email : 'N/T'),
-                    'telefonos' => (!empty($registro->telefonos) ? $registro->telefonos : 'N/T'),
+                    'direccion' => (!empty($registro->direccion) ? $registro->direccion : 'N/D'),
+                    'email'     => (!empty($registro->email) ? $registro->email : 'N/D'),
+                    'telefonos' => (!empty($registro->telefonos) ? $registro->telefonos : 'N/D'),
                     'hijos'     => $hijos,
                     'fichas'    => $fichas,
                     'encargado' => $encargado,

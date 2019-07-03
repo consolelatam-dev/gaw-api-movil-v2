@@ -43,6 +43,9 @@ class User extends Authenticatable
         'edad',
         'nombrecompleto',
         'idhash',
+        'sexo',
+        'path_profile',
+        'phones'
     ];
 
     /**
@@ -54,7 +57,7 @@ class User extends Authenticatable
         'password', 'remember_token',
     ];
 
-    
+    //Accesors
     public function getCajeroAttribute()
     {
         return strtoupper($this->attributes['first_name']) . " " . strtoupper($this->attributes['last_name']);
@@ -70,6 +73,41 @@ class User extends Authenticatable
         $nombre   = is_null($this->attributes['first_name']) ? "" : mb_strtoupper($this->attributes['first_name']);
         $apellido = is_null($this->attributes['last_name']) ? "" : mb_strtoupper($this->attributes['last_name']);
         return $apellido . " " . $nombre;
+    }
+
+    public function getSexoAttribute(){
+        if($this->genero){
+            return 'Masculino';
+        }
+
+        return 'Femenino';
+    }
+
+    public function getPathProfileAttribute(){
+        if(!$this->foto){
+            if($this->genero){
+                return 'images/boy.png';
+            }
+            return 'images/girl.png';
+        }
+
+        return "usuarios/$this->foto";
+    }
+
+    public function getPhonesAttribute(){
+        if(!$this->telefonos){
+            return array();
+        }
+        $phones = explode(",", $this->telefonos);
+
+        $phonesUser = array();
+        foreach($phones as $phone){
+            $item = [
+                'phone' => '<a href="tel:'.$phone.'">'.$phone.'</a>'
+            ];
+            array_push($phonesUser, $item);
+        }
+        return $phonesUser;
     }
 
     public function parents(){

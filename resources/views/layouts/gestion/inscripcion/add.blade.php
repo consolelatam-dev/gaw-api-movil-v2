@@ -11,9 +11,8 @@
                     <h2 class="block-title text-center">Información de Estudiante y Encargados</h2>
                 </div>
                 <div class="block-content" id="contenido-informacion-alumno" >
-                    <div class="row" >
+                    <div class="row border border-primary" id="card-student">
                         <div class="col-sm-4 col-md-4 col-lg-4">
-                            <br/>
                             <div class="row items-push js-gallery" id="DetalleSancionFotos">
                                 <div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
                                     <a class="img-link img-thumb" href="" id="informacion-alumno-link">
@@ -22,15 +21,17 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-8 col-md-8 col-lg-8">
-                            <small>ID</small>
-                            <h4 id="informacion-alumno-codigo"></h4>
-                            <small>Estudiante</small>
-                            <h4 id="informacion-alumno-nombrecompleto"></h4>
-                            <small>Edad </small> 
-                            <h4 id="informacion-alumno-edad"></h4>
-                            <small>Genero </small> 
-                            <h4 id="informacion-alumno-sexo"></h4>
+                        <div class="col-sm-6 col-md-6 col-lg-6">
+                            <small class="text-muted">ID</small>
+                            <h6 id="informacion-alumno-codigo"></h6>
+                            <small class="text-muted">Estudiante</small>
+                            <h6 id="informacion-alumno-nombrecompleto"></h6>
+                            <small class="text-muted">Edad </small> 
+                            <h6 id="informacion-alumno-edad"></h6>
+                            <small class="text-muted">Genero </small> 
+                            <h6 id="informacion-alumno-sexo"></h6>
+                        </div>
+                        <div class="col-sm-2 col-md-2 col-lg-2">
                         </div>
                     </div>
                     <div class="row" style="background-color: #f9f9f9;opacity:0.8;">
@@ -39,15 +40,15 @@
                                 <span class="fa fa-map-marker"></span><small> Dirección</small>
                                 <h5 id="informacion-alumno-direccion"></h5>
                                 <span class="fa fa-phone"</span><small> Teléfonos </small> 
-                                <h5 id="informacion-alumno-telefonos" style="display: block;"></h5>
+                                <div id="informacion-alumno-telefonos" style="display: block;"></div>
                                 <span class="fa fa-envelope"></span><small> Email </small> <br/>
                                 <strong id="informacion-alumno-email"> </strong>
                             </address>
                         </div>
                     </div>
                     <div class="row">
-                        <button class="btn btn-info" type="button" id="informacion-alumno-id" title="Editar datos del estudiante"><span class="fa fa-pencil"></span> Editar</button>
-                        <button class="btn btn-default" type="button" id="print-card-estudent" title="Imprimir carnet del estudiante"><span class="fa fa-print"></span> Imprimir</button>
+                        <button class="btn btn-info btn-sm" type="button" id="informacion-alumno-id" title="Editar datos del estudiante"><span class="fa fa-pencil"></span> Editar</button>
+                        <button class="btn btn-default btn-sm" type="button" id="print-card-estudent" title="Imprimir carnet del estudiante"><span class="fa fa-print"></span> Imprimir</button>
                     </div>
 
                     <div class="row">
@@ -66,9 +67,7 @@
                         </table>
                     </div>
                     <div class="row">
-                        <div class="btn-group pull-left"> 
-                            <a class="btn btn btn-success col-sm-12 btn-sm" id="btn-add-parent-student" title="Agregar familiar o encargado del estudiante"><i class="fa fa-plus"></i> Agregar</a>
-                        </div>
+                        <button class="btn btn-success btn-sm" type="button" id="btn-add-parent-student" title="Agregar familiar o encargado del estudiante"><i class="fa fa-plus"></i> Agregar</button>
                     </div>
                 </div>
             </div>

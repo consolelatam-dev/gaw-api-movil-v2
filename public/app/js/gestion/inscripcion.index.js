@@ -195,7 +195,6 @@ $(document).ready(function() {
 
     function AgregarInformacionAlumnoParaInscripcion(datos) {
         var informacionalumno = "#informacion-alumno-";
-        var urlfoto = "images/";
         $(informacionalumno + "codigo").text("");
         $(informacionalumno + "nombrecompleto").text("");
         $(informacionalumno + "edad").text("");
@@ -207,28 +206,24 @@ $(document).ready(function() {
         $(informacionalumno + "link").attr("href", "");
         $(informacionalumno + "id").val("");
         var resultado = datos;
-        var sexoalumno = "";
-        //$('#form-add-inscripcion-id').val(resultado.id)
         $(informacionalumno + "codigo").text(resultado.carnet);
         $(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
         $(informacionalumno + "edad").text(resultado.edad + " años");
         $(informacionalumno + "direccion").text(resultado.direccion);
-        $(informacionalumno + "telefonos").html(resultado.telefonos ? resultado.telefonos.replace(/,/g, "<br>"): "");
-        $(informacionalumno + "email").text(resultado.email);
-        resultado.genero == 1 ? sexoalumno = "Masculino" : sexoalumno = "Femenino";
-        $(informacionalumno + "sexo").text(sexoalumno);
-        var photo = (resultado.foto != null ? "usuarios/" + resultado.foto : (resultado.genero == 0 ? "images/girl.png" : "images/boy.png"))
-        $(informacionalumno + "foto").attr("src", photo);
-        $(informacionalumno + "link").attr("href", photo);
-        //resultado.genero == 0 ? $(informacionalumno + "foto").attr("src",urlfoto+"/girl.png") : $(informacionalumno + "foto").attr("src",urlfoto+"/boy.png")
+        $(informacionalumno + "telefonos").html(showPhones(resultado.phones));
+        $(informacionalumno + "email").html(resultado.email);
+        $(informacionalumno + "sexo").text(resultado.genero);
+        $(informacionalumno + "foto").attr("src", resultado.foto);
+        $(informacionalumno + "link").attr("href", resultado.foto);
         $(informacionalumno + "id").val(resultado.id);
 
         if(datos.parents.length > 0){
             var tr_parents = '';
+            var count = 0;
             $.each(datos.parents, function(i,v){
                 tr_parents += '<tr>';
                     tr_parents += '<td style="width: 25%;">' + v.name  + '</td>';
-                    tr_parents += '<td style="width: 25%;">' + v.phones + '</td>';
+                    tr_parents += '<td style="width: 25%;">' +  showPhones(v.phones) + '</td>';
                     tr_parents += '<td class="hidden-xs" style="width: 20%;">' + v.relationship + '</td>';
                     tr_parents += '<td class="hidden-xs" style="width: 20%;">' + v.detail + '</td>';
                     tr_parents += '<td style="width: 10%;">' + v.btn_edit_parent +' '+ v.btn_delete_parent + '</td>';
@@ -236,7 +231,7 @@ $(document).ready(function() {
             });
             $('#table-parents-student tbody').html(tr_parents);
         } else {
-            $('#table-parents-student tbody').html("<h3 class='text-center'>No tiene ninguna familiar asociado.</h3>");
+            $('#table-parents-student tbody').html('<tr><td colspan="5"><h3 class="text-center">No tiene ninguna familiar asociado.</td></h3></tr>');
         }
 
         if (datos.historialfichasestudiante.length > 0) {
@@ -278,7 +273,7 @@ $(document).ready(function() {
             });
             $('#Tabla-historial-inscripciones tbody').html(historyestudiante);
         } else {
-            $('#Tabla-historial-inscripciones tbody').html("<h3 class='text-center'>No tiene ninguna inscripción</h3>");
+            $('#Tabla-historial-inscripciones tbody').html('<tr><td colspan="5"><h3 class="text-center">No tiene registro de inscripciones.</td></h3></tr>');
         }
         if (sessionStorage.getItem("idregistroinscripcionstorage")) {
             sessionStorage.removeItem("idregistroinscripcionstorage");
@@ -287,7 +282,7 @@ $(document).ready(function() {
         AgregarContenidoASessionStorage("#content-addinscripcion", JSON.stringify(datos))
         $('#form-add-inscripcion-id').val(idregistroinscripcion)
     }
-
+    
     function CalcularPromedioNotaHistorial(gradonoessemestral, notas) {
         var totalnota = 0;
         var cantidadcursos = 1;
@@ -2071,43 +2066,23 @@ $(document).ready(function() {
         else return parseInt(valornull);
     }
 
-    function ConvertirMeses(numero) {
-        switch (numero) {
-            case 1:
-                return "Enero";
-                break;
-            case 2:
-                return "Febrero";
-                break;
-            case 3:
-                return "Marzo";
-                break;
-            case 4:
-                return "Abril";
-                break;
-            case 5:
-                return "Mayo";
-                break;
-            case 6:
-                return "Junio";
-                break;
-            case 7:
-                return "Julio";
-                break;
-            case 8:
-                return "Agosto";
-                break;
-            case 9:
-                return "Septiembre";
-                break;
-            case 10:
-                return "Octubre";
-                break;
-            case 11:
-                return "Noviembre";
-                break;
-            case 12:
-                return "Diciembre";
-        }
-    }
+    //print card from student
+
+    $('#print-card-estudent').on('click', function() {
+        html2canvas($('#card-student'), {
+            onrendered: function(canvas) {
+                var imagen = canvas.toDataURL()
+                var ventana = window.open('', 'card-student');
+                var img = ventana.document.createElement("img");
+                img.setAttribute("src", imagen);
+                ventana.document.body.appendChild(img);
+                ventana.document.close();
+                ventana.focus();
+                setTimeout(function() {
+                    ventana.window.print();
+                }, 300);
+            }
+        });
+    })
+    
 });
