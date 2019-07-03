@@ -41,7 +41,6 @@ class UserRequestUpdate extends FormRequest
             'religion'         => 'sometimes|alpha_spaces|min:2|max:100',
             'datos_varios'     => 'sometimes|json',
             'role'             => 'sometimes|numeric|between:1,5',
-            'user_id'          => 'sometimes|required_if:role,5|numeric',
             'carnet'           => 'sometimes|required_if:role,5|nullable',
         ];
     }

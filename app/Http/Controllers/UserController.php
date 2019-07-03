@@ -949,7 +949,7 @@ class UserController extends Controller
     {
         try
         {
-            $registro = User::with('encargado', 'historialfichasestudiante')->find(Hashids::decode($id))[0];
+            $registro = User::with('parents', 'historialfichasestudiante')->find(Hashids::decode($id))[0];
             if (!$registro) {
                 $this->message    = 'No existe registro.';
                 $this->result     = false;
@@ -989,31 +989,36 @@ class UserController extends Controller
                     }
                 }
 
+                $parents = array(); 
+                foreach($registro->parents as $parent){
+                    $item = [
+                        'uuid'              => $parent->parent->idhash,
+                        'name'              => $parent->parent->nombrecompleto,
+                        'cui'               => $parent->parent->cui,
+                        'phones'            => $parent->parent->telefonos ? str_replace(',', '<br/>', $parent->parent->telefonos) : 'N/D',
+                        'relationship'      => $parent->relationship,
+                        'is_manager'        => $parent->es_encargado,
+                        'detail'            => $parent->observaciones,
+                        'btn_edit_parent'   => '<a class="btn btn-info push-5-r push-10 btn-edit-parent btn-sm" data-uuid="' .$parent->parent->idhash.'" title="Editar datos del familiar"><i class="fa fa-pencil"></i></a>',
+                        'btn_delete_parent'   => '<a class="btn btn-danger push-5-r push-10 btn-delete-parent btn-sm" href="#modal-eliminar" data-toggle="modal" data-uuid="' .$parent->parent->idhash.'" title="Eliminar familiar"><i class="fa fa-pencil"></i></a>'
+                    ];
+                    array_push($parents, $item);
+                }
                 $array_datosEstudiante = array(
                     'id'                        => Hashids::encode($registro->id),
-                    'user_id'                   => Hashids::encode($registro->user_id),
                     'municipio_id'              => $registro->municipio_id,
                     'carnet'                    => (!empty($registro->carnet) ? $registro->carnet : 'N/T'),
                     'nombre_completo'           => $registro->nombrecompleto,
-                    'direccion'                 => (!empty($registro->dreccion) ? $registro->direccion : "N/T"),
+                    'direccion'                 => (!empty($registro->direccion) ? $registro->direccion : "N/T"),
                     'edad'                      => (!empty($registro->edad) ? $registro->edad : 'N/T'),
                     'email'                     => (!empty($registro->email) ? $registro->email : 'N/T'),
                     'telefonos'                 => (!empty($registro->telefonos) ? $registro->telefonos : 'N/T'),
                     'genero'                    => $registro->genero,
                     'foto'                      => $registro->foto,
-                    'encargado'                 => (!empty($registro->encargado) ?
-                        array(
-                            'id'              => Hashids::encode($registro->id),
-                            'nombre_completo' => (!empty($registro->encargado->nombre_completo) ? $registro->encargado->nombrecompleto : 'N/T'),
-                            'direccion'       => (!empty($registro->encargado->direccion) ? $registro->encargado->direccion : 'N/T'),
-                            'edad'            => (!empty($registro->encargado->edad) ? $registro->encargado->edad : 'N/T'),
-                            'email'           => (!empty($registro->encargado->email) ? $registro->encargado->email : 'N/T'),
-                            'telefonos'       => (!empty($registro->encargado->telefonos) ? $registro->encargado->telefonos : 'N/T'),
-                            'genero'          => $registro->encargado->genero,
-                        ) : 'N/T'),
+                    'parents'                   => $parents,
                     'historialfichasestudiante' => $array_historialEstudiante,
                 );
-                //$registro->encargado->id = Hashids::encode($registro->encargado->id);
+              
                 $this->records    = $array_datosEstudiante;
                 $this->message    = 'Consulta satisfactoria.';
                 $this->result     = true;

@@ -8,59 +8,66 @@
         <div class="col-sm-12 col-lg-6 col-md-6" >
             <div class="block  block-bordered" >
                 <div class="block-header">
-                    <h2 class="block-title text-center">Información Estudiante</h2>
+                    <h2 class="block-title text-center">Información de Estudiante y Encargados</h2>
                 </div>
-                <div class="block-content" id="contenido-infomracion-alumno">
-                    <div class="row">
-                        <div class="col-sm-3 col-md-3 col-lg-3">
+                <div class="block-content" id="contenido-informacion-alumno" >
+                    <div class="row" >
+                        <div class="col-sm-4 col-md-4 col-lg-4">
+                            <br/>
                             <div class="row items-push js-gallery" id="DetalleSancionFotos">
                                 <div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
                                     <a class="img-link img-thumb" href="" id="informacion-alumno-link">
-                                        <img class="img-avatar img-avatar96"  id="informacion-alumno-foto">
+                                        <img class="img-avatar img-avatar128" id="informacion-alumno-foto">
                                     </a>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-9 col-md-9 col-lg-9">
-                            <!--<h4>Código<small id="informacion-alumno-codigo"></small></h4><br>-->
-                            <h4>Nombre: <small id="informacion-alumno-nombrecompleto"></small></h4><br>
-                            <h4>Edad:<small id="informacion-alumno-edad"></small></h4>
-                            <h4>Sexo: <small id="informacion-alumno-sexo"></small></h4>
+                        <div class="col-sm-8 col-md-8 col-lg-8">
+                            <small>ID</small>
+                            <h4 id="informacion-alumno-codigo"></h4>
+                            <small>Estudiante</small>
+                            <h4 id="informacion-alumno-nombrecompleto"></h4>
+                            <small>Edad </small> 
+                            <h4 id="informacion-alumno-edad"></h4>
+                            <small>Genero </small> 
+                            <h4 id="informacion-alumno-sexo"></h4>
                         </div>
-                        <div class="col-sm"></div>
                     </div>
-                    <div class="row">
-                        <br>
-                        <br>
-                        <div class="col-sm-12">
-                            <address class="text-left">
-                                <h5>Dirección: <small id="informacion-alumno-direccion"></small></h5>
-                                <h5>Teléfonos: <small id="informacion-alumno-telefonos" style="display: block;"></small></h5>
-                                <h5>Email: <small id="informacion-alumno-email"></small>
+                    <div class="row" style="background-color: #f9f9f9;opacity:0.8;">
+                        <div class="col-sm-12">                                      
+                            <address>
+                                <span class="fa fa-map-marker"></span><small> Dirección</small>
+                                <h5 id="informacion-alumno-direccion"></h5>
+                                <span class="fa fa-phone"</span><small> Teléfonos </small> 
+                                <h5 id="informacion-alumno-telefonos" style="display: block;"></h5>
+                                <span class="fa fa-envelope"></span><small> Email </small> <br/>
+                                <strong id="informacion-alumno-email"> </strong>
                             </address>
                         </div>
                     </div>
                     <div class="row">
-                        <div class="block block-bordered">
-                            <div class="block-header">
-                                <h2 class="block-title text-center">Encargado</h2>
-                            </div>
-                            <div class="block-content">
-                                <div class="row">
-                                        <div  class="col-sm-8">
-                                            <h4>Nombre: <small id="informacion-encargado-nombrecompleto"></small></h4>
-                                            <h4>Edad: <small id="informacion-encargado-edad"></small></h4>
-                                            <h4>Sexo: <small id="informacion-encargado-sexo"></small></h4>
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <address class="text-left">
-                                                    <h5>Dirección: <small id="informacion-encargado-direccion"></small></h5>
-                                                    <h5>Teléfonos: <small id="informacion-encargado-telefonos" style="display: block;"></small></h5>
-                                                    <h5>Email: <small id="informacion-encargado-email"></small></h5>
-                                            </address>
-                                        </div>
-                                </div>
-                            </div>
+                        <button class="btn btn-info" type="button" id="informacion-alumno-id" title="Editar datos del estudiante"><span class="fa fa-pencil"></span> Editar</button>
+                        <button class="btn btn-default" type="button" id="print-card-estudent" title="Imprimir carnet del estudiante"><span class="fa fa-print"></span> Imprimir</button>
+                    </div>
+
+                    <div class="row">
+                        <table class="table table-hover" id="table-parents-student">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">Familiar</th>
+                                    <th style="width: 25%;">Teléfonos</th>
+                                    <th class="hidden-xs" style="width: 20%;">Parentesco</th>
+                                    <th class="hidden-xs" style="width: 20%;">Detalle</th>
+                                    <th style="width: 10%;"></th>
+                                </tr>
+                            </thead>
+                            <tbody> 
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="row">
+                        <div class="btn-group pull-left"> 
+                            <a class="btn btn btn-success col-sm-12 btn-sm" id="btn-add-parent-student" title="Agregar familiar o encargado del estudiante"><i class="fa fa-plus"></i> Agregar</a>
                         </div>
                     </div>
                 </div>
@@ -91,11 +98,7 @@
                             <h1><span class="text-danger"> Ciclo  {{ session()->get('ciclo')->ciclo }}</span></h1>
                         </div>
                         <div class="btn-group">
-
-                            <button class="btn btn-info" type="button" id="informacion-alumno-id">Editar datos estudiante</button>
-                            <button class="btn btn-warning" type="button" data-toggle="modal" data-target="#modal-edit-encargado" id="informacion-encargado-id">Editar datos Encargados</button>
                             <button class="btn btn-success btn" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ...">Inscribir <i class="fa fa-send"></i></button>
-
                         </div>
                   </form>
 

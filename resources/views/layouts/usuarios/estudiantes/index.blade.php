@@ -50,7 +50,6 @@
 @include('layouts.usuarios.estudiantes.add')
 @include('layouts.usuarios.estudiantes.edit')
 @include('layouts.usuarios.estudiantes.delete')   
-@include('layouts.encargados.add')
 
 <script src="{{ asset('app/js/estudiantes/index.js')}}"></script>
 <script src="{{ asset('assets/js/pages/base_tables_datatables.js') }}"></script>

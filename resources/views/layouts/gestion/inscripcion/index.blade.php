@@ -78,7 +78,7 @@ if(!session()->has('ciclo'))
     </div>  
 </div>
 
-@include('layouts.usuarios.estudiantes.add')
 @include('layouts.encargados.add')
+@include('layouts.encargados.edit')
 @include('layouts.usuarios.estudiantes.edit')
 <script src="{{ asset('app/js/gestion/inscripcion.index.js') }}"></script>

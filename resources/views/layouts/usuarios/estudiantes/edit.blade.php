@@ -23,12 +23,19 @@
                                         </div>
                                     </div>
                                 </div>
-                                 <div class="form-group">
+                                <div class="form-group">
                                     <div class="col-xs-12">
                                         <div class="form-material form-material-info">
-                                            <select class="form-control"  name="user_id" id="user_id_edit_estudiante" style="width: 100%;" data-placeholder="Seleccione un padre de familia">
-                                            </select>
-                                            <label for="user_id_edit_estudiante">Encargado del estudiante</label>
+                                            <input class="form-control" type="text" id="first_name_edit_estudiante" name="first_name" placeholder="Ingrese su nombre completo..">
+                                            <label for="first_name_edit_estudiante">Nombres</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-xs-12">
+                                        <div class="form-material form-material-info">
+                                            <input class="form-control" type="text" id="last_name_edit_estudiante" name="last_name" placeholder="Ingrese su apellido completo..">
+                                            <label for="last_name_edit_estudiante">Apellidos</label>
                                         </div>
                                     </div>
                                 </div>
@@ -53,22 +60,8 @@
                                 <div class="form-material success-material">
                                     <select class="form-control"  name="municipio_id" id="municipio_id_edit_estudiante" style="width: 100%;" data-placeholder="Seleccione un municipio">
                                     </select>
-                                    <label for="municipio_id_edit_estudiante">Municipio del estudiante</label>
+                                    <label for="municipio_id_edit_estudiante">Municipio</label>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <div class="col-xs-6">
-                                    <div class="form-material form-material-info">
-                                        <input class="form-control" type="text" id="first_name_edit_estudiante" name="first_name" placeholder="Ingrese su nombre completo..">
-                                        <label for="first_name_edit_estudiante">Nombres</label>
-                                    </div>
-                            </div>
-                            <div class="col-xs-6">
-                                    <div class="form-material form-material-info">
-                                        <input class="form-control" type="text" id="last_name_edit_estudiante" name="last_name" placeholder="Ingrese su apellido completo..">
-                                        <label for="last_name_edit_estudiante">Apellidos</label>
-                                    </div>
                             </div>
                         </div>
                         <div class="form-group">
@@ -115,23 +108,6 @@
                             </div>
                         </div>
                     </form>
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="block">
-                                <div class="block-header">
-                                    <ul class="block-options">
-                                        <li>
-                                            <button data-action="content_toggle" data-toggle="block-option"  type="button"></button>
-                                        </li>
-                                    </ul>
-                                    <h3 class="block-title">Parientes</h3>
-                                </div>
-                                <div class="block-content">
-                                    <p>Aqui ira el listado de parientes o familiares del estudiante</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -143,9 +119,8 @@
 </div>
 
 <script type="text/javascript">
-    App.initHelpers(['tags-inputs']);
+    App.initHelpers(['datepicker','tags-inputs']);
     $('.js-masked-phone').mask('99999999');
-    $('#user_id_edit_estudiante').select2();
 
 $('#subirFotoEstudiante').on('change',function(e){
     var imagen = e.target.files[0];
@@ -184,54 +159,6 @@ $('#boton-cambiarFotoEstudiante').on('click',function(){
         }
     });
 
-
-
-    PadresDeFamilia();
-    function PadresDeFamilia()
-    {
-        $.getJSON("ws/web/usuariosporrol/"+6,function(result){
-                if(result.result)
-                {
-                    var opt  =  "<option value='addpadre' >Agregar Un Padre</option>";
-                    $.each(result.records,function(index,value){
-                        opt += "<option value="+value.id+">"+value.first_name + "  " +value.last_name+"</option>";
-
-                    });
-                    $('#user_id_edit_estudiante').html(opt);
-                }
-            })
-    }
-
-    $(document).on('change','#user_id_edit_estudiante',function(){
-        if($(this).val() === "addpadre")
-        {
-            $('#modal-add-encargado').modal("show");
-            $('#modal-add-encargado').addClass("animated fadeInRight");
-        }
-    });
-
-    $('#form-add-encargado').on('submit',guardar);
-    function guardar(e)
-    {
-        e.preventDefault();
-        genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                $("#modal-add-encargado").modal("hide");
-                $("#form-add-encargado")[0].reset();
-                $("#form-add-encargado").validate().resetForm();
-                $("#form-add-encargado").find('div').removeClass('has-error');
-                PadresDeFamilia();
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-        });
-    }
-
-
     $("#form-edit-estudiante").on('submit', function( e ){
         $(this).valid();
     });
@@ -251,9 +178,6 @@ $('#boton-cambiarFotoEstudiante').on('click',function(){
             $(e).closest('.help-block').remove();
         },
         rules: {
-            'user_id_edit_estudiante': {
-                required: true,
-            },
             'first_name_edit_estudiante': {
                 required: true,
                 minlength: 2,
@@ -281,9 +205,6 @@ $('#boton-cambiarFotoEstudiante').on('click',function(){
             }
         },
         messages: {
-            'user_id_edit_estudiante': {
-                required: 'Por favor seleccione un encargado .',
-            },
             'first_name_edit_estudiante': {
                 required: 'Por favor ingrese un nombre.',
                 minlength: 'El nombre debe de tener un minimo  de 2 letras.',
@@ -297,11 +218,11 @@ $('#boton-cambiarFotoEstudiante').on('click',function(){
             'fecha_nacimiento_edit_estudiante': {
                 required: 'Por favor ingrese la fecha de nacimiento',
             },
-            'telefonos': {
+            'telefonos_edit_estudiante': {
                 minlength: 'El telefono debe de tener un minimo de 8 digitos.',
                 maxlength: 'El telefono debe de tener un maximo de 16 digitos.'
             },
-            'direccion': {
+            'direccion_edit_estudiante': {
                 minlength: 'La direccion debe de tener un minimo de 4 letras.',
                 maxlength: 'La direccion debe de tener un maximo de 75 letras.'
             },

@@ -68,7 +68,6 @@ $(document).ready(function() {
                     $("#form-add-estudiante")[0].reset();
                     $("#form-add-estudiante").validate().resetForm();
                     $("#form-add-estudiante").find('div').removeClass('has-error');
-                    $("#form-add-estudiante #SelectPadreFamilia").val("").trigger("change");
                 } else {
                     $.notify({
                         icon: "fa fa-times",
@@ -98,7 +97,6 @@ $(document).ready(function() {
         $("#form-edit-estudiante")[0].reset();
         $("#form-edit-estudiante").validate().resetForm();
         $("#form-edit-estudiante").find('div').removeClass('has-error');
-        $('#form-edit-estudiante #user_id_edit_estudiante').val("").trigger("change");
         genericAjax("GET", "ws/web/estudiantepadre/" + uuiEditar, false, function(result) {
             if (result.result) {
                 jQuery.notify({
@@ -117,7 +115,6 @@ $(document).ready(function() {
                 var foto = (result.records.foto != null ? "usuarios/" + result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
                 $('#foto-Estudiante').attr("src", foto);
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
-                result.records.encargado != null ? $('#form-edit-estudiante #user_id_edit_estudiante').val(result.records.encargado.id).trigger("change") : $('#form-edit-estudiante #user_id_edit_estudiante').val("").trigger("change");
                 result.records.genero == 1 ? $('#masculino_edit_estudiante').prop("checked", true) : $('#femenino_edit_estudiante').prop("checked", true);
             } else {
                 jQuery.notify({

@@ -195,7 +195,6 @@ $(document).ready(function() {
 
     function AgregarInformacionAlumnoParaInscripcion(datos) {
         var informacionalumno = "#informacion-alumno-";
-        var informacionencargado = "#informacion-encargado-";
         var urlfoto = "images/";
         $(informacionalumno + "codigo").text("");
         $(informacionalumno + "nombrecompleto").text("");
@@ -207,19 +206,10 @@ $(document).ready(function() {
         $(informacionalumno + "foto").attr("src", "");
         $(informacionalumno + "link").attr("href", "");
         $(informacionalumno + "id").val("");
-        $(informacionencargado + "nombrecompleto").text("");
-        $(informacionencargado + "edad").text("");
-        $(informacionencargado + "sexo").text("");
-        $(informacionencargado + "direccion").text("");
-        $(informacionencargado + "telefonos").text("");
-        $(informacionencargado + "email").text("");
-        $(informacionencargado + "id").val("");
         var resultado = datos;
-        var encargado = resultado.encargado;
         var sexoalumno = "";
-        var sexoencargado = "";
         //$('#form-add-inscripcion-id').val(resultado.id)
-        $(informacionalumno + "codigo").text("");
+        $(informacionalumno + "codigo").text(resultado.carnet);
         $(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
         $(informacionalumno + "edad").text(resultado.edad + " años");
         $(informacionalumno + "direccion").text(resultado.direccion);
@@ -232,14 +222,23 @@ $(document).ready(function() {
         $(informacionalumno + "link").attr("href", photo);
         //resultado.genero == 0 ? $(informacionalumno + "foto").attr("src",urlfoto+"/girl.png") : $(informacionalumno + "foto").attr("src",urlfoto+"/boy.png")
         $(informacionalumno + "id").val(resultado.id);
-        $(informacionencargado + "nombrecompleto").text(encargado.nombre_completo);
-        $(informacionencargado + "edad").text(encargado.edad + " años");
-        encargado.genero == 1 ? sexoencargado = "Masculino" : sexoencargado = "Femenino";
-        $(informacionencargado + "sexo").text(sexoencargado);
-        $(informacionencargado + "direccion").text(encargado.direccion);
-        $(informacionencargado + "telefonos").html(informacionencargado.telefonos ? encargado.telefonos.replace(/,/g, "<br>") : "");
-        $(informacionencargado + "email").text(encargado.email);
-        $(informacionencargado + "id").val(resultado.user_id);
+
+        if(datos.parents.length > 0){
+            var tr_parents = '';
+            $.each(datos.parents, function(i,v){
+                tr_parents += '<tr>';
+                    tr_parents += '<td style="width: 25%;">' + v.name  + '</td>';
+                    tr_parents += '<td style="width: 25%;">' + v.phones + '</td>';
+                    tr_parents += '<td class="hidden-xs" style="width: 20%;">' + v.relationship + '</td>';
+                    tr_parents += '<td class="hidden-xs" style="width: 20%;">' + v.detail + '</td>';
+                    tr_parents += '<td style="width: 10%;">' + v.btn_edit_parent +' '+ v.btn_delete_parent + '</td>';
+                tr_parents += '</tr>';
+            });
+            $('#table-parents-student tbody').html(tr_parents);
+        } else {
+            $('#table-parents-student tbody').html("<h3 class='text-center'>No tiene ninguna familiar asociado.</h3>");
+        }
+
         if (datos.historialfichasestudiante.length > 0) {
             var historyestudiante = '';
             var deschistoryestudiante = datos.historialfichasestudiante.sort().reverse();
@@ -472,7 +471,6 @@ $(document).ready(function() {
         $("#form-edit-estudiante")[0].reset();
         $("#form-edit-estudiante").validate().resetForm();
         $("#form-edit-estudiante").find('div').removeClass('has-error');
-        $('#form-edit-estudiante #user_id_edit').val("").trigger("change");
         genericAjax("GET", "ws/web/estudiantepadre/" + uuiEditarEstudiante, false, function(result) {
             if (result.result) {
                 jQuery.notify({
@@ -491,7 +489,7 @@ $(document).ready(function() {
                 var foto = (result.records.foto != null ? "usuarios/" + result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
                 $('#form-edit-estudiante #foto-Estudiante').attr("src", foto);
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
-                result.records.encargado != null ? $('#form-edit-estudiante #user_id_edit_estudiante').val(result.records.encargado.id).trigger("change") : $('#form-edit-estudiante #user_id_edit_estudiante').val("").trigger("change");
+                
                 result.records.genero == 1 ? $('#masculino_edit_estudiante').prop("checked", true) : $('#femenino_edit_estudiante').prop("checked", true);
             } else {
                 jQuery.notify({
@@ -560,30 +558,10 @@ $(document).ready(function() {
                 delay: 5000
             });
         }
-        /*e.preventDefault();
-        if(!editandoestudiante){
-            $('#modal-edit-estudiante #btn-editar').button("loading");
-            editandoestudiante = true;
-            genericAjax($(this).attr("method") ,$(this).attr("action")+"/"+uuiEditarEstudiante,$(this).serialize() ,function(result)
-            {
-                if(result.result)
-                {
-                    $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-                    $("#modal-edit-estudiante").modal("hide");
-                    ConsultarDatosEstudiante(idregistroinscripcion);
-                }else{
-                    $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});   
-                }  
-
-                $('#modal-edit-estudiante #btn-editar').button("reset");
-                editandoestudiante = false; 
-            });
-        }else{
-            $.notify({icon: "fa fa-info" , message: "Espere . Hay una petición procesandose."},{type: "info", z_index: 10000, delay: 5000});   
-        }*/
     }
-    $('#informacion-encargado-id').on('click', function(e) {
-        uuiEditarEncargado = $(this).val();
+
+    $("#table-parents-student").on('click','a.btn-edit-parent', function(e){
+        uuiEditarEncargado = $(e.target).closest('a').data('uuid'); 
         $("#form-edit-encargado")[0].reset();
         $("#form-edit-encargado").validate().resetForm();
         $("#form-edit-encargado").find('div').removeClass('has-error');
@@ -618,6 +596,7 @@ $(document).ready(function() {
         });
         e.preventDefault();
     });
+
     $('#form-edit-encargado').on('submit', editarDatosEncargado);
 
     function editarDatosEncargado(e) {
