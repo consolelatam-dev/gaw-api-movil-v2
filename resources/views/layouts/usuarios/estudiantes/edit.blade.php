@@ -1,4 +1,4 @@
-<div class="modal fade" id="modal-edit-estudiante" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade" id="modal-edit-estudiante" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="block block-themed block-transparent remove-margin-b">
@@ -57,7 +57,7 @@
                         </div>
                         <div class="form-group">
                             <div class="col-xs-12">
-                                <div class="form-material success-material">
+                                <div class="form-material form-material-info">
                                     <select class="form-control"  name="municipio_id" id="municipio_id_edit_estudiante" style="width: 100%;" data-placeholder="Seleccione un municipio">
                                     </select>
                                     <label for="municipio_id_edit_estudiante">Municipio</label>
@@ -120,44 +120,46 @@
 
 <script type="text/javascript">
     App.initHelpers(['datepicker','tags-inputs']);
-    $('.js-masked-phone').mask('99999999');
+    $('#municipio_id_edit_estudiante').select2();
 
-$('#subirFotoEstudiante').on('change',function(e){
-    var imagen = e.target.files[0];
+    datos = function(){
+        $.getJSON("crud/municipios",function(result){
+            if(result.result)
+            {
+                var opt = "<option>Seleccione municipio</option>";
+                $.each(result.records,function(index,value){
+                    opt += "<option value="+value.id+">"+value.descripcion+"</option>";
 
-    if(imagen.type.match("image.*")){
-        var reader = new FileReader();
-        reader.onload = (function(file){
-            return function(e){
-                $('#foto-Estudiante').attr({"src":e.target.result ,"title" : file.name});
+                });
+                $('#municipio_id_edit_estudiante').html(opt);
             }
-        })(imagen);
+        });
+    }();
 
-        reader.readAsDataURL(imagen);
-    }else{
-        $.notify({icon: "fa fa-times" , message: "Solamente se aceptan imagenes."},{type: "info", z_index: 10000, delay: 5000});
-    }
-})
+    $('#subirFotoEstudiante').on('change',function(e){
+        var imagen = e.target.files[0];
 
+        if(imagen.type.match("image.*")){
+            var reader = new FileReader();
+            reader.onload = (function(file){
+                return function(e){
+                    $('#foto-Estudiante').attr({"src":e.target.result ,"title" : file.name});
+                }
+            })(imagen);
 
-$('#boton-cambiarFotoEstudiante').on('click',function(){
-    $('#subirFotoEstudiante').click();
-})
-
-    $.getJSON("crud/municipios",function(result){
-        if(result.result)
-        {
-            var opt = "<option>Seleccione municipio</option>";
-            $.each(result.records,function(index,value){
-                opt += "<option value="+value.id+">"+value.descripcion+"</option>";
-
-            });
-            $('#municipio_id_edit_estudiante').html(opt).select2();
+            reader.readAsDataURL(imagen);
+        }else{
+            $.notify({icon: "fa fa-times" , message: "Solamente se aceptan imagenes."},{type: "info", z_index: 10000, delay: 5000});
         }
-        else{
-            $('#municipio_id_edit_estudiante').html("No hay municipios");
-        }
-    });
+    })
+
+
+    $('#boton-cambiarFotoEstudiante').on('click',function(){
+        $('#subirFotoEstudiante').click();
+    })
+
+    
+    
 
     $("#form-edit-estudiante").on('submit', function( e ){
         $(this).valid();

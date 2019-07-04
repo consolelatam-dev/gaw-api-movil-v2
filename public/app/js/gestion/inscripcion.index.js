@@ -211,7 +211,7 @@ $(document).ready(function() {
         $(informacionalumno + "barcode").html(resultado.bar_code);
         $(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
         $(informacionalumno + "edad").text(resultado.edad + " años");
-        $(informacionalumno + "direccion").text(resultado.direccion);
+        $(informacionalumno + "direccion").text(resultado.full_address);
         $(informacionalumno + "telefonos").html(showPhones(resultado.phones));
         $(informacionalumno + "email").html(resultado.email);
         $(informacionalumno + "sexo").text(resultado.genero);
@@ -559,9 +559,9 @@ $(document).ready(function() {
 
     $("#table-parents-student").on('click','a.btn-edit-parent', function(e){
         uuiEditarEncargado = $(e.target).closest('a').data('uuid'); 
-        $("#form-edit-encargado")[0].reset();
-        $("#form-edit-encargado").validate().resetForm();
-        $("#form-edit-encargado").find('div').removeClass('has-error');
+        $("#form-edit-parent-by-student")[0].reset();
+        $("#form-edit-parent-by-student").validate().resetForm();
+        $("#form-edit-parent-by-student").find('div').removeClass('has-error');
         genericAjax("GET", "crud/users/" + uuiEditarEncargado, false, function(result) {
             if (result.result) {
                 $.notify({
@@ -572,14 +572,14 @@ $(document).ready(function() {
                     z_index: 10000,
                     delay: 5000
                 });
-                $("#modal-edit-encargado").modal('show');
+                $("#modal-edit-parent-by-student").modal('show');
                 $.each(result.records, function(index, el) {
-                    $("#form-edit-encargado #" + index + "_edit").val(el);
+                    $("#form-edit-parent-by-student #" + index + "_parent_by_student").val(el);
                 });
-                $("#telefonos_edit").importTags(result.records.telefonos);
-                $('#municipio_id_edit').val(result.records.municipio_id).trigger("change");
-                if (result.records.genero == 0) $("#form-edit-encargado #femenino_edit").prop('checked', true);
-                else if (result.records.genero == 1) $("#form-edit-encargado #masculino_edit").prop('checked', true);
+                $("#telefonos_parent_by_student").importTags(result.records.telefonos);
+                $('#municipio_id_parent_by_student').val(result.records.municipio_id).trigger("change");
+                if (result.records.genero == 0) $("#form-edit-parent-by-student #femenino_parent_by_student").prop('checked', true);
+                else if (result.records.genero == 1) $("#form-edit-parent-by-student #masculino_parent_by_student").prop('checked', true);
             } else {
                 $.notify({
                     icon: "fa fa-times",
@@ -594,14 +594,14 @@ $(document).ready(function() {
         e.preventDefault();
     });
 
-    $('#form-edit-encargado').on('submit', editarDatosEncargado);
+    $("#btn-update-parent-by-student").on('click', editarDatosEncargado);
 
     function editarDatosEncargado(e) {
         if (!editandoencargado) {
             e.preventDefault();
-            $('#modal-edit-encargado #btn-editar').button("loading");
+            $('#modal-edit-parent-by-student #btn-update-parent-by-student').button("loading");
             editandoencargado = true;
-            genericAjax($(this).attr("method"), $(this).attr("action") + "/" + uuiEditarEncargado, $(this).serialize(), function(result) {
+            genericAjax("PUT", "crud/users/" + uuiEditarEncargado, $("#form-edit-parent-by-student").serialize(), function(result) {
                 if (result.result) {
                     $.notify({
                         icon: "fa fa-check",
@@ -611,7 +611,7 @@ $(document).ready(function() {
                         z_index: 10000,
                         delay: 5000
                     });
-                    $("#modal-edit-encargado").modal("hide");
+                    $("#modal-edit-parent-by-student").modal("hide");
                     ConsultarDatosEstudiante(idregistroinscripcion);
                 } else {
                     $.notify({
@@ -623,7 +623,7 @@ $(document).ready(function() {
                         delay: 5000
                     });
                 }
-                $('#modal-edit-encargado #btn-editar').button("reset");
+                $('#modal-edit-parent-by-student #btn-update-parent-by-student').button("reset");
                 editandoencargado = false;
             });
         } else {
@@ -682,39 +682,6 @@ $(document).ready(function() {
     }
 
     function TablaIndexListado() {
-        /*designtable  = '#listado-inscripciones-table';
-            ajax = "paginate/inscripciones";
-            //jsonpositionorder = [1,"asc"];
-            ordering = false;
-            columns = [
-                { data: 'rownum', name: 'rownum', class: "text-center hidden-xs", "width":"10%"},
-                { data: 'carnet' , name: 'carnet' , class: "text-center hidden-xs", "width":"20%"},
-                { data: 'estudiante', name: 'estudiante', class: "hidden-xs" ,"width":"20%"},
-                { data: 'grado', name: 'grado', class: "hidden-xs" , "width" : "10%"},
-                { data: 'encargado', name: 'encargado', class: "hidden-xs" , "width" : "10%"},
-                { data: 'inscribio', name: 'inscribio', class: "hidden-xs" , "width" : "10%" },
-                { data: 'becado' , name : 'becado' , class:"text-center hidden-xs", "width":"5%",orderable: false, searchable: false},
-                { data: 'estadoficha', name: 'estadoficha', class: "text-center hidden-xs", "width" :"10%",orderable: false, searchable: false},
-                {data : 'action' , name : 'action', class : "text-center hidden-xs",orderable: false, searchable: false , "width":"30%"}
-            ];
-
-            iniciocompletado = function () {
-                this.api().columns([1,2,3]).every(function () {
-                    var column = this;
-                    var input = document.createElement("input");
-                    $(input).addClass("form-control").attr("placeholder","Buscar..");
-                    $(input).appendTo($(column.header()).empty())
-                    .on('keyup', function () {
-                        column.search($(this).val(), false, false, true).draw();
-                    });
-                });
-            }
-            console.log(iniciocompletado)
-
-            $.getScript( "assets/js/pages/base_tables_datatables.js",function(){
-                   AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
-                   iniciocompletado = function(){};              
-            });*/
         AgregarContenidoASessionStorage('#content-listado', JSON.stringify({
             datos: "_"
         }));

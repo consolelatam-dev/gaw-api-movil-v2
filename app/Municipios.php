@@ -22,4 +22,9 @@ class Municipios extends Model
     {
     	$this->attributes['descripcion'] = ucwords($value);
     }
+
+    //Relationship
+    public function departamento(){
+        return $this->belongsTo('App\Departamentos');
+    }
 }

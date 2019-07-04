@@ -18,6 +18,11 @@ class Departamentos extends Model
     	'nombre'
     ];
 
+    //Relationship
+    public function pais(){
+        return $this->belongsTo("App\Paises");
+    }
+
      public function setNombreAttribute($value)
     {
          $this->attributes['nombre'] = ucwords(mb_strtolower($value));

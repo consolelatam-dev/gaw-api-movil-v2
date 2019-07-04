@@ -47,7 +47,8 @@ class User extends Authenticatable
         'sexo',
         'path_profile',
         'phones',
-        'bar_code'
+        'bar_code',
+        'full_address'
     ];
 
     /**
@@ -110,6 +111,23 @@ class User extends Authenticatable
             array_push($phonesUser, $item);
         }
         return $phonesUser;
+    }
+
+    public function getFullAddressAttribute(){
+        if(!$this->direccion){
+            return '';
+        }
+
+        if(!$this->municipio){
+            return '';
+        }
+
+        return $this->direccion.", ".$this->municipio->descripcion.", ".$this->municipio->departamento->nombre.", ".$this->municipio->departamento->pais->descripcion;
+    }
+
+    //Relationship
+    public function municipio(){
+        return $this->belongsTo('App\Municipios');
     }
 
     public function parents(){
