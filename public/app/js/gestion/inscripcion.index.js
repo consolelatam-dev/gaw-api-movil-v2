@@ -196,6 +196,7 @@ $(document).ready(function() {
     function AgregarInformacionAlumnoParaInscripcion(datos) {
         var informacionalumno = "#informacion-alumno-";
         $(informacionalumno + "codigo").text("");
+        $(informacionalumno + "barcode").html("");
         $(informacionalumno + "nombrecompleto").text("");
         $(informacionalumno + "edad").text("");
         $(informacionalumno + "direccion").text("");
@@ -207,6 +208,7 @@ $(document).ready(function() {
         $(informacionalumno + "id").val("");
         var resultado = datos;
         $(informacionalumno + "codigo").text(resultado.carnet);
+        $(informacionalumno + "barcode").html(resultado.bar_code);
         $(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
         $(informacionalumno + "edad").text(resultado.edad + " años");
         $(informacionalumno + "direccion").text(resultado.direccion);

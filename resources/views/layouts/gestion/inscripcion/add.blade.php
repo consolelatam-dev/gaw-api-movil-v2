@@ -1,3 +1,18 @@
+<style type="text/css">
+    #card-student #avatar-student{
+        margin-top: 25px;
+    }
+    #card-student #avatar-student img {
+        {{--  width: 90px;  --}}
+    }
+    #card-student #informacion-alumno-barcode{
+        margin-top: 10px;
+    }
+    #card-student #informacion-alumno-sexo{
+        margin-bottom: 10px;
+    }
+</style>
+
 <div class="block-content" id="content-addinscripcion"  hidden="">
     <div class="row items-push">
             <div class="form-group col-sm-12 col-md-6 col-lg-2">
@@ -11,9 +26,10 @@
                     <h2 class="block-title text-center">Información de Estudiante y Encargados</h2>
                 </div>
                 <div class="block-content" id="contenido-informacion-alumno" >
+                    
                     <div class="row border border-primary" id="card-student">
                         <div class="col-sm-4 col-md-4 col-lg-4">
-                            <div class="row items-push js-gallery" id="DetalleSancionFotos">
+                            <div class="row items-push js-gallery" id="avatar-student">
                                 <div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
                                     <a class="img-link img-thumb" href="" id="informacion-alumno-link">
                                         <img class="img-avatar img-avatar128" id="informacion-alumno-foto">
@@ -21,7 +37,8 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-6 col-md-6 col-lg-6">
+                        <div class="col-sm-8 col-md-8 col-lg-8">
+                            <div id="informacion-alumno-barcode"></div>
                             <small class="text-muted">ID</small>
                             <h6 id="informacion-alumno-codigo"></h6>
                             <small class="text-muted">Estudiante</small>
@@ -30,8 +47,6 @@
                             <h6 id="informacion-alumno-edad"></h6>
                             <small class="text-muted">Genero </small> 
                             <h6 id="informacion-alumno-sexo"></h6>
-                        </div>
-                        <div class="col-sm-2 col-md-2 col-lg-2">
                         </div>
                     </div>
                     <div class="row" style="background-color: #f9f9f9;opacity:0.8;">

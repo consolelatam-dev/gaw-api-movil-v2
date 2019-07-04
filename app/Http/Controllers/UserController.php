@@ -1008,6 +1008,7 @@ class UserController extends Controller
                     'id'                        => Hashids::encode($registro->id),
                     'municipio_id'              => $registro->municipio_id,
                     'carnet'                    => (!empty($registro->carnet) ? $registro->carnet : 'N/D'),
+                    'bar_code'                  => $registro->bar_code,
                     'nombre_completo'           => $registro->nombrecompleto,
                     'direccion'                 => (!empty($registro->direccion) ? $registro->direccion : 'N/D'),
                     'edad'                      => (!empty($registro->edad) ? $registro->edad : 'N/D'),

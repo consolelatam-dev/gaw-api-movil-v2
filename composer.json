@@ -14,7 +14,8 @@
         "junityco/laravel-hashids": "^1.5",
         "nexmo/client": "^0.4.0",
         "nexmo/laravel": "^0.4.0",
-        "google/recaptcha": "~1.1"
+        "google/recaptcha": "~1.1",
+        "picqer/php-barcode-generator": "^0.3.0"
     },
     "require-dev": {
         "fzaninotto/faker": "~1.4",

@@ -7,6 +7,7 @@ use Hashids;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Picqer\Barcode\BarcodeGeneratorHTML;
 
 class User extends Authenticatable
 {
@@ -45,7 +46,8 @@ class User extends Authenticatable
         'idhash',
         'sexo',
         'path_profile',
-        'phones'
+        'phones',
+        'bar_code'
     ];
 
     /**
@@ -225,5 +227,18 @@ class User extends Authenticatable
     //Es menor
     public function isYoung(){
         return $this->edad <= 18;
+    }
+
+    //barcode for user by carnet
+    public function getBarCodeAttribute(){
+        if($this->carnet){
+            $gen = new BarcodeGeneratorHTML();
+            $code = $this->carnet;
+            $typeCode = $gen::TYPE_CODE_128;
+            return $gen->getBarcode($code, $typeCode);
+        }
+        
+        return '';
+        
     }
 }
