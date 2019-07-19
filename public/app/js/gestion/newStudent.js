@@ -105,7 +105,11 @@ $(document).ready(function() {
         var result = false;
         if (!emptyListParentsTemp()) {
             $.each($('#table-parents-selected tbody tr'), function(index, value) {
-                result = ($(this).data("uuid") === uuid);
+                if($(this).data("uuid") === uuid){
+                    result = true;
+                    return;
+                }
+                //result = ($(this).data("uuid") === uuid);
             });
         } 
         return result;
@@ -133,7 +137,7 @@ $(document).ready(function() {
         jsonListParent.push({
             uuid: uuid,
             name: name,
-            cui: parseInt(cui),
+            cui: cui,
             relationship: parseInt(relationship),
             isManager: isManager
         });
@@ -390,6 +394,7 @@ $(document).ready(function() {
                         z_index: 10000,
                         delay: 5000
                     });
+                    showDataStudent(result.records);
                 } else {
                     $.notify({
                         icon: "fa fa-times",
@@ -414,6 +419,65 @@ $(document).ready(function() {
             });
         }
         e.preventDefault();
+    }
+
+    function showDataStudent(inscripcion) {
+        console.log(inscripcion);
+        var boletainscripciongrado = "#boleta-inscripcion-grado-";
+        var boletainscripcionestudiante = "#boleta-inscripcion-estudiante-primera-";
+        var boletainscripcionencargado = "#boleta-inscripcion-encargado-primera-";
+        var boletainscripcionusuario = "#boleta-inscripcion-usuario-primera-";
+        $(boletainscripcionestudiante + "nombre").text("");
+        $(boletainscripcionestudiante + "edad").text("");
+        $(boletainscripcionestudiante + "direccion").text("");
+        $(boletainscripcionestudiante + "email").text("");
+        $(boletainscripcionestudiante + "telefono").text("");
+        $(boletainscripcionencargado + "nombre").text("");
+        $(boletainscripcionencargado + "telefono").text("");
+        $(boletainscripcionencargado + "direccion").text("");
+        $(boletainscripciongrado + "nombre").text("");
+        $(boletainscripciongrado + "seccion").text("");
+        $(boletainscripciongrado + "nivel").text("");
+        $(boletainscripcionusuario + "nombre").text("")
+        $('#tabla-boleta-inscripciones tbody').html("");
+        var grado = inscripcion.grado;
+        var estudiante = inscripcion.estudiante;
+        var encargado = inscripcion.encargado;
+        var usuario = inscripcion.registro;
+        $(boletainscripcionestudiante + "nombre").text(estudiante.nombres);
+        $(boletainscripcionestudiante + "edad").text(estudiante.edad);
+        $(boletainscripcionestudiante + "email").text(estudiante.email);
+        $(boletainscripcionestudiante + "direccion").text(estudiante.direccion);
+        $(boletainscripcionestudiante + "telefono").text(estudiante.telefonos);
+        $(boletainscripcionencargado + "nombre").text(encargado.nombres);
+        $(boletainscripcionencargado + "direccion").text(encargado.direccion);
+        $(boletainscripcionencargado + "telefono").text(encargado.telefonos);
+        $(boletainscripciongrado + "nombre").text(grado.nombre);
+        $(boletainscripciongrado + "seccion").text(grado.seccion);
+        $(boletainscripciongrado + "nivel").text(grado.nivel);
+        $(boletainscripcionusuario + "nombre").text(usuario);
+        var conttablacargo = 0;
+        inscripcion.cargos.forEach(function(valor) {
+            conttablacargo++;
+            var trcargo = "<tr>";
+            trcargo += "<td>" + conttablacargo + "</td>";
+            trcargo += "<td class='text-center'>" + valor.descripcion + "</td>";
+            trcargo += "<td class='text-center'>" + valor.monto + "</td>"
+            trcargo += "</tr>";
+            $('#tabla-boleta-inscripciones tbody').append(trcargo);
+        });
+        sesionStorageStudent("#content-boletainscripcion", JSON.stringify(inscripcion));
+    }
+
+    function sesionStorageStudent(content, data) {
+        $('#content-addinscripcion,#content-index,#content-pago,#content-boletainscripcion,#content-boletapago,#content-listado,#content-historialestudiante,#content-anularrecibosestudiante,#add-student').hide();
+        sessionStorage.removeItem("contenidoactivo");
+        var jsoncontenido = {
+            contenido: content,
+            datos: data
+        }
+        sessionStorage.setItem("contenidoactivo", JSON.stringify(jsoncontenido));
+        $(content).show();
     }
     
 

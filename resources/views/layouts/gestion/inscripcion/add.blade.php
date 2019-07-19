@@ -81,8 +81,9 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="row">
-                        <button class="btn btn-success btn-sm" type="button" id="btn-add-parent-student" title="Agregar familiar o encargado del estudiante"><i class="fa fa-plus"></i> Agregar</button>
+                    <div class="row" style="margin-bottom: 5px;">
+                        <button class="btn btn-primary btn-sm" type="button" id="informacion-alumno-btn-asocc-parent" title="Agregar familiar o encargado del estudiante"><span class="fa fa-users"></span> Asociar</button>
+                        <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#modal-add-parent" type="button"><span class="fa fa-user-plus"> Nuevo</span></button>
                     </div>
                 </div>
             </div>
@@ -112,7 +113,7 @@
                             <h1><span class="text-danger"> Ciclo  {{ session()->get('ciclo')->ciclo }}</span></h1>
                         </div>
                         <div class="btn-group">
-                            <button class="btn btn-success btn" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ...">Inscribir <i class="fa fa-send"></i></button>
+                            <button class="btn btn-success btn" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ..." title="Inscribir estudiante"><i class="fa fa-check"></i> Inscribir </button>
                         </div>
                   </form>
 

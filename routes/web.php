@@ -131,7 +131,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('usuariosporrol/{rol}','UserController@usuariosXrol');
 			Route::get('filtroinscripcionestudiante', 'UserController@filtroInscripcionEstudiante');
 			Route::get('datosestudiante/{id}', 'UserController@datosEstudiante');
-			Route::get('estudiantepadre/{id}','UserController@estudiantePadre');
+			Route::get('student/{id}','UserController@studentWithParents');
 			Route::get('consultarusuariosqueinscribieron','UserController@ConsultarUsuariosQueInscribieron');
 			Route::get('consultarestudiantesquetienenfichas','UserController@ConsultarEstudiantesQueTienenFichas');
 			Route::get('consultarinformacionusuariocompleto/{id}','UserController@consultarInformacionUsuarioCompleto');
@@ -193,6 +193,10 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('buscarestudiantesxfiltrosparasolicitarcredenciales','SolicitudCredencialesController@buscarEstudiantesXFiltros');
 
 			Route::post('resolversolicitudcredencial','SolicitudCredencialesController@resolverSolicitud');
+			
+			Route::get('parent/{id}','UserController@parentWithStudents');
+			Route::post('parents-from-student','UserController@assocStudentFromParents');
+			Route::post('student/{student}/parent/{parent}/delete','UserController@deleteParentFromStudent');
 		});
 
 		Route::group(['middleware' => ['notas']], function(){

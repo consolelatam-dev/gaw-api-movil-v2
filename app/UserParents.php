@@ -3,13 +3,9 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class UserParents extends Model
 {
-    use SoftDeletes;
-
-    protected $dates = ['deleted_at'];
 
     protected $table = 'user_parents';
 
@@ -31,6 +27,10 @@ class UserParents extends Model
 
     public function parent(){
         return $this->hasOne('App\User','id','parent_id');
+    }
+
+    public function student(){
+        return $this->hasOne('App\User','id','user_id');
     }
 
     public function getRelationshipAttribute(){

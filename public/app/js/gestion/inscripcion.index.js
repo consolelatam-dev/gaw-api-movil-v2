@@ -30,7 +30,11 @@ $(document).ready(function() {
     editandoestudiante = false;
     //acciones padre de familia
     uuiEditarEncargado = '';
+    uuidParent = '';
+    uuidStudent = '';
     editandoencargado = false;
+    processingData = false;
+
     $.getJSON("crud/ciclos", function(result) {
         $('#id_ciclo').html("");
         if (result.result) {
@@ -206,6 +210,7 @@ $(document).ready(function() {
         $(informacionalumno + "foto").attr("src", "");
         $(informacionalumno + "link").attr("href", "");
         $(informacionalumno + "id").val("");
+        $(informacionalumno + "btn-asocc-parent").val("");
         var resultado = datos;
         $(informacionalumno + "codigo").text(resultado.carnet);
         $(informacionalumno + "barcode").html(resultado.bar_code);
@@ -218,6 +223,7 @@ $(document).ready(function() {
         $(informacionalumno + "foto").attr("src", resultado.foto);
         $(informacionalumno + "link").attr("href", resultado.foto);
         $(informacionalumno + "id").val(resultado.id);
+        $(informacionalumno + "btn-asocc-parent").val(resultado.id);
 
         if(datos.parents.length > 0){
             var tr_parents = '';
@@ -468,7 +474,7 @@ $(document).ready(function() {
         $("#form-edit-estudiante")[0].reset();
         $("#form-edit-estudiante").validate().resetForm();
         $("#form-edit-estudiante").find('div').removeClass('has-error');
-        genericAjax("GET", "ws/web/estudiantepadre/" + uuiEditarEstudiante, false, function(result) {
+        genericAjax("GET", "ws/web/student/" + uuiEditarEstudiante, false, function(result) {
             if (result.result) {
                 jQuery.notify({
                     icon: "fa fa-check",
@@ -483,11 +489,29 @@ $(document).ready(function() {
                     $("#form-edit-estudiante #" + index + "_edit_estudiante").val(el);
                 });
                 $("#telefonos_edit_estudiante").importTags(result.records.telefonos);
-                var foto = (result.records.foto != null ? "usuarios/" + result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
-                $('#form-edit-estudiante #foto-Estudiante').attr("src", foto);
+                
+                $('#form-edit-estudiante #foto-Estudiante').attr("src", result.records.path_profile);
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
                 
                 result.records.genero == 1 ? $('#masculino_edit_estudiante').prop("checked", true) : $('#femenino_edit_estudiante').prop("checked", true);
+
+                var parents = result.records.parents;
+                
+                if(parents.length > 0){
+                    var tr_parents = '';
+                    $.each(parents, function(index,value){
+                        tr_parents += '<tr>';
+                            tr_parents += '<td style="width: 25%;">' + value.parent.nombrecompleto  + '</td>';
+                            tr_parents += '<td style="width: 25%;">' +  showPhones(value.parent.phones) + '</td>';
+                            tr_parents += '<td class="hidden-xs" style="width: 20%;">' + value.relationship + '</td>';
+                            tr_parents += '<td class="hidden-xs" style="width: 30%;">' + value.observaciones + '</td>';
+                        tr_parents += '</tr>';
+                    });
+                    $('#table-parents-student-on-modal tbody').html(tr_parents);
+                } else {
+                    $('#table-parents-student-on-modal tbody').html('<tr><td colspan="5"><h3 class="text-center">No tiene ninguna familiar asociado.</td></h3></tr>');
+                }
+
             } else {
                 jQuery.notify({
                     icon: "fa fa-times",
@@ -557,12 +581,78 @@ $(document).ready(function() {
         }
     }
 
+    $('#informacion-alumno-btn-asocc-parent').on('click', function(e) {
+        uuidStudent = $(this).val();
+        $("#modal-add-parent-from-student").modal('show');
+    });
+
+    $("#modal-add-parent-from-student #btn-add-parent-by-student").on('click', asoccParentFromStudent);
+
+    function asoccParentFromStudent(e){
+        if(!processingData){
+            $("#modal-add-parent-from-student #btn-add-parent-by-student").button("loading");
+            processingData = true;
+            var parents = arrayListParent.length ? JSON.stringify(arrayListParent) : [] ;
+            $.ajax({
+                type: 'POST',
+                headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+                url: 'ws/web/parents-from-student',
+                data: {
+                    student: uuidStudent,
+                    parents: parents
+                },
+                dataType: 'json',
+                success: function(result) {
+                    if (result.result) {
+                        $.notify({
+                            icon: "fa fa-check",
+                            message: result.message
+                        }, {
+                            type: "success",
+                            z_index: 10000,
+                            delay: 5000
+                        });
+                        arrayListParent = [];
+                        $("#modal-add-parent-from-student #search-input").val('');
+                        $('#modal-add-parent-from-student .list-group-item').html("");
+                        $('#modal-add-parent-from-student #modal-table-student-parents-selected tbody').html("");
+                        $('#modal-add-parent-from-student #modal-table-student-parents-selected tfoot').hide();
+                        $("#modal-add-parent-from-student").modal("hide");
+                        ConsultarDatosEstudiante(uuidStudent);
+                    } else {
+                        $.notify({
+                            icon: "fa fa-times",
+                            message: result.message
+                        }, {
+                            type: "danger",
+                            z_index: 10000,
+                            delay: 5000
+                        });
+                    }
+                    $('#modal-add-parent-from-student #btn-add-parent-by-student').button("reset");
+                    processingData = false;
+                }
+            });
+        } else {
+            $.notify({
+                icon: "fa fa-info",
+                message: "Espere . Hay una petición procesandose."
+            }, {
+                type: "info",
+                z_index: 10000,
+                delay: 5000
+            });
+        }
+        e.preventDefault();        
+    }
+
+
     $("#table-parents-student").on('click','a.btn-edit-parent', function(e){
         uuiEditarEncargado = $(e.target).closest('a').data('uuid'); 
         $("#form-edit-parent-by-student")[0].reset();
         $("#form-edit-parent-by-student").validate().resetForm();
         $("#form-edit-parent-by-student").find('div').removeClass('has-error');
-        genericAjax("GET", "crud/users/" + uuiEditarEncargado, false, function(result) {
+        genericAjax("GET", "ws/web/parent/" + uuiEditarEncargado, false, function(result) {
             if (result.result) {
                 $.notify({
                     icon: "fa fa-check",
@@ -580,6 +670,22 @@ $(document).ready(function() {
                 $('#municipio_id_parent_by_student').val(result.records.municipio_id).trigger("change");
                 if (result.records.genero == 0) $("#form-edit-parent-by-student #femenino_parent_by_student").prop('checked', true);
                 else if (result.records.genero == 1) $("#form-edit-parent-by-student #masculino_parent_by_student").prop('checked', true);
+                
+                var students = result.records.students;
+                
+                if(students.length > 0){
+                    var tr_student = '';
+                    $.each(students, function(index,value){
+                        tr_student += '<tr>';
+                            tr_student += '<td style="width: 75%;">' + value.student.nombrecompleto  + '</td>';
+                            tr_student += '<td style="width: 25%;">' +  showPhones(value.student.phones) + '</td>';
+                        tr_student += '</tr>';
+                    });
+                    $('#table-students-parent-on-modal tbody').html(tr_student);
+                } else {
+                    $('#table-students-parent-on-modal tbody').html('<tr><td colspan="5"><h3 class="text-center">No tiene ninguna estudiante asociado.</td></h3></tr>');
+                }
+
             } else {
                 $.notify({
                     icon: "fa fa-times",
@@ -637,6 +743,57 @@ $(document).ready(function() {
             });
         }
     }
+
+    $("#table-parents-student").on('click','a.btn-delete-parent', function(e){
+        uuidParent = $(e.target).closest('a').data('uuid'); 
+        uuidStudent = $(e.target).closest('a').data('uuid-student'); 
+    });
+
+    $('#form-delete-parent-from-student').on('submit', deleteParentFromStudent);
+    
+
+    function deleteParentFromStudent(e) {
+        if (!processingData) {
+            $('#btn-delete-parent').button("loading");
+            processingData = true;
+            genericAjax($(this).attr("method"), "ws/web/student/"+uuidStudent+"/parent/"+uuidParent+"/delete" , false, function(result) {
+                if (result.result) {
+                    $.notify({
+                        icon: "fa fa-check",
+                        message: result.message
+                    }, {
+                        type: "success",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                    $("#modal-delete-parent-from-student").modal("hide");
+                    ConsultarDatosEstudiante(uuidStudent);
+                } else {
+                    $.notify({
+                        icon: "fa fa-times",
+                        message: result.message
+                    }, {
+                        type: "danger",
+                        z_index: 10000,
+                        delay: 5000
+                    });
+                }
+                $('#btn-delete-parent').button("reset");
+                processingData = false;
+            });
+        } else {
+            $.notify({
+                icon: "fa fa-info",
+                message: "Espere . Hay una petición procesandose."
+            }, {
+                type: "info",
+                z_index: 10000,
+                delay: 5000
+            });
+        }
+        e.preventDefault();
+    }
+
     /*.. acciones de pagina listado estudiantes inscritos...*/
     $('#input-buscar-estudiante').focus();
     $('#form-busqueda-estudiante').on('submit', function(e) {

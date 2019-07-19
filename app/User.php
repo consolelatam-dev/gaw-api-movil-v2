@@ -134,6 +134,10 @@ class User extends Authenticatable
         return $this->hasMany('App\UserParents','user_id','id')->with('parent');
     }
 
+    public function students(){
+        return $this->hasMany('App\UserParents','parent_id','id')->with('student');
+    }
+
     public function hijos()
     {
         return $this->hasMany('App\User', 'user_id', 'id');

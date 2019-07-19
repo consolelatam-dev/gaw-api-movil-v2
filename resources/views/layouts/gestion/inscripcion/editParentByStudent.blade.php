@@ -91,6 +91,23 @@
                             </div>
                         </div>
                     </form>
+                    <div class="row">
+                        <div class="form-group">
+                        <label class="col-xs-12">Estudiantes</label>
+                            <div class="col-xs-12">
+                                <table class="table table-hover" id="table-students-parent-on-modal">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 75%;">Estudiante</th>
+                                            <th style="width: 25%;">Teléfonos</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody> 
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">

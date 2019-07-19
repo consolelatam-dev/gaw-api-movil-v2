@@ -286,7 +286,7 @@ $(document).ready(function() {
 			        $("#form-edit-estudiante").find('div').removeClass('has-error');
 			        $('#form-edit-estudiante #user_id_edit').val("").trigger("change");
 			        
-			        genericAjax("GET", "ws/web/estudiantepadre/"+uuiEditarEstudiante, false, function(result){
+			        genericAjax("GET", "ws/web/student/"+uuiEditarEstudiante, false, function(result){
 			        	if(result.result)
 			            {
 			                jQuery.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});

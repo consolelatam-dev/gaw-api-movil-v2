@@ -75,8 +75,11 @@ if(!session()->has('ciclo'))
         @include('layouts.gestion.inscripcion.listado.anularrecibos')  
         @include('layouts.gestion.inscripcion.addStudent')  
         @include('layouts.gestion.inscripcion.editParent')
+        @include('layouts.gestion.inscripcion.deleteParentFromStudent')
         @include('layouts.gestion.inscripcion.editParentByStudent')
+        @include('layouts.gestion.inscripcion.modalAddParentFromStudent')
     </div>  
 </div>
 @include('layouts.usuarios.estudiantes.edit')
+<script src="{{ asset('app/js/gestion/newStudent.js') }}"></script>
 <script src="{{ asset('app/js/gestion/inscripcion.index.js') }}"></script>

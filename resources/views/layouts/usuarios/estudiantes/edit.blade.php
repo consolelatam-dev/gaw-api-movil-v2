@@ -108,6 +108,25 @@
                             </div>
                         </div>
                     </form>
+                    <div class="row">
+                        <div class="form-group">
+                        <label class="col-xs-12">Familiares</label>
+                            <div class="col-xs-12">
+                                <table class="table table-hover" id="table-parents-student-on-modal">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 25%;">Familiar</th>
+                                            <th style="width: 25%;">Teléfonos</th>
+                                            <th class="hidden-xs" style="width: 20%;">Parentesco</th>
+                                            <th class="hidden-xs" style="width: 30%;">Detalle</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody> 
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">

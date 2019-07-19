@@ -9,6 +9,8 @@ use App\Http\Requests\UserRequestStoreAdmin;
 use App\Http\Requests\UserRequestStoreParent;
 use App\Http\Requests\UserRequestStoreStudent;
 use App\Http\Requests\UserRequestUpdate;
+use App\Http\Requests\DeleteParentFromStudentRequest;
+use App\Http\Requests\AssocStudentFromParentsRequest;
 use App\Mail\SolicitarPassword as SolicitarPassword;
 use App\repositories\RecuperacionesRepository;
 use App\User;
@@ -18,6 +20,7 @@ use Datatables;
 use Hashids;
 use Illuminate\Http\Request;
 use Mail;
+use App\UserParents;
 
 class UserController extends Controller
 {
@@ -795,20 +798,26 @@ class UserController extends Controller
     {
         try{
             $search = $request->search;
+            $searchEmpty = (($request->search_empty == 0 && $request->has("search_empty")) && $search == '') ? false : true;
+            $limit = $request->limit ?: 10;
+            $order = $request->order ?: 'DESC';
+
             $query = User::whereRaw('role = 6 AND (first_name LIKE ? OR last_name LIKE ? OR cui = ? OR telefonos LIKE ?)', ['%'.$search.'%', '%'.$search.'%', $search, '%'.$search.'%'
-            ])->orderBy('created_at','DESC')
+            ])->orderBy('created_at', $order )
+            ->take($limit)
             ->get();
             
-            if($query->count() > 0){
+            if($query->count() > 0 && $searchEmpty){
                 $records = array();
                 foreach($query as $key => $value){
+                    $cui = $value->cui ?: 'NT';
                     array_push($records, array(
                         'id'                => $value->idhash,
                         'nombrecompleto'    => $value->nombrecompleto,
                         'telefonos'         => str_replace(',', '<br/>', $value->telefonos),
-                        'cui'               => $value->cui,
+                        'cui'               => $cui,
                         'gender'            => $value->genero,
-                        'chooseManager'     => '<label class="css-input css-checkbox css-checkbox-lg css-checkbox-success" style="margin-left: 30%;"><input type="checkbox" class="parent-selected" data-uuid="'.$value->idhash.'" data-name="'.$value->nombrecompleto.'" data-phone="'.$value->telefonos.'" data-cui="'.$value->cui.'" data-gender="'.$value->genero.'"><span></span><label>',
+                        'chooseManager'     => '<label class="css-input css-checkbox css-checkbox-lg css-checkbox-success"><input type="checkbox" class="parent-selected" data-uuid="'.$value->idhash.'" data-name="'.$value->nombrecompleto.'" data-phone="'.$value->telefonos.'" data-cui="'.$cui.'" data-gender="'.$value->genero.'"><span></span><label>',
                         'btnEdit'          => '<a class="btn btn-info push-5-r push-10 btn-edit-parent"   data-uuid="' .$value->idhash.'"><i class="fa fa-pencil"></i></a>'
                     ));
                 }
@@ -1000,12 +1009,12 @@ class UserController extends Controller
                         'is_manager'        => $parent->es_encargado,
                         'detail'            => $parent->observaciones,
                         'btn_edit_parent'   => '<a class="btn btn-info push-5-r push-10 btn-edit-parent btn-sm" data-uuid="' .$parent->parent->idhash.'" title="Editar datos del familiar"><i class="fa fa-pencil"></i></a>',
-                        'btn_delete_parent'   => '<a class="btn btn-danger push-5-r push-10 btn-delete-parent btn-sm" href="#modal-eliminar" data-toggle="modal" data-uuid="' .$parent->parent->idhash.'" title="Eliminar familiar"><i class="fa fa-trash"></i></a>'
+                        'btn_delete_parent'   => '<a class="btn btn-danger push-5-r push-10 btn-delete-parent btn-sm" href="#modal-delete-parent-from-student" data-toggle="modal" data-uuid="' .$parent->parent->idhash.'" data-uuid-student="' .$registro->idhash.'" title="Eliminar familiar"><i class="fa fa-trash"></i></a>'
                     ];
                     array_push($parents, $item);
                 }
                 $array_datosEstudiante = array(
-                    'id'                        => Hashids::encode($registro->id),
+                    'id'                        => $registro->idhash,
                     'municipio_id'              => $registro->municipio_id,
                     'carnet'                    => (!empty($registro->carnet) ? $registro->carnet : 'N/D'),
                     'bar_code'                  => $registro->bar_code,
@@ -1040,12 +1049,12 @@ class UserController extends Controller
         }
     }
 
-    public function estudiantePadre($id)
+    public function studentWithParents($id)
     {
         try
         {
             $id       = Hashids::decode($id)[0];
-            $registro = User::with('encargado')->find($id);
+            $registro = User::with('parents')->find($id);
             if (!$registro) {
                 $this->message    = 'No existe registro.';
                 $this->result     = false;
@@ -1368,6 +1377,132 @@ class UserController extends Controller
                 $this->statusCode = 200;
             }
         } catch (\Exception $e) {
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result     = false;
+            $this->statusCode = 200;
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function parentWithStudents($id)
+    {
+        try
+        {
+            $registro = User::with('students')->find(Hashids::decode($id))[0];
+            if (!$registro) {
+                $this->message    = 'No existe registro.';
+                $this->result     = false;
+                $this->statusCode = 200;
+            } else {
+                $registro->fecha_nacimiento = Carbon::createFromFormat('Y-m-d', $registro->fecha_nacimiento)->format('d-m-Y');
+                $this->records              = $registro;
+                $this->message              = 'Consulta satisfactoria.';
+                $this->result               = true;
+                $this->statusCode           = 200;
+            }
+        } catch (\Exception $e) {
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result     = false;
+            $this->statusCode = 200;
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function deleteParentFromStudent(DeleteParentFromStudentRequest $request)
+    {
+        try
+        {
+            $idStudent = Hashids::decode($request->student)[0];
+            $idParent = Hashids::decode($request->parent)[0];
+
+            $delete = \DB::delete('DELETE FROM user_parents where user_id='.$idStudent.' AND parent_id='.$idParent);
+            
+            if($delete){
+                $this->message              = 'Familiar eliminado correctamente del estudiante.';
+                $this->result               = true;
+                $this->statusCode           = 200;
+            } else {
+                $this->message    = 'No existe registro.';
+                $this->result     = false;
+                $this->statusCode = 200;
+            }
+
+            
+        } catch (\Exception $e) {
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result     = false;
+            $this->statusCode = 200;
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function assocStudentFromParents(AssocStudentFromParentsRequest $request)
+    {
+        try
+        {
+            \DB::beginTransaction();
+
+            $parents = json_decode($request->parents, true);
+            if(!$parents){
+                $this->result     = false;
+                $this->statusCode = 200;
+                return $this->message = 'Asociar por lo menos un familiar del estudiante.';
+            }
+
+            $studentId = User::getUserByUuid($request->student)->id;
+
+            if(!$studentId){
+                $this->result     = false;
+                $this->statusCode = 200;
+                return $this->message = 'El estudiante no existe';
+            }
+
+            foreach($parents as $parent ){
+                $parentId = User::getUserByUuid($parent['uuid'])->id;
+                $existsParentsFromStudent = UserParents::where('user_id', $studentId)
+                                                            ->where('parent_id', $parentId )
+                                                            ->first();
+                if($existsParentsFromStudent){
+                    \DB::rollback();
+                    $this->result     = false;
+                    $this->statusCode = 200;
+                    return $this->message = "Uno de los familiares esta asociado al estudiante.";
+                }  
+                                                                          
+                $parentStudent                  = new UserParents();
+                $parentStudent->user_id         = $studentId;
+                $parentStudent->parent_id       = $parentId;
+                $parentStudent->parentesco      = $parent['relationship'];
+                $parentStudent->es_encargado    = $parent['isManager'];
+                $parentStudent->observaciones   = $parent['isManager'] ? "Encargado(a) de alumno(a)" : "Familiar de alumno(a)";
+                $parentStudent->save();
+            }
+
+            \DB::commit();
+            $this->records      = array();
+            $this->message      = "Registro de familiares exitosamente.";
+            $this->result       = true;
+            $this->statusCode   = 200;            
+        } catch (\Exception $e) {
+            \DB::rollback();
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
             $this->statusCode = 200;

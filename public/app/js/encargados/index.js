@@ -93,7 +93,7 @@ $(document).ready(function() {
         $("#form-edit-encargado")[0].reset();
         $("#form-edit-encargado").validate().resetForm();
         $("#form-edit-encargado").find('div').removeClass('has-error');
-        genericAjax("GET", "crud/users/" + uuidEditar, false, function(result) {
+        genericAjax("GET", "ws/web/parent/" + uuidEditar, false, function(result) {
             if (result.result) {
                 $.notify({
                     icon: "fa fa-check",
@@ -111,6 +111,21 @@ $(document).ready(function() {
                 $('#municipio_id_edit').val(result.records.municipio_id).trigger("change");
                 if (result.records.genero == 0) $("#form-edit-encargado #femenino_edit").prop('checked', true);
                 else if (result.records.genero == 1) $("#form-edit-encargado #masculino_edit").prop('checked', true);
+                
+                var students = result.records.students;
+                
+                if(students.length > 0){
+                    var tr_student = '';
+                    $.each(students, function(index,value){
+                        tr_student += '<tr>';
+                            tr_student += '<td style="width: 75%;">' + value.student.nombrecompleto  + '</td>';
+                            tr_student += '<td style="width: 25%;">' +  showPhones(value.student.phones) + '</td>';
+                        tr_student += '</tr>';
+                    });
+                    $('#table-students-parent-on-modal tbody').html(tr_student);
+                } else {
+                    $('#table-students-parent-on-modal tbody').html('<tr><td colspan="5"><h3 class="text-center">No tiene ninguna estudiante asociado.</td></h3></tr>');
+                }
             } else {
                 $.notify({
                     icon: "fa fa-times",

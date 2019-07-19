@@ -97,7 +97,7 @@ $(document).ready(function() {
         $("#form-edit-estudiante")[0].reset();
         $("#form-edit-estudiante").validate().resetForm();
         $("#form-edit-estudiante").find('div').removeClass('has-error');
-        genericAjax("GET", "ws/web/estudiantepadre/" + uuiEditar, false, function(result) {
+        genericAjax("GET", "ws/web/student/" + uuiEditar, false, function(result) {
             if (result.result) {
                 jQuery.notify({
                     icon: "fa fa-check",
@@ -112,10 +112,26 @@ $(document).ready(function() {
                     $("#form-edit-estudiante #" + index + "_edit_estudiante").val(el);
                 });
                 $("#telefonos_edit_estudiante").importTags(result.records.telefonos);
-                var foto = (result.records.foto != null ? "usuarios/" + result.records.foto : (result.records.genero == 0) ? "images/girl.png" : "images/boy.png")
-                $('#foto-Estudiante').attr("src", foto);
+                $('#foto-Estudiante').attr("src", result.records.path_profile);
                 $('#municipio_id_edit_estudiante').val(result.records.municipio_id).trigger("change");
                 result.records.genero == 1 ? $('#masculino_edit_estudiante').prop("checked", true) : $('#femenino_edit_estudiante').prop("checked", true);
+                
+                var parents = result.records.parents;
+                
+                if(parents.length > 0){
+                    var tr_parents = '';
+                    $.each(parents, function(index,value){
+                        tr_parents += '<tr>';
+                            tr_parents += '<td style="width: 25%;">' + value.parent.nombrecompleto  + '</td>';
+                            tr_parents += '<td style="width: 25%;">' +  showPhones(value.parent.phones) + '</td>';
+                            tr_parents += '<td class="hidden-xs" style="width: 20%;">' + value.relationship + '</td>';
+                            tr_parents += '<td class="hidden-xs" style="width: 30%;">' + value.observaciones + '</td>';
+                        tr_parents += '</tr>';
+                    });
+                    $('#table-parents-student-on-modal tbody').html(tr_parents);
+                } else {
+                    $('#table-parents-student-on-modal tbody').html('<tr><td colspan="5"><h3 class="text-center">No tiene ninguna familiar asociado.</td></h3></tr>');
+                }
             } else {
                 jQuery.notify({
                     icon: "fa fa-times",

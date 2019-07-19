@@ -56,6 +56,8 @@
 <script src="{{ asset('app/js/content.js') }}"></script>
 <script src="{{ asset('app/js/generic.js') }}"></script>
 
+<script src="https://unpkg.com/@reactivex/rxjs@5.0.3/dist/global/Rx.js"></script>
+
 <script>
     $(function () {
 

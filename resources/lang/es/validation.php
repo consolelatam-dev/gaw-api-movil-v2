@@ -207,7 +207,9 @@ return [
         'parentesco'                       => 'parentesco',
         'es_encargado'                     => 'es encargado',
         'parents'                          => 'padres o encargados',
-        'parents.uuid'                     => 'identificador de padres o encargados'
+        'parents.uuid'                     => 'identificador de padres o encargados',
+        'parent'                           => 'familiar',
+        'student'                          => 'estudiante'
     ],
 
 ];

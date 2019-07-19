@@ -67,7 +67,6 @@
         </div>
     </div>
 </div>
-<script src="{{ asset('app/js/gestion/newStudent.js') }}"></script>
 <script type="text/javascript">
     var BaseFormWizard = function() {    
         // Init simple wizard, for more examples you can check out http://vadimg.com/twitter-bootstrap-wizard-example/
