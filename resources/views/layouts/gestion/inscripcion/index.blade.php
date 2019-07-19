@@ -56,12 +56,12 @@ if(!session()->has('ciclo'))
             <table class="table table-bordered table-striped display responsive table-hover" width="100%" id="fichas-inscripciones-table">
                 <thead>
                     <tr>
-                        <th class="text-center hidden-xs">#</th>
-                        <th class="hidden-xs">Nombres</th >
-                        <th class="hidden-xs">Telefono</th>
-                        <th class="hidden-xs">Email</th>
-                        <th class="hidden-xs">Direccion</th>
-                        <th class="text-center hidden-xs">Acciones</th>
+                        <th class="text-center">#</th>
+                        <th>Nombres</th >
+                        <th>Telefono</th>
+                        <th class="hidden-xs hidden-sm hidden-md">Email</th>
+                        <th class="hidden-xs hidden-sm hidden-md">Direccion</th>
+                        <th class="text-center">Acciones</th>
                     </tr>
                 </thead>
             </table>

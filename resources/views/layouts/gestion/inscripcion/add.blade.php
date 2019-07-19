@@ -70,10 +70,10 @@
                         <table class="table table-hover" id="table-parents-student">
                             <thead>
                                 <tr>
-                                    <th style="width: 25%;">Familiar</th>
-                                    <th style="width: 25%;">Teléfonos</th>
-                                    <th class="hidden-xs" style="width: 20%;">Parentesco</th>
-                                    <th class="hidden-xs" style="width: 20%;">Detalle</th>
+                                    <th style="width: 25%;">Nombre</th>
+                                    <th style="width: 25%;">Teléfono</th>
+                                    <th class="hidden-xs hidden-sm hidden-md" style="width: 20%;">Relación</th>
+                                    <th class="hidden-xs hidden-sm hidden-md" style="width: 20%;">Detalle</th>
                                     <th style="width: 10%;"></th>
                                 </tr>
                             </thead>

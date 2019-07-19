@@ -145,27 +145,26 @@ $(document).ready(function() {
         columns = [{
             data: 'rownum',
             name: 'rownum',
-            class: "text-center hidden-xs"
+            class: "text-center"
         }, {
             data: 'nombrecompleto',
             name: 'nombrecompleto',
-            class: "font-w600 hidden-xs"
+            class: "font-w600"
         }, {
             data: 'telefonos',
-            name: 'telefonos',
-            class: "hidden-xs"
+            name: 'telefonos'
         }, {
             data: 'email',
             name: 'email',
-            class: "hidden-xs"
+            class: "hidden-xs hidden-sm hidden-md"
         }, {
             data: 'direccion',
             name: 'direccion',
-            class: "hidden-xs"
+            class: "hidden-xs hidden-sm hidden-md"
         }, {
             data: 'action',
             name: 'action',
-            class: "text-center hidden-xs",
+            class: "text-center",
             orderable: false,
             searchable: false
         }];
@@ -229,11 +228,11 @@ $(document).ready(function() {
             var tr_parents = '';
             var count = 0;
             $.each(datos.parents, function(i,v){
-                tr_parents += '<tr>';
-                    tr_parents += '<td style="width: 25%;">' + v.name  + '</td>';
+                tr_parents += '<tr class="text-w">';
+                    tr_parents += '<td class="font-w600" style="width: 25%;">' + v.name  + '</td>';
                     tr_parents += '<td style="width: 25%;">' +  showPhones(v.phones) + '</td>';
-                    tr_parents += '<td class="hidden-xs" style="width: 20%;">' + v.relationship + '</td>';
-                    tr_parents += '<td class="hidden-xs" style="width: 20%;">' + v.detail + '</td>';
+                    tr_parents += '<td class="hidden-xs hidden-sm hidden-md" style="width: 20%;">' + v.relationship + '</td>';
+                    tr_parents += '<td class="hidden-xs hidden-sm hidden-md" style="width: 20%;">' + v.detail + '</td>';
                     tr_parents += '<td style="width: 10%;">' + v.btn_edit_parent +' '+ v.btn_delete_parent + '</td>';
                 tr_parents += '</tr>';
             });
