@@ -19,7 +19,6 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'user_id',
         'municipio_id',
         'first_name',
         'last_name',
@@ -136,16 +135,6 @@ class User extends Authenticatable
 
     public function students(){
         return $this->hasMany('App\UserParents','parent_id','id')->with('student');
-    }
-
-    public function hijos()
-    {
-        return $this->hasMany('App\User', 'user_id', 'id');
-    }
-
-    public function encargado()
-    {
-        return $this->hasOne('App\User', 'id', 'user_id');
     }
 
     public function fichas()

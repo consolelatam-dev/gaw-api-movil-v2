@@ -30,7 +30,7 @@ class FichaInscripciones extends Model
 
     public function estudiante()
     {
-    	return $this->hasOne('App\User','id','estudiante_id')->with('encargado');
+    	return $this->hasOne('App\User','id','estudiante_id');
     }
 
     public function registro()

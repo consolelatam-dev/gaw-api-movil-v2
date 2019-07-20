@@ -368,7 +368,7 @@ class CiclosController extends Controller
     {
         try 
         {
-            $registro = Ciclos::where('activo','=',1)->get();
+            $registro = Ciclos::where('activo','=',1)->orderBy('ciclo','DESC')->get();
             
             $arrayconidhasheado = array();
             foreach ($registro as $key => $value){

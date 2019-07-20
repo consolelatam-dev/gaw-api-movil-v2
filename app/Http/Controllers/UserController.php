@@ -74,7 +74,7 @@ class UserController extends Controller
     {
         try
         {
-            $registro = User::with('hijos', 'encargado', 'fichas')->find(Hashids::decode($id))[0];
+            $registro = User::with('fichas')->find(Hashids::decode($id))[0];
             if (!$registro) {
                 $this->message    = 'No existe registro.';
                 $this->result     = false;
@@ -188,7 +188,6 @@ class UserController extends Controller
                 $fecha_nacimiento = empty($request->fecha_nacimiento) ? $registro->fecha_nacimiento : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
 
                 $registro->municipio_id = $request->input('municipio_id', $registro->municipio_id);
-                $registro->user_id      = $request->input('user_id', $registro->user_id);
                 $registro->first_name   = $request->input('first_name', $registro->first_name);
                 $registro->last_name    = $request->input('last_name', $registro->last_name);
                 $registro->email        = empty($request->email) ? (unset) $request->email : (!empty($request->email) ? $request->email : $registro->email);
@@ -298,7 +297,7 @@ class UserController extends Controller
                     $this->statusCode = 200;
                 }
             } else if ($registro->role == 6) {
-                $consregistrado = User::where('user_id', $registro->id)->get();
+                $consregistrado = UserParents::where('parent_id',$registro->id)->get(); 
                 if ($consregistrado->count() <= 0) {
 
                     $foto = 'usuarios/' . $registro->foto;
@@ -313,7 +312,7 @@ class UserController extends Controller
                     $this->statusCode = 200;
                 } else {
                     \DB::rollback();
-                    $this->message    = 'El encargado no se puede eliminar. Puede que ya haya alumnos registrados con su usuario.';
+                    $this->message    = 'El encargado no se puede eliminar. Porque tiene a cargo estudiante.';
                     $this->result     = false;
                     $this->statusCode = 200;
                 }
@@ -510,7 +509,6 @@ class UserController extends Controller
                 }
                 $actualizado = $user->update([
                     'municipio_id'     => $request->input('municipio_id', $user->municipio_id),
-                    'user_id'          => $request->input('user_id', $user->user_id),
                     'first_name'       => $request->input('first_name', $user->first_name),
                     'last_name'        => $request->input('last_name', $user->last_name),
                     'email'            => empty($request->email) ? (unset) $request->email : (!empty($request->email) ? $request->email : $user->email),

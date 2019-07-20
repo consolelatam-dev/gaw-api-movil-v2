@@ -28,4 +28,27 @@ class Asistencias extends Model
     public function fichareporte(){
         return $this->hasOne('App\FichaInscripciones','id','ficha_inscripcion_id')->with('solo_estudiante','ciclogrado_reporte');   
     }
+
+    public function getDetail(){
+        switch($this->estado){
+            case 1:
+                return 'ENTRADA';
+            break;
+            case 2:
+                return 'SALIDA';
+            break;
+            case 3:
+                return 'PERMISO';
+            break;
+            default:
+                return 'N/D';
+        }
+
+    }
+
+    public function setObservacionesAttribute($value){
+        $this->attributes['observaciones'] = $this->getDetail();
+    }
+
+
 }

@@ -26,25 +26,25 @@ class AuthServiceProvider extends ServiceProvider
         $this->registerPolicies();
 
         Gate::define('content-admin',function($user){
-            return $user->role == 1;
+            return $user->isAdmin();
         });
         Gate::define('content-usuariosregistradores',function($user){
-            return $user->role == 1 || $user->role == 2;
+            return $user->isAdmin() || $user->isSecratary();
         });
         Gate::define('content-docentes',function($user){
-            return $user->role == 3;
+            return $user->isTeacher();
         });
         Gate::define('content-estudiantesyencargados',function($user){
-            return $user->role == 5 || $user->role == 6;
+            return $user->isStudent() || $user->isParent();
         });
         Gate::define('content-estudiantes',function($user){
-            return $user->role == 5;
+            return $user->isStudent();
         });
         Gate::define('content-encargados',function($user){
-            return $user->role == 6;
+            return $user->isParent();
         });
         Gate::define('content-notas', function($user){
-            return $user->role == 1 || $user->role == 3;
+            return $user->isAdmin() || $user->isTeacher();
         });
     }
 }
