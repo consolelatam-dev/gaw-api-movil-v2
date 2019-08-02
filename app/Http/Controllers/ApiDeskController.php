@@ -289,9 +289,7 @@ class ApiDeskController extends Controller
 
                     $arreglo = [
                         'idficha'        => $idficha,
-                        'nombrecompleto' => $estudiante->nombrecompleto,
-                        //'first_name' => $estudiante->first_name,
-                        //'last_name' => $estudiante->last_name,
+                        'nombre_completo' => $estudiante->nombre_completo,
                         'ciclo'          => $ciclo,
                         'grado'          => $grado,
                         'seccion'        => $seccion,
@@ -369,7 +367,7 @@ class ApiDeskController extends Controller
                                 'nickname' => $nicknamecajero,
                                 //'cajeroid' => $cajero->id,
                                 'usuario'  => array(
-                                    'nombre' => $cajero->cajero->nombrecompleto,
+                                    'nombre' => $cajero->cajero->nombre_completo,
                                 ),
                                 'sesion'   => array(
                                     'sessionappconnect' => env('APP_CLIENT') . '_' . Hashids::encode($cajasesion->id),
@@ -384,7 +382,7 @@ class ApiDeskController extends Controller
 
                             \DB::commit();
                             $this->records    = $datoscajero;
-                            $this->message    = "Bienvenid@, " . $cajero->cajero->nombrecompleto;
+                            $this->message    = "Bienvenid@, " . $cajero->cajero->nombre_completo;
                             $this->result     = true;
                             $this->statusCode = 200;
                             break;
@@ -405,7 +403,7 @@ class ApiDeskController extends Controller
                                 'nickname' => $nicknamecajero,
                                 //'cajeroid' => $cajero->id,
                                 'usuario'  => array(
-                                    'nombre' => $cajero->cajero->nombrecompleto,
+                                    'nombre' => $cajero->cajero->nombre_completo,
                                 ),
                                 'sesion'   => array(
                                     'sessionappconnect' => env('APP_CLIENT') . '_' . Hashids::encode($sesionactiva->id),
@@ -420,7 +418,7 @@ class ApiDeskController extends Controller
 
                             \DB::commit();
                             $this->records    = $datoscajero;
-                            $this->message    = "Bienvenid@ de nuevo, " . $cajero->cajero->nombrecompleto;
+                            $this->message    = "Bienvenid@ de nuevo, " . $cajero->cajero->nombre_completo;
                             $this->result     = true;
                             $this->statusCode = 200;
                             break;
@@ -614,16 +612,6 @@ class ApiDeskController extends Controller
                             $sesionActiva   = $cajasesionid;
                             $cajero         = $nombreCajero[0] . strtok($apellidoCajero, " ") . $sesionActiva;
 
-                            $nombreEstudiante    = empty($ficha->estudiante->first_name) ? "N/T" : $ficha->estudiante->first_name;
-                            $apellidoEstudiante  = empty($ficha->estudiante->last_name) ? "N/T" : $ficha->estudiante->last_name;
-                            $direccionEstudiante = empty($ficha->estudiante->direccion) ? "N/T" : $ficha->estudiante->direccion;
-                            $telefonosEstudiante = empty($ficha->estudiante->telefonos) ? "N/T" : $ficha->estudiante->telefonos;
-                            $estudiante          = $nombreEstudiante . " " . $apellidoEstudiante;
-
-                            $nombreEncargado   = empty($ficha->estudiante->encargado->first_name) ? "N/T" : $ficha->estudiante->encargado->first_name;
-                            $apellidoEncargado = empty($ficha->estudiante->encargado->last_name) ? "N/T" : $ficha->estudiante->encargado->last_name;
-                            $encargado         = $nombreEncargado . " " . $apellidoEncargado;
-
                             $ciclo = $ficha->gradof->ciclo->ciclo;
                             $grado = $ficha->gradof->grado->nombre . " " . $ficha->gradof->seccion->letra . " " . $ficha->gradof->grado->descripcion_nivel;
 
@@ -656,10 +644,10 @@ class ApiDeskController extends Controller
                             ];
 
                             $datos = [
-                                'estudiante'        => $estudiante,
-                                'direccion'         => $direccionEstudiante,
-                                'telefonos'         => $telefonosEstudiante,
-                                'encargado'         => $encargado,
+                                'estudiante'        => $ficha->estudiante->nombre_completo,
+                                'direccion'         => $ficha->estudiante->direccion ?: '',
+                                'telefonos'         => $ficha->estudiante->phones,
+                                'encargado'         => $ficha->estudiante->manager() ? $ficha->estudiante->manager()->nombre_completo : '',
                                 'ciclo'             => $ciclo,
                                 'grado'             => $grado,
                                 'atendido_por'      => $cajero,

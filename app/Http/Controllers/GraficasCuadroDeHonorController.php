@@ -94,7 +94,7 @@ class GraficasCuadroDeHonorController extends Controller
                         }
                         array_push($array_estudiantes_delgrado,array(
                             'id' => $ficha->id,
-                            'nombre' => $ficha->solo_estudiante->nombrecompleto,
+                            'nombre' => $ficha->solo_estudiante->nombre_completo,
                             'promedio' => round($promediocuadrodehonor,2)
                         ));
                     }
@@ -149,7 +149,7 @@ class GraficasCuadroDeHonorController extends Controller
                             }
                             array_push($array_estudiantes_delgrado,array(
                                 'id' => $ficha->id,
-                                'nombre' => $ficha->solo_estudiante->nombrecompleto,
+                                'nombre' => $ficha->solo_estudiante->nombre_completo,
                                 'promedio' => round($promediocuadrodehonor,2)
                             ));
                         }
@@ -201,7 +201,7 @@ class GraficasCuadroDeHonorController extends Controller
                     }
                     array_push($array_estudiantes_delgrado,array(
                         'id' => $ficha->id,
-                        'nombre' => $ficha->solo_estudiante->nombrecompleto,
+                        'nombre' => $ficha->solo_estudiante->nombre_completo,
                         'promedio' => round($promediocuadrodehonor,2)
                     ));
                 }

@@ -61,7 +61,7 @@ $(document).ready(function() {
             var innerhtml = "";
             $.each(data, function(index, value) {
                 innerhtml += '<tr>';
-                innerhtml += '<td style="width:40%;">' + value.nombrecompleto + '</td>';
+                innerhtml += '<td style="width:40%;">' + value.nombre_completo + '</td>';
                 innerhtml += '<td style="width:20%;">' + value.telefonos + '</td>';
                 innerhtml += '<td style="width:20%;">' + value.cui + '</td>';
                 innerhtml += '<td style="width:10%;">' + value.chooseManager + '</td>';
@@ -297,7 +297,7 @@ $(document).ready(function() {
                     $("#modal-edit-parent").modal("hide");
                     if(existElementOnListJson(result.records.idhash)){
                         delParentListTemp(result.records.idhash);
-                        AddParentListTemp(result.records.idhash, result.records.nombrecompleto, result.records.cui,(result.records.genero ? 1 : 2));
+                        AddParentListTemp(result.records.idhash, result.records.nombre_completo, result.records.cui,(result.records.genero ? 1 : 2));
                     }
                     searchParent($('#search').val());
                 } else {
@@ -350,7 +350,7 @@ $(document).ready(function() {
                     $('#container-search-parent').show();
                     $("#container-add-parent").hide();
                     $('#search').val(result.records.last_name);
-                    AddParentListTemp(result.records.idhash, result.records.nombrecompleto, result.records.cui, (result.records.genero ? 1 : 2));
+                    AddParentListTemp(result.records.idhash, result.records.nombre_completo, result.records.cui, (result.records.genero ? 1 : 2));
                     searchParent(result.records.last_name);
                 } else {
                     $.notify({
@@ -425,16 +425,12 @@ $(document).ready(function() {
         console.log(inscripcion);
         var boletainscripciongrado = "#boleta-inscripcion-grado-";
         var boletainscripcionestudiante = "#boleta-inscripcion-estudiante-primera-";
-        var boletainscripcionencargado = "#boleta-inscripcion-encargado-primera-";
         var boletainscripcionusuario = "#boleta-inscripcion-usuario-primera-";
         $(boletainscripcionestudiante + "nombre").text("");
         $(boletainscripcionestudiante + "edad").text("");
         $(boletainscripcionestudiante + "direccion").text("");
         $(boletainscripcionestudiante + "email").text("");
         $(boletainscripcionestudiante + "telefono").text("");
-        $(boletainscripcionencargado + "nombre").text("");
-        $(boletainscripcionencargado + "telefono").text("");
-        $(boletainscripcionencargado + "direccion").text("");
         $(boletainscripciongrado + "nombre").text("");
         $(boletainscripciongrado + "seccion").text("");
         $(boletainscripciongrado + "nivel").text("");
@@ -442,16 +438,12 @@ $(document).ready(function() {
         $('#tabla-boleta-inscripciones tbody').html("");
         var grado = inscripcion.grado;
         var estudiante = inscripcion.estudiante;
-        var encargado = inscripcion.encargado;
         var usuario = inscripcion.registro;
         $(boletainscripcionestudiante + "nombre").text(estudiante.nombres);
         $(boletainscripcionestudiante + "edad").text(estudiante.edad);
         $(boletainscripcionestudiante + "email").text(estudiante.email);
         $(boletainscripcionestudiante + "direccion").text(estudiante.direccion);
         $(boletainscripcionestudiante + "telefono").text(estudiante.telefonos);
-        $(boletainscripcionencargado + "nombre").text(encargado.nombres);
-        $(boletainscripcionencargado + "direccion").text(encargado.direccion);
-        $(boletainscripcionencargado + "telefono").text(encargado.telefonos);
         $(boletainscripciongrado + "nombre").text(grado.nombre);
         $(boletainscripciongrado + "seccion").text(grado.seccion);
         $(boletainscripciongrado + "nivel").text(grado.nivel);

@@ -510,11 +510,11 @@ class CajasController extends Controller
         $cajas = Cajas::with('cajero','asigno')->select()->get();
         
         return Datatables::of($cajas)
-        ->addColumn('nombrecompleto',function($caja){ 
-            return (!empty($caja->cajero) ? $caja->cajero->nombrecompleto : ' ');
+        ->addColumn('nombre_completo',function($caja){ 
+            return (!empty($caja->cajero) ? $caja->cajero->nombre_completo : ' ');
         })
-        ->addColumn('nombrecompletoautorizo',function($caja){ 
-                return (!empty($caja->asigno->first_name) ? $caja->asigno->nombrecompleto : ' ');
+        ->addColumn('nombre_completoautorizo',function($caja){ 
+                return (!empty($caja->asigno->first_name) ? $caja->asigno->nombre_completo : ' ');
         })
         ->addColumn('estado',function($caja){
             $estado = '';
@@ -611,7 +611,7 @@ class CajasController extends Controller
                $cajero = User::where('role','<',3)->with('caja')->find(Auth::user()->id);
                if($cajero)
                {
-                   $arreglousuario =  array('nombrecompleto' => $cajero->nombrecompleto,
+                   $arreglousuario =  array('nombre_completo' => $cajero->nombre_completo,
                                             'email' => $cajero->email,
                                             'telefonos' => $cajero->telefonos,
                                             'genero' => $cajero->genero,
@@ -672,7 +672,7 @@ class CajasController extends Controller
                 foreach ($cajas as $key => $value) {
                     array_push($arreglocajeros,array(
                             'id' => Hashids::encode($value->cajero->id),
-                            'nombrecompleto' => $value->cajero->first_name ." ".$value->cajero->last_name
+                            'nombre_completo' => $value->cajero->first_name ." ".$value->cajero->last_name
                         ));
                 }
                 if(count($arreglocajeros) > 0)

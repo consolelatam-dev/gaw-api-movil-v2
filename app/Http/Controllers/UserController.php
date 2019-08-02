@@ -661,7 +661,7 @@ class UserController extends Controller
     {
         \DB::statement(\DB::raw('set @rownum=0'));
         $users = User::select(
-            \DB::raw("@rownum  := @rownum  + 1 AS rownum,CONCAT(users.last_name,' ', users.first_name) as nombrecompleto"),
+            \DB::raw("@rownum  := @rownum  + 1 AS rownum,CONCAT(users.last_name,' ', users.first_name) as nombre_completo"),
             'id',
             'first_name',
             'last_name',
@@ -674,8 +674,8 @@ class UserController extends Controller
             ->get();
 
         $datatables = Datatables::of($users)
-            ->addColumn('nombrecompleto', function ($admin) {
-                return $admin->nombrecompleto;
+            ->addColumn('nombre_completo', function ($admin) {
+                return $admin->nombre_completo;
             })
             ->addColumn('action', function ($admin) {
                 $uuid     = Hashids::encode($admin->id);
@@ -686,7 +686,7 @@ class UserController extends Controller
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
 
-            $datatables->filterColumn('nombrecompleto', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
+            $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
         return $datatables->make(true);
 
@@ -695,7 +695,7 @@ class UserController extends Controller
     {
         \DB::statement(\DB::raw('set @rownum=0'));
         $users = User::select(
-            \DB::raw("@rownum := @rownum + 1 AS rownum,CONCAT(users.last_name,' ', users.first_name) as nombrecompleto"),
+            \DB::raw("@rownum := @rownum + 1 AS rownum,CONCAT(users.last_name,' ', users.first_name) as nombre_completo"),
             'id',
             'first_name',
             'last_name',
@@ -706,8 +706,8 @@ class UserController extends Controller
             ->orderBy('created_at', 'DESC');
 
         $datatables = Datatables::of($users)
-            ->addColumn('nombrecompleto', function ($admin) {
-                return $admin->nombrecompleto;
+            ->addColumn('nombre_completo', function ($admin) {
+                return $admin->nombre_completo;
             })
             ->addColumn('telefonos', function ($users) {
                 return str_replace(',', '<br />', $users->telefonos);
@@ -720,7 +720,7 @@ class UserController extends Controller
             });
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
-            $datatables->filterColumn('nombrecompleto', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
+            $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
         return $datatables->make(true);
     }
@@ -729,7 +729,7 @@ class UserController extends Controller
     {
         \DB::statement(\DB::raw('set @rownum=0'));
         $users = User::select(
-            \DB::raw("@rownum := @rownum + 1 AS rownum, CONCAT(users.last_name,' ', users.first_name) as nombrecompleto"),
+            \DB::raw("@rownum := @rownum + 1 AS rownum, CONCAT(users.last_name,' ', users.first_name) as nombre_completo"),
             'id',
             'first_name',
             'last_name',
@@ -739,8 +739,8 @@ class UserController extends Controller
         )->where('role', '=', 5)->orderBy('created_at', 'desc');
 
         $datatables = Datatables::of($users)
-            ->addColumn('nombrecompleto', function ($admin) {
-                return $admin->nombrecompleto;
+            ->addColumn('nombre_completo', function ($admin) {
+                return $admin->nombre_completo;
             })
             ->addColumn('telefonos', function ($admin) {
                 return str_replace(',', '<br />', $admin->telefonos);
@@ -754,7 +754,7 @@ class UserController extends Controller
             });
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
-            $datatables->filterColumn('nombrecompleto', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
+            $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
         return $datatables->make(true);
     }
@@ -763,7 +763,7 @@ class UserController extends Controller
     {
         \DB::statement(\DB::raw('set @rownum=0'));
         $users = User::select(
-            \DB::raw("@rownum := @rownum + 1 AS rownum , CONCAT(users.last_name,' ', users.first_name) as nombrecompleto"),
+            \DB::raw("@rownum := @rownum + 1 AS rownum , CONCAT(users.last_name,' ', users.first_name) as nombre_completo"),
             'id',
             'first_name',
             'last_name',
@@ -773,8 +773,8 @@ class UserController extends Controller
         )->where('role', 6)->orderBy('created_at', 'desc');
 
         $datatables = Datatables::of($users)
-            ->addColumn('nombrecompleto', function ($users) {
-                return $users->nombrecompleto;
+            ->addColumn('nombre_completo', function ($users) {
+                return $users->nombre_completo;
             })
             ->addColumn('telefonos', function ($users) {
                 return str_replace(',', '<br />', $users->telefonos);
@@ -787,7 +787,7 @@ class UserController extends Controller
             });
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
-            $datatables->filterColumn('nombrecompleto', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
+            $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
         return $datatables->make(true);
     }
@@ -811,11 +811,11 @@ class UserController extends Controller
                     $cui = $value->cui ?: 'NT';
                     array_push($records, array(
                         'id'                => $value->idhash,
-                        'nombrecompleto'    => $value->nombrecompleto,
+                        'nombre_completo'    => $value->nombre_completo,
                         'telefonos'         => str_replace(',', '<br/>', $value->telefonos),
                         'cui'               => $cui,
                         'gender'            => $value->genero,
-                        'chooseManager'     => '<label class="css-input css-checkbox css-checkbox-lg css-checkbox-success"><input type="checkbox" class="parent-selected" data-uuid="'.$value->idhash.'" data-name="'.$value->nombrecompleto.'" data-phone="'.$value->telefonos.'" data-cui="'.$cui.'" data-gender="'.$value->genero.'"><span></span><label>',
+                        'chooseManager'     => '<label class="css-input css-checkbox css-checkbox-lg css-checkbox-success"><input type="checkbox" class="parent-selected" data-uuid="'.$value->idhash.'" data-name="'.$value->nombre_completo.'" data-phone="'.$value->telefonos.'" data-cui="'.$cui.'" data-gender="'.$value->genero.'"><span></span><label>',
                         'btnEdit'          => '<a class="btn btn-info push-5-r push-10 btn-edit-parent"   data-uuid="' .$value->idhash.'"><i class="fa fa-pencil"></i></a>'
                     ));
                 }
@@ -847,7 +847,7 @@ class UserController extends Controller
     {
         \DB::statement(\DB::raw('set @rownum=0'));
         $users = User::select(
-            \DB::raw("@rownum  := @rownum  + 1 AS rownum,CONCAT(users.last_name,' ', users.first_name) as nombrecompleto"),
+            \DB::raw("@rownum  := @rownum  + 1 AS rownum,CONCAT(users.last_name,' ', users.first_name) as nombre_completo"),
             'id',
             'first_name',
             'last_name',
@@ -860,8 +860,8 @@ class UserController extends Controller
             ->get();
 
         $datatables = Datatables::of($users)
-            ->addColumn('nombrecompleto', function ($users) {
-                return $users->nombrecompleto;
+            ->addColumn('nombre_completo', function ($users) {
+                return $users->nombre_completo;
             })
             ->addColumn('action', function ($admin) {
                 $uuid     = Hashids::encode($admin->id);
@@ -871,7 +871,7 @@ class UserController extends Controller
             });
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
-            $datatables->filterColumn('nombrecompleto', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
+            $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
         return $datatables->make(true);
     }
@@ -879,7 +879,7 @@ class UserController extends Controller
     {
         \DB::statement(\DB::raw('set @rownum=0'));
         $users = User::select(
-            \DB::raw("@rownum  := @rownum  + 1 AS rownum,CONCAT(users.last_name,' ', users.first_name) as nombrecompleto"),
+            \DB::raw("@rownum  := @rownum  + 1 AS rownum,CONCAT(users.last_name,' ', users.first_name) as nombre_completo"),
             'id',
             'first_name',
             'last_name',
@@ -890,8 +890,8 @@ class UserController extends Controller
             ->where('role', '=', 3)->orderBy('created_at', 'desc')->get();
 
         $datatables = Datatables::of($users)
-            ->addColumn('nombrecompleto', function ($users) {
-                return $users->nombrecompleto;
+            ->addColumn('nombre_completo', function ($users) {
+                return $users->nombre_completo;
             })
             ->addColumn('action', function ($admin) {
                 $uuid     = Hashids::encode($admin->id);
@@ -901,7 +901,7 @@ class UserController extends Controller
             });
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
-            $datatables->filterColumn('nombrecompleto', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
+            $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
         return $datatables->make(true);
     }
@@ -920,8 +920,8 @@ class UserController extends Controller
 
         }
         $datatables = Datatables::of(collect($arrayadminysecre))
-            ->addColumn('nombrecompleto', function ($users) {
-                return $users->nombrecompleto; //$users->first_name . " ".$users->last_name;
+            ->addColumn('nombre_completo', function ($users) {
+                return $users->nombre_completo;
             })
             ->addColumn('puesto', function ($users) {
                 $puesto = '';
@@ -956,7 +956,8 @@ class UserController extends Controller
     {
         try
         {
-            $registro = User::with('parents', 'historialfichasestudiante')->find(Hashids::decode($id))[0];
+            // $registro = User::with('parents','historialfichasestudiante')->find(Hashids::decode($id))[0];
+            $registro = User::getUserByUuid($id);
             if (!$registro) {
                 $this->message    = 'No existe registro.';
                 $this->result     = false;
@@ -1000,7 +1001,7 @@ class UserController extends Controller
                 foreach($registro->parents as $parent){
                     $item = [
                         'uuid'              => $parent->parent->idhash,
-                        'name'              => $parent->parent->nombrecompleto,
+                        'name'              => $parent->parent->nombre_completo,
                         'cui'               => $parent->parent->cui,
                         'phones'            => $parent->parent->phones,
                         'relationship'      => $parent->relationship,
@@ -1016,7 +1017,7 @@ class UserController extends Controller
                     'municipio_id'              => $registro->municipio_id,
                     'carnet'                    => (!empty($registro->carnet) ? $registro->carnet : 'N/D'),
                     'bar_code'                  => $registro->bar_code,
-                    'nombre_completo'           => $registro->nombrecompleto,
+                    'nombre_completo'           => $registro->nombre_completo,
                     'direccion'                 => $registro->direccion ?: $registro->direccion,
                     'full_address'              => $registro->full_address,
                     'edad'                      => (!empty($registro->edad) ? $registro->edad : 'N/D'),
@@ -1326,7 +1327,7 @@ class UserController extends Controller
                     foreach ($registro->hijos as $key => $value) {
                         array_push($hijos, array(
                             'id'        => $value->idhash,
-                            'nombre'    => $value->nombrecompleto,
+                            'nombre'    => $value->nombre_completo,
                             'edad'      => $value->edad,
                             'direccion' => (!empty($value->direccion) ? $value->direccion : 'N/D'),
                             'email'     => (!empty($value->email) ? $value->email : 'N/D'),
@@ -1338,7 +1339,7 @@ class UserController extends Controller
                 if (!empty($registro->encargado) && count($registro->encargado) > 0) {
                     $encargado = array(
                         'id'        => $registro->encargado->idhash,
-                        'nombre'    => $registro->encargado->nombrecompleto,
+                        'nombre'    => $registro->encargado->nombre_completo,
                         'edad'      => $registro->encargado->edad,
                         'direccion' => (!empty($registro->encargado->direccion) ? $registro->encargado->direccion : 'N/D'),
                         'email'     => (!empty($registro->encargado->email) ? $registro->encargado->email : 'N/D'),
@@ -1359,7 +1360,7 @@ class UserController extends Controller
                 $usuario = array(
                     'id'        => $registro->idhash,
                     'role'      => $registro->role,
-                    'nombre'    => $registro->nombrecompleto,
+                    'nombre'    => $registro->nombre_completo,
                     'edad'      => $registro->edad,
                     'direccion' => (!empty($registro->direccion) ? $registro->direccion : 'N/D'),
                     'email'     => (!empty($registro->email) ? $registro->email : 'N/D'),

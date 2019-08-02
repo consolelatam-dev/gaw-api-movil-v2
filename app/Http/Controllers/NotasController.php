@@ -75,7 +75,7 @@ class NotasController extends Controller
 						array_push($notas,array(
 							'idnota' => Hashids::encode($value->id),
 							'ficha_inscripcion_id' => Hashids::encode($value->fichaestudiante->id),
-							'nombresestudiante' => $estudiante->nombrecompleto,
+							'nombresestudiante' => $estudiante->nombre_completo,
 						    'carnetestudiante' => $value->fichaestudiante->carnet,
 						    'nota1' => $value->nota1,
 						    'nota2' => $value->nota2,

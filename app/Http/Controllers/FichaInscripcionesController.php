@@ -166,16 +166,16 @@ class FichaInscripcionesController extends Controller
                             $arrayreturn = array(
                                 'registro'   => $datosFicha->registro->first_name . " " . $datosFicha->registro->last_name,
                                 'estudiante' => array(
-                                    'nombres'   => $datosFicha->estudiante->nombrecompleto,
+                                    'nombres'   => $datosFicha->estudiante->nombre_completo,
                                     'direccion' => (!empty($datosFicha->estudiante->direccion) ? $datosFicha->estudiante->direccion : 'N/T'),
                                     'telefonos' => (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T'),
                                     'edad'      => (!empty($datosFicha->estudiante->edad) ? $datosFicha->estudiante->edad : 'N/T'),
                                     'email'     => (!empty($datosFicha->estudiante->email) ? $datosFicha->estudiante->email : 'N/T'),
                                 ),
                                 'encargado'  => array(
-                                    'nombres'   => (!empty($datosFicha->estudiante->encargado) ? $datosFicha->estudiante->encargado->nombrecompleto : $datosFicha->estudiante->nombrecompleto),
-                                    'direccion' => (!empty($datosFicha->estudiante->encargado) ? (!empty($datosFicha->estudiante->encargado->direccion) ? $datosFicha->estudiante->encargado->direccion : 'N/T') : (!empty($datosFicha->estudiante->direccion) ? $datosFicha->estudiante->direccion : 'N/T')),
-                                    'telefonos' => (!empty($datosFicha->estudiante->encargado) ? (!empty($datosFicha->estudiante->encargado->telefonos) ? $datosFicha->estudiante->encargado->telefonos : 'N/T') : (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T')),
+                                    'nombres'   => $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->nombre_completo : '',
+                                    'direccion' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->direccion : '',
+                                    'telefonos' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->phones : '',
 
                                 ),
                                 'grado'      => array(
@@ -286,16 +286,16 @@ class FichaInscripcionesController extends Controller
                         $arrayreturn = array(
                             'registro'   => $datosFicha->registro->first_name . " " . $datosFicha->registro->last_name,
                             'estudiante' => array(
-                                'nombres'   => $datosFicha->estudiante->nombrecompleto,
+                                'nombres'   => $datosFicha->estudiante->nombre_completo,
                                 'direccion' => (!empty($datosFicha->estudiante->direccion) ? $datosFicha->estudiante->direccion : 'N/T'),
                                 'telefonos' => (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T'),
                                 'edad'      => (!empty($datosFicha->estudiante->edad) ? $datosFicha->estudiante->edad : 'N/T'),
                                 'email'     => (!empty($datosFicha->estudiante->email) ? $datosFicha->estudiante->email : 'N/T'),
                             ),
                             'encargado'  => array(
-                                'nombres'   => (!empty($datosFicha->estudiante->encargado) ? $datosFicha->estudiante->encargado->nombrecompleto : $datosFicha->estudiante->nombrecompleto),
-                                'direccion' => (!empty($datosFicha->estudiante->encargado) ? (!empty($datosFicha->estudiante->encargado->direccion) ? $datosFicha->estudiante->encargado->direccion : 'N/T') : (!empty($datosFicha->estudiante->direccion) ? $datosFicha->estudiante->direccion : 'N/T')),
-                                'telefonos' => (!empty($datosFicha->estudiante->encargado) ? (!empty($datosFicha->estudiante->encargado->telefonos) ? $datosFicha->estudiante->encargado->telefonos : 'N/T') : (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T')),
+                                'nombres'   => $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->nombre_completo : '',
+                                'direccion' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->direccion : '',
+                                'telefonos' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->phones : '',
 
                             ),
                             'grado'      => array(
@@ -451,14 +451,16 @@ class FichaInscripcionesController extends Controller
             $arrayPays = array(
                     'registro'      => $dataInscription->registro->first_name . " " . $dataInscription->registro->last_name,
                     'estudiante'    => array(
-                    'nombres'       => $dataInscription->estudiante->nombrecompleto,
+                    'nombres'       => $dataInscription->estudiante->nombre_completo,
                     'direccion'     => (!empty($dataInscription->estudiante->direccion) ? $dataInscription->estudiante->direccion : 'N/T'),
                     'telefonos'     => (!empty($dataInscription->estudiante->telefonos) ? $dataInscription->estudiante->telefonos : 'N/T'),
                     'edad'          => (!empty($dataInscription->estudiante->edad) ? $dataInscription->estudiante->edad : 'N/T'),
                     'email'         => (!empty($dataInscription->estudiante->email) ? $dataInscription->estudiante->email : 'N/T'),
                 ),
                 'encargado'  => array(
-
+                    'nombres'       => $dataInscription->estudiante->manager() ? $dataInscription->estudiante->manager()->nombre_completo : '',
+                    'direccion'     =>  $dataInscription->estudiante->manager() ? $dataInscription->estudiante->manager()->direccion : '',
+                    'telefonos'     =>  $dataInscription->estudiante->manager() ? $dataInscription->estudiante->manager()->phones : ''
                 ),
                 'grado'      => array(
                     'nombre'        => $dataInscription->grado->grado->nombre,
@@ -933,7 +935,7 @@ class FichaInscripcionesController extends Controller
                     'grado'               => $ciclogrado->grado->nombre . " " . $ciclogrado->seccion->letra . " " . $ciclogrado->grado->descripcion_nivel,
                     'no_recibo'           => $value->no_recibo,
                     'cajero'              => $cajero,
-                    'estudiante'          => $estudiante->nombrecompleto, //$estudiante->first_name . " ". $estudiante->last_name,
+                    'estudiante'          => $estudiante->nombre_completo, 
                     'estudiantedireccion' => $estudiante->direccion,
                     'estudiantetelefono'  => $estudiante->telefonos,
                     'caja_sesion_id'      => $value->caja_sesion_id,
@@ -949,16 +951,13 @@ class FichaInscripcionesController extends Controller
 
             $datos = array(
                 'estudiante'            => array(
-                    'nombre_completo'           => $estudiante->nombrecompleto,
-                    'telefonos'                 => (!empty($estudiante->telefonos) ? $estudiante->telefonos : 'M/T'),
-                    'direccion'                 => (!empty($estudiante->direccion) ? $estudiante->direccion : 'N/T'),
-                    'edad'                      => (!empty($estudiante->edad) ? $estudiante->edad : 'N/T'),
-                    'email'                     => (!empty($estudiante->email) ? $estudiante->email : 'M/T'),
-                    'nombre_completo_encargado' => empty($$estudiante->encargado) ? "N/T": ($estudiante->encargado->first_name . " " . $estudiante->encargado->last_name),
-                    'direccion_encargado'       => empty($estudiante->encargado->direccion) ? "N/T" : $estudiante->encargado->direccion,
-                    'telefono_encargado'        => empty($estudiante->encargado->telefonos) ? "N/T" : $estudiante->encargado->telefonos,
-                    'registro'                  => $registro->first_name . " " . $registro->last_name,
-                    'telefonos'                 => empty($estudiante->encargado->telefonos) ? "N/T" : $estudiante->encargado->telefonos,
+                    'nombre_completo'           => $estudiante->nombre_completo,
+                    'telefonos'                 => $estudiante->phones,
+                    'direccion'                 => $estudiante->full_address,
+                    'edad'                      => $estudiante->edad,
+                    'email'                     => $estudiante->email ?: 'N/T',
+                    'nombre_completo_encargado' => $estudiante->manager() ? $estudiante->manager()->nombre_completo : '', 
+                    'registro'                  => $registro->nombre_completo
                 ),
                 'grado'                 => array(
                     'ciclo'             => $ciclogrado->ciclo->ciclo,
@@ -1140,7 +1139,7 @@ class FichaInscripcionesController extends Controller
                             'es_becado'     => $ficha->es_becado,
                             'estudiante_id' => Hashids::encode($ficha->estudiante_id),
                             'ficha_id'      => Hashids::encode($ficha->id),
-                            'estudiante'    => (!empty($ficha->estudiante) ? $ficha->estudiante->nombrecompleto : ''),
+                            'estudiante'    => (!empty($ficha->estudiante) ? $ficha->estudiante->nombre_completo : ''),
                             'grado'         => $value->gradocompleto,
                             'es_becado'     => $spanesbecado,
                             'estado'        => $textoestado,
@@ -1195,22 +1194,17 @@ class FichaInscripcionesController extends Controller
                 if (count($grado->fichas) > 0) {
                     foreach ($grado->fichas as $key => $ficha) {
                         if ($ficha->estado == 1) {
-                            $last_name = empty($ficha->estudiante->last_name) ? "" : " " . $ficha->estudiante->last_name;
 
-                            $first_name = empty($ficha->estudiante->first_name) ? "" : $ficha->estudiante->first_name;
-
-                            $encargado = empty($ficha->estudiante->encargado) ? "" : (empty($ficha->estudiante->encargado->last_name) ? $ficha->estudiante->encargado->first_name : $ficha->estudiante->encargado->first_name . " " . $ficha->estudiante->encargado->last_name);
-
-                            $inscribio = empty($ficha->registro) ? "" : (empty($ficha->registro->last_name) ? $ficha->registro->first_name : $ficha->registro->first_name . " " . $ficha->registro->last_name);
+                            $parent = $ficha->estudiante->manager() ? $ficha->estudiante->manager()->nombre_completo : '';
 
                             $Item = [
                                 'carnet'        => $ficha->estudiante->carnet,
                                 'estudiante_id' => Hashids::encode($ficha->estudiante_id),
                                 'ficha_id'      => Hashids::encode($ficha->id),
-                                'estudiante'    => $last_name . " " . $first_name,
+                                'estudiante'    => $ficha->estudiante->nombre_completo,
                                 'grado'         => $grado->grado->nombre . " " . $grado->seccion->letra . " " . $grado->grado->descripcion_nivel,
-                                'encargado'     => $encargado,
-                                'inscribio'     => $inscribio,
+                                'encargado'     => $parent,
+                                'inscribio'     => $ficha->registro->nombre_completo,
                                 'estado'        => $ficha->estado,
                             ];
                             $fichas->push($Item);
@@ -1290,11 +1284,11 @@ class FichaInscripcionesController extends Controller
                 foreach ($registro as $key => $value) {
                     array_push($arraydatosficha, array(
                         'id'             => Hashids::encode($value->id),
-                        'nombrecompleto' => $value->solo_estudiante['first_name'] . ' ' . $value->solo_estudiante['last_name'],
+                        'nombre_completo' => $value->solo_estudiante['first_name'] . ' ' . $value->solo_estudiante['last_name'],
                     ));
                 }
                 if (count($arraydatosficha) > 0) {
-                    $this->array_sort_by($arraydatosficha, 'nombrecompleto');
+                    $this->array_sort_by($arraydatosficha, 'nombre_completo');
                     $this->message    = 'Consulta satisfactoria.';
                     $this->result     = true;
                     $this->statusCode = 200;
@@ -1359,7 +1353,7 @@ class FichaInscripcionesController extends Controller
                                 'es_becado'       => $ficha->es_becado,
                                 'gradoestudiante' => $value->gradocompleto,
                                 'estudiante'      => array(
-                                    'nombrecompleto' => $ficha->solo_estudiante->nombrecompleto/*$ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name*/,
+                                    'nombre_completo' => $ficha->solo_estudiante->nombre_completo,
                                 ),
                             ));
                         }

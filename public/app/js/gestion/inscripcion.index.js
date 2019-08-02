@@ -147,8 +147,8 @@ $(document).ready(function() {
             name: 'rownum',
             class: "text-center"
         }, {
-            data: 'nombrecompleto',
-            name: 'nombrecompleto',
+            data: 'nombre_completo',
+            name: 'nombre_completo',
             class: "font-w600"
         }, {
             data: 'telefonos',
@@ -200,7 +200,7 @@ $(document).ready(function() {
         var informacionalumno = "#informacion-alumno-";
         $(informacionalumno + "codigo").text("");
         $(informacionalumno + "barcode").html("");
-        $(informacionalumno + "nombrecompleto").text("");
+        $(informacionalumno + "nombre_completo").text("");
         $(informacionalumno + "edad").text("");
         $(informacionalumno + "direccion").text("");
         $(informacionalumno + "telefonos").text("");
@@ -213,7 +213,7 @@ $(document).ready(function() {
         var resultado = datos;
         $(informacionalumno + "codigo").text(resultado.carnet);
         $(informacionalumno + "barcode").html(resultado.bar_code);
-        $(informacionalumno + "nombrecompleto").text(resultado.nombre_completo);
+        $(informacionalumno + "nombre_completo").text(resultado.nombre_completo);
         $(informacionalumno + "edad").text(resultado.edad + " años");
         $(informacionalumno + "direccion").text(resultado.full_address);
         $(informacionalumno + "telefonos").html(showPhones(resultado.phones));
@@ -363,16 +363,12 @@ $(document).ready(function() {
         console.log(inscripcion);
         var boletainscripciongrado = "#boleta-inscripcion-grado-";
         var boletainscripcionestudiante = "#boleta-inscripcion-estudiante-primera-";
-        var boletainscripcionencargado = "#boleta-inscripcion-encargado-primera-";
         var boletainscripcionusuario = "#boleta-inscripcion-usuario-primera-";
         $(boletainscripcionestudiante + "nombre").text("");
         $(boletainscripcionestudiante + "edad").text("");
         $(boletainscripcionestudiante + "direccion").text("");
         $(boletainscripcionestudiante + "email").text("");
         $(boletainscripcionestudiante + "telefono").text("");
-        $(boletainscripcionencargado + "nombre").text("");
-        $(boletainscripcionencargado + "telefono").text("");
-        $(boletainscripcionencargado + "direccion").text("");
         $(boletainscripciongrado + "nombre").text("");
         $(boletainscripciongrado + "seccion").text("");
         $(boletainscripciongrado + "nivel").text("");
@@ -380,16 +376,12 @@ $(document).ready(function() {
         $('#tabla-boleta-inscripciones tbody').html("");
         var grado = inscripcion.grado;
         var estudiante = inscripcion.estudiante;
-        var encargado = inscripcion.encargado;
         var usuario = inscripcion.registro;
         $(boletainscripcionestudiante + "nombre").text(estudiante.nombres);
         $(boletainscripcionestudiante + "edad").text(estudiante.edad);
         $(boletainscripcionestudiante + "email").text(estudiante.email);
         $(boletainscripcionestudiante + "direccion").text(estudiante.direccion);
         $(boletainscripcionestudiante + "telefono").text(estudiante.telefonos);
-        $(boletainscripcionencargado + "nombre").text(encargado.nombres);
-        $(boletainscripcionencargado + "direccion").text(encargado.direccion);
-        $(boletainscripcionencargado + "telefono").text(encargado.telefonos);
         $(boletainscripciongrado + "nombre").text(grado.nombre);
         $(boletainscripciongrado + "seccion").text(grado.seccion);
         $(boletainscripciongrado + "nivel").text(grado.nivel);
@@ -500,7 +492,7 @@ $(document).ready(function() {
                     var tr_parents = '';
                     $.each(parents, function(index,value){
                         tr_parents += '<tr>';
-                            tr_parents += '<td style="width: 25%;">' + value.parent.nombrecompleto  + '</td>';
+                            tr_parents += '<td style="width: 25%;">' + value.parent.nombre_completo  + '</td>';
                             tr_parents += '<td style="width: 25%;">' +  showPhones(value.parent.phones) + '</td>';
                             tr_parents += '<td class="hidden-xs" style="width: 20%;">' + value.relationship + '</td>';
                             tr_parents += '<td class="hidden-xs" style="width: 30%;">' + value.observaciones + '</td>';
@@ -676,7 +668,7 @@ $(document).ready(function() {
                     var tr_student = '';
                     $.each(students, function(index,value){
                         tr_student += '<tr>';
-                            tr_student += '<td style="width: 75%;">' + value.student.nombrecompleto  + '</td>';
+                            tr_student += '<td style="width: 75%;">' + value.student.nombre_completo  + '</td>';
                             tr_student += '<td style="width: 25%;">' +  showPhones(value.student.phones) + '</td>';
                         tr_student += '</tr>';
                     });
@@ -940,12 +932,9 @@ $(document).ready(function() {
         $(content + ' #boleta-inscripcion-idrecibo').text("");
         $(content + ' #boleta-inscripcion-estudiante-nombre').text("");
         $(content + ' #boleta-inscripcion-estudiante-direccion').text("");
-        $(content + ' #boleta-inscripcion-estudiante-telefono').text("");
+        $(content + ' #boleta-inscripcion-estudiante-telefono').html("");
         $(content + ' #boleta-inscripcion-estudiante-edad').text("");
         $(content + ' #boleta-inscripcion-estudiante-email').text("");
-        $(content + ' #boleta-inscripcion-encargado-nombre').text("");
-        $(content + ' #boleta-inscripcion-encargado-telefono').text("");
-        $(content + ' #boleta-inscripcion-encargado-direccion').text("");
         $(content + ' #boleta-inscripcion-grado-nombre').text("");
         $(content + ' #boleta-inscripcion-grado-seccion').text("");
         $(content + ' #boleta-inscripcion-grado-nivel').text("");
@@ -956,15 +945,11 @@ $(document).ready(function() {
         $('#estudiante-boleta-nota-grado').text("");
         $('#lista-recibos').html("");
         var informacionfichaygrado = datos.informacionfichaygrado;
-        console.log(informacionfichaygrado.estudiante)
         $(content + ' #boleta-inscripcion-estudiante-nombre').text(informacionfichaygrado.estudiante.nombre_completo);
         $(content + ' #boleta-inscripcion-estudiante-direccion').text(informacionfichaygrado.estudiante.direccion);
-        $(content + ' #boleta-inscripcion-estudiante-telefono').text(informacionfichaygrado.estudiante.telefonos);
+        $(content + ' #boleta-inscripcion-estudiante-telefono').html(showPhones(informacionfichaygrado.estudiante.telefonos));
         $(content + ' #boleta-inscripcion-estudiante-edad').text(informacionfichaygrado.estudiante.edad);
         $(content + ' #boleta-inscripcion-estudiante-email').text(informacionfichaygrado.estudiante.email);
-        $(content + ' #boleta-inscripcion-encargado-nombre').text(informacionfichaygrado.estudiante.nombre_completo_encargado);
-        $(content + ' #boleta-inscripcion-encargado-telefono').text(informacionfichaygrado.estudiante.telefono_encargado);
-        $(content + ' #boleta-inscripcion-encargado-direccion').text(informacionfichaygrado.estudiante.direccion_encargado);
         $(content + ' #boleta-inscripcion-usuario-nombre').text(informacionfichaygrado.estudiante.registro);
         $(content + ' #boleta-inscripcion-grado-nombre').text(informacionfichaygrado.grado.grado);
         $(content + ' #boleta-inscripcion-grado-seccion').text(informacionfichaygrado.grado.seccion);
@@ -1237,7 +1222,7 @@ $(document).ready(function() {
 			{		
 				$("#bitacora_ficha").dataTable().fnAddData([ 
 					count++,
-					value.user.nombrecompleto,
+					value.user.nombre_completo,
                     value.description,	
                     value.system ? 'SI' : 'NO',
                     value.created_at
@@ -1485,7 +1470,7 @@ $(document).ready(function() {
         var estudiantepago = "#estudiante-pago-";
         $(estudiantepago + 'imagen').attr("src", "");
         $(estudiantepago + 'imagen').attr("link", "");
-        $(estudiantepago + 'nombrecompleto').text("");
+        $(estudiantepago + 'nombre_completo').text("");
         $(estudiantepago + 'grado').text("");
         $(estudiantepago + 'ciclo').text("");
         listacargosenprocesodepago = [];
@@ -1500,7 +1485,7 @@ $(document).ready(function() {
         var photoPago = resultado.foto != null ? "usuarios/" + resultado.foto : resultado.genero == 0 ? "images/girl.png" : "images/boy.png";
         $(estudiantepago + 'imagen').attr("src", photoPago);
         $(estudiantepago + 'link').attr("href", photoPago);
-        $(estudiantepago + 'nombrecompleto').text(resultado.first_name + ' ' + resultado.last_name);
+        $(estudiantepago + 'nombre_completo').text(resultado.nombre_completo);
         $(estudiantepago + 'grado').text(resultado.grado + ' ' + resultado.jornada + ' ' + resultado.seccion);
         $(estudiantepago + 'ciclo').text(resultado.ciclo);
         var cargos = datos;
@@ -1880,7 +1865,7 @@ $(document).ready(function() {
     function MostrarBoletaPago(datos) {
         $('#content-boletapago #estudiante-nombre').text("");
         $('#content-boletapago #estudiante-direccion').text("");
-        $('#content-boletapago #estudiante-telefono').text("");
+        $('#content-boletapago #estudiante-telefono').html("");
         $('#content-boletapago #estudiante-carnet').text("");
         $('#content-boletapago #estudiante-grado').text("");
         $('#content-boletapago #recibo-numero').text("");
@@ -1890,7 +1875,7 @@ $(document).ready(function() {
         $('#content-boletapago #recibo-numero').text(datos.no_recibo);
         $('#content-boletapago #estudiante-nombre').text(datos.estudiante);
         $('#content-boletapago #estudiante-direccion').text(datos.direccion);
-        $('#content-boletapago #estudiante-telefono').text(datos.telefonos);
+        $('#content-boletapago #estudiante-telefono').html(showPhones(datos.telefonos));
         $('#content-boletapago #estudiante-carnet').text(datos.carnet);
         $('#content-boletapago #estudiante-grado').text(datos.grado);
         $('#content-boletapago #usuario-nombre-cajero').text(datos.atendido_por);

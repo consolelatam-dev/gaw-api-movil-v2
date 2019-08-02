@@ -38,7 +38,7 @@ $(document).ready(function(){
 			{
 				var opt = '<option value="0">Todos</option>';
 				$.each(result.records,function(indice,valor){
-					opt += '<option value='+valor.id+'>'+valor.nombrecompleto+'</option>';
+					opt += '<option value='+valor.id+'>'+valor.nombre_completo+'</option>';
 				})
 
 				$('#reportecobrosfiltroporcajero').html(opt);
@@ -121,7 +121,7 @@ $(document).ready(function(){
 		{
 			var optficha = '<option value="0">Todos</option>';
 			$.each(datos,function(index,valor){
-				optficha += '<option value='+valor.id+'>'+valor.nombrecompleto+'</option>';
+				optficha += '<option value='+valor.id+'>'+valor.nombre_completo+'</option>';
 			});
 			$('#resportecobrosfiltroporficha').html(optficha);
 			$('#resportecobrosfiltroporficha').select2();

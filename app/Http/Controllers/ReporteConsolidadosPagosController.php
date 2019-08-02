@@ -257,7 +257,7 @@ class ReporteConsolidadosPagosController extends Controller
 						'sexo'	  => ($ficha->estudiante->genero === 0 ? "F" : "M"),
 						'seccion' => $grado->seccion->letra,
 						'telefono' => $ficha->estudiante->telefonos,
-						'encargado' => empty($ficha->estudiante->encargado->nombre_completo) ? "Sin encargado" : $ficha->estudiante->encargado->nombre_completo ,
+						'encargado' => $ficha->estudiante->manager() ? $ficha->estudiante->manager()->nombre_completo : "Sin encargado",
 						'direccion' => $ficha->estudiante->direccion,
 						'cargos' => $arreglo_enviar
 					));

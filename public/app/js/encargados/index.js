@@ -18,8 +18,8 @@ $(document).ready(function() {
             name: 'rownum',
             class: "text-center"
         }, {
-            data: 'nombrecompleto',
-            name: 'nombrecompleto',
+            data: 'nombre_completo',
+            name: 'nombre_completo',
             class: "font-w600"
         }, {
             data: 'telefonos',
@@ -118,7 +118,7 @@ $(document).ready(function() {
                     var tr_student = '';
                     $.each(students, function(index,value){
                         tr_student += '<tr>';
-                            tr_student += '<td style="width: 75%;">' + value.student.nombrecompleto  + '</td>';
+                            tr_student += '<td style="width: 75%;">' + value.student.nombre_completo  + '</td>';
                             tr_student += '<td style="width: 25%;">' +  showPhones(value.student.phones) + '</td>';
                         tr_student += '</tr>';
                     });

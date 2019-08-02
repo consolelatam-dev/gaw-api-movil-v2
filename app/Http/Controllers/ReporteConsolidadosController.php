@@ -174,7 +174,7 @@ class ReporteConsolidadosController extends Controller
 											}
 											if(count($notas) > 0){
 												array_push($arrayestudiantes, array(
-													'nombre' => $ficha->solo_estudiante->nombrecompleto,
+													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas
 												));
 											}
@@ -257,7 +257,7 @@ class ReporteConsolidadosController extends Controller
 											}
 											if(count($notas) > 0){
 												array_push($arrayestudiantes, array(
-													'nombre' => $ficha->solo_estudiante->nombrecompleto,
+													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas
 												));
 											}
@@ -335,7 +335,7 @@ class ReporteConsolidadosController extends Controller
 											}
 											if(count($notas) > 0){
 												array_push($arrayestudiantes, array(
-													'nombre' => $ficha->solo_estudiante->nombrecompleto,
+													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas
 												));
 											}
@@ -412,7 +412,7 @@ class ReporteConsolidadosController extends Controller
 												}
 												if(count($notas) > 0){
 													array_push($arrayestudiantes, array(
-														'nombre' => $ficha->solo_estudiante->nombrecompleto,
+														'nombre' => $ficha->solo_estudiante->nombre_completo,
 														'notas' => $notas
 													));
 												}
@@ -494,7 +494,7 @@ class ReporteConsolidadosController extends Controller
 												}
 												if(count($notas) > 0){
 													array_push($arrayestudiantes,[
-														'nombre' => $ficha->solo_estudiante->nombrecompleto,
+														'nombre' => $ficha->solo_estudiante->nombre_completo,
 														'notas' => $notas
 													]);
 												}

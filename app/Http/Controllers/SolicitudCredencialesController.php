@@ -70,10 +70,10 @@ class SolicitudCredencialesController extends Controller
             })
             ->addColumn('usuarioresolvio', function ($usuario) {
 
-                return (!empty($usuario->usuarioresolvio) ? $usuario->usuarioresolvio->nombrecompleto : "N/T");
+                return (!empty($usuario->usuarioresolvio) ? $usuario->usuarioresolvio->nombre_completo : "N/T");
             })
             ->addColumn('usuarioasignado', function ($usuario) {
-                return (!empty($usuario->usuarioasignado) ? $usuario->usuarioasignado->nombrecompleto : "N/T");
+                return (!empty($usuario->usuarioasignado) ? $usuario->usuarioasignado->nombre_completo : "N/T");
             })
             ->addColumn('action', function ($tipo) {
                 $uuid        = Hashids::encode($tipo->id);
@@ -249,7 +249,7 @@ class SolicitudCredencialesController extends Controller
                             ]);
                             \DB::commit();
                             $this->result     = true;
-                            $this->message    = "Se asigno correctamente su usuario " . $user->nombrecompleto;
+                            $this->message    = "Se asigno correctamente su usuario " . $user->nombre_completo;
                             $this->statusCode = 200;
                         } else {
                             \DB::rollback();
@@ -334,7 +334,7 @@ class SolicitudCredencialesController extends Controller
                         if ($updateSolicitud) {
                             \DB::commit();
                             $usuario = User::find($solicitud->usuario_asignado);
-                            Mail::to($usuario->email, $usuario->nombrecompleto)
+                            Mail::to($usuario->email, $usuario->nombre_completo)
                                 ->send(new EmailSolictudCredencial($solicitud->codigo_solicitud));
 
                             $this->result     = true;

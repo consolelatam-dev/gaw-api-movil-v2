@@ -40,9 +40,9 @@ $(document).ready(function(){
         template = Handlebars.compile($("#details-template").html());
         columns = [
                 { data: 'detalle', name: 'detalle', class: "text-center", orderable: false, searchable: false },
-                { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600" },
+                { data: 'nombre_completo', name: 'nombre_completo', class: "font-w600" },
                 { data: 'estado', name: 'estado', class: "text-center hidden-xs",orderable: false, searchable: false },
-                { data: 'nombrecompletoautorizo', name: 'nombrecompletoautorizo', class: "hidden-xs hidden-sm" },
+                { data: 'nombre_completoautorizo', name: 'nombre_completoautorizo', class: "hidden-xs hidden-sm" },
                 { data: 'codigo', name: 'codigo', class: "hidden-xs hidden-sm" },
                 { data: 'fecha_autorizacion', name: 'fecha_autorizacion', class: "hidden-xs hidden-sm" },
                 { data : 'acciones' , name: 'acciones' , class : "text-center" , orderable : false, searchable : false},
@@ -112,7 +112,7 @@ $(document).ready(function(){
     {
         columns = [
                 //{ data: 'last_name', name: 'last_name', class: "text-center hidden-xs", orderable: false, searchable: false },
-                { data: 'nombrecompleto', name: 'nombrecompleto', class: "font-w600 hidden-xs" },
+                { data: 'nombre_completo', name: 'nombre_completo', class: "font-w600 hidden-xs" },
                 { data : 'puesto' , name : 'puesto' , class : "hidden-xs",orderable : false, searchable : false},
                 { data : 'acciones' , name: 'acciones' , class : "hidden-xs" , orderable : false, searchable : false},
             ];

@@ -23,8 +23,8 @@ $(document).ready(function() {
             name: 'rownum',
             class: "text-center"
         }, {
-            data: 'nombrecompleto',
-            name: 'nombrecompleto',
+            data: 'nombre_completo',
+            name: 'nombre_completo',
             class: "font-w600"
         }, {
             data: 'telefonos',
@@ -122,7 +122,7 @@ $(document).ready(function() {
                     var tr_parents = '';
                     $.each(parents, function(index,value){
                         tr_parents += '<tr>';
-                            tr_parents += '<td style="width: 25%;">' + value.parent.nombrecompleto  + '</td>';
+                            tr_parents += '<td style="width: 25%;">' + value.parent.nombre_completo  + '</td>';
                             tr_parents += '<td style="width: 25%;">' +  showPhones(value.parent.phones) + '</td>';
                             tr_parents += '<td class="hidden-xs" style="width: 20%;">' + value.relationship + '</td>';
                             tr_parents += '<td class="hidden-xs" style="width: 30%;">' + value.observaciones + '</td>';

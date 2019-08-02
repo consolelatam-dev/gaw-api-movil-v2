@@ -127,7 +127,7 @@ $(document).ready(function() {
             //output.innerHTML = "Could not find any :(";
         } else {
             items.forEach(item => {
-                resultItem = '<div class="list-group-item animated fadeInUp" style="animation-delay: "'+animationDelay+'s;"><div class="row"><div class="col-xs-1">'+item.chooseManager+'</div><div class="col-xs-11"> <div class="d-flex w-100 justify-content-between"><h5 class="mb-1">'+ item.nombrecompleto +' | '+ item.cui +'</h5><p class="mb-1">'+item.telefonos+'</p></div></div></div></div>';
+                resultItem = '<div class="list-group-item animated fadeInUp" style="animation-delay: "'+animationDelay+'s;"><div class="row"><div class="col-xs-1">'+item.chooseManager+'</div><div class="col-xs-11"> <div class="d-flex w-100 justify-content-between"><h5 class="mb-1">'+ item.nombre_completo +' | '+ item.cui +'</h5><p class="mb-1">'+item.telefonos+'</p></div></div></div></div>';
                 output.insertAdjacentHTML("beforeend", resultItem);
                 animationDelay += 0.1; 
             });

@@ -18,7 +18,7 @@
                             <div class="block-content" id="contenido-infomracion-alumno">
                                 <div class="row">
                                     <div class="col-sm-12 col-md-12 col-lg-12">
-                                        <h4 id="informacion-alumno-nombrecompleto" class="text-center"></h4><br>
+                                        <h4 id="informacion-alumno-nombre_completo" class="text-center"></h4><br>
                                     </div>
                                 </div>
                                 <div class="row">

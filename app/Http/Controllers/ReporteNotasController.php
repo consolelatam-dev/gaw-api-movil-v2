@@ -138,7 +138,7 @@ class ReporteNotasController extends Controller
 														'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 													),
 													'carnet' => $ficha->carnet,
-													'nombre' => $ficha->solo_estudiante->nombrecompleto,
+													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas
 												));
 											}
@@ -192,7 +192,7 @@ class ReporteNotasController extends Controller
 														'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 													),
 													'carnet' => $ficha->carnet,
-													'nombre' => $ficha->solo_estudiante->nombrecompleto,
+													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas
 												));
 											}
@@ -243,7 +243,7 @@ class ReporteNotasController extends Controller
 													'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 												),
 												'carnet' => $ficha->carnet,
-												'nombre' => $ficha->solo_estudiante->nombrecompleto,
+												'nombre' => $ficha->solo_estudiante->nombre_completo,
 												'notas' => $notas
 											));
 										}
@@ -295,7 +295,7 @@ class ReporteNotasController extends Controller
 																'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 															),
 															'carnet' => $ficha->carnet,
-															'nombre' => $ficha->solo_estudiante->nombrecompleto,
+															'nombre' => $ficha->solo_estudiante->nombre_completo,
 															'notas' => $notas
 														));
 													}
@@ -352,7 +352,7 @@ class ReporteNotasController extends Controller
 														'cantidad_ingreso_notas' => $ficha->ciclogrado_reporte->grado->cantidad_ingreso_notas
 													),
 													'carnet' => $ficha->carnet,
-													'nombre' => $ficha->solo_estudiante->nombrecompleto,
+													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas
 												));
 											}
@@ -401,7 +401,7 @@ class ReporteNotasController extends Controller
 																'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 															),
 															'carnet' => $ficha->carnet,
-															'nombre' => $ficha->solo_estudiante->nombrecompleto,
+															'nombre' => $ficha->solo_estudiante->nombre_completo,
 															'notas' => $notas
 														));
 													}

@@ -61,7 +61,7 @@ $(document).ready(function(){
 		if(datos != null){
 			var optgrad = '<option value="0">Todos</option>';
 			$.each(datos,function(index,valor){
-				optgrad += '<option value='+valor.idhash+'>'+valor.nombrecompleto+'</option>';
+				optgrad += '<option value='+valor.idhash+'>'+valor.nombre_completo+'</option>';
 			});
 			$('#reporteasistenciasfiltroporusuarios').html(optgrad);
 			$('#reporteasistenciasfiltroporusuarios').select2();
@@ -167,7 +167,7 @@ $(document).ready(function(){
 		{
 			var optficha = '<option value="0">Todos</option>';
 			$.each(datos,function(index,valor){
-				optficha += '<option value='+valor.id+'>'+valor.nombrecompleto+'</option>';
+				optficha += '<option value='+valor.id+'>'+valor.nombre_completo+'</option>';
 			});
 			$('#resportecobrosfiltroporficha').html(optficha);
 			$('#resportecobrosfiltroporficha').select2();

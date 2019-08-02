@@ -104,17 +104,17 @@ class FaltasController extends Controller
 				$estudiante = $falta->ficha->estudiante;
 				$arrestudiante = [
 					'estudiante' => [
-						'carnet' =>  is_null($estudiante->carnet) ? "N/T" : $estudiante->carnet, //!empty($falta->ficha->carnet) ? $falta->ficha->carnet : 'N/T',
-						'nombres' => $estudiante->last_name ." ".$estudiante->first_name,
-						'direccion' => !empty($estudiante->direccion) ? $estudiante->direccion : 'N/T' ,
-						'telefonos' => !empty($estudiante->telefonos) ? $estudiante->telefonos : 'N/T',
-						'email'    => !empty($estudiante->email) ? $estudiante->email : 'N/T'
+						'carnet' => $estudiante->carnet ?: '',
+						'nombres' => $estudiante->nombre_completo,
+						'direccion' => $estudiante->full_address ,
+						'telefonos' => $estudiante->phones,
+						'email'    => $estudiante->email ?: ''
 					],
 					'encargado' => [
-						'nombres' =>   !empty($estudiante->encargado) ? $estudiante->encargado->last_name." ".$estudiante->encargado->first_name : 'N/T',
-						'direccion' => !empty($estudiante->encargado) ? (!empty($estudiante->encargado->direccion) ? $estudiante->encargado->direccion : 'N/T' ) : 'N/T',
-						'telefonos' => !empty($estudiante->encargado) ? (!empty($estudiante->encargado->telefonos) ? $estudiante->encargado->telefonos : 'N/T' ) : 'N/T',
-						'email' => !empty($estudiante->encargado) ? (!empty($estudiante->encargado->email) ? $estudiante->encargado->email : 'N/T' ) : 'N/T'
+						'nombres' => $estudiante->manager() ? $estudiante->manager()->nombre_completo : '',
+						'direccion' => $estudiante->manager() ? $estudiante->manager()->direccion : '',
+						'telefonos' => $estudiante->manager() ? $estudiante->manager()->telefonos : '',
+						'email' => $estudiante->manager() ? $estudiante->manager()->email : ''
 					],
 					'historialfaltas' => array()
 				];

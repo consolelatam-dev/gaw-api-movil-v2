@@ -20,9 +20,9 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                                 <img class="img-avatar img-avatar96"  src="{{$fotopefil}}">
                             </div>
                             <div class="col-sm-9 col-md-9 col-lg-9">
-                                <h5><small>Nombre :</small>{{Auth::user()->nombrecompleto}}</h5>
+                                <h5><small>Nombre :</small>{{Auth::user()->nombre_completo}}</h5>
                                 <h5><small>Edad : </small>{{Auth::user()->edad}} Años</h5>
-                                <h5><small>Encargado : </small> {{Auth::user()->encargado->nombrecompleto}} </h5>
+                                <h5><small>Encargado : </small> {{ Auth::user()->manager() ? Auth::user()->manager()->nombre_completo }} </h5>
                                 <hr>
                                 <h5 id="informacion-alumno-grado"><small>Grado :</small> 5to. Computación</h5>
                                 <h5 id="informacion-alumno-carnet"><small>Carnet :</small>32CC2</h5>

@@ -364,7 +364,7 @@ Route::get('welcome', function(){
 		->send(new Welcome('Genaro'));			
 });
 
-Route::get('test', 'RecibosController@CrearCobro');
+
 
 Route::get('{view}', function ($view) {
     if (view()->exists($view)) {

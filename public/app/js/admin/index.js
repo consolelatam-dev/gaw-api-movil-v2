@@ -19,8 +19,8 @@ $(document).ready(function() {
             name: 'rownum',
             class: "text-center"
         }, {
-            data: 'nombrecompleto',
-            name: 'nombrecompleto',
+            data: 'nombre_completo',
+            name: 'nombre_completo',
             class: "font-w600"
         }, {
             data: 'telefonos',

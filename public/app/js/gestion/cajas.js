@@ -16,7 +16,7 @@ $(document).ready(function(){
             if(result.result)
             {
 
-                $('#informacion-alumno-nombrecompleto').text("");
+                $('#informacion-alumno-nombre_completo').text("");
                 $('#informacion-sesion-totalaccessos').text("");
                 $('#informacion-sesion-fechahorainiciosesion').text("");
                 $('#informacion-sesion-numerotransaccioens').text("");
@@ -33,7 +33,7 @@ $(document).ready(function(){
 
                     
                 uuidusuario = usuario.id;
-                $('#informacion-alumno-nombrecompleto').text(usuario.nombrecompleto);
+                $('#informacion-alumno-nombre_completo').text(usuario.nombre_completo);
                 $('#informacion-sesion-totalaccessos').text(sesion.cantidadaccesos);
                 $('#informacion-sesion-fechahorainiciosesion').text(sesion.fechahorainiciosesion);
                 $('#informacion-sesion-numerotransaccioens').text(sesion.numerotransacciones);

@@ -243,11 +243,11 @@ $(document).ready(function() {
 				$.each(datos.data,function(index, el){
 					var botonesEditar= '<a class="btn btn-info push-5-r push-10 btn-editar-usuario" title="Editar usuario" data-idregistro='+el.idhash+'><i class="fa fa-pencil"></i></a>';
 						botonVerDatos = '<a class="btn btn-warning push-5-r push-10 btn-ver-usuario"  title="Ver información usuario" data-idregistro='+el.idhash+'><i class="fa fa-eye"></i></a>';
-						botonAsignarUsuario = '<a class="btn btn-success push-5-r push-10 btn-asignar-solicitud-usuario" title="Asignar a este usuario" data-nombreusuario="'+el.nombrecompleto+'"  data-idregistro='+el.idhash+'><i class="fa fa-check"></i></a>';
+						botonAsignarUsuario = '<a class="btn btn-success push-5-r push-10 btn-asignar-solicitud-usuario" title="Asignar a este usuario" data-nombreusuario="'+el.nombre_completo+'"  data-idregistro='+el.idhash+'><i class="fa fa-check"></i></a>';
 
 					row += '<tr>'+
 								'<td>'+(++index)+'</td>'+
-								'<td>'+(el.nombrecompleto)+'</td>'+
+								'<td>'+(el.nombre_completo)+'</td>'+
 								'<td>'+(el.email)+'</td>'+
 								'<td>'+(el.telefonos)+'</td>'+
 								'<td>'+(el.carnet)+'</td>'+

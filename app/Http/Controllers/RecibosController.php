@@ -410,16 +410,10 @@ class RecibosController extends Controller
         $ficha = FichaInscripciones::with('estudiante','grado')->find($recibo->ficha_inscripcion_id);
         $reciboDetalle = Recibos::with('detalle')->find($recibo->id);
 
-        $nombreEstudiante = empty($ficha->estudiante->first_name) ? "" : $ficha->estudiante->first_name;
-        $apellidoEstudiante = empty($ficha->estudiante->last_name) ? "" : $ficha->estudiante->last_name;
 
-        $nombreEncargado = empty($ficha->estudiante->encargado->first_name) ? "" : $ficha->estudiante->encargado->first_name;
-        $apellidoEncargado = empty($ficha->estudiante->encargado->last_name) ? "" : $ficha->estudiante->encargado->last_name;
-
-        $estudiante =  $ficha->estudiante->nombrecompleto; //$nombreEstudiante." ".$apellidoEstudiante;
-        $direccion = empty($ficha->estudiante->direccion) ? "" : $ficha->estudiante->direccion;
-        $telefonos = empty($ficha->estudiante->telefonos) ? "" : $ficha->estudiante->telefonos;
-        $encargado = $nombreEncargado." ".$apellidoEncargado;
+        $estudiante =  $ficha->estudiante->nombre_completo; 
+        $direccion = $ficha->estudiante->full_address;
+        $telefonos = $ficha->estudiante->phones;
         $ciclo = $ficha->grado->ciclo->ciclo;
         $grado = $ficha->grado->grado->nombre." ".$ficha->grado->seccion->letra." ".$ficha->grado->grado->descripcion_nivel;
 
@@ -434,7 +428,7 @@ class RecibosController extends Controller
 
         foreach ($reciboDetalle->detalle as $key => $detalle) 
         {
-            $cargo;
+            $cargo = [];
             if(!empty($detalle->ficha_cargo->cargo_grado))
             {
                 $cargo = [
@@ -468,7 +462,7 @@ class RecibosController extends Controller
             'estudiante' => $estudiante,
             'direccion' => $direccion,
             'telefonos' => $telefonos,
-            'encargado' => $encargado,
+            'encargado' => $ficha->estudiante->manager() ? $ficha->estudiante->manager()->nombre_completo : '',
             'ciclo' => $ciclo,
             'grado' => $grado,
             'atendido_por' => $cajero,
@@ -516,7 +510,7 @@ class RecibosController extends Controller
                         'estado' => $recibo->estado,
                         'no_recibo' => $recibo->no_recibo,
                         'cajero' => $cajero,
-                        'estudiante' => $estudiante->nombrecompleto,
+                        'estudiante' => $estudiante->nombre_completo,
                         'estudiantedireccion' => $estudiante->direccion,
                         'estudiantetelefono' => $estudiante->telefonos, 
                         'caja_sesion_id' => $recibo->caja_sesion_id,
@@ -564,7 +558,7 @@ class RecibosController extends Controller
                     array_push($arr_recibos, array(
                         'id' => Hashids::encode($value->id),
                         'no' => $value->no_recibo,
-                        'estudiante' => $value->estudiante->solo_estudiante->nombrecompleto,
+                        'estudiante' => $value->estudiante->solo_estudiante->nombre_completo,
                         'grado' => $value->estudiante->ciclogrado_reporte->gradocompleto,
                         'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->toDateTimeString()
                     ));

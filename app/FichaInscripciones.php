@@ -5,6 +5,9 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Auth;
+use Illuminate\Support\Facades\Session;
+use App\Ciclos;
+use Carbon\Carbon;
 
 class FichaInscripciones extends Model
 {
@@ -50,16 +53,16 @@ class FichaInscripciones extends Model
 
     public function grado()
     {
-    	return $this->hasOne('App\CicloGrados','id','ciclo_grado_id')->where('ciclo_id', session()->get('ciclo')->id)->with('ciclo','grado','seccion');
+    	return $this->hasOne('App\CicloGrados','id','ciclo_grado_id')->where('ciclo_id', $this->idCiclo())->with('ciclo','grado','seccion');
     }
 
     public function ciclo_grado()
     {
-        return $this->hasOne('App\CicloGrados','id','ciclo_grado_id')->where('ciclo_id', session()->get('ciclo')->id)->with('ciclo','grado','seccion');
+        return $this->hasOne('App\CicloGrados','id','ciclo_grado_id')->where('ciclo_id', $this->idCiclo())->with('ciclo','grado','seccion');
     }
 
     public function ciclo_grado_faltas(){
-        return $this->hasOne('App\CicloGrados','id','ciclo_grado_id')->where('ciclo_id', session()->get('ciclosesiondisciplina')->id)->with('ciclo','grado','seccion');   
+        return $this->hasOne('App\CicloGrados','id','ciclo_grado_id')->where('ciclo_id', $this->idCicloDisciplina())->with('ciclo','grado','seccion');   
     }
 
     public function cargos()
@@ -119,5 +122,23 @@ class FichaInscripciones extends Model
 
     public static function usersAllowInscriptions(){
         return Auth::user()->isAdmin() || Auth::user()->isSecretary();
+    }
+
+    private function idCiclo(){
+        if(Session()->has('ciclo') && Session()->get('ciclo')->id != null){
+            return session()->get('ciclo')->id;
+        }
+        return $this->getCicloActual()->id;
+    }
+
+    private function idCicloDisciplina(){
+        if(Session()->has('ciclosesiondisciplina') && Session()->get('ciclosesiondisciplina')->id != null ){
+            return session()->get('ciclosesiondisciplina')->id;
+        }
+        return $this->getCicloActual()->id;
+    }
+
+    private function getCicloActual(){
+        return Ciclos::where('ciclo', Carbon::now()->format('Y'))->first();
     }
 }

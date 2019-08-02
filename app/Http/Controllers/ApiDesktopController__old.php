@@ -407,9 +407,7 @@ class ApiDesktopController extends Controller
 
                     $arreglo = [
                         'idficha' => $idficha,
-                        'nombrecompleto' => $estudiante->nombrecompleto,
-                        //'first_name' => $estudiante->first_name,
-                        //'last_name' => $estudiante->last_name,
+                        'nombre_completo' => $estudiante->nombre_completo,
                         'ciclo' => $ciclo,
                         'grado' => $grado,
                         'seccion' => $seccion,
@@ -495,7 +493,7 @@ class ApiDesktopController extends Controller
                                 'nickname' => $nicknamecajero,
                                 //'cajeroid' => $cajero->id,
                                 'usuario' => array(
-                                    'nombre' => $cajero->cajero->nombrecompleto,
+                                    'nombre' => $cajero->cajero->nombre_completo,
                                 ),
                                 'sesion' => array(
                                     'sessionappconnect' =>  env('APP_CLIENT').'_'.Hashids::encode($cajasesion->id),
@@ -510,7 +508,7 @@ class ApiDesktopController extends Controller
 
                             \DB::commit();
                             $this->records = $datoscajero;
-                            $this->message = "Bienvenid@, ".$cajero->cajero->nombrecompleto;
+                            $this->message = "Bienvenid@, ".$cajero->cajero->nombre_completo;
                             $this->result = true;
                             $this->statusCode = 200;
                         break;
@@ -532,7 +530,7 @@ class ApiDesktopController extends Controller
                                 'nickname' => $nicknamecajero,
                                 //'cajeroid' => $cajero->id,
                                 'usuario' => array(
-                                    'nombre' => $cajero->cajero->nombrecompleto,
+                                    'nombre' => $cajero->cajero->nombre_completo,
                                 ),
                                 'sesion' => array(
                                     'sessionappconnect' =>  env('APP_CLIENT').'_'.Hashids::encode($sesionactiva->id),
@@ -547,7 +545,7 @@ class ApiDesktopController extends Controller
 
                             \DB::commit();
                             $this->records = $datoscajero;
-                            $this->message = "Bienvenid@ de nuevo, ".$cajero->cajero->nombrecompleto;
+                            $this->message = "Bienvenid@ de nuevo, ".$cajero->cajero->nombre_completo;
                             $this->result = true;
                             $this->statusCode = 200;
                         break;

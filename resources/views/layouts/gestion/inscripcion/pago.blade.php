@@ -26,7 +26,7 @@
 									</div>  
 								</div>
                 				</th>
-                				<th id="estudiante-pago-nombrecompleto">
+                				<th id="estudiante-pago-nombre_completo">
                 					
                 				</th>
                 				<th>

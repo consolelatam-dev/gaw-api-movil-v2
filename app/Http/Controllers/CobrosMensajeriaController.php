@@ -38,27 +38,26 @@ class CobrosMensajeriaController extends Controller
                             if($totalDeuda >0){
                                 $botontelefono = '';
                                 $tienetelefono = false;
-                                if(!empty($ficha->estudiante->encargado) && !empty($ficha->estudiante->encargado->telefonos)){
+                                if(!$ficha->estudiante->manager() && !empty($ficha->estudiante->manager()->telefonos)){
                                     $tienetelefono = true;
-                                    //data-encargado="'.utf8_encode(json_encode(array('nombre' => (!empty($ficha->estudiante->encargado) ? $ficha->estudiante->encargado->nombrecompleto : 'N/T')))).'"
-                                    $botontelefono = '<button class="btn btn-success col-lg-12 botoncambiarnumerotelefono"   value="'.Hashids::encode($ficha->estudiante->encargado->id).'">'.$ficha->estudiante->encargado->telefonos.'</button>'; 
+                                    $botontelefono = '<button class="btn btn-success col-lg-12 botoncambiarnumerotelefono"   value="'.Hashids::encode($ficha->estudiante->manager()->id).'">'.$ficha->estudiante->manager()->telefonos.'</button>'; 
 
                                     $checkboxtienetelefono = '<label class="css-input css-checkbox css-checkbox-info">'.
-                                   '<input type="checkbox"  disabled="" data-deuda="'.(int)$totalDeuda.'" class="agregarcontenidosdinamicos" data-idencargado="'.Hashids::encode($ficha->estudiante->encargado->id).'"><span></span>'.
+                                   '<input type="checkbox"  disabled="" data-deuda="'.(int)$totalDeuda.'" class="agregarcontenidosdinamicos" data-idencargado="'.Hashids::encode($ficha->estudiante->manager()->id).'"><span></span>'.
                                     '</label>';
                                 }else{
-                                    if(!empty($ficha->estudiante->encargado))
-                                    $botontelefono = '<button class="btn btn-danger col-lg-12 botoncambiarnumerotelefono"  value="'.Hashids::encode($ficha->estudiante->encargado->id).'">N/T</button>'; 
+                                    if(!empty($ficha->estudiante->manager()))
+                                    $botontelefono = '<button class="btn btn-danger col-lg-12 botoncambiarnumerotelefono"  value="'.Hashids::encode($ficha->estudiante->manager()->id).'">N/T</button>'; 
                                     else
                                         $botontelefono = '<button class="btn btn-danger col-lg-12 botoncambiarnumerotelefono disabled"  value="null">N/T</button>'; 
                                     
                                     $checkboxtienetelefono = '<span class="text-danger"><i class="fa fa-remove "></i></span>';
                                 }
-                                $telefono_encargado = (!empty($ficha->estudiante->encargado) ? $ficha->estudiante->telefonos : 'N/T');
+                                
                                 array_push($array_fichas, array(
                                     'ficha_id' => $ficha->id,
-                                    'estudiante' => $ficha->estudiante->nombrecompleto,
-                                    'encargado' => (!empty($ficha->estudiante->encargado) ? $ficha->estudiante->encargado->nombrecompleto : "N/T"),
+                                    'estudiante' => $ficha->estudiante->nombre_completo,
+                                    'encargado' => $ficha->estudiante->manager() ? $ficha->estudiante->manager()->nombre_completo : '',
                                     'tiene_telefono' => $tienetelefono,
                                     'telefono_encargado' =>$botontelefono,
                                     'checkbox_seleccionar' => $checkboxtienetelefono,

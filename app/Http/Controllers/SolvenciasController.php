@@ -65,7 +65,7 @@ class SolvenciasController extends Controller
                                     'nombre' => $value->gradocompleto
                                 ),
                                 'estudiante' => array(
-                                    'nombrecompleto' => $ficha->solo_estudiante->last_name." ".$ficha->solo_estudiante->first_name, 
+                                    'nombre_completo' => $ficha->solo_estudiante->nombre_completo, 
                                 ),
                                 'pagos' => $pagosordenados->values()->all() 
                             ));

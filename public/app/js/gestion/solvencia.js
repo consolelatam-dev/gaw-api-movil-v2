@@ -26,7 +26,7 @@ $(document).ready(function(){
 				innerhtml +=  '<tr class='+(!value.esta_solvente ? "danger":"")+'>';
                    innerhtml += '<td style="width:5%;">'+cont+'</td>';
                     innerhtml += '<td style="width:10%;">'+value.carnet+'</td>';
-                    innerhtml += '<td style="width:20%;">'+value.estudiante.nombrecompleto+'</td>';
+                    innerhtml += '<td style="width:20%;">'+value.estudiante.nombre_completo+'</td>';
                     innerhtml += '<td style="width:30%;">'+value.grado.nombre+'</td>';
                     innerhtml += '<td style="width:10%;">';
                         innerhtml += '<span class="label '+ (!value.esta_solvente ? "label-danger" : "label-success")+'">'+(!value.esta_solvente ? "Insolvente" : "Solvente")+'</span>';
@@ -45,7 +45,7 @@ $(document).ready(function(){
 
 	$('#tabla-alumnos-solvencia tbody').on('click','.btn-imprimir-boletasolvencia',function(){
 		var datosalumno = $(this).data('datosalumno') //JSON.parse($(this).data('datosalumno'));
-		$("#boleta-solvencia-nombre").text(datosalumno.estudiante.nombrecompleto);
+		$("#boleta-solvencia-nombre").text(datosalumno.estudiante.nombre_completo);
 		$("#boleta-solvencia-carnet").text(datosalumno.carnet);
 		$('#modal-imprimir-boletasolvencia').modal("show");
 	});

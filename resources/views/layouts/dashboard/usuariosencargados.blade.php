@@ -13,7 +13,7 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
 <div class="content contet-bordered">
  <div class="block">
     <div class="block-title">
-        <h3 class="text-center">Bienvenido <em> {{Auth::user()->nombrecompleto}} </em></h3>
+        <h3 class="text-center">Bienvenido <em> {{Auth::user()->nombre_completo}} </em></h3>
     </div>
      <div class="block-content">
         <div class="row">
@@ -34,7 +34,7 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                                             <li class="lista-hijos" data-iduser="{{$hijo->id}}">
                                                 <a href="javascript:void(0);">
                                                     <img class="img-avatar" src="{{$fotoperfil}}">
-                                                    <i class="fa fa-circle text-success"></i>{{$hijo->nombrecompleto}}
+                                                    <i class="fa fa-circle text-success"></i>{{$hijo->nombre_completo}}
                                                     <div class="font-w400 text-muted"><small>{{$hijo->email}}</small></div>
                                                 </a>
                                             </li>

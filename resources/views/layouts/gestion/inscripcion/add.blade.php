@@ -42,7 +42,7 @@
                             <small class="text-muted">ID</small>
                             <h6 id="informacion-alumno-codigo"></h6>
                             <small class="text-muted">Estudiante</small>
-                            <h6 id="informacion-alumno-nombrecompleto"></h6>
+                            <h6 id="informacion-alumno-nombre_completo"></h6>
                             <small class="text-muted">Edad </small> 
                             <h6 id="informacion-alumno-edad"></h6>
                             <small class="text-muted">Genero </small> 
@@ -171,7 +171,7 @@
                                     <i class="fa fa-check"></i> Cantidad Cursos perdio el estudiante : <strong id="cantidad_cursos_perdio_estudiante">4</strong>
                                 </li>
                             </ul>
-                            <!--<p class="text-danger"><em>Si el estudiante no  gano la cantidad minima de cursos a perder, el sistema optara por perdido el ciclo escolar del estudiante. Queda a disposición del establecimiento y del usuario <strong>{{Auth::user()->nombrecompleto}} </strong> permitir que el estudiante ingrese a un grado de alto nivel. </em><br>
+                            <!--<p class="text-danger"><em>Si el estudiante no  gano la cantidad minima de cursos a perder, el sistema optara por perdido el ciclo escolar del estudiante. Queda a disposición del establecimiento y del usuario <strong>{{Auth::user()->nombre_completo}} </strong> permitir que el estudiante ingrese a un grado de alto nivel. </em><br>
                             <em>Si el estudiante perdio la cantidad minima de cursos , el sistema permite el ingreso de notas de los cursos asignados a los docentes, usted puede visualizar en la tabla de abajo los cursos y si el maestro ya ingreso las notas de recuperaciones y un estado si ya se finalizo el ingreso de la nota.</em>
                             </p>-->
 

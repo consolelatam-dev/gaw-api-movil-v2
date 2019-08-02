@@ -33,20 +33,19 @@ class DashboardController extends Controller
         try
         {
             $this->request = $request;
-            $role = Auth::user()->role;
             $arraydatos = array();
-            if($role == 1 || $role == 2)
+            if(Auth::user()->isAdmin() || Auth::user()->isSecratary())
             {
                 $arraydatos = $this->dashboardadmin();  
             }
-            else if($role == 3)
+            else if(Auth::user()->isTeacher())
             {
                 $arraydatos = $this->dashboarddocente();
             }
-            else if($role == 5){
+            else if(Auth::user()->isStudent()){
                 $arraydatos = $this->dashboardEstudiante();
             }
-            else if($role == 6)
+            else if(Auth::user()->isParent())
             {
                 $arraydatos = $this->dashboardEncargado();
             }
@@ -127,19 +126,19 @@ class DashboardController extends Controller
                     }
                 }
             }
-            else if(Auth::user()->role == 2)
+            else if(Auth::user()->isSecratary())
             {
                 $asistencias = Asistencias::whereBetween('fechahora',[$fechainicio,$fechafin])->count();
             }
-            else if(Auth::user()->role == 3)
+            else if(Auth::user()->isTeacher())
             {
                 $this->message = "docente";
             }
-            else if(Auth::user()->role == 4)
+            else if(Auth::user()->isDoorman())
             {
                 $this->message = "conserje";
             }
-            else if(Auth::user()->role == 5)
+            else if(Auth::user()->isStudent())
             {
                 $this->message = "estudiante o encargado";
             }
@@ -289,8 +288,8 @@ class DashboardController extends Controller
 
                 if(count($consultafaltas)){
                     foreach ($consultafaltas as $key => $falta) {
-                        $registro = (empty($falta->registro) ? "N/T" : $falta->registro->nombrecompleto);
-                        $resolvio = (empty($falta->resolvio) ? "N/T" : $falta->resolvio->nombrecompleto);
+                        $registro = (empty($falta->registro) ? "N/T" : $falta->registro->nombre_completo);
+                        $resolvio = (empty($falta->resolvio) ? "N/T" : $falta->resolvio->nombre_completo);
                         array_push($faltas,array(
                             'descripcion' => (empty($falta->descripcion) ? "N/T" : $falta->descripcion),
                             'resolucion' => (empty($falta->resolucion) ? "N/T" : $falta->resolucion),
@@ -394,8 +393,8 @@ class DashboardController extends Controller
 
                 if(count($consultafaltas)){
                     foreach ($consultafaltas as $key => $falta) {
-                        $registro = (empty($falta->registro) ? "N/T" : $falta->registro->nombrecompleto);
-                        $resolvio = (empty($falta->resolvio) ? "N/T" : $falta->resolvio->nombrecompleto);
+                        $registro = (empty($falta->registro) ? "N/T" : $falta->registro->nombre_completo);
+                        $resolvio = (empty($falta->resolvio) ? "N/T" : $falta->resolvio->nombre_completo);
                         array_push($faltas,array(
                             'descripcion' => (empty($falta->descripcion) ? "N/T" : $falta->descripcion),
                             'resolucion' => (empty($falta->resolucion) ? "N/T" : $falta->resolucion),

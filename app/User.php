@@ -14,6 +14,11 @@ class User extends Authenticatable
     use Notifiable, SoftDeletes;
 
     /**
+     * 
+     */
+    private $inverseNames = false;
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -41,7 +46,7 @@ class User extends Authenticatable
 
     protected $appends = [
         'edad',
-        'nombrecompleto',
+        'nombre_completo',
         'idhash',
         'sexo',
         'path_profile',
@@ -74,7 +79,10 @@ class User extends Authenticatable
     {
         $nombre   = is_null($this->attributes['first_name']) ? "" : mb_strtoupper($this->attributes['first_name']);
         $apellido = is_null($this->attributes['last_name']) ? "" : mb_strtoupper($this->attributes['last_name']);
-        return $apellido . " " . $nombre;
+        if($this->inverseNames){
+            return $apellido . " " . $nombre;
+        }  
+        return $nombre . " " . $apellido;
     }
 
     public function getSexoAttribute(){
@@ -135,6 +143,21 @@ class User extends Authenticatable
 
     public function students(){
         return $this->hasMany('App\UserParents','parent_id','id')->with('student');
+    }
+
+    public function manager(){
+        if(!$this->isStudent()){
+            return null;
+        }
+
+        if(!$this->parents()){
+            return null;
+        }
+
+        if(!$this->parents()->first()){
+            return null;
+        }
+        return $this->parents()->first()->parent;
     }
 
     public function fichas()
@@ -227,6 +250,10 @@ class User extends Authenticatable
         return $this->role === 3;
     }
 
+    public function isDoorman(){
+        return $this->role === 4;
+    }
+
     public function isStudent(){
         return $this->role === 5;
     }
@@ -251,5 +278,13 @@ class User extends Authenticatable
         
         return '';
         
+    }
+
+    //Getters
+
+    //Setters
+
+    public function setInverseNames($inverseNames){
+        $this->inverseNames = $inverseNames;
     }
 }

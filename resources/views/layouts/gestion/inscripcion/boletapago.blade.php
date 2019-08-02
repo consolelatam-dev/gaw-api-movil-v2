@@ -39,7 +39,7 @@
                 @if(Session('encabezadosenreportes')['ver_encabezado'] == 1)
                   <div class="row">
                       <div class="col-sm-12 col-md-12 col-lg-12">
-                          <strong><p>Recibo No. <span id="recibo-numero"></span></p></strong>
+                          <strong><p>Recibo <span id="recibo-numero"></span></p></strong>
                       </div>
                   </div>
                   <div class="row">
@@ -65,9 +65,9 @@
                         <div class="col-xs-4 col-sm-4  col-lg-4 text-justify">
                             <strong>Estudiante: </strong><span class="push-5" id="estudiante-nombre"></span>
                             <address>
-                                <strong>No. Carnet: </strong><span id="estudiante-carnet"></span><br>
+                                <strong>Carnet: </strong><span id="estudiante-carnet"></span><br>
                                 <strong>Grado: </strong><span  id="estudiante-grado"></span><br>
-                                <strong>Telefono: </strong><span id="estudiante-telefono"></span>
+                                <strong>Telefonos: </strong><span id="estudiante-telefono"></span>
                             </address>
                         </div>
                   </div>
@@ -92,13 +92,13 @@
                 <div>
                   <div class="row">
                       <div class="col-sm-2 col-md-2 col-lg-2">
-                          <strong><p>Recibo No. <span id="recibo-numero"></span></p></strong>
+                          <strong><p>Recibo <span id="recibo-numero"></span></p></strong>
                       </div>
                       <div class="col-sm-10 col-md-10 col-lg-10">
                         <strong>Estudiante: </strong><span id="estudiante-nombre"></span>,      
-                        <strong>No. Carnet: </strong><span id="estudiante-carnet"></span>,
+                        <strong>Carnet: </strong><span id="estudiante-carnet"></span>,
                         <strong>Grado: </strong><span  id="estudiante-grado"></span>,
-                        <strong>Telefono: </strong><span id="estudiante-telefono"></span>
+                        <strong>Telefonos: </strong><span id="estudiante-telefono"></span>
                       </div>
                   </div>
                   <div class="row" id="ContenidoTablasDePago">

@@ -144,7 +144,7 @@ class RecuperacionesRepository{
 					if(count($alumnoysuscursosperdidos) > 0){
 						$array_estudianteYnotas = array(
 								'ficha_id' => $valorficha->id,
-								'estudiante' => $valorficha->solo_estudiante->nombrecompleto,
+								'estudiante' => $valorficha->solo_estudiante->nombre_completo,
 								'cantidad_notasperdidas' => $totalNotasPerdidas,
 								'notas' => $alumnoysuscursosperdidos
 						);
@@ -221,7 +221,7 @@ class RecuperacionesRepository{
 					if(count($alumnoysuscursosperdidos) > 0){
 						$array_estudianteYnotas = array(
 								'ficha_id' => $estudiante->id,
-								'estudiante' => $estudiante->solo_estudiante->nombrecompleto,
+								'estudiante' => $estudiante->solo_estudiante->nombre_completo,
 								'cantidad_notasperdidas' => $totalNotasPerdidas,
 								'notas' => $alumnoysuscursosperdidos
 						);

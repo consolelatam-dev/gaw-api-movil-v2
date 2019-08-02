@@ -108,46 +108,6 @@ $(document).ready(function(){
 			
 		}
 	}
-
-	/*$('#reporteinscripcionesfiltroporgrado').on('change',function(){
-			var id = $(this).val();
-			ConsultarTodasLasFichasPorCicloGrado(id);			
-	})*/
-	/*function ConsultarTodasLasFichasPorCicloGrado(id)
-	{
-
-		$('#resportecobrosfiltroporficha').html('<option value="0">Todos</option>').trigger("change");
-		$.getJSON("ws/web/consultartodaslasfichasporciclogrado/"+id,function(result){
-			if(result.result)
-			{
-				$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-				AgregarVAloresASelectFichas(result.records);
-			}	
-			else{
-				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-				AgregarVAloresASelectFichas(null);
-			}	
-		});
-	}
-
-	function AgregarVAloresASelectFichas(datos)
-	{
-		if(datos != null)
-		{
-			var optficha = '<option value="0">Todos</option>';
-			$.each(datos,function(index,valor){
-				optficha += '<option value='+valor.id+'>'+valor.nombrecompleto+'</option>';
-			});
-			$('#resportecobrosfiltroporficha').html(optficha);
-			$('#resportecobrosfiltroporficha').select2();
-		}
-		else
-		{
-			$('#resportecobrosfiltroporficha').html('<option value="0">Todos</option>');
-				
-		}
-	}*/
-
 	
     $('#formulariodatosconsultareportes').on('change','#fecha_fin, #fecha_inicio',function(){
        

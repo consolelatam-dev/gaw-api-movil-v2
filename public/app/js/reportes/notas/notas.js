@@ -101,7 +101,7 @@
 		{
 			var optficha = '<option value="0">Todos</option>';
 			$.each(datos,function(index,valor){
-				optficha += '<option value='+valor.id+'>'+valor.nombrecompleto+'</option>';
+				optficha += '<option value='+valor.id+'>'+valor.nombre_completo+'</option>';
 			});
 			$('#notasalumnosbimestres-resportefiltroporficha').html(optficha);
 			$('#notasalumnosbimestres-resportefiltroporficha').select2();

@@ -177,7 +177,7 @@ class ReportesCobrosController extends Controller
                    'id' => $value->id,
                    'idsesion' => $value->caja_sesion_id,
                    'norecibo' => $value->no_recibo,
-                   'estudiante' => $estudiante->solo_estudiante->nombrecompleto,
+                   'estudiante' => $estudiante->solo_estudiante->nombre_completo,
                    'grado' => $grado->grado->nombre." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
                    'cajero' => $cajero->first_name." ".$cajero->last_name,
                    'estado' => $value->estado,

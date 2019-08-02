@@ -249,7 +249,7 @@ class FrasesController extends Controller
                     $arr = [
                         'frase' => $value->frase,
                         'autor' => $value->autor,
-                        'usuario' => $value->user->nombrecompleto
+                        'usuario' => $value->user->nombre_completo
                     ];
                     array_push($array_frase,$arr);
                 }
@@ -257,7 +257,7 @@ class FrasesController extends Controller
                     $arr = [
                             'frase' => $frases->frase,
                             'autor' => $frases->autor,
-                            'usuario' => $frases->user->nombrecompleto
+                            'usuario' => $frases->user->nombre_completo
                     ];
                     array_push($array_frase,$arr);
              }
