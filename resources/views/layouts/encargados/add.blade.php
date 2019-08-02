@@ -131,7 +131,7 @@
         }();
 
 
-        $('#form-add-encargado').on('submit',function(e){
+        $('#form-add-').on('submit',function(e){
             e.preventDefault();
             $(this).valid();
         });

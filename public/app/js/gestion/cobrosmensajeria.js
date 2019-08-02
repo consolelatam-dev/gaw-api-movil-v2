@@ -31,7 +31,7 @@ $(document).ready(function(){
 				innertr += '<td style="width:5%;">'+cont+'</td>';
 				innertr += '<td style="width:20%;">'+value.estudiante+'</td>';
 				innertr += '<td style="width:20%;">'+value.encargado+'</td>';
-				innertr += '<td style="width:20%;">'+value.telefono_encargado+'</td>';
+				innertr += '<td style="width:20%;" class="text-center">'+value.telefono_encargado+'</td>';
 				innertr += '<td style="width:20%;" class="text-center"><strong>Q.'+parseInt(value.total_deuda)+'</strong></td>';
 				innertr += '<td style="width:10%">'+value.checkbox_seleccionar+'</td>';
 			innertr += '</tr>';
@@ -46,30 +46,50 @@ $(document).ready(function(){
         $("#form-edit-encargado")[0].reset();
         $("#form-edit-encargado").validate().resetForm();
         $("#form-edit-encargado").find('div').removeClass('has-error');
-
-        genericAjax("GET", "crud/users/"+uuidEditar, false, function(result){
-            if(result.result)
-            {
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+        genericAjax("GET", "ws/web/parent/"+uuidEditar, false, function(result){
+            if (result.result) {
+                $.notify({
+                    icon: "fa fa-check",
+                    message: result.message
+                }, {
+                    type: "success",
+                    z_index: 10000,
+                    delay: 5000
+                });
                 $("#modal-edit-encargado").modal('show');
                 $.each(result.records, function(index, el) {
-                    $("#form-edit-encargado #"+index+"_edit").val(el);
+                    $("#form-edit-encargado #" + index + "_edit").val(el);
                 });
-                
-
+                $("#telefonos_edit").importTags(result.records.telefonos);
                 $('#municipio_id_edit').val(result.records.municipio_id).trigger("change");
-                if(result.records.genero == 0)
-                    $("#form-edit-encargado #femenino_edit").prop('checked', true);
-                else if(result.records.genero == 1)
-                    $("#form-edit-encargado #masculino_edit").prop('checked', true);
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+                if (result.records.genero == 0) $("#form-edit-encargado #femenino_edit").prop('checked', true);
+                else if (result.records.genero == 1) $("#form-edit-encargado #masculino_edit").prop('checked', true);
+                
+                var students = result.records.students;
+                
+                if(students.length > 0){
+                    var tr_student = '';
+                    $.each(students, function(index,value){
+                        tr_student += '<tr>';
+                            tr_student += '<td style="width: 75%;">' + value.student.nombre_completo  + '</td>';
+                            tr_student += '<td style="width: 25%;">' +  showPhones(value.student.phones) + '</td>';
+                        tr_student += '</tr>';
+                    });
+                    $('#table-students-parent-on-modal tbody').html(tr_student);
+                } else {
+                    $('#table-students-parent-on-modal tbody').html('<tr><td colspan="5"><h3 class="text-center">No tiene ninguna estudiante asociado.</td></h3></tr>');
+                }
+            } else {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
             }
         });
-        e.preventDefault();
-	 	$('#modal-edit-encargado').modal("show");
 	 });
 
 

@@ -289,6 +289,15 @@ $(document).ready(function(){
 
 		$('#sancionespendientes-table').on('click','.btn-darseguimieno',function(){
 			var idfalta = $(this).data('idregistro');
+			showFalta(idfalta);
+		})
+
+		$('#tabla-historial-faltas').on('click','.btn-show-falta',function(){
+			var idfalta = $(this).data('idregistro');
+			showFalta(idfalta);
+		})
+
+		function showFalta(idfalta){
 			$('#content-index').addClass("fadeOutLeft").hide();
 			$('#content-asignarfalta').addClass("fadeInRight").show();
 			$.getJSON("crud/faltas/"+idfalta,function(result){
@@ -302,16 +311,16 @@ $(document).ready(function(){
                 	sesionesActivasDelSistema();
 				}
 			})
-		})
+		}
 
 		function AgregarInformacionFalta(datos){
 			$('#informacion-alumno-nombres').text("");
 			$('#informacion-alumno-direccion').text("");	
-			$('#informacion-alumno-telefono').text("");
+			$('#informacion-alumno-telefono').html("");
 			$('#informacion-alumno-email').text("");
 			$('#informacion-encargado-nombres').text("");
 			$('#informacion-encargado-direccion').text("");	
-			$('#informacion-encargado-telefono').text("");
+			$('#informacion-encargado-telefono').html("");
 			$('#informacion-encargado-email').text("");
 			$('#informacion-falta-registro').text("");
 			$('#informacion-falta-descripcion').text("");
@@ -321,14 +330,31 @@ $(document).ready(function(){
 			var estudiante = datos.informacionestudiante.estudiante;
 			$('#informacion-alumno-nombres').text(estudiante.nombres);
 			$('#informacion-alumno-direccion').text(estudiante.direccion);	
-			$('#informacion-alumno-telefono').text(estudiante.telefonos);
+			$('#informacion-alumno-telefono').html(showPhones(estudiante.telefonos));
 			$('#informacion-alumno-email').text(estudiante.email);
 
 			var encargado = datos.informacionestudiante.encargado;
 			$('#informacion-encargado-nombres').text(encargado.nombres);
 			$('#informacion-encargado-direccion').text(encargado.direccion);	
-			$('#informacion-encargado-telefono').text(encargado.telefonos);
+			$('#informacion-encargado-telefono').html(showPhones(encargado.telefonos));
 			$('#informacion-encargado-email').text(encargado.email);
+
+			var fouls = datos.informacionestudiante.historialfaltas;
+                
+			if(fouls.length > 0){
+				var tr_foul = '';
+				$.each(fouls, function(index,value){
+					tr_foul += '<tr>';
+						tr_foul += '<td style="width: 50%;">' + value.foul + '</td>';
+						tr_foul += '<td style="width: 25%;">' + value.resolve + '</td>';
+						tr_foul += '<td style="width: 20%;">' + value.status + '</td>';
+						tr_foul += '<td style="width: 5%;">' + value.show + '</td>';
+					tr_foul += '</tr>';
+				});
+				$('#tabla-historial-faltas tbody').html(tr_foul);
+			} else {
+				$('#tabla-historial-faltas tbody').html('<tr><td colspan="5"><h3 class="text-center">No tiene ninguna falta.</td></h3></tr>');
+			}
 
 			var informacionfalta = datos.informacionfalta;
 			$('#informacion-falta-registro').text(informacionfalta.registro.nombres);
@@ -493,6 +519,11 @@ $(document).ready(function(){
 			ConsultarDatosFichaImprimir(idfalta);
 		})
 
+		$('#tabla-historial-faltas').on('click','.btn-show-boleta',function(){
+			var idfalta = $(this).data('idregistro');
+			ConsultarDatosFichaImprimir(idfalta);
+		})
+
 		function ConsultarDatosFichaImprimir(id){
 			$.getJSON("crud/faltas/"+id,function(result){
 				if(result.result){
@@ -509,7 +540,7 @@ $(document).ready(function(){
 			$('#boleta-disciplina-estudiante-nombre').text("");
 			$('#boleta-disciplina-estudiante-direccion').text("");
 			$("#boleta-disciplina-estudiante-email").text("");
-			$('#boleta-disciplina-estudiante-telefono').text("");
+			$('#boleta-disciplina-estudiante-telefono').html("");
 
 			$('#boleta-disciplina-informacionfalta-descripcion').text("");
 			$('#boleta-disciplina-informacionfalta-registro').text("");
@@ -526,7 +557,7 @@ $(document).ready(function(){
 			$('#boleta-disciplina-estudiante-nombre').text(estudiante.nombres);
 			$('#boleta-disciplina-estudiante-direccion').text(estudiante.direccion);
 			$("#boleta-disciplina-estudiante-email").text(estudiante.email);
-			$('#boleta-disciplina-estudiante-telefono').text(estudiante.telefonos);
+			$('#boleta-disciplina-estudiante-telefono').html(showPhones(estudiante.telefonos));
 
 			var informacionfalta = datos.informacionfalta;
 
@@ -534,7 +565,6 @@ $(document).ready(function(){
 			$('#boleta-disciplina-informacionfalta-registro').text(informacionfalta.registro.nombres);
 			$('#boleta-disciplina-informacionfalta-resolucion').text(informacionfalta.resolucion);	
 			$('#boleta-disciplina-informacionfalta-resolvio').text(informacionfalta.resolvio.nombres);
-
 
 			if(datos.informacionfalta.detalles.length > 0){
 				var inner = '';
@@ -583,9 +613,6 @@ $(document).ready(function(){
 			}
 
 			$('#ListaEstadosYsiesreincidente').html(listaestadoyreincidente);
-
-
-
 
 			AgregarContenidoASessionStorageDisciplina("#content-boletadedisciplina",JSON.stringify({datos: datos}))
 		}

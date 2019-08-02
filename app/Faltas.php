@@ -45,4 +45,32 @@ class Faltas extends Model
         return $this->hasMany('App\FaltaSanciones', 'falta_id', 'id')->with('tipofalta');
     }
 
+    public function isPending(){
+        return $this->estado === 1;
+    }
+
+    public function isResolved(){
+        return $this->estado === 2;
+    }
+
+    public function isCanceled(){
+        return $this->estado === 3;
+    }
+
+    public function status(){
+        switch($this->estado){
+            case 1:
+                return 'PENDIENTE DE RESOLVER';
+            break;
+            case 2:
+                return 'RESUELTO';
+            break;
+            case 3:
+                return 'ANULADO';
+            break;
+            default:
+                return 'N/D';
+        }
+    }
+
 }

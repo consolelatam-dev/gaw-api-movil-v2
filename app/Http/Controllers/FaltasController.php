@@ -72,7 +72,7 @@ class FaltasController extends Controller
                 switch($falta['estado']){
                 	case 1 :
                 	if(Auth::user()->role <3 || (Auth::user()->role == 3 && Auth::user()->disciplina_tempt == 1)){
-                		$asignar = '<a class="btn btn-success push-5-r push-10 btn-darseguimieno" data-idregistro="'.$uuid.'"><i class="fa fa-send"></i></a>';
+                		$asignar = '<a class="btn btn-success push-5-r push-10 btn-darseguimieno" data-idregistro="'.$uuid.'"><i class="fa fa-eye"></i></a>';
                 	}else{
                 		$asignar = '<h3><label class="label label-info ">En espera a seguimiento</label></h3>';
                 	}
@@ -102,6 +102,22 @@ class FaltasController extends Controller
 
 
 				$estudiante = $falta->ficha->estudiante;
+
+				$faltas = array();
+				foreach($falta->ficha->faltas as $foul){
+					if($foul->id != $falta->id){
+						$uuid = Hashids::encode($foul->id);
+						$item = [
+							'foul' => $foul->descripcion,
+							'resolve' => $foul->isPending() ? $foul->status() : $foul->resolvio->nombre_completo,
+							'status' => $foul->status(),
+							'show' => $foul->isPending() ? '<a class="btn btn-success push-5-r push-10 btn-show-falta" data-idregistro="'.$uuid.'"><i class="fa fa-eye"></i></a>' : '<a class="btn btn-info push-5-r push-10 btn-show-boleta" data-idregistro="'.$uuid.'"><i class="si si-doc"></i></a>'
+							
+						];
+						array_push($faltas, $item);
+					}
+				}
+
 				$arrestudiante = [
 					'estudiante' => [
 						'carnet' => $estudiante->carnet ?: '',
@@ -113,10 +129,10 @@ class FaltasController extends Controller
 					'encargado' => [
 						'nombres' => $estudiante->manager() ? $estudiante->manager()->nombre_completo : '',
 						'direccion' => $estudiante->manager() ? $estudiante->manager()->direccion : '',
-						'telefonos' => $estudiante->manager() ? $estudiante->manager()->telefonos : '',
+						'telefonos' => $estudiante->manager() ? $estudiante->manager()->phones : '',
 						'email' => $estudiante->manager() ? $estudiante->manager()->email : ''
 					],
-					'historialfaltas' => array()
+					'historialfaltas' => $faltas
 				];
 				$detalles = array();
 

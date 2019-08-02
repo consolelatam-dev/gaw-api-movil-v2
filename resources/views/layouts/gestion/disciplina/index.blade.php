@@ -186,16 +186,16 @@
                                             </h4>
                                         </div>
                                         <div id="panel-historialinscripciones" class="panel-collapse collapse in">
-                                            <table id="Tabla-historial-inscripciones" class="table">
+                                            <table id="tabla-historial-faltas" class="table">
                                                 <thead>
                                                     <tr>
-                                                        <th>Infracción</th>
-                                                        <th>Resolución</th>
-                                                        <th>Estado</th>
+                                                        <th style="width: 50%;">Infracción</th>
+                                                        <th style="width: 25%;">Resolución</th>
+                                                        <th style="width: 20%;">Estado</th>
+                                                        <th style="width: 5%;"></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    
                                                 </tbody>
                                             </table>
                                         </div>
@@ -374,7 +374,7 @@
                                     {{ Session::get('datosestablecimiento')['pagina']}}<br>
                                     <i class="si si-envelope"></i>
                                     {{ Session::get('datosestablecimiento')['correo']}}<br>
-                                    <i class="si si-call-end"></i>{{Session::get('datosestablecimiento')['telefono']}}
+                                    <i class="si si-call-end"></i><a href="{{Session::get('datosestablecimiento')['telefono']}}">{{Session::get('datosestablecimiento')['telefono']}}</a>
                                 </address>
                             </div>
 

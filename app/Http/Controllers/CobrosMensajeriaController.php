@@ -8,6 +8,10 @@ use App\FichaInscripcionCargos;
 use Hashids;
 use App\User;
 use Nexmo;
+use Illuminate\Support\Facades\Session;
+use App\Ciclos;
+use Carbon\Carbon;
+
 class CobrosMensajeriaController extends Controller
 {
 	protected $result = false;
@@ -18,7 +22,7 @@ class CobrosMensajeriaController extends Controller
     	try
     	{ 
             $array_fichas = array();
-            $grados = CicloGrados::with('grado','seccion','fichas')->where('ciclo_id', 1)->get();
+            $grados = CicloGrados::with('grado','seccion','fichas')->where('ciclo_id', $this->idCiclo())->get();
             foreach ($grados as $grado) {
                 if(count($grado->fichas) > 0){
                     foreach ($grado->fichas as $key => $ficha) {
@@ -38,19 +42,20 @@ class CobrosMensajeriaController extends Controller
                             if($totalDeuda >0){
                                 $botontelefono = '';
                                 $tienetelefono = false;
-                                if(!$ficha->estudiante->manager() && !empty($ficha->estudiante->manager()->telefonos)){
+                                if($ficha->estudiante->manager() && $ficha->estudiante->manager()->telefonos){
                                     $tienetelefono = true;
-                                    $botontelefono = '<button class="btn btn-success col-lg-12 botoncambiarnumerotelefono"   value="'.Hashids::encode($ficha->estudiante->manager()->id).'">'.$ficha->estudiante->manager()->telefonos.'</button>'; 
+                                    $phones = explode(",",$ficha->estudiante->manager()->telefonos);
+                                    $botontelefono = '<button class="btn btn-success botoncambiarnumerotelefono" title="Editar datos del encargado"   value="'.Hashids::encode($ficha->estudiante->manager()->id).'">'.$phones[0].'</button>'; 
 
                                     $checkboxtienetelefono = '<label class="css-input css-checkbox css-checkbox-info">'.
                                    '<input type="checkbox"  disabled="" data-deuda="'.(int)$totalDeuda.'" class="agregarcontenidosdinamicos" data-idencargado="'.Hashids::encode($ficha->estudiante->manager()->id).'"><span></span>'.
                                     '</label>';
                                 }else{
-                                    if(!empty($ficha->estudiante->manager()))
-                                    $botontelefono = '<button class="btn btn-danger col-lg-12 botoncambiarnumerotelefono"  value="'.Hashids::encode($ficha->estudiante->manager()->id).'">N/T</button>'; 
-                                    else
-                                        $botontelefono = '<button class="btn btn-danger col-lg-12 botoncambiarnumerotelefono disabled"  value="null">N/T</button>'; 
-                                    
+                                    if($ficha->estudiante->manager()){
+                                        $botontelefono = '<button class="btn btn-danger botoncambiarnumerotelefono" title="Editar datos del encargado"  value="'.Hashids::encode($ficha->estudiante->manager()->id).'">N/T</button>'; 
+                                    } else{
+                                        $botontelefono = '<button class="btn btn-danger botoncambiarnumerotelefono disabled" title="Editar datos del encargado" value="null">N/T</button>'; 
+                                    }
                                     $checkboxtienetelefono = '<span class="text-danger"><i class="fa fa-remove "></i></span>';
                                 }
                                 
@@ -93,6 +98,17 @@ class CobrosMensajeriaController extends Controller
     		];
     		return response()->json($response,$this->statusCode);
     	}
+    }
+
+    private function idCiclo(){
+        if(Session()->has('ciclo') && Session()->get('ciclo')->id != null){
+            return session()->get('ciclo')->id;
+        }
+        return $this->getCicloActual()->id;
+    }
+
+    private function getCicloActual(){
+        return Ciclos::where('ciclo', Carbon::now()->format('Y'))->first();
     }
 
     public function EnviarMensajesAEncargados(Request $request){
