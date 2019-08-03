@@ -1313,44 +1313,32 @@ class UserController extends Controller
     {
         try
         {
-            $registro = User::with('hijos', 'encargado')->find(Hashids::decode($id))[0];
+            $registro = User::find(Hashids::decode($id))[0];
             if (!$registro) {
                 $this->message    = 'No existe registro.';
                 $this->result     = false;
                 $this->statusCode = 200;
             } else {
                 $hijos     = array();
-                $fichas    = array();
-                $encargado = array();
+                $inscripciones    = array();
 
-                if (!empty($registro->hijos) && count($registro->hijos) > 0) {
-                    foreach ($registro->hijos as $key => $value) {
+                if ($registro->students) {
+                    foreach ($registro->students as $key => $value) {
                         array_push($hijos, array(
-                            'id'        => $value->idhash,
-                            'nombre'    => $value->nombre_completo,
-                            'edad'      => $value->edad,
-                            'direccion' => (!empty($value->direccion) ? $value->direccion : 'N/D'),
-                            'email'     => (!empty($value->email) ? $value->email : 'N/D'),
-                            'telefonos' => (!empty($value->telefonos) ? $value->telefonos : 'N/D'),
+                            'id'        => $value->student->idhash,
+                            'nombre'    => $value->student->nombre_completo,
+                            'edad'      => $value->student->edad,
+                            'direccion' => (!empty($value->student->direccion) ? $value->student->direccion : 'N/D'),
+                            'email'     => (!empty($value->student->email) ? $value->student->email : 'N/D'),
+                            'telefonos' => (!empty($value->student->telefonos) ? $value->student->telefonos : 'N/D'),
                         ));
                     }
                 }
 
-                if (!empty($registro->encargado) && count($registro->encargado) > 0) {
-                    $encargado = array(
-                        'id'        => $registro->encargado->idhash,
-                        'nombre'    => $registro->encargado->nombre_completo,
-                        'edad'      => $registro->encargado->edad,
-                        'direccion' => (!empty($registro->encargado->direccion) ? $registro->encargado->direccion : 'N/D'),
-                        'email'     => (!empty($registro->encargado->email) ? $registro->encargado->email : 'N/D'),
-                        'telefonos' => (!empty($registro->encargado->telefonos) ? $registro->encargado->telefonos : 'N/D'),
-                    );
-                }
+                $fichas = FichaInscripciones::with('gradoa')->where('estudiante_id', $registro->id)->get();
 
-                $cosnultarfichas = FichaInscripciones::with('gradoa')->where('estudiante_id', $registro->id)->get();
-
-                if (count($cosnultarfichas) > 0) {
-                    foreach ($cosnultarfichas as $key => $value) {
+                if (count($fichas) > 0) {
+                    foreach ($fichas as $key => $value) {
                         array_push($fichas, array(
                             'grado' => $value->gradoa->gradocompleto,
                         ));
@@ -1362,12 +1350,11 @@ class UserController extends Controller
                     'role'      => $registro->role,
                     'nombre'    => $registro->nombre_completo,
                     'edad'      => $registro->edad,
-                    'direccion' => (!empty($registro->direccion) ? $registro->direccion : 'N/D'),
-                    'email'     => (!empty($registro->email) ? $registro->email : 'N/D'),
-                    'telefonos' => (!empty($registro->telefonos) ? $registro->telefonos : 'N/D'),
+                    'direccion' => $registro->direccion ?: 'N/D',
+                    'email'     => $registro->email ?: 'N/D',
+                    'telefonos' => $registro->phones ?: 'N/D',
                     'hijos'     => $hijos,
-                    'fichas'    => $fichas,
-                    'encargado' => $encargado,
+                    'fichas'    => $fichas
                 );
 
                 $this->result     = true;

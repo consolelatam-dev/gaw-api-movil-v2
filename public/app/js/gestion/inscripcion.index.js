@@ -1222,11 +1222,11 @@ $(document).ready(function() {
 			{		
 				$("#bitacora_ficha").dataTable().fnAddData([ 
 					count++,
-					value.user.nombre_completo,
+					value.user,
                     value.description,	
-                    value.system ? 'SI' : 'NO',
+                    value.system,
                     value.created_at
-					]);
+				]);
 			});
         } else {
             $('#bitacora_ficha tbody').html("<h3>Sin registros</h3>");

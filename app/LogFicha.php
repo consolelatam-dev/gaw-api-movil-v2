@@ -21,12 +21,23 @@ class LogFicha extends Model
         'system'
     ];
 
+    protected $appends = [
+        'is_system'
+    ];
+
     public function getCreatedAtAttribute(){
         return Carbon::parse($this->attributes['created_at'])->format('d-m-Y H:i:s');
     }
 
     public function user(){
         return $this->hasOne('App\User','id','user_id');
+    }
+
+    public function getIsSystemAttribute(){
+        if($this->system){
+            return 'SI';
+        }
+        return 'NO';
     }
 
 

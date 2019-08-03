@@ -61,15 +61,15 @@ class ApiDeskController extends Controller
             $saved = array();
 
             foreach ($asistencias as $check){
-                $user = User::where('carnet',$check['carnet'])->first();   
+                $userCheck = User::where('carnet',$check['carnet'])->first();   
                 
-                if($user && $user->isStudent()){
+                if($userCheck && $userCheck->isStudent()){
                     $ciclo_id  = $this->cicloActual()->id;
                     $ficha = FichaInscripciones::with(['gradoa' => function ($query) use ($ciclo_id) {
                         $query->where('ciclo_id', $ciclo_id);
                     }])->whereHas('gradoa', function ($query) use ($ciclo_id) {
                         $query->where('ciclo_id', $ciclo_id);
-                    })->whereRaw('estudiante_id = ? AND estado = 1', $user->id)->first();
+                    })->whereRaw('estudiante_id = ? AND estado = 1', $userCheck->id)->first();
                     
                     if($ficha){
                         $asistencia                       = new Asistencias();
@@ -81,11 +81,11 @@ class ApiDeskController extends Controller
                     }
                 }
 
-                if( $user && ( $user->isAdmin() || $user->isSecratary() || $user->isTeacher() )){
-                    $asistencia                = new Asistencias();
-                    $asistencia->user_id       = $user->id;
-                    $asistencia->estado        = $check['tipo'] ?: 1;
-                    $asistencia->fechahora     = Carbon::createFromFormat('d/m/Y H:i:s', $check['fechahora'])->toDateTimeString();
+                if( $userCheck && ( $userCheck->isAdmin() || $userCheck->isSecratary() || $userCheck->isTeacher() )){
+                    $asistencia             = new Asistencias();
+                    $asistencia->user_id    = $userCheck->id;
+                    $asistencia->estado     = $check['tipo'] ?: 1;
+                    $asistencia->fechahora  = Carbon::createFromFormat('d/m/Y H:i:s', $check['fechahora'])->toDateTimeString();
                     $asistencia->save();
                     array_push($saved, $asistencia);
                 }

@@ -1001,11 +1001,25 @@ class FichaInscripcionesController extends Controller
                 }
             }
 
+            $bitacora = array();
+
+            if($ficha->log){
+                foreach ($ficha->log as $key => $log) {
+                    $i = [
+                        'user' => $log->user->nombre_completo,
+                        'description' => $log->description,
+                        'system' => $log->is_system,
+                        'created_at' => $log->created_at
+                    ];
+                    array_push($bitacora, $i);
+                }
+            }
+
             $arreglodatos = array(
                     'informacionfichaygrado' => $datos, 
                     'historialrecibos' => $pagosyrecibosrealizados, 
                     'nota' => $informacionestudianteynota,
-                    'bitacora' => $ficha->log);
+                    'bitacora' => $bitacora);
 
             $this->message    = "Datos consultados exitosamente !";
             $this->result     = true;
@@ -1046,18 +1060,22 @@ class FichaInscripcionesController extends Controller
         try
         {
 
-            $id          = session()->get('ciclo')->id; //$request->idciclogrado;
+            $id          = session()->get('ciclo')->id;
             $estudiantes = array();
+            if(!$request->tipobusqueda){
+                return $this->message = 'Es obligatorio enviar el tipo de busqueda';
+            }
+
             switch ($request->tipobusqueda) {
                 case 1:
-                    $grados = CicloGrados::with(['grado', 'seccion', 'fichasimple' => function ($query) use ($request) {
+                    $grados = CicloGrados::with(['fichasimple' => function ($query) use ($request) {
                         $query->whereHas('solo_estudiante', function ($con) use ($request) {
-                            $con->where(\DB::raw("CONCAT(last_name,' ',first_name)"), "LIKE", "%" . $request->busqueda . "%");
-                        });
+                            $con->whereRaw('role = 5 AND (first_name LIKE ? OR last_name LIKE ?)', ['%'.$request->busqueda.'%', '%'.$request->busqueda.'%']);
+                        })->orderBy('created_at', 'DESC' )->take(5);
                     }])->where('ciclo_id', $id)->get();
                     break;
                 case 2:
-                    $grados = CicloGrados::with(['grado', 'seccion', 'fichasimple' => function ($query) use ($request) {
+                    $grados = CicloGrados::with(['fichasimple' => function ($query) use ($request) {
                         $query->whereHas('solo_estudiante', function ($con) use ($request) {
                             $con->where("carnet", "=", $request->busqueda);
                         });
@@ -1135,23 +1153,16 @@ class FichaInscripcionesController extends Controller
                         } //fin texto estado.
 
                         array_push($estudiantes, array(
-                            'carnet'        => (!empty($ficha->estudiante) ? $ficha->estudiante->carnet : 'N/T'),
+                            'carnet'        => $ficha->estudiante->carnet ?: 'N/T',
                             'es_becado'     => $ficha->es_becado,
                             'estudiante_id' => Hashids::encode($ficha->estudiante_id),
                             'ficha_id'      => Hashids::encode($ficha->id),
-                            'estudiante'    => (!empty($ficha->estudiante) ? $ficha->estudiante->nombre_completo : ''),
+                            'estudiante'    => $ficha->estudiante->nombre_completo  ?: 'N/D',
                             'grado'         => $value->gradocompleto,
                             'es_becado'     => $spanesbecado,
                             'estado'        => $textoestado,
                             'accion'        => $botonesaccion,
                         ));
-
-                        /*array_push($estudiantes, array(
-                    'id' =>  Hashids::encode($ficha->id),
-                    'carnet' => $ficha->carnet,
-                    'es_becado' =>$ficha->es_becado,
-                    'gradoestudiante' => $value->gradocompleto,
-                    ));*/
                     }
                 }
             }

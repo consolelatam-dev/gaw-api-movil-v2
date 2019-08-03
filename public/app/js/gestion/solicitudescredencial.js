@@ -205,7 +205,7 @@ $(document).ready(function() {
 			$('#nombre').text(datos.first_name+" "+datos.last_name);
 			$('#identificacion').text(datos.identificacion);
 			$('#email').text(datos.email);
-			$('#telefonos').text(datos.telefonos);
+			$('#telefonos').html(showPhones(datos.phones));
 			$('#fecha_nacimiento').text(datos.fecha_nacimiento);
 			$('#comentario_usuario').text(datos.comentario_usuario);
 			$('#comentrio_admin').text(datos.comentario_admin);
@@ -249,7 +249,7 @@ $(document).ready(function() {
 								'<td>'+(++index)+'</td>'+
 								'<td>'+(el.nombre_completo)+'</td>'+
 								'<td>'+(el.email)+'</td>'+
-								'<td>'+(el.telefonos)+'</td>'+
+								'<td>'+(showPhones(el.phones))+'</td>'+
 								'<td>'+(el.carnet)+'</td>'+
 								'<td>'+botonesEditar+ botonVerDatos + botonAsignarUsuario+'</td>'+
 						    '</tr>';
@@ -404,13 +404,13 @@ $(document).ready(function() {
 						$('#informacion-edad-usuario').text("");
 						$('#informacion-direccion-usuario').text("");
 						$('#informacion-email-usuario').text("");
-						$('#informacion-telefonos-usuario').text("");
+						$('#informacion-telefonos-usuario').html("");
 
 						$('#informacion-nombre-encargado').text("");
 						$('#informacion-edad-encargado').text("");
 						$('#informacion-direccion-encargado').text("");
 						$('#informacion-email-encargado').text("");
-						$('#informacion-telefonos-encargado').text("");
+						$('#informacion-telefonos-encargado').html("");
 
 						$('#contendio-encargado').hide();
 						$('#tabla-hijos-encargado , #tabla-historial-estudiante').hide();
@@ -422,7 +422,7 @@ $(document).ready(function() {
 						$('#informacion-edad-usuario').text(result.records.edad);
 						$('#informacion-direccion-usuario').text(result.records.direccion);
 						$('#informacion-email-usuario').text(result.records.email);
-						$('#informacion-telefonos-usuario').text(result.records.telefonos);
+						$('#informacion-telefonos-usuario').html(showPhones(result.records.phones));
 						if(!($.isEmptyObject(result.records.encargado))){
 							$('#contendio-encargado').show();
 							var encargado = result.records.encargado;
@@ -430,7 +430,7 @@ $(document).ready(function() {
 							$('#informacion-edad-encargado').text(encargado.edad);
 							$('#informacion-direccion-encargado').text(encargado.direccion);
 							$('#informacion-email-encargado').text(encargado.email);
-							$('#informacion-telefonos-encargado').text(encargado.telefonos);
+							$('#informacion-telefonos-encargado').html(showPhones(encargado.phones));
 						}
 
 						if(result.records.fichas.length > 0){
@@ -453,7 +453,7 @@ $(document).ready(function() {
 												"<td>"+(value.nombre)+"</td>"+
 												"<td>"+(value.edad)+"</td>"+
 												"<td>"+(value.email)+"</td>"+
-												"<td>"+(value.telefonos)+"</td>"+
+												"<td>"+(showPhones(value.phones))+"</td>"+
 										    "</tr>";
 							});
 

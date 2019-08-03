@@ -26,6 +26,9 @@ class CicloGrados extends Model
     ];
 
     public function getGradoCompletoAttribute(){
+        if(!$this->ciclo() && !$this->grado() && !$this->seccion()){
+            return '';
+        }
         return $this->grado->nombre ." ". $this->seccion->letra ." ".$this->grado->descripcion_nivel." ".$this->ciclo->ciclo; 
     }
 
