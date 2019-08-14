@@ -368,7 +368,7 @@ $(document).ready(function() {
         $(boletainscripcionestudiante + "edad").text("");
         $(boletainscripcionestudiante + "direccion").text("");
         $(boletainscripcionestudiante + "email").text("");
-        $(boletainscripcionestudiante + "telefono").text("");
+        $(boletainscripcionestudiante + "telefonos").html("");
         $(boletainscripciongrado + "nombre").text("");
         $(boletainscripciongrado + "seccion").text("");
         $(boletainscripciongrado + "nivel").text("");
@@ -381,7 +381,7 @@ $(document).ready(function() {
         $(boletainscripcionestudiante + "edad").text(estudiante.edad);
         $(boletainscripcionestudiante + "email").text(estudiante.email);
         $(boletainscripcionestudiante + "direccion").text(estudiante.direccion);
-        $(boletainscripcionestudiante + "telefono").text(estudiante.telefonos);
+        $(boletainscripcionestudiante + "telefonos").html(showPhones(estudiante.telefonos));
         $(boletainscripciongrado + "nombre").text(grado.nombre);
         $(boletainscripciongrado + "seccion").text(grado.seccion);
         $(boletainscripciongrado + "nivel").text(grado.nivel);
@@ -900,7 +900,7 @@ $(document).ready(function() {
         $.getJSON("ws/web/getinscripcionyhistorialrecibos/" + id, function(result) {
             if (result.result) {
                 $.notify({
-                    icon: "fa fa-times",
+                    icon: "fa fa-check",
                     message: result.message
                 }, {
                     type: "success",
@@ -934,7 +934,7 @@ $(document).ready(function() {
         $(content + ' #boleta-inscripcion-estudiante-direccion').text("");
         $(content + ' #boleta-inscripcion-estudiante-telefono').html("");
         $(content + ' #boleta-inscripcion-estudiante-edad').text("");
-        $(content + ' #boleta-inscripcion-estudiante-email').text("");
+        $(content + ' #boleta-inscripcion-estudiante-email').html("");
         $(content + ' #boleta-inscripcion-grado-nombre').text("");
         $(content + ' #boleta-inscripcion-grado-seccion').text("");
         $(content + ' #boleta-inscripcion-grado-nivel').text("");
@@ -949,7 +949,7 @@ $(document).ready(function() {
         $(content + ' #boleta-inscripcion-estudiante-direccion').text(informacionfichaygrado.estudiante.direccion);
         $(content + ' #boleta-inscripcion-estudiante-telefono').html(showPhones(informacionfichaygrado.estudiante.telefonos));
         $(content + ' #boleta-inscripcion-estudiante-edad').text(informacionfichaygrado.estudiante.edad);
-        $(content + ' #boleta-inscripcion-estudiante-email').text(informacionfichaygrado.estudiante.email);
+        $(content + ' #boleta-inscripcion-estudiante-email').html(informacionfichaygrado.estudiante.email);
         $(content + ' #boleta-inscripcion-usuario-nombre').text(informacionfichaygrado.estudiante.registro);
         $(content + ' #boleta-inscripcion-grado-nombre').text(informacionfichaygrado.grado.grado);
         $(content + ' #boleta-inscripcion-grado-seccion').text(informacionfichaygrado.grado.seccion);
@@ -1281,8 +1281,9 @@ $(document).ready(function() {
             }
         });
     })
+
     $('#content-historialestudiante #BotonImprimirFicha').on('click', function() {
-        var header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' " + "xmlns:w='urn:schemas-microsoft-com:office:word' " + "xmlns='http://www.w3.org/TR/REC-html40'>" + "<head><meta charset='utf-8'><title>Export HTML to Word Document with JavaScript</title></head><body>";
+        var header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' " + "xmlns:w='urn:schemas-microsoft-com:office:word' " + "xmlns='http://www.w3.org/TR/REC-html40'>" + "<head><meta charset='utf-8'><title>Ficha de inscripcion el estudiante</title></head><body>";
         var footer = "</body></html>";
         var sourceHTML = header + document.getElementById("ficha-inscipcion").innerHTML + footer;
         var source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
@@ -1293,6 +1294,7 @@ $(document).ready(function() {
         fileDownload.click();
         document.body.removeChild(fileDownload);
     });
+    
     /* fin informacion ficha, pagos y ficha de inscripcion */
     /* Inicio edicion cargos */
     $('#listado-inscripciones-table').on('click', '.btn-cargos-inscripcion', function() {
@@ -1868,11 +1870,11 @@ $(document).ready(function() {
         $('#content-boletapago #estudiante-telefono').html("");
         $('#content-boletapago #estudiante-carnet').text("");
         $('#content-boletapago #estudiante-grado').text("");
-        $('#content-boletapago #recibo-numero').text("");
+        $('#content-boletapago #recibo-numero').html("");
         $('#content-boletapago #tabla-cargos-boletapago tbody').html("");
         $('#content-boletapago #usuario-nombre-cajero').text("");
         $('#content-boletapago #recibo-fecha').text("");
-        $('#content-boletapago #recibo-numero').text(datos.no_recibo);
+        $('#content-boletapago #recibo-numero').html("#"+datos.no_recibo);
         $('#content-boletapago #estudiante-nombre').text(datos.estudiante);
         $('#content-boletapago #estudiante-direccion').text(datos.direccion);
         $('#content-boletapago #estudiante-telefono').html(showPhones(datos.telefonos));
@@ -1882,15 +1884,14 @@ $(document).ready(function() {
         $('#content-boletapago #recibo-fecha').text(datos.fecha_hora);
         var detcargo = '';
         var totalcargo = datos.detalle.cargos.length;
-        detcargo += '<div class="col-sm-12">';
-        detcargo += '<table  id="tabla-cargos-boletapago">';
+        detcargo += '<table id="tabla-cargos-boletapago">';
         detcargo += '<thead>';
         detcargo += '<tr>';
-        detcargo += '<th class="text-left" style="width: 5%;"></th>';
-        detcargo += '<th class"text-left" style="width:50%;">Pago</th>';
-        detcargo += '<th class="text-center" style="width: 20%;">Precio</th>';
-        detcargo += '<th class="text-center" style="width: 20%;">Cantidad</th>';
-        detcargo += '<th class="text-center" style="width: 20%;">Subtotal</th>';
+        detcargo += '<th class="text-left" style="width: 5%;">#</th>';
+        detcargo += '<th class="text-left" style="width: 50%;">Descripción</th>';
+        detcargo += '<th class="text-center" style="width: 20%;">Valor</th>';
+        detcargo += '<th class="text-center" style="width: 5%;">Cantidad</th>';
+        detcargo += '<th class="text-right" style="width: 20%;">Subtotal</th>';
         detcargo += '</tr>';
         detcargo += '</thead>';
         detcargo += '<tbody>';
@@ -1900,24 +1901,23 @@ $(document).ready(function() {
             detcargo += '<td class="text-left">' + (valor.descripcion) + '</td>';
             detcargo += '<td class="text-center">' + (valor.monto) + '</td>';
             detcargo += '<td class="text-center">' + valor.cantidad + '</td>';
-            detcargo += '<td class="text-center">' + valor.subtotal + '</td>';
+            detcargo += '<td class="text-right">' + valor.subtotal + '</td>';
             detcargo += '</tr>';
         });
         detcargo += '<tr>';
-        detcargo += '<td colspan="4" class="font-w600 text-right" style="border-top:1px solid black;">Total</td>';
-        detcargo += '<td class="text-center" style="border-top:1px solid black;">' + datos.sumatoriasubtotal + '</td>';
-        detcargo += '</tr>';
-        detcargo += '<tr class="active">';
-        detcargo += '<td colspan="4" class="font-w600 text-right">Efectivo</td>';
-        detcargo += '<td class="text-center">' + (datos.vuelto) + '</td>';
+        detcargo += '<td colspan="4" class="font-w600 text-right" style="border-top:1px solid black;">Total: </td>';
+        detcargo += '<td class="text-right" style="border-top:1px solid black;">' + datos.sumatoriasubtotal + '</td>';
         detcargo += '</tr>';
         detcargo += '<tr>';
-        detcargo += '<td colspan="4" class="font-w600 text-right">Devolucion</td>';
-        detcargo += '<td class="text-center">' + datos.total + '</td>';
+        detcargo += '<td colspan="4" class="font-w600 text-right">Efectivo: </td>';
+        detcargo += '<td class="text-right">' + (datos.vuelto) + '</td>';
+        detcargo += '</tr>';
+        detcargo += '<tr>';
+        detcargo += '<td colspan="4" class="font-w600 text-right">Vuelto: </td>';
+        detcargo += '<td class="text-right">' + datos.total + '</td>';
         detcargo += '</tr>';
         detcargo += '</tbody>';
         detcargo += '</table>';
-        detcargo += '</div>';
         /**/
         $('#content-boletapago #ContenidoTablasDePago').html(detcargo);
         AgregarContenidoASessionStorage("#content-boletapago", JSON.stringify(datos));
@@ -1932,23 +1932,7 @@ $(document).ready(function() {
         sessionStorage.removeItem("efectivotransaccion");
         TablaIndexListado();
     }
-    $('#Boton-imprimir-boletapago').on('click', function() {
-        html2canvas($('#Contenido-impresion-boletapago'), {
-            onrendered: function(canvas) {
-                var imagen = canvas.toDataURL()
-                var ventana = window.open('', 'imprimirinscripcion');
-                var img = ventana.document.createElement("img");
-                img.setAttribute("src", imagen);
-                ventana.document.body.appendChild(img);
-                ventana.document.close();
-                ventana.focus();
-                setTimeout(function() {
-                    ventana.window.print();
-                }, 300);
-            }
-        });
-    })
-
+    
     function DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades(selectorclasecheckbox, tieneotrasfuncionalidades) {
         var totalselects = $(selectorclasecheckbox + ':checked').length; //$('.meseslista'+resultado.id+':checked').length;
         var totalseleccionados = 0;

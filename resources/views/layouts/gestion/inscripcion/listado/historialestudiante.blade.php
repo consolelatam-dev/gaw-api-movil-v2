@@ -156,31 +156,28 @@ $colornotagano   = Session::get('datosestablecimiento')['configuracionboletanota
 					            <div class="block-content block-content-narrow" id="contenido-imprimir-boleta-fichaestudiante">
 					                <div class="h3 text-center push-30-t push-30 ">Inscripcion del ciclo escolar {{ session()->get('ciclo')->ciclo }}</div>
 					                <div class="row items-push-2x">
-					                    <div class="col-xs-6 col-sm-4 col-lg-4">
+										<div class="col-xs-8 col-sm-8 col-md-8">
+											<p class="h4 font-w400 push-5" id="boleta-inscripcion-estudiante-nombre"></p>
+											<i class="fa fa-child"></i> <span id="boleta-inscripcion-estudiante-edad"></span> años.
+											<address>
+												<i class="fa fa-map-marker"></i> <span id="boleta-inscripcion-estudiante-direccion"></span><br>
+												<i class="fa fa-envelope"></i> <span id="boleta-inscripcion-estudiante-email"></span>
+												<br>
+												<i class="fa fa-phone"></i> <span id="boleta-inscripcion-estudiante-telefono"></span>
+											</address>
+										</div>
+					                    <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 text-left">
 					                        <p class="h4 font-w400 push-5">{{ Session::get('datosestablecimiento')['establecimiento']}}</p>
 					                        <address>
 					                            <i class="fa fa-map-marker"></i>
 					                            {{ Session::get('datosestablecimiento')['direccion']}}
 					                            <br>
-					                            <i class="si si-link"></i>
-					                            {{ Session::get('datosestablecimiento')['pagina']}}<br>
-					                            <i class="si si-envelope"></i>
-					                            {{ Session::get('datosestablecimiento')['correo']}}<br>
-					                            <i class="si si-call-end"></i>{{Session::get('datosestablecimiento')['telefono']}}
+					                            <i class="fa fa-link"></i>
+					                            <a href="http://{{ Session::get('datosestablecimiento')['pagina']}}"  target="_blank">{{ Session::get('datosestablecimiento')['pagina']}}</a><br>
+					                            <i class="fa fa-envelope"></i>
+					                            <a href="mailto:{{ Session::get('datosestablecimiento')['correo']}}">{{ Session::get('datosestablecimiento')['correo']}}</a><br>
+					                            <i class="fa fa-phone"></i> <a href="tel:{{Session::get('datosestablecimiento')['telefono']}}">{{Session::get('datosestablecimiento')['telefono']}}</a>
 					                        </address>
-					                    </div>
-					                    <div class="col-xs-6 col-sm-4 col-sm-offset-4 col-lg-3 col-lg-offset-5 text-right">
-					                         	<p class="h4 font-w400 push-5" id="boleta-inscripcion-estudiante-nombre"></p>
-						                        <br>
-						                        Edad : <span id="boleta-inscripcion-estudiante-edad"></span>
-						                        <address>
-						                            <i class="fa fa-map-marker"></i>
-						                            <span id="boleta-inscripcion-estudiante-direccion"></span><br>
-						                            <i class="si si-envelope"></i> <span id="boleta-inscripcion-estudiante-email"></span>
-						                            <br>
-						                            <i class="si si-call-end"></i>
-						                            <span id="boleta-inscripcion-estudiante-telefono"></span>
-						                        </address>
 					                    </div>
 					                </div>
 					                <div class="table-responsive push-50">

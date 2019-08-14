@@ -449,13 +449,13 @@ class FichaInscripcionesController extends Controller
             $collectPays = collect($pays)->sortBy('mes_pago');
 
             $arrayPays = array(
-                    'registro'      => $dataInscription->registro->first_name . " " . $dataInscription->registro->last_name,
+                    'registro'      => $dataInscription->registro->nombre_completo,
                     'estudiante'    => array(
                     'nombres'       => $dataInscription->estudiante->nombre_completo,
-                    'direccion'     => (!empty($dataInscription->estudiante->direccion) ? $dataInscription->estudiante->direccion : 'N/T'),
-                    'telefonos'     => (!empty($dataInscription->estudiante->telefonos) ? $dataInscription->estudiante->telefonos : 'N/T'),
-                    'edad'          => (!empty($dataInscription->estudiante->edad) ? $dataInscription->estudiante->edad : 'N/T'),
-                    'email'         => (!empty($dataInscription->estudiante->email) ? $dataInscription->estudiante->email : 'N/T'),
+                    'direccion'     => $dataInscription->estudiante->direccion ?: '',
+                    'telefonos'     => $dataInscription->estudiante->phones,
+                    'edad'          => $dataInscription->estudiante->edad ?: 0, 
+                    'email'         => $dataInscription->estudiante->email ?  '<a href="mailto:'.$dataInscription->estudiante->email.'">'.$dataInscription->estudiante->email."</a>" : 'N/T'
                 ),
                 'encargado'  => array(
                     'nombres'       => $dataInscription->estudiante->manager() ? $dataInscription->estudiante->manager()->nombre_completo : '',
@@ -955,7 +955,7 @@ class FichaInscripcionesController extends Controller
                     'telefonos'                 => $estudiante->phones,
                     'direccion'                 => $estudiante->full_address,
                     'edad'                      => $estudiante->edad,
-                    'email'                     => $estudiante->email ?: 'N/T',
+                    'email'                     => $estudiante->email ?  '<a href="mailto:'.$estudiante->email.'">'.$estudiante->email."</a>" : 'N/T',
                     'nombre_completo_encargado' => $estudiante->manager() ? $estudiante->manager()->nombre_completo : '', 
                     'registro'                  => $registro->nombre_completo
                 ),
