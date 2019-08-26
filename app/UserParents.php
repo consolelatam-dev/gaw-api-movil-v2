@@ -59,6 +59,13 @@ class UserParents extends Model
             default:
                 return 'N/D';
         }
+    }
 
+    public function isMother(){
+        return $this->parentesco === 1;
+    }
+
+    public function isFather(){
+        return $this->parentesco === 2;
     }
 }

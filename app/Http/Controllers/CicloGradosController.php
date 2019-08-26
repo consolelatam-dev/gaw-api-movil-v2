@@ -650,7 +650,7 @@ class CicloGradosController extends Controller
     {
         try
         {
-            $registros = CicloGrados::with('ciclo','grado','seccion')->whereRaw('ciclo_id = ? AND estado = 1 AND limite_estudiantes > cant_estudiantes',[session()->get('ciclo')->id])->get();
+            $registros = CicloGrados::with('ciclo','grado','seccion')->whereRaw('ciclo_id = ? AND estado = 1',[session()->get('ciclo')->id])->get();
 
             if($registros->count() > 0)
             {

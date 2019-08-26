@@ -294,10 +294,10 @@ $(document).ready(function(){
         }
         else if(window.document.location.origin === "http://qagaw.xecasoft.com" || window.document.location.origin === "http://gaw.xecasoft.com"){
             jsondatos = {
-                'nombre' : 'GAW',
-                'establecimiento' : 'GAW',
+                'nombre' : 'Gestión y control de establecimientos educativos',
+                'establecimiento' : 'Gestión y control de establecimientos educativos',
                 'telefono' : '48784545',
-                'direccion' : '5TA AVS 23',
+                'direccion' : 'Zona 0 San Antonio',
                 'correo' : 'xecasoft@gmail.com',
                 'pagina' : 'www.xecasoft.com',
                 'logo'  : 'assets/css/pdf/logoxeca.png',
@@ -312,10 +312,10 @@ $(document).ready(function(){
         }
         else{
             jsondatos = {
-                'nombre' : 'GAW',
-                'establecimiento' : 'GAW',
+                'nombre' : 'Gestión y control de establecimientos educativos',
+                'establecimiento' : 'Gestión y control de establecimientos educativos',
                 'telefono' : '48784545',
-                'direccion' : '5TA AVS 23',
+                'direccion' : 'Zona 0 San Antonio',
                 'correo' : 'xecasoft@gmail.com',
                 'pagina' : 'www.xecasoft.com',
                 'logo'  : 'assets/css/pdf/logoxeca.png',

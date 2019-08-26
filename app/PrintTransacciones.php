@@ -3,6 +3,7 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Helpers\TypesDocumentsPrinting;
 
 class PrintTransacciones extends Model
 {
@@ -12,4 +13,15 @@ class PrintTransacciones extends Model
 
     protected $primaryKey = 'cod_transaccion';
     public $incrementing = false;
+
+    public function toPrint($typeDocument){
+        $facade = new TypesDocumentsPrinting();
+
+        return $facade->toPrint($typeDocument, $this);
+    }
+
+    //Relationships
+    public function recibo(){
+        return $this->hasOne('App\Recibos','id','cod_transaccion');
+    }
 }

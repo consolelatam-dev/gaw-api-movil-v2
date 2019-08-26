@@ -197,6 +197,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('parent/{id}','UserController@parentWithStudents');
 			Route::post('parents-from-student','UserController@assocStudentFromParents');
 			Route::post('student/{student}/parent/{parent}/delete','UserController@deleteParentFromStudent');
+			Route::get('ficha-inscripcion/{id}/document-word','FichaInscripcionOficialController@getFichaTemplateWord');
 		});
 
 		Route::group(['middleware' => ['notas']], function(){

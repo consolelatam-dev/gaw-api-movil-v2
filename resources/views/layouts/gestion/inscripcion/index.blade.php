@@ -38,15 +38,13 @@ if(!session()->has('ciclo'))
         </div>
         <div class="block-content" id="content-index" hidden>
             <div class="row items-push">
-                <div class="form-group col-sm-12 col-md-3 col-lg-3">
-                  <div class="btn-group"> 
+                <div class="form-group col-sm-6 col-sm-6 col-md-6 col-lg-6">
                     <button class="btn btn-md btn-success btn-add-student" type="button"><i class="fa fa-plus"> Nuevo</i>
-                    </button>
+                    </button> 
                     <button class="btn btn-md btn-info btn-content-listado-inscritos" type="button" ><i class="fa fa-list-ul"> Inscritos</i>
                     </button>
-                  </div>
                 </div>
-                <div class="form-group col-sm-12 col-md-6 col-lg-6">
+                <div class="form-group col-sm-12 col-md-6 col-lg-6 pull-right">
                     <div class="form-material success-material">
                         <select class="form-control"  name="id_ciclo" id="id_ciclo" style="width: 100%;" data-placeholder="Seleccione un ciclo">   
                         </select>

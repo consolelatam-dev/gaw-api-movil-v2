@@ -52,7 +52,8 @@ class User extends Authenticatable
         'path_profile',
         'phones',
         'bar_code',
-        'full_address'
+        'full_address',
+        'short_name'
     ];
 
     /**
@@ -112,8 +113,9 @@ class User extends Authenticatable
 
         $phonesUser = array();
         foreach($phones as $phone){
+            $replaceCharacterPhone = str_ireplace("-","",$phone);
             $item = [
-                'phone' => '<a href="tel:'.$phone.'">'.$phone.'</a>'
+                'phone' => '<a href="tel:'. $replaceCharacterPhone.'">'.$replaceCharacterPhone.'</a>'
             ];
             array_push($phonesUser, $item);
         }
@@ -130,6 +132,12 @@ class User extends Authenticatable
         }
 
         return $this->direccion.", ".$this->municipio->descripcion.", ".$this->municipio->departamento->nombre.", ".$this->municipio->departamento->pais->descripcion;
+    }
+
+    public function getShortNameAttribute(){
+        $name = ucfirst($this->first_name);
+        $surname = ucfirst($this->last_name);
+        return $name[0].strtok($surname, " ");
     }
 
     //Relationship
@@ -157,7 +165,49 @@ class User extends Authenticatable
         if(!$this->parents()->first()){
             return null;
         }
+
+        if($this->parents()->where('es_encargado',1)->first()){
+            return $this->parents()->where('es_encargado',1)->first()->parent;
+        }
+
         return $this->parents()->first()->parent;
+    }
+
+    public function descriptionRelationship(){
+        if(!$this->manager()){
+            return null;
+        }
+        return $this->parents()->where('es_encargado',1)->first()->relationship;
+    }
+
+    public function mother(){
+        if(!$this->isStudent()){
+            return null;
+        }
+
+        if(!$this->parents()){
+            return null;
+        }
+
+        if($this->parents()->where('parentesco', 2)->first()){
+            return $this->parents()->where('parentesco',2)->first()->parent;
+        }
+        return null;
+    }
+
+    public function father(){
+        if(!$this->isStudent()){
+            return null;
+        }
+
+        if(!$this->parents()){
+            return null;
+        }
+
+        if($this->parents()->where('parentesco', 1)->first()){
+            return $this->parents()->where('parentesco', 1)->first()->parent;
+        }
+        return null;
     }
 
     public function fichas()

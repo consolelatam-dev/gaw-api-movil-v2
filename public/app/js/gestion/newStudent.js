@@ -379,7 +379,6 @@ $(document).ready(function() {
     }
 
     function saveStudentAndInscription(e){
-        console.log($("#form-add-student").serialize()+"&"+$("#form-add-inscription").serialize()+"&parents="+JSON.stringify(jsonListParent));
         if (!processRunning) {
             e.preventDefault();
             $('#btn-save-inscription').button("loading");
@@ -422,7 +421,6 @@ $(document).ready(function() {
     }
 
     function showDataStudent(inscripcion) {
-        console.log(inscripcion);
         var boletainscripciongrado = "#boleta-inscripcion-grado-";
         var boletainscripcionestudiante = "#boleta-inscripcion-estudiante-primera-";
         var boletainscripcionusuario = "#boleta-inscripcion-usuario-primera-";

@@ -860,12 +860,12 @@ class FichaInscripcionesController extends Controller
 
             $moneda = new \NumberFormatter('es_GT', \NumberFormatter::CURRENCY);
 
-            $ficha               = FichaInscripciones::with('estudiante', 'ciclo_grado', 'notas', 'registro','log')->find(Hashids::decode($id))[0];
+            $ficha               = FichaInscripciones::with('estudiante', 'cargost', 'ciclo_grado', 'notas', 'registro','log')->find(Hashids::decode($id))[0];
             $estudiante          = $ficha->estudiante;
             $nivelgrado          = $ficha->ciclo_grado->grado->nivel;
             $registro            = $ficha->registro;
             $imprimirFicha       = false;
-            $noReciboInscripcion = "1";
+            $noReciboInscripcion = "No pagado";
             $valorInscripcion    = "0";
             $mensualidad         = "0";
             $fechaInscripcion    = "01/01/2018";
@@ -883,16 +883,25 @@ class FichaInscripcionesController extends Controller
                         array_push($cargosestudiante,
                             array(
                                 'cargo' => $value->cargo_grado->cargo->descripcion,
-                                'monto' => $moneda->formatCurrency($value->monto, 'GTQ')));
+                                'monto' => $moneda->formatCurrency($value->monto, 'GTQ'),
+                                'status' => $value->status));
                     } else if ($value->cargo != null) {
                         if ($nivelgrado == $value->cargo->nivel_aplica) {
                             array_push($cargosestudiante, array(
                                 'cargo' => $value->cargo->descripcion,
-                                'monto' => $moneda->formatCurrency($value->monto, 'GTQ')));
+                                'monto' => $moneda->formatCurrency($value->monto, 'GTQ'),
+                                'status' => $value->status));
                         }
                     }
                 }
 
+            }
+
+            foreach($ficha->cargost as $cargo){
+                if($cargo->cargo_grado->cargo->tipo_cargo === 1){
+                    $mensualidad = $moneda->formatCurrency($cargo->monto, 'GTQ');
+                    break;
+                }
             }
             
             $pagosyrecibosrealizados = array();
@@ -924,10 +933,6 @@ class FichaInscripcionesController extends Controller
                         $fechaInscripcion    = Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->format('d/m/Y');
                         break;
                     }
-                    if (isset($v['ficha_cargo']['cargo_grado'])) {
-                        $mensualidad = $moneda->formatCurrency($v['ficha_cargo']['cargo_grado']['cargo']['monto'], 'GTQ');
-                        break;
-                    }
                 }
 
                 $arrayrec = array(
@@ -937,9 +942,9 @@ class FichaInscripcionesController extends Controller
                     'cajero'              => $cajero,
                     'estudiante'          => $estudiante->nombre_completo, 
                     'estudiantedireccion' => $estudiante->direccion,
-                    'estudiantetelefono'  => $estudiante->telefonos,
+                    'estudiantetelefono'  => $estudiante->phones,
                     'caja_sesion_id'      => $value->caja_sesion_id,
-                    'fecha'               => Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->toDateTimeString(),
+                    'fecha'               => Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->format('d-m-Y H:i:s'),
                     'sumatoriasubtotal'   => $moneda->formatCurrency($sumatoriasubtotal, 'GTQ'),
                     'vuelto'              => $moneda->formatCurrency($vuelto, 'GTQ'),
                     'total'               => $moneda->formatCurrency(($vuelto - $sumatoriasubtotal), 'GTQ'),
@@ -951,12 +956,20 @@ class FichaInscripcionesController extends Controller
 
             $datos = array(
                 'estudiante'            => array(
+                    'avatar'                    => $estudiante->path_profile,
                     'nombre_completo'           => $estudiante->nombre_completo,
                     'telefonos'                 => $estudiante->phones,
                     'direccion'                 => $estudiante->full_address,
+                    'date_born'                 => Carbon::createFromFormat('Y-m-d', $estudiante->fecha_nacimiento)->format('d/m/Y'),
                     'edad'                      => $estudiante->edad,
-                    'email'                     => $estudiante->email ?  '<a href="mailto:'.$estudiante->email.'">'.$estudiante->email."</a>" : 'N/T',
-                    'nombre_completo_encargado' => $estudiante->manager() ? $estudiante->manager()->nombre_completo : '', 
+                    'email'                     => $estudiante->email ?  '<a href="mailto:'.$estudiante->email.'">'.$estudiante->email.'</a>' : 'N/T',
+                    'mother'                    => $estudiante->mother() ? $estudiante->mother()->nombre_completo : '',
+                    'father'                    => $estudiante->father() ? $estudiante->father()->nombre_completo : '',
+                    'manager'                   => $estudiante->manager() ? $estudiante->manager()->nombre_completo : '',
+                    'manager_address'           => $estudiante->manager() ? $estudiante->manager()->full_address : '',
+                    'manager_phones'            => $estudiante->manager() ? $estudiante->manager()->phones : '',
+                    'manager_relationship'      => $estudiante->descriptionRelationship() ?: '',
+                    'manager_email'             => $estudiante->manager() ? ($estudiante->manager()->email ? '<a href="mailto:'.$estudiante->manager()->email.'">'.$estudiante->manager()->email.'</a>' : '') : '',
                     'registro'                  => $registro->nombre_completo
                 ),
                 'grado'                 => array(
@@ -1016,6 +1029,7 @@ class FichaInscripcionesController extends Controller
             }
 
             $arreglodatos = array(
+                    'uuid' => $id,
                     'informacionfichaygrado' => $datos, 
                     'historialrecibos' => $pagosyrecibosrealizados, 
                     'nota' => $informacionestudianteynota,

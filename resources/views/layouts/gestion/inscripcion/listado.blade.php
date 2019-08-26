@@ -24,7 +24,7 @@
                         <input type="radio" name="tipobusqueda" value="2"><span></span> Carnet
                     </label>
                     <div class="input-group input-group-lg has-success">
-                        <input class="form-control" type="text" name="busqueda" placeholder="Buscar estudiante" id="input-buscar-estudiante">
+                        <input class="form-control" type="text" name="busqueda" placeholder="Buscar estudiante" id="input-buscar-estudiante" onclick="select()">
                         <span class="input-group-btn">
                             <button class="btn btn-success" type="submit"><i class="fa fa-search"></i></button>
                         </span>

@@ -1,8 +1,11 @@
 <style type="text/css">
-
-#ContenidoTablasDePago{
-  font-size: 125%;
-}
+    @media print {
+        a[href]:after {
+          {{--  content: none !important;  --}}
+          display: none;
+          visibility: hidden;
+        }
+      }
 </style>
 <div class="content content-boxed" id="content-boletapago" hidden>
     <div class="block">
@@ -10,7 +13,7 @@
             <ul class="block-options">
                 <li>
                     <!-- Print Page functionality is initialized in App() -> uiHelperPrint() -->
-                    <button type="button" onclick="App.initHelper('print-page');"><i class="si si-printer"></i> Imprimir Recibo</button>
+                    <button type="button" onclick="App.initHelper('print-page');"><i class="si si-printer"></i> Imprimir</button>
                 </li>
                 <li>
                     <button type="button" data-toggle="block-option" data-action="refresh_toggle" id="Boton-terminar-pago" data-action-mode="demo"><i class="si si-refresh"></i> Continuar</button>

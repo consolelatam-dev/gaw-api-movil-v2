@@ -21,6 +21,10 @@ class FichaInscripcionCargos extends Model
     	'estado'
     ];
 
+    protected $appends = [
+        'status'
+    ];
+
     //protected $primaryKey = ['ficha_inscripcion_id','ciclo_grado_cargo_id'];
 
     //public $incrementing = false;
@@ -33,5 +37,30 @@ class FichaInscripcionCargos extends Model
     public function cargo()
     {
         return $this->hasOne('App\Cargos','id','cargo_id');
+    }
+
+    public function getStatusAttribute(){
+        switch($this->estado){
+            case 0:
+                return 'Pendiente';
+            break;
+            case 1:
+                return 'Pagado';
+            break;
+            case 2:
+                return 'Expulsado';
+            break;
+            case 3:
+                return 'Cambio de grado';
+            break;
+            case 4:
+                return 'Abono';
+            break;
+            case 5:
+                return 'Abono completo';
+            break;
+            default:
+                return 'N/D';
+        }
     }
 }

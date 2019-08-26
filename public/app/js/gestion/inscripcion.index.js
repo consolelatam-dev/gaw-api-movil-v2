@@ -32,6 +32,7 @@ $(document).ready(function() {
     uuiEditarEncargado = '';
     uuidParent = '';
     uuidStudent = '';
+    uuidFicha = '';
     editandoencargado = false;
     processingData = false;
 
@@ -360,7 +361,6 @@ $(document).ready(function() {
     });
 
     function AgregarBoletaDeInscripciones(inscripcion) {
-        console.log(inscripcion);
         var boletainscripciongrado = "#boleta-inscripcion-grado-";
         var boletainscripcionestudiante = "#boleta-inscripcion-estudiante-primera-";
         var boletainscripcionusuario = "#boleta-inscripcion-usuario-primera-";
@@ -892,8 +892,8 @@ $(document).ready(function() {
     });
     /* Informacion ficha y pagos estudiante */
     $('#listado-inscripciones-table').on('click', '.btn-datos-inscripcion', function() {
-        var id = $(this).data("idficha");
-        ConsultarInscripcionYHistorialRecibosXFicha(id);
+        uuidFicha = $(this).data("idficha");
+        ConsultarInscripcionYHistorialRecibosXFicha(uuidFicha);
     });
 
     function ConsultarInscripcionYHistorialRecibosXFicha(id) {
@@ -923,13 +923,13 @@ $(document).ready(function() {
     }
 
     function AgregarInformacionInscripcionYHistorialRecibosXFicha(datos) {
+        uuidFicha = datos.uuid;
         var datosestablecimiento = JSON.parse(localStorage.getItem("datosestablecimiento"));
         var colorprimario = datosestablecimiento.configuracionboletanota.colorprimario;
         var colorsecundario = datosestablecimiento.configuracionboletanota.colorsecundario;
         var colornotaperdio = datosestablecimiento.configuracionboletanota.colornotaperdio;
         var colornotagano = datosestablecimiento.configuracionboletanota.colornotagano;
         var content = '#content-historialestudiante';
-        $(content + ' #boleta-inscripcion-idrecibo').text("");
         $(content + ' #boleta-inscripcion-estudiante-nombre').text("");
         $(content + ' #boleta-inscripcion-estudiante-direccion').text("");
         $(content + ' #boleta-inscripcion-estudiante-telefono').html("");
@@ -939,7 +939,6 @@ $(document).ready(function() {
         $(content + ' #boleta-inscripcion-grado-seccion').text("");
         $(content + ' #boleta-inscripcion-grado-nivel').text("");
         $(content + ' #tabla-boleta-inscripciones tbody').html("");
-        $(content + ' #boleta-inscripcion-usuario-nombre').text("");
         $(content + ' #tabla-recibos-fichaestudiante tbody').html("");
         $('#estudiante-boleta-nota-nombre').text("");
         $('#estudiante-boleta-nota-grado').text("");
@@ -950,10 +949,65 @@ $(document).ready(function() {
         $(content + ' #boleta-inscripcion-estudiante-telefono').html(showPhones(informacionfichaygrado.estudiante.telefonos));
         $(content + ' #boleta-inscripcion-estudiante-edad').text(informacionfichaygrado.estudiante.edad);
         $(content + ' #boleta-inscripcion-estudiante-email').html(informacionfichaygrado.estudiante.email);
-        $(content + ' #boleta-inscripcion-usuario-nombre').text(informacionfichaygrado.estudiante.registro);
         $(content + ' #boleta-inscripcion-grado-nombre').text(informacionfichaygrado.grado.grado);
         $(content + ' #boleta-inscripcion-grado-seccion').text(informacionfichaygrado.grado.seccion);
         $(content + ' #boleta-inscripcion-grado-nivel').text(informacionfichaygrado.grado.descripcion_nivel);
+        
+        if(!informacionfichaygrado.imprimir_ficha){
+           $("#btn-download-registration-form-student").hide();
+        }
+
+        //Load data to card inscription student
+        var tagsInscription = "#ficha-inscripcion-student-";
+        $(tagsInscription + "avatar").attr("src", "");
+        $(tagsInscription + 'name').text("");
+        $(tagsInscription + 'address').text("");
+        $(tagsInscription + 'email').html("");
+        $(tagsInscription + 'phones').html("");
+        $(tagsInscription + 'born').text("");
+        $(tagsInscription + 'age').text("");
+        $(tagsInscription + 'carer').text("");
+        $(tagsInscription + 'level').text("");
+        $(tagsInscription + 'section').text("");
+        $(tagsInscription + 'working').text("");
+        $(tagsInscription + 'number').text("");
+        $(tagsInscription + 'mount').text("");
+        $(tagsInscription + 'ppm').text("");
+        $(tagsInscription + 'created').text("");
+        $(tagsInscription + 'mother').text("");
+        $(tagsInscription + 'father').text("");
+        $(tagsInscription + 'manager').text("");
+        $(tagsInscription + 'manager-address').text("");
+        $(tagsInscription + 'manager-phones').html("");
+        $(tagsInscription + 'manager-relationship').text("");
+        $(tagsInscription + 'manager-email').html("");
+        $(tagsInscription + 'employee-register').text("");
+
+        $(tagsInscription + "avatar").attr("src", informacionfichaygrado.estudiante.avatar);
+        $(tagsInscription + 'name').text(informacionfichaygrado.estudiante.nombre_completo);
+        $(tagsInscription + 'address').text(informacionfichaygrado.estudiante.direccion);
+        $(tagsInscription + 'email').html(informacionfichaygrado.estudiante.email);
+        $(tagsInscription + 'phones').html(showPhones(informacionfichaygrado.estudiante.telefonos));
+        $(tagsInscription + 'born').text(informacionfichaygrado.estudiante.date_born);
+        $(tagsInscription + 'age').text(informacionfichaygrado.estudiante.edad + ' años');
+        $(tagsInscription + 'carer').text(informacionfichaygrado.grado.grado);
+        $(tagsInscription + 'level').text(informacionfichaygrado.grado.descripcion_nivel);
+        $(tagsInscription + 'section').text(informacionfichaygrado.grado.seccion);
+        $(tagsInscription + 'working').text(informacionfichaygrado.grado.descripcion_nivel);
+        $(tagsInscription + 'number').text(informacionfichaygrado.no_recibo_inscripcion);
+        $(tagsInscription + 'mount').text(informacionfichaygrado.valor_inscripcion);
+        $(tagsInscription + 'ppm').text(informacionfichaygrado.mensualidad);
+        $(tagsInscription + 'created').text(informacionfichaygrado.fecha_inscripcion);
+        $(tagsInscription + 'mother').text(informacionfichaygrado.estudiante.mother);
+        $(tagsInscription + 'father').text(informacionfichaygrado.estudiante.father);
+        $(tagsInscription + 'manager').text(informacionfichaygrado.estudiante.manager);
+        $(tagsInscription + 'manager-address').text(informacionfichaygrado.estudiante.manager_address);
+        $(tagsInscription + 'manager-phones').html(showPhones(informacionfichaygrado.estudiante.manager_phones));
+        $(tagsInscription + 'manager-relationship').text(informacionfichaygrado.estudiante.manager_relationship);
+        $(tagsInscription + 'manager-email').html(informacionfichaygrado.estudiante.manager_email);
+        $(tagsInscription + 'employee-register').text(informacionfichaygrado.estudiante.registro);
+        //End data to card insciption student
+
         $('#estudiante-boleta-nota-tabla').html("");
         var count = 0;
         if (informacionfichaygrado.cargos_estudiante.length > 0) {
@@ -963,6 +1017,7 @@ $(document).ready(function() {
                 apptr += '<td>' + count + '</td>';
                 apptr += '<td class="text-center">' + value.cargo + '</td>';
                 apptr += '<td class="text-center">' + value.monto + '</td>';
+                apptr += "<td class='text-center'>" + value.status + "</td>";
                 apptr += '</tr>';
                 $(content + ' #tabla-boleta-inscripciones tbody').append(apptr);
             });
@@ -973,124 +1028,119 @@ $(document).ready(function() {
             var listarecibosficha = '';
             $.each(datos.historialrecibos, function(index, value) {
                 listarecibosficha += '<div class="panel-group">';
-                listarecibosficha += '<div class="panel panel-info">';
-                listarecibosficha += '<div class="panel-heading">';
-                listarecibosficha += '<h4 class="panel-title">';
-                listarecibosficha += '<a data-toggle="collapse" href="#recibos-estudiante' + value.no_recibo + '">Recibo No.' + value.no_recibo + ' |Cajero que emitio el recibo : ' + value.cajero + ' | Fecha de emision : ' + value.fecha + ' | Total del pago : ' + value.sumatoriasubtotal + ' </a>';
-                listarecibosficha += '</h4>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '<div id="recibos-estudiante' + value.no_recibo + '" class="panel-collapse collapse">';
-                listarecibosficha += '<div class="content content-boxed">';
-                listarecibosficha += '<div class="block">';
-                listarecibosficha += '<div class="block-header">';
-                listarecibosficha += '<ul class="block-options">';
-                listarecibosficha += '<li>';
-                listarecibosficha += '<button type="button"  class="boton-imprimir-boleta-recibo" data-idrecibo=' + value.no_recibo + '><i class="si si-printer"></i> Imprimir Recibo</button>';
-                listarecibosficha += '</li>'
-                listarecibosficha += '</ul>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '<div class="block-content block-content-narrow" id="Contenido-impresion-boleta-recibo' + value.no_recibo + '" style="position:static">';
-                listarecibosficha += '<div class="row items-push-2x">';
-                listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5 ">';
-                listarecibosficha += '<strong><p>Recibo No. ' + value.no_recibo + '</p></strong>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '<div class="row">';
-                listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5 " >';
-                listarecibosficha += '<strong><p>' + datosestablecimiento.establecimiento + '</p></strong>';
-                listarecibosficha += '<address>';
-                listarecibosficha += '<i class="fa fa-map-marker"></i>';
-                listarecibosficha += " " + datosestablecimiento.direccion;
-                listarecibosficha += '<br>';
-                listarecibosficha += '<i class="si si-link"></i>';
-                listarecibosficha += " " + datosestablecimiento.pagina + '<br>';
-                listarecibosficha += '<i class="si si-envelope"></i>';
-                listarecibosficha += " " + datosestablecimiento.correo + '<br>';
-                listarecibosficha += '<i class="si si-call-end"></i>' + datosestablecimiento.telefono;
-                listarecibosficha += '</address>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '<div class="col-xs-3 col-sm-3 col-lg-3">';
-                listarecibosficha += '<div class="logo">';
-                listarecibosficha += '<img src="' + datosestablecimiento.logo + '" class="col-sm-12">';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '<div class="col-xs-4 col-sm-4 col-lg-4 text-justify">';
-                listarecibosficha += '<p class="push-5" id="estudiante-nombre"><strong>Estudiante: </strong>' + value.estudiante + '</p>';
-                listarecibosficha += '<address>';
-                listarecibosficha += "<strong>No. Carnet :</strong>" + value.carnet;
-                listarecibosficha += '<br>';
-                listarecibosficha += "<strong>Grado :</strong>" + value.grado;;
-                listarecibosficha += '<br>';
-                listarecibosficha += '<strong>Telefono: </strong><span id="estudiante-telefono">' + value.estudiantetelefono + '</span>';
-                listarecibosficha += '</address>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '<div class="row">';
-                listarecibosficha += '<div class="col-sm-12">';
-                listarecibosficha += '<table style="width:100%">';
-                listarecibosficha += '<thead>';
-                listarecibosficha += '<tr>';
-                listarecibosficha += '<th class="text-left" style="width: 5%;"></th>';
-                listarecibosficha += '<th class"text-left" style="width:55%;">Pago</th>';
-                listarecibosficha += '<th class="text-center" style="width: 20%;">Precio</th>';
-                listarecibosficha += '<th class="text-center" style="width: 12%;">Cantidad</th>';
-                listarecibosficha += '<th class="text-right" style="width: 52%;">Subtotal</th>';
-                listarecibosficha += '</tr>';
-                listarecibosficha += '</thead>';
-                listarecibosficha += '<tbody>';
-                $.each(value.detalles, function(indet, detalle) {
-                    listarecibosficha += '<tr>';
-                    listarecibosficha += '<td class="text-left">' + (++indet) + '</td>';
-                    listarecibosficha += '<td class="text-left">' + (detalle.cargo) + '</td>';
-                    listarecibosficha += '<td class="text-center">' + (detalle.monto) + '</td>';
-                    listarecibosficha += '<td class="text-center">' + detalle.cantidad + '</td>';
-                    listarecibosficha += '<td class="text-right">' + detalle.subtotal + '</td>';
-                    listarecibosficha += '</tr>';
-                });
-                listarecibosficha += '<tr>';
-                listarecibosficha += '<td colspan="3" style="border-top:1px solid black;"></td>';
-                listarecibosficha += '<td class="font-w600 text-left" style="border-top:1px solid black;">Total</td>';
-                listarecibosficha += '<td class="text-right" style="border-top:1px solid black;"> ' + value.sumatoriasubtotal + '</td>';
-                listarecibosficha += '</tr>';
-                listarecibosficha += '<tr class="active">';
-                listarecibosficha += '<td colspan="3"></td>';
-                listarecibosficha += '<td class="font-w600 text-left">Efectivo</td>';
-                listarecibosficha += '<td class="text-right">' + (value.vuelto) + '</td>';
-                listarecibosficha += '</tr>';
-                listarecibosficha += '<tr>';
-                listarecibosficha += '<td colspan="3"></td>';
-                listarecibosficha += '<td class="font-w600 text-left">Devolucion</td>';
-                listarecibosficha += '<td class="text-right">' + value.total + '</td>';
-                listarecibosficha += '</tr>';
-                listarecibosficha += '</tbody>';
-                listarecibosficha += '</table>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '<br>';
-                listarecibosficha += '<div style="position:static">';
-                listarecibosficha += '<div class="row">';
-                listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
-                listarecibosficha += '<ul class="list-unstyled" style="float:left;">';
-                listarecibosficha += '<li>Atendido por <span class="text-muted">' + value.cajero + '</span></li>';
-                listarecibosficha += '<li><span class="text-muted">' + value.fecha + '</span></li>';
-                listarecibosficha += '</ul>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
-                listarecibosficha += '<p style="float:right;"> Firma y Sello</p>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '<div class="row">';
-                listarecibosficha += '<div class="col-sm-12 col-lg-12 col-md-12">';
-                listarecibosficha += '<hr style="border-top:1px #black solid;">';
-                listarecibosficha += '<p class="text-center" style="font-size:70%;">NOTA: Después de extenderse este recibo no se acepta ninguna devolución Exento de IVA Art. 8, Decreto No. 27-92 del Congreso de la República.</p>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
-                listarecibosficha += '</div>';
+                    listarecibosficha += '<div class="panel panel-info">';
+                        listarecibosficha += '<div class="panel-heading">';
+                            listarecibosficha += '<h4 class="panel-title">';
+                                listarecibosficha += '<a data-toggle="collapse" href="#recibos-estudiante' + value.no_recibo + '">#' + value.no_recibo + ' | Emisor: ' + value.cajero + ' | Fecha: ' + value.fecha + ' | Total: ' + value.sumatoriasubtotal + ' </a>';
+                            listarecibosficha += '</h4>';
+                        listarecibosficha += '</div>';
+                        listarecibosficha += '<div id="recibos-estudiante' + value.no_recibo + '" class="panel-collapse collapse">';
+                            listarecibosficha += '<div class="content content-boxed">';
+                                listarecibosficha += '<div class="block">';
+                                    listarecibosficha += '<div class="block-header" style="border-bottom: 0px;">';
+                                        listarecibosficha += '<ul class="block-options">';
+                                            listarecibosficha += '<li>';
+                                                listarecibosficha += '<button type="button"  class="boton-imprimir-boleta-recibo" data-idrecibo=' + value.no_recibo + '><i class="si si-printer"></i> Imprimir</button>';
+                                            listarecibosficha += '</li>'
+                                        listarecibosficha += '</ul>';
+                                        listarecibosficha += '<h3 class="block-title">#'+ value.no_recibo +'</h3>'
+                                    listarecibosficha += '</div>';
+                                    listarecibosficha += '<div class="block-content block-content-narrow" id="content-receipts-number' + value.no_recibo + '" style="position:static">';
+                                        listarecibosficha += '<div class="row">';
+                                            listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5" >';
+                                                listarecibosficha += '<strong><p>' + datosestablecimiento.establecimiento + '</p></strong>';
+                                                listarecibosficha += '<address>';
+                                                    listarecibosficha += '<i class="fa fa-map-marker"></i>';
+                                                    listarecibosficha += " " + datosestablecimiento.direccion;
+                                                    listarecibosficha += '<br>';
+                                                    listarecibosficha += '<i class="si si-link"></i>';
+                                                    listarecibosficha += ' <a href="http://'+datosestablecimiento.pagina+'" target="_blank">' + datosestablecimiento.pagina + '</a><br>';
+                                                    listarecibosficha += '<i class="si si-envelope"></i>';
+                                                    listarecibosficha += ' <a href="mailto:'+datosestablecimiento.correo+'">' + datosestablecimiento.correo + '</a><br>';
+                                                    listarecibosficha += '<i class="si si-call-end"></i>'; 
+                                                    listarecibosficha += ' <a href="tel:'+ datosestablecimiento.telefono +'">'+datosestablecimiento.telefono + '</a>';
+                                                listarecibosficha += '</address>';
+                                            listarecibosficha += '</div>';
+                                            listarecibosficha += '<div class="col-xs-3 col-sm-3 col-lg-3">';
+                                                listarecibosficha += '<div class="logo">';
+                                                    listarecibosficha += '<img src="' + datosestablecimiento.logo + '" class="col-sm-12">';
+                                                listarecibosficha += '</div>';
+                                            listarecibosficha += '</div>';
+                                            listarecibosficha += '<div class="col-xs-4 col-sm-4 col-lg-4 text-right">';
+                                                listarecibosficha += '<strong><p>' + value.estudiante + '</p></strong>';
+                                                listarecibosficha += '<address>';
+                                                    listarecibosficha += value.carnet;
+                                                    listarecibosficha += '<br>';
+                                                    listarecibosficha += value.grado;;
+                                                    listarecibosficha += '<br>';
+                                                    listarecibosficha += '<i class="si si-call-end"></i> '; 
+                                                    listarecibosficha += showPhones(value.estudiantetelefono) ;
+                                                listarecibosficha += '</address>';
+                                            listarecibosficha += '</div>';
+                                        listarecibosficha += '</div>';
+                                        listarecibosficha += '<div class="row">';
+                                            listarecibosficha += '<div class="col-sm-12">';
+                                                listarecibosficha += '<table style="width:100%">';
+                                                    listarecibosficha += '<thead>';
+                                                        listarecibosficha += '<tr>';
+                                                            listarecibosficha += '<th class="text-left" style="width: 5%;">#</th>';
+                                                            listarecibosficha += '<th class"text-left" style="width:50%;">Descripción</th>';
+                                                            listarecibosficha += '<th class="text-center" style="width: 20%;">Valor</th>';
+                                                            listarecibosficha += '<th class="text-center" style="width: 5%;">Cantidad</th>';
+                                                            listarecibosficha += '<th class="text-right" style="width: 20%;">Subtotal</th>';
+                                                        listarecibosficha += '</tr>';
+                                                    listarecibosficha += '</thead>';
+                                                    listarecibosficha += '<tbody>';
+                                                    $.each(value.detalles, function(indet, detalle) {
+                                                        listarecibosficha += '<tr>';
+                                                            listarecibosficha += '<td class="text-left">' + (++indet) + '</td>';
+                                                            listarecibosficha += '<td class="text-left">' + (detalle.cargo) + '</td>';
+                                                            listarecibosficha += '<td class="text-center">' + (detalle.monto) + '</td>';
+                                                            listarecibosficha += '<td class="text-center">' + detalle.cantidad + '</td>';
+                                                            listarecibosficha += '<td class="text-right">' + detalle.subtotal + '</td>';
+                                                        listarecibosficha += '</tr>';
+                                                    });
+                                                        listarecibosficha += '<tr>';
+                                                            listarecibosficha += '<td colspan="4" class="font-w600 text-right" style="border-top:1px solid black;">Total:</td>';
+                                                            listarecibosficha += '<td class="text-right" style="border-top:1px solid black;"> ' + value.sumatoriasubtotal + '</td>';
+                                                        listarecibosficha += '</tr>';
+                                                        listarecibosficha += '<tr>';
+                                                            listarecibosficha += '<td colspan="4" class="font-w600 text-right">Efectivo:</td>';
+                                                            listarecibosficha += '<td class="text-right">' + (value.vuelto) + '</td>';
+                                                        listarecibosficha += '</tr>';
+                                                        listarecibosficha += '<tr>';
+                                                            listarecibosficha += '<td colspan="4" class="font-w600 text-right">Vuelto:</td>';
+                                                            listarecibosficha += '<td class="text-right">' + value.total + '</td>';
+                                                        listarecibosficha += '</tr>';
+                                                    listarecibosficha += '</tbody>';
+                                                listarecibosficha += '</table>';
+                                            listarecibosficha += '</div>';
+                                        listarecibosficha += '</div>';
+                                        listarecibosficha += '<br>';
+                                        listarecibosficha += '<div style="position:static">';
+                                            listarecibosficha += '<div class="row">';
+                                                listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
+                                                    listarecibosficha += '<ul class="list-unstyled" style="float:left;">';
+                                                        listarecibosficha += '<li>Emisor: <span class="text-muted">' + value.cajero + '</span></li>';
+                                                        listarecibosficha += '<li><span class="text-muted">' + value.fecha + '</span></li>';
+                                                    listarecibosficha += '</ul>';
+                                                listarecibosficha += '</div>';
+                                                listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
+                                                    listarecibosficha += '<p style="float:right;"> Firma y Sello</p>';
+                                                listarecibosficha += '</div>';
+                                            listarecibosficha += '</div>';
+                                            listarecibosficha += '<div class="row">';
+                                                listarecibosficha += '<div class="col-sm-12 col-lg-12 col-md-12">';
+                                                    listarecibosficha += '<hr style="border-top:1px #black solid;">';
+                                                    listarecibosficha += '<p class="text-center" style="font-size:70%;">NOTA: Después de extenderse este recibo no se acepta ninguna devolución Exento de IVA Art. 8, Decreto No. 27-92 del Congreso de la República.</p>';
+                                                listarecibosficha += '</div>';
+                                            listarecibosficha += '</div>';
+                                        listarecibosficha += '</div>';
+                                    listarecibosficha += '</div>';
+                                listarecibosficha += '</div>';
+                            listarecibosficha += '</div>';
+                        listarecibosficha += '</div>';
+                    listarecibosficha += '</div>';
                 listarecibosficha += '</div>';
             });
             $('#Block-ficha-recibos #lista-recibos').html(listarecibosficha);
@@ -1232,44 +1282,11 @@ $(document).ready(function() {
             $('#bitacora_ficha tbody').html("<h3>Sin registros</h3>");
         }
     }
-    $('#BotonImprimirBoletaInscripciones').on('click', function() {
-        html2canvas($('#contenido-imprimir-boleta-fichaestudiante'), {
+    $('#btn-print-list-payment-per-year').on('click', function() {
+        html2canvas($('#list-payment-per-year'), {
             onrendered: function(canvas) {
                 var imagen = canvas.toDataURL()
-                var ventana = window.open('', 'imprimirinscripcion');
-                var img = ventana.document.createElement("img");
-                img.setAttribute("src", imagen);
-                ventana.document.body.appendChild(img);
-                ventana.document.close();
-                ventana.focus();
-                setTimeout(function() {
-                    ventana.window.print();
-                }, 300);
-            }
-        });
-    })
-    $('#content-historialestudiante #lista-recibos').on('click', '.boton-imprimir-boleta-recibo', function() {
-        var id = $(this).data('idrecibo');
-        html2canvas($('#Contenido-impresion-boleta-recibo' + id), {
-            onrendered: function(canvas) {
-                var imagen = canvas.toDataURL()
-                var ventana = window.open('', 'imprimirrecibos');
-                var img = ventana.document.createElement("img");
-                img.setAttribute("src", imagen);
-                ventana.document.body.appendChild(img);
-                ventana.document.close();
-                ventana.focus();
-                setTimeout(function() {
-                    ventana.window.print();
-                }, 300);
-            }
-        });
-    })
-    $('#content-historialestudiante #BotonImprimirBoletaNotas').on('click', function() {
-        html2canvas($('#imprimir-boleta-nota'), {
-            onrendered: function(canvas) {
-                var imagen = canvas.toDataURL()
-                var ventana = window.open('', 'imprimirrecibos');
+                var ventana = window.open('', 'dues');
                 var img = ventana.document.createElement("img");
                 img.setAttribute("src", imagen);
                 ventana.document.body.appendChild(img);
@@ -1282,17 +1299,58 @@ $(document).ready(function() {
         });
     })
 
-    $('#content-historialestudiante #BotonImprimirFicha').on('click', function() {
-        var header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' " + "xmlns:w='urn:schemas-microsoft-com:office:word' " + "xmlns='http://www.w3.org/TR/REC-html40'>" + "<head><meta charset='utf-8'><title>Ficha de inscripcion el estudiante</title></head><body>";
-        var footer = "</body></html>";
-        var sourceHTML = header + document.getElementById("ficha-inscipcion").innerHTML + footer;
-        var source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
-        var fileDownload = document.createElement("a");
-        document.body.appendChild(fileDownload);
-        fileDownload.href = source;
-        fileDownload.download = 'document.doc';
-        fileDownload.click();
-        document.body.removeChild(fileDownload);
+    $('#content-historialestudiante #lista-recibos').on('click', '.boton-imprimir-boleta-recibo', function() {
+        var id = $(this).data('idrecibo');
+        html2canvas($("#content-receipts-number" + id)).then(canvas => {
+            var imagen = canvas.toDataURL()
+            var ventana = window.open('', 'receipts');
+            var img = ventana.document.createElement("img");
+            img.setAttribute("src", imagen);
+            ventana.document.body.appendChild(img);
+            ventana.document.close();
+            ventana.focus();
+            setTimeout(function() {
+                ventana.window.print();
+            }, 300);
+        });
+    })
+
+    $('#btn-print-report-card-student').on('click', function() {
+        html2canvas($('#report-card-student'), {
+            onrendered: function(canvas) {
+                var imagen = canvas.toDataURL()
+                var ventana = window.open('', 'card_student');
+                var img = ventana.document.createElement("img");
+                img.setAttribute("src", imagen);
+                ventana.document.body.appendChild(img);
+                ventana.document.close();
+                ventana.focus();
+                setTimeout(function() {
+                    ventana.window.print();
+                }, 300);
+            }
+        });
+    })
+
+    $('#btn-print-form-register').on('click', function() {
+        html2canvas($('#registration-form-student'), {
+            onrendered: function(canvas) {
+                var imagen = canvas.toDataURL()
+                var ventana = window.open('', 'registration_form');
+                var img = ventana.document.createElement("img");
+                img.setAttribute("src", imagen);
+                ventana.document.body.appendChild(img);
+                ventana.document.close();
+                ventana.focus();
+                setTimeout(function() {
+                    ventana.window.print();
+                }, 300);
+            }
+        });
+    })
+
+    $('#btn-download-registration-form-student').on('click', function() {
+        window.location.href = "ws/web/ficha-inscripcion/"+uuidFicha+"/document-word";
     });
     
     /* fin informacion ficha, pagos y ficha de inscripcion */
@@ -1483,7 +1541,6 @@ $(document).ready(function() {
         MostrarFooterTablaSiHayCargos();
         var resultado = datos;
         idregistropago = resultado.idficha;
-        console.log(resultado);
         var photoPago = resultado.foto != null ? "usuarios/" + resultado.foto : resultado.genero == 0 ? "images/girl.png" : "images/boy.png";
         $(estudiantepago + 'imagen').attr("src", photoPago);
         $(estudiantepago + 'link').attr("href", photoPago);

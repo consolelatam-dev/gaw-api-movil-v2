@@ -182,7 +182,14 @@ return [
         Maatwebsite\Excel\ExcelServiceProvider::class,
         Barryvdh\DomPDF\ServiceProvider::class,
         Junity\Hashids\HashidsServiceProvider::class,
-        Nexmo\Laravel\NexmoServiceProvider::class
+        Nexmo\Laravel\NexmoServiceProvider::class,
+
+
+        //My personalized Service provider
+        App\Providers\DocumentTypesServiceProvider::class
+
+
+
 
     ],
 
@@ -237,7 +244,10 @@ return [
         'Excel' => Maatwebsite\Excel\Facades\Excel::class,
         'PDF' => Barryvdh\DomPDF\Facade::class,
         'Hashids' => Junity\Hashids\Facades\Hashids::class,
-        'Nexmo' => \Nexmo\Laravel\Facade\Nexmo::class
+        'Nexmo' => \Nexmo\Laravel\Facade\Nexmo::class,
+
+        //My personalized aliases
+        'DocumentTypes' => App\Facades\DocumentTypesFacade::class
     ],
 
 ];
