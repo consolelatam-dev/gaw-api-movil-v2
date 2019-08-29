@@ -118,52 +118,52 @@ class ReceiptEstrategia implements Estrategia
         }
 
         if(!$query->recibo->cajasesion){
-            $this->message = 'Not having box session or null :(';
+            $this->message = 'Not having box session or null :( '.$query->recibo->id;
             return false;
         }
 
         if(!$query->recibo->cajasesion->caja){
-            $this->message = 'The box register is null :(';
+            $this->message = 'The box register is null :( '.$query->recibo->cajasesion->id;
             return false;
         }
 
         if(!$query->recibo->cajasesion->caja->cajero){
-            $this->message = 'User the box is null :(';
+            $this->message = 'User the box is null :( '.$query->recibo->cajasesion->caja->user_id;
             return false;
         }
 
         if(!$query->recibo->detalle){
-            $this->message = 'Receipt not having items :(';
+            $this->message = 'Receipt not having items :( '.$query->recibo->id;
             return false;
         }
 
         if(!$query->recibo->ficha){
-            $this->message = 'Inscription is null :(';
+            $this->message = 'Inscription is null :( '.$query->recibo->id;
             return false;
         }
 
         if(!$query->recibo->ficha->estudiante){
-            $this->message = 'Student from inscription is null :(';
+            $this->message = 'Student from inscription is null :( '.$query->recibo->ficha->id;
             return false;
         }
 
         if(!$query->recibo->ficha->gradoa){
-            $this->message = 'Student from inscription and grade is null :(';
+            $this->message = 'Student from inscription and grade is null :( '.$query->recibo->ficha->id;
             return false;
         }
 
         if(!$query->recibo->ficha->gradoa->grado){
-            $this->message = 'The grade is null :(';
+            $this->message = 'The grade is null :( '.$query->recibo->ficha->gradoa->id;
             return false;
         }
 
         if(!$query->recibo->ficha->gradoa->seccion){
-            $this->message = 'The section is null :(';
+            $this->message = 'The section is null :( '.$query->recibo->ficha->gradoa->id;
             return false;
         }
 
         if(!$query->recibo->ficha->gradoa->ciclo){
-            $this->message = 'The period of class is null :(';
+            $this->message = 'The period of class is null :( '.$query->recibo->ficha->gradoa->id;
             return false;
         }
 
@@ -173,17 +173,17 @@ class ReceiptEstrategia implements Estrategia
     private function isValidItemReceipt($item)
     {
         if(!$item->ficha_cargo){
-            $this->message = 'Charge from inscription is null :(';
+            $this->message = 'Charge from inscription is null :( '.$item->id;
             return false;
         }
 
         if(!($item->ficha_cargo->cargo_grado || $item->ficha_cargo->cargo)){
-            $this->message = 'Charge and charge grade is null :(';
+            $this->message = 'Charge and charge grade is null :( '.$item->ficha_cargo->id;
             return false;
         }
 
         if($item->ficha_cargo->cargo_grado && !$item->ficha_cargo->cargo_grado->cargo){
-            $this->message = 'Charge grade is null and inside charge from grade is null :(';
+            $this->message = 'Charge grade is null and inside charge from grade is null :( '.$item->ficha_cargo->id;
             return false;
         }
 
