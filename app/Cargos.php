@@ -35,7 +35,7 @@ class Cargos extends Model
     ];
 
     public function getShortDescriptionAttribute(){
-        if($this->descripcion > 30){
+        if(strlen($this->descripcion) > 30){
             return str_limit($this->descripcion, 29);
         }
         return $this->descripcion;
