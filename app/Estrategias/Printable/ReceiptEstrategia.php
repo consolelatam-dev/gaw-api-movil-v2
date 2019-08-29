@@ -31,12 +31,12 @@ class ReceiptEstrategia implements Estrategia
             }
 
             $company = [
-                "name" => "Liceo de Computación Siglo 21",
-                "address" => "1ra Avenida 0-20 zona 1",
+                "name" => "LICEO DE COMPUTACION SIGLO 21",
+                "address" => "1ra. Calle 1-04 Zona 1 San Antonio Suchitepéquez",
                 "url" => "http://www.liceosiglo21.com",
-                "mail" => "info.liceosiglo21.com",
-                "phone" => "7870-3456",
-                "tax_description" => "Excento del iva del 5%."
+                "mail" => "info@liceosiglo21.com",
+                "phone" => "7870-5377",
+                "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución. Excento de IVA Art. 8 Decreto No. 27-92 del Congreso de la República."
             ];
 
             
