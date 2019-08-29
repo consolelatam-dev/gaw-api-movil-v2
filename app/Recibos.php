@@ -5,6 +5,8 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+use Carbon\Carbon;
+
 class Recibos extends Model
 {
     use SoftDeletes;
@@ -19,6 +21,10 @@ class Recibos extends Model
     	'no_recibo',
         'vuelto',
         'estado'
+    ];
+
+    protected $apends = [
+        'created_format'
     ];
 
     public function detalle()
@@ -40,6 +46,14 @@ class Recibos extends Model
     public function cajasesion()
     {
         return $this->hasOne('App\CajaSesiones','id','caja_sesion_id')->with('caja');
+    }
+
+    public function ficha(){
+        return $this->hasOne('App\FichaInscripciones','id','ficha_inscripcion_id')->with('estudiante','gradoa');
+    }
+
+    public function getCreatedFormatAttribute(){
+        return Carbon::createFromFormat('Y-m-d H:i:s', $this->created_at)->format('d-m-Y H:i:s');
     }
 
 

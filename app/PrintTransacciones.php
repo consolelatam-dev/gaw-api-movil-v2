@@ -22,6 +22,6 @@ class PrintTransacciones extends Model
 
     //Relationships
     public function recibo(){
-        return $this->hasOne('App\Recibos','id','cod_transaccion');
+        return $this->hasOne('App\Recibos','id','cod_transaccion')->with('cajasesion','detalle','ficha');
     }
 }

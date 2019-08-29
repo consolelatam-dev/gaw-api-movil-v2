@@ -19,7 +19,8 @@ class Cajas extends Model
         'autorizado_por',
         'codigo',
     	'clave',
-    	'estado'
+        'estado',
+        'id_cod_equipo'
     ];
 
     protected $primaryKey = 'user_id';

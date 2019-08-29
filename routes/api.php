@@ -13,7 +13,8 @@ use Illuminate\Http\Request;
 */
 
 Route::group(['prefix' => 'service','namespace' => '\Api\Service\Printer'],function(){
-    Route::post('printing', 'PrintController' );;
+    Route::post('printing', 'PrintController' );
+    Route::post('printing/receipt/{id}', 'PrintedReceiptController');
 });
 
 

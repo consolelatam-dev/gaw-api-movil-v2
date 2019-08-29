@@ -3,6 +3,8 @@
 namespace App\Estrategias\Printable;
 
 use App\PrintTransacciones;
+use Hashids;
+use Carbon\Carbon;
 
 class ReceiptEstrategia implements Estrategia
 {
@@ -15,12 +17,18 @@ class ReceiptEstrategia implements Estrategia
     {
        try
        {    
-            $document = $transaction->document;
-            $printer = $transaction->code;
-            //$receipt = PrintTransacciones::with(['recibo' => function($query) use ($printer){
-                
-            //}])
-
+           $currency = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+            $query = PrintTransacciones::with(['recibo' => function($recibo) use ($transaction){
+                $recibo->with(['cajasesion' => function($sesion) use ($transaction){
+                    $sesion->whereHas('caja', function($caja) use ($transaction){
+                        $caja->where('id_cod_equipo', $transaction->code);
+                    });
+                }]);
+            }])->where('estado','<',3)->where('cod_documento', $transaction->document)->first();
+            
+            if(!$this->isValidQuery($query)){
+                return $this->message;
+            }
 
             $company = [
                 "name" => "Liceo de Computación Siglo 21",
@@ -31,26 +39,40 @@ class ReceiptEstrategia implements Estrategia
                 "tax_description" => "Excento del iva del 5%."
             ];
 
+            
             $student = [
-                "license" => "2019081302184",
-                "name" => "MARIA NATALIA POZ CHAN",
-                "carer" => "Primero Básico A Basico Matutino",
+                "license" => $query->recibo->ficha->estudiante->carnet ?: '',
+                "name" => $query->recibo->ficha->estudiante->nombre_completo ?: '',
+                "carer" => $query->recibo->ficha->gradoa->grado->nombre ." ".$query->recibo->ficha->gradoa->seccion->letra,
             ];
 
-            $items = [ array(
-                "description" => 'Inscripción',
-                "quantity" => "1",
-                "value" => "Q295.00",
-                "subtotal" => "Q295.00",
-            )];
+            $items = array();
+            
+            $total = 0;
+            foreach($query->recibo->detalle as $item){
+                if(!$this->isValidItemReceipt($item)){
+                    return $this->message;
+                }
+
+                $description = $item->ficha_cargo->cargo ? $item->ficha_cargo->cargo->descripcion : ( $item->ficha_cargo->cargo_grado ? $item->ficha_cargo->cargo_grado->cargo->descripcion : 'N/D' ) ;
+                $subtotal = $item->monto * $item->cantidad;
+                $total += $item->monto;
+                $line = [
+                    "description" => $description,
+                    "quantity" => (String) $item->cantidad,
+                    "value" => $currency->formatCurrency($item->monto, 'GTQ'),
+                    "subtotal" => $currency->formatCurrency($subtotal, 'GTQ')
+                ];
+                array_push($items, $line);
+            }
 
             $receipt = [
-                "uuid" => 'owurwrouw9r0820840804uwrwuorw',
-                "number" => "1234567",
-                "total" => "Q295.00",
+                "uuid" => Hashids::encode($query->recibo->id),
+                "number" => $query->recibo->no_recibo,
+                "total" => $currency->formatCurrency($total, 'GTQ'),
                 "student" => $student,
-                "created_by" => 'SAdmin',
-                "created_at" => '26/08/2019 12:18:32',
+                "created_by" => $query->recibo->cajasesion->caja->cajero->short_name ?: '',
+                "created_at" =>  $query->recibo->created_format,
                 "items" => $items
             ];
 
@@ -58,7 +80,7 @@ class ReceiptEstrategia implements Estrategia
                 "type" => (int) $transaction->document,
                 "printable" => true,
                 "company" => $company,
-                "receipt" => $receipt,
+                "receipt" => $receipt
             ];
 
             $this->result = true;
@@ -81,5 +103,90 @@ class ReceiptEstrategia implements Estrategia
             ];
             return response()->json($response, $this->statusCode);
        }
+    }
+
+    private function isValidQuery($query)
+    {
+        if(!$query){
+            $this->message = 'No hay recibos para imprimir en la cola ;)';
+            return false;
+        }
+
+        if(!$query->recibo){
+            $this->message = 'This receipt is null :(';
+            return false;
+        }
+
+        if(!$query->recibo->cajasesion){
+            $this->message = 'Not having box session or null :(';
+            return false;
+        }
+
+        if(!$query->recibo->cajasesion->caja){
+            $this->message = 'The box register is null :(';
+            return false;
+        }
+
+        if(!$query->recibo->cajasesion->caja->cajero){
+            $this->message = 'User the box is null :(';
+            return false;
+        }
+
+        if(!$query->recibo->detalle){
+            $this->message = 'Receipt not having items :(';
+            return false;
+        }
+
+        if(!$query->recibo->ficha){
+            $this->message = 'Inscription is null :(';
+            return false;
+        }
+
+        if(!$query->recibo->ficha->estudiante){
+            $this->message = 'Student from inscription is null :(';
+            return false;
+        }
+
+        if(!$query->recibo->ficha->gradoa){
+            $this->message = 'Student from inscription and grade is null :(';
+            return false;
+        }
+
+        if(!$query->recibo->ficha->gradoa->grado){
+            $this->message = 'The grade is null :(';
+            return false;
+        }
+
+        if(!$query->recibo->ficha->gradoa->seccion){
+            $this->message = 'The section is null :(';
+            return false;
+        }
+
+        if(!$query->recibo->ficha->gradoa->ciclo){
+            $this->message = 'The period of class is null :(';
+            return false;
+        }
+
+        return true;
+    }
+
+    private function isValidItemReceipt($item)
+    {
+        if(!$item->ficha_cargo){
+            $this->message = 'Charge from inscription is null :(';
+            return false;
+        }
+
+        if(!($item->ficha_cargo->cargo_grado || $item->ficha_cargo->cargo)){
+            $this->message = 'Charge and charge grade is null :(';
+            return false;
+        }
+
+        if($item->ficha_cargo->cargo_grado && !$item->ficha_cargo->cargo_grado->cargo){
+            $this->message = 'Charge grade is null and inside charge from grade is null :(';
+            return false;
+        }
+
+        return true;
     }
 }
