@@ -30,6 +30,17 @@ class Cargos extends Model
         'es_cargo',
     ];
 
+    protected $appends =[
+        'short_description'
+    ];
+
+    public function getShortDescriptionAttribute(){
+        if($this->descripcion > 30){
+            return str_limit($this->descripcion, 29);
+        }
+        return $this->descripcion;
+    }
+
     public function setMontoBecadoAttribute($value)
     {
         if (empty($value)) {

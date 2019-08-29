@@ -54,7 +54,7 @@ class ReceiptEstrategia implements Estrategia
                     return $this->message;
                 }
 
-                $description = $item->ficha_cargo->cargo ? $item->ficha_cargo->cargo->descripcion : ( $item->ficha_cargo->cargo_grado ? $item->ficha_cargo->cargo_grado->cargo->descripcion : 'N/D' ) ;
+                $description = $item->ficha_cargo->cargo ? $item->ficha_cargo->cargo->short_description : ( $item->ficha_cargo->cargo_grado ? $item->ficha_cargo->cargo_grado->cargo->short_description : 'N/D' ) ;
                 $subtotal = $item->monto * $item->cantidad;
                 $total += $item->monto;
                 $line = [
