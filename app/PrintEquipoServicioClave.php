@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PrintEquipoServicioClave extends Model
 {
-    protected $table = 'print_equipo_servicio_clave';
+    protected $table = 'PRINT_EQUIPO_SERVICIO_CLAVE';
 
    	protected $fillable = ['cod_equipo','clave'];
 

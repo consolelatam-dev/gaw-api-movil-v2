@@ -8,7 +8,7 @@ use App\Facades\DocumentTypes;
 
 class PrintDocumentos extends Model
 {
-   	protected $table = 'print_documentos';
+   	protected $table = 'PRINT_DOCUMENTOS';
 
    	protected $fillable = ['cod_documento','descripcion'];
 
