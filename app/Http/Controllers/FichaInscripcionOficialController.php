@@ -101,7 +101,7 @@ class FichaInscripcionOficialController extends Controller
             'email_manager',
             'by_employee'), $data);
 
-        $export_file = public_path("$carnet.docx");
+        $export_file = public_path("$estudiante->first_name.docx");
 
         $templateProcessor->saveAs($export_file);
         return response()->download($export_file)->deleteFileAfterSend(true);
