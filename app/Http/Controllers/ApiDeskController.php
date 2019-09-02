@@ -77,7 +77,7 @@ class ApiDeskController extends Controller
                     if($ficha){
                         $asistencia                       = new Asistencias();
                         $asistencia->ficha_inscripcion_id = $ficha->id;
-                        $asistencia->estado               = $check['tipo'] ?: 1;
+                        $asistencia->estado               = 1; //$check['tipo'] ?: 1;
                         $asistencia->fechahora            = Carbon::createFromFormat('d/m/Y H:i:s', $check['fechahora'])->toDateTimeString();
                         $asistencia->save();
                         array_push($saved, $asistencia);
@@ -87,7 +87,7 @@ class ApiDeskController extends Controller
                 if( $userCheck && ( $userCheck->isAdmin() || $userCheck->isSecratary() || $userCheck->isTeacher() )){
                     $asistencia             = new Asistencias();
                     $asistencia->user_id    = $userCheck->id;
-                    $asistencia->estado     = $check['tipo'] ?: 1;
+                    $asistencia->estado     = 1; //$check['tipo'] ?: 1;
                     $asistencia->fechahora  = Carbon::createFromFormat('d/m/Y H:i:s', $check['fechahora'])->toDateTimeString();
                     $asistencia->save();
                     array_push($saved, $asistencia);
