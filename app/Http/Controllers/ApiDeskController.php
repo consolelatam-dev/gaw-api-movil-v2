@@ -54,9 +54,12 @@ class ApiDeskController extends Controller
                 return $this->message = "No se esta enviando el paquete de asistencias.";
             }
 
-            $file = file_get_contents($request->asistencias);
+            //$file = file_get_contents($request->asistencias);
 
-            $asistencias = json_decode($file, true);
+            //$asistencias = json_decode($file, true);
+
+            $asistencias = json_decode($request->asistencias, true);
+
             
             $saved = array();
 
