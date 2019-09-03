@@ -27,8 +27,8 @@ class PrintDocumentRequest extends FormRequest
     public function rules()
     {
         return [
-            'document' => 'required|exists:print_documentos,cod_documento',
-            'code' => 'required|exists:print_equipo_servicio_clave,cod_equipo'
+            'document' => 'required|exists:PRINT_DOCUMENTOS,cod_documento',
+            'code' => 'required|exists:PRINT_EQUIPO_SERVICIO_CLAVE,cod_equipo'
         ];
     }
 
