@@ -16,7 +16,9 @@
         "nexmo/laravel": "^0.4.0",
         "google/recaptcha": "~1.1",
         "picqer/php-barcode-generator": "^0.3.0",
-        "phpoffice/phpword": "^0.16.0"
+        "phpoffice/phpword": "^0.16.0",
+        "spatie/laravel-backup": "^3.0.0",
+        "nao-pon/flysystem-google-drive": "~1.1"
     },
     "require-dev": {
         "fzaninotto/faker": "~1.4",

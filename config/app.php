@@ -183,7 +183,8 @@ return [
         Barryvdh\DomPDF\ServiceProvider::class,
         Junity\Hashids\HashidsServiceProvider::class,
         Nexmo\Laravel\NexmoServiceProvider::class,
-
+        Spatie\Backup\BackupServiceProvider::class,
+        App\Providers\GoogleDriveServiceProvider::class,
 
         //My personalized Service provider
         App\Providers\DocumentTypesServiceProvider::class
