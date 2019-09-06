@@ -148,12 +148,17 @@ $(document).ready(function() {
             name: 'rownum',
             class: "text-center"
         }, {
+            data: 'carnet',
+            name: 'carnet',
+            class: "font-w600"
+        },{
             data: 'nombre_completo',
             name: 'nombre_completo',
             class: "font-w600"
         }, {
             data: 'telefonos',
-            name: 'telefonos'
+            name: 'telefonos',
+            class: "hidden-xs hidden-sm hidden-md"
         }, {
             data: 'email',
             name: 'email',

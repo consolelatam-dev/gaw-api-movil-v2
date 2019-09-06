@@ -55,8 +55,9 @@ if(!session()->has('ciclo'))
                 <thead>
                     <tr>
                         <th class="text-center">#</th>
+                        <th>Carné</th>
                         <th>Nombres</th >
-                        <th>Telefono</th>
+                        <th class="hidden-xs hidden-sm hidden-md">Telefono</th>
                         <th class="hidden-xs hidden-sm hidden-md">Email</th>
                         <th class="hidden-xs hidden-sm hidden-md">Direccion</th>
                         <th class="text-center">Acciones</th>

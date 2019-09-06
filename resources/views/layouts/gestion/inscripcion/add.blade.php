@@ -82,7 +82,7 @@
                         </table>
                     </div>
                     <div class="row" style="margin-bottom: 5px;">
-                        <button class="btn btn-primary btn-sm" type="button" id="informacion-alumno-btn-asocc-parent" title="Agregar familiar o encargado del estudiante"><span class="fa fa-users"></span> Asociar</button>
+                        <button class="btn btn-info btn-sm" type="button" id="informacion-alumno-btn-asocc-parent" title="Agregar familiar o encargado del estudiante"><span class="fa fa-users"></span> Asociar</button>
                         <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#modal-add-parent" type="button"><span class="fa fa-user-plus"> Nuevo</span></button>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
         <div class="col-sm-12 col-lg-6 col-md-6">
             <div class="block  block-bordered" >
                 <div class="block-header">
-                    <h3 class="block-title text-center">Inscripción Estudiante</h3>
+                    <h3 class="block-title text-center">Información de la Inscripción</h3>
                 </div>
                 <div class="block-content">
                   <form class="form" name="form-add-inscripcion" id="form-add-inscripcion" method="POST" action="{{ url('ws/web/inscribirestudiante') }}">
@@ -112,36 +112,29 @@
                         <div class="form-group">
                             <h1><span class="text-danger"> Ciclo  {{ session()->get('ciclo')->ciclo }}</span></h1>
                         </div>
-                        <div class="btn-group">
-                            <button class="btn btn-success btn" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ..." title="Inscribir estudiante"><i class="fa fa-check"></i> Inscribir </button>
+                        <div class="row" style="margin-bottom: 5px;">
+                            <button class="btn btn-success btn-sm" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ..." title="Inscribir estudiante"><i class="fa fa-check"></i> Inscripción {{ session()->get('ciclo')->ciclo }} </button>
                         </div>
                   </form>
+                  <div class="row">
+                    <table id="Tabla-historial-inscripciones" class="table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Grado</th>
+                                <th>Cursos Perdidos</th>
+                                <th>Es becado</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
 
-                      <div class="panel-group">
-                            <div class="panel panel-info">
-                                <div class="panel-heading">
-                                    <h4 class="panel-title text-center">
-                                        <a data-toggle="collapse" href="#panel-historialinscripciones">Historial de inscripciones</a>
-                                    </h4>
-                                </div>
-                                <div id="panel-historialinscripciones" class="panel-collapse collapse in">
-                                        <table id="Tabla-historial-inscripciones" class="table">
-                                            <thead>
-                                                <tr>
-                                                    <th>No.</th>
-                                                    <th>Grado</th>
-                                                    <th>Cursos Perdidos</th>
-                                                    <th>Es becado</th>
-                                                    <th>Estado</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-
-                                            </tbody>
-                                        </table>
-                                </div>
-                            </div>
-                      </div>
+                        </tbody>
+                    </table>
+                  </div>
+                  <div class="row" style="margin-bottom: 5px;">
+                    <button class="btn btn-info btn-sm" type="button" id="student-statement" title="Imprimir estado de cuenta del estudiante"><span class="fa fa-print"></span> Estado de cuenta</button>
+                  </div>
                 </div>
             </div>
         </div>

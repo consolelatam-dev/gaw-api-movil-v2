@@ -735,7 +735,8 @@ class UserController extends Controller
             'last_name',
             'telefonos',
             'email',
-            'direccion'
+            'direccion',
+            'carnet'
         )->where('role', '=', 5)->orderBy('created_at', 'desc');
 
         $datatables = Datatables::of($users)
