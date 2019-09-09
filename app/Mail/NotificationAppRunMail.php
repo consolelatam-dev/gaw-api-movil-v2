@@ -12,18 +12,13 @@ class NotificationAppRunMail extends Mailable
     use Queueable, SerializesModels;
 
     /**
-     * @var name
-     */
-    public $name;
-
-    /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($name)
+    public function __construct()
     {
-        $this->name = $name;
+        
     }
 
     /**
