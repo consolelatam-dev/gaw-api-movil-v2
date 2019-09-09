@@ -13,7 +13,7 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        //
+        \App\Console\Commands\NotificationRunAppCommand::class
     ];
 
     /**
@@ -25,8 +25,15 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // Backups (to Google Drive)
-        $schedule->command('backup:clean')->dailyAt('01:30');
-        $schedule->command('backup:run')->dailyAt('01:35');
+        $schedule->command('notification:app')->cron('* * * * *');
+        $schedule->command('backup:clean')->cron('*/20 06-22 * * *');
+        $schedule->command('backup:run --only-db')->cron('*/20 06-22 * * *');
+        //$schedule->command('notification:app')->everyMinute();
+        //$schedule->command('notification:app')->cron('59 05,21 * * *');
+        //$schedule->command('backup:clean')->cron('*/20 06-22 * * *');
+        //$schedule->command('backup:run --only-db')->cron('*/20 06-22 * * *');
+        //$schedule->command('backup:clean')->dailyAt('01:30');
+        //$schedule->command('backup:run')->dailyAt('01:35');
         // $schedule->command('inspire')
         //          ->hourly();
     }
