@@ -39,8 +39,9 @@ class NotificationRunAppCommand extends Command
      */
     public function handle()
     {
+        $app = env('APP_URL');
         \Log::info("Aplicacion funcionando... " . \Carbon\Carbon::now());
         Mail::to('genarolapoyeu@gmail.com', 'prueba')
-                        ->send(new NotificationAppRunMail());
+                        ->send(new NotificationAppRunMail($app));
     }
 }
