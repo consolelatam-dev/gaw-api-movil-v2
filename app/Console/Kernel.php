@@ -25,9 +25,9 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // Backups (to Google Drive)
-        $schedule->command('notification:app')->cron('59 05,21 * * *');
-        $schedule->command('backup:clean')->cron('*/20 06-22 * * *');
-        $schedule->command('backup:run --only-db')->cron('*/20 06-22 * * *');
+        $schedule->command('notification:app')->cron('1 05,21 * * *');
+        $schedule->command('backup:clean')->cron('1 */4 * * *');
+        $schedule->command('backup:run --only-db')->cron('1 */4 * * *');
         //$schedule->command('notification:app')->everyMinute();
         //$schedule->command('notification:app')->cron('59 05,21 * * *');
         //$schedule->command('backup:clean')->cron('*/20 06-22 * * *');
