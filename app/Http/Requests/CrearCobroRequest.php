@@ -28,7 +28,23 @@ class CrearCobroRequest extends FormRequest
     {
         return [
             'id_ficha' => 'required|string',
-            'recibo_lineas' => 'required|json'
+            'recibo_lineas' => 'required|json',
+            'id_documento' => 'required|exists:PRINT_DOCUMENTOS,cod_documento'
+        ];
+    }
+
+    public function attributes()
+    {
+        return [
+            'id_documento' => 'tipo de documento'
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'id_documento.required' => 'El :attribute es obligatorio.',
+            'id_documento.exists' => 'El :attribute aun no esta registrado.'
         ];
     }
 }

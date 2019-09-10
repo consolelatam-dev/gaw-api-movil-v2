@@ -135,7 +135,22 @@
                                     <input type="text" class="form-control" name="ciclo" id="efectivo-pago" placeholder="Ingrese el efectivo">
                                     <label for="efectivo-pago">Efectivo</label>
                                 </div>
-                            </div>
+							</div>
+							<div class="col-xs-12">
+								<div class="form-material form-material-info">
+									<div class="form-group">
+										<label class="col-xs-12">Documento</label>
+										<div class="col-xs-12">
+											<label class="css-input css-radio css-radio-success push-10-r">
+												<input type="radio" name="id_documento" value="1" checked=""><span></span> Recibo
+											</label>
+											<label class="css-input css-radio css-radio-success">
+												<input type="radio" name="id_documento" value="2"><span></span> Comprobante
+											</label>
+										</div>
+									</div>
+								</div>
+							</div>
                         </div>
                     </form>
                 </div>

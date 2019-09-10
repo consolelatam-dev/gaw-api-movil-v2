@@ -1858,6 +1858,7 @@ $(document).ready(function() {
         e.preventDefault();
         if (!pagoenproceso) {
             var efectivotransaccion = $('#efectivo-pago').val();
+            var id_documento = $("input[name='id_documento']:checked").val();
             if (efectivotransaccion <= 0 || !Number(efectivotransaccion)) {
                 $.notify({
                     icon: "fa fa-times",
@@ -1875,7 +1876,8 @@ $(document).ready(function() {
                     genericAjax("POST", "ws/web/crearcobro", {
                         id_ficha: idregistropago,
                         vuelto: efectivotransaccion,
-                        recibo_lineas: JSON.stringify(listacargosenprocesodepago)
+                        recibo_lineas: JSON.stringify(listacargosenprocesodepago),
+                        id_documento: id_documento
                     }, function(result) {
                         if (result.result) {
                             MostrarBoletaPago(result.records);
@@ -1888,6 +1890,7 @@ $(document).ready(function() {
                                 delay: 5000
                             });
                             $('#efectivo-pago').val("");
+                            $("[name=id_documento]").val(["1"]);
                             pagoenproceso = false;
                             $('#Boton-pago-cargos-tabla').button('reset')
                         } else {

@@ -4,7 +4,6 @@ namespace App\Estrategias\Printable;
 
 use App\PrintTransacciones;
 use Hashids;
-use Carbon\Carbon;
 
 class ReceiptEstrategia implements Estrategia
 {
@@ -68,6 +67,7 @@ class ReceiptEstrategia implements Estrategia
 
             $receipt = [
                 "uuid" => Hashids::encode($query->recibo->id),
+                "description" => $query->recibo->document->descripcion,
                 "number" => $query->recibo->no_recibo,
                 "total" => $currency->formatCurrency($total, 'GTQ'),
                 "student" => $student,

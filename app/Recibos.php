@@ -16,7 +16,8 @@ class Recibos extends Model
     protected $table = 'recibos';
 
     protected $fillable = [
-    	'ficha_inscripcion_id',
+        'ficha_inscripcion_id',
+        'id_documento',
     	'caja_sesion_id',
     	'no_recibo',
         'vuelto',
@@ -56,5 +57,16 @@ class Recibos extends Model
         return Carbon::createFromFormat('Y-m-d H:i:s', $this->created_at)->format('d-m-Y H:i:s');
     }
 
+    public function document(){
+        return $this->hasOne('App\PrintDocumentos','cod_documento','id_documento');
+    }
+
+
+    public static function getDocumentNumber($document){
+        if( count( Recibos::where('id_documento', $document)->get() ) > 0 ){
+            return intval( Recibos::where('id_documento',$document)->get()->last()->no_recibo ) + 1;
+        }
+        return 1;
+    }
 
 }
