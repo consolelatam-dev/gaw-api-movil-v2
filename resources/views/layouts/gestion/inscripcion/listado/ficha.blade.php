@@ -59,7 +59,7 @@
                                         <div class="col-sm-4 col-md-4 col-lg-4">
                                             <div class="row items-push js-gallery" id="avatar-student">
                                                 <div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
-                                                    <a class="img-link img-thumb" href="" id="informacion-alumno-link">
+                                                    <a class="img-link img-thumb" href="" id="ficha-inscripcion-student-avatar-link">
                                                         <img class="img-avatar img-avatar128" id="ficha-inscripcion-student-avatar">
                                                     </a>
                                                 </div>

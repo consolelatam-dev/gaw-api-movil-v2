@@ -33,6 +33,7 @@ class ReporteNotasController extends Controller
 	      $pdf->loadHTML($view);
 	      return $pdf->stream('reportenotas');
 	}
+
 	public function ConsultaNotasAlumnosYBimestres(Request $request){
 		try {
 			  $arraynotas = array();
@@ -78,29 +79,15 @@ class ReporteNotasController extends Controller
 		);
 	}
 	public function FiltrosNotasAlumnoYBimestres($request){
-		 $this->semestrereporte = $request->semestre;
 
-		 $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
-         $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
-         $nivel = ($request->nivel === 0 || empty($request->nivel)) ?  0 : $request->nivel;
+		 $this->semestrereporte = $request->semestre;
+         $grado = Hashids::decode($request->grado)[0];
 		 $fichaestudiante = ($request->ficha === 0 || empty($request->ficha)) ? 0 : Hashids::decode($request->ficha)[0];
-		 if($ciclo == 0 && $grado== 0 && $nivel == 0 && $fichaestudiante == 0){
-			return $this->FiltrarTodosLosAlumnosYNotas();	
-		 }
-		 else if($ciclo != 0 && $grado == 0 && $nivel == 0 && $fichaestudiante == 0){
-			return $this->FiltrarSoloXCiclo($ciclo); 
-		 } 
-		 else if($ciclo != 0 && $grado != 0  && $fichaestudiante == 0){
-		 	return $this->FiltrarSoloXGrado($grado);
-		 }
-		 else if($ciclo == 0 && $grado == 0 && $nivel != 0 && $fichaestudiante == 0){
-			return $this->FiltrarSoloXNivel($nivel);
-		 } 
-		 else if($fichaestudiante != 0){
+		 
+		 if($fichaestudiante != 0){
 			return $this->FiltrarSoloXFicha($fichaestudiante);
-		 }
-		 else if($ciclo != 0 && $grado == 0 && $nivel != 0 && $fichaestudiante == 0){
-			return $this->FiltrarConCicloYNivel($ciclo,$nivel);
+		 } else {
+			return $this->FiltrarSoloXGrado($grado);
 		 }
 	}
 
@@ -252,7 +239,7 @@ class ReporteNotasController extends Controller
 						}
 					}
 			  }
-
+			  $this->array_sort_by($arraynotas, 'nombre');
 		return $arraynotas;	
 	}
 
@@ -419,6 +406,16 @@ class ReporteNotasController extends Controller
 		return $arraynotas;
 
 	}
+
+	private function array_sort_by(&$arrIni, $col, $order = SORT_ASC)
+    {
+        $arrAux = array();
+        foreach ($arrIni as $key => $row) {
+            $arrAux[$key] = is_object($row) ? $arrAux[$key] = $row->$col : $row[$col];
+            $arrAux[$key] = strtolower($arrAux[$key]);
+        }
+        array_multisort($arrAux, $order, $arrIni);
+    }
 
 	
 }

@@ -7,6 +7,8 @@
 	
 	
 	ConsultarCiclosActivosNotas();
+	
+
 	function ConsultarCiclosActivosNotas()
 	{
 		$('#notasalumnosbimestres-reportefiltroporciclo').html("");
@@ -15,41 +17,35 @@
 			{
 				$(result.records)
 				{
-					var opt = '<option value="0">Todos</option>';
+					var opt = '';
 					$.each(result.records,function(indice,valor){
 						opt += '<option value='+valor.id+'>'+valor.ciclo+'</option>';
 					});
 					$('#notasalumnosbimestres-reportefiltroporciclo').html(opt);
 					$('#notasalumnosbimestres-reportefiltroporciclo').select2();
+					ConsultarTodosLosGradosXCicloYNivel();
 				}
 			}
 		})
 	}
-
 
 	
 	$('#notasalumnosbimestres-reportefiltroporciclo, #notasalumnosbimestres-reportefiltropornivel').on('change',ConsultarTodosLosGradosXCicloYNivel);
 
 	function ConsultarTodosLosGradosXCicloYNivel()
 	{
-
-		$('#notasalumnosbimestres-reportefiltroporgrado').html('<option value="0">Todos</option>').trigger("change");
 		$('#notasalumnosbimestres-resportefiltroporficha').html('<option value="0">Todos</option>').trigger("change");
-
-
+		
 		var idciclo = $('#notasalumnosbimestres-reportefiltroporciclo').val();
 		var nivelaplica = $('#notasalumnosbimestres-reportefiltropornivel').val();
-
+		
 		$.getJSON("ws/web/consultartodoslosgradosxcicloynivel",
 		{ idciclo : idciclo , nivelaplica : nivelaplica},function(result){
 			
 			if(result.result)
 			{
-				$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-
 				AgregarValoresASelectGrados(result.records);
 			}else{
-				AgregarValoresASelectGrados(null)
 				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 			}
 		})
@@ -57,20 +53,13 @@
 
 	function AgregarValoresASelectGrados(datos)
 	{
-		if(datos != null)
-		{
-			var optgrad = '<option value="0">Todos</option>';
-			$.each(datos,function(index,valor){
-				optgrad += '<option value='+valor.id+'>'+valor.descripciongrado+'</option>';
-			});
-			$('#notasalumnosbimestres-reportefiltroporgrado').html(optgrad);
-			$('#notasalumnosbimestres-reportefiltroporgrado').select2();
-		}
-		else
-		{
-			$('#notasalumnosbimestres-reportefiltroporgrado').html('<option value="0">Todos</option>');
-			
-		}
+		var optgrad = '';
+		$.each(datos,function(index,valor){
+			optgrad += '<option value='+valor.id+'>'+valor.descripciongrado+'</option>';
+		});
+		$('#notasalumnosbimestres-reportefiltroporgrado').html(optgrad);
+		$('#notasalumnosbimestres-reportefiltroporgrado').select2();
+		ConsultarTodasLasFichasPorCicloGrado($('#notasalumnosbimestres-reportefiltroporgrado').val());
 	}
 
 
@@ -85,11 +74,9 @@
 		$.getJSON("ws/web/consultartodaslasfichasporciclogrado/"+id,function(result){
 			if(result.result)
 			{
-				$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
 				AgregarVAloresASelectFichas(result.records);
 			}	
 			else{
-				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 				AgregarVAloresASelectFichas(null);
 			}	
 		});
@@ -396,18 +383,12 @@
 	})
 	
 	function BorrarReporte(){
-		$('#notasalumnosbimestres-fecha_inicio').val("");
-		$('#notasalumnosbimestres-fecha_fin').val("");
-		$('#notasalumnosbimestres-reportefiltroporciclo').val("0").trigger("change");
-		$('#notasalumnosbimestres-reportefiltropornivel').val("0").trigger("change");
-		$('#notasalumnosbimestres-reportefiltroporgrado').html('<option value="0">Todos</option>').trigger("change");
+		ConsultarCiclosActivosNotas();
 		$('#notasalumnosbimestres-resportefiltroporficha').html('<option value="0">Todos</option>').trigger("change");
 		$('#notasalumnosbimestres-resportefiltrosemestre').val("1").trigger('change');
-		$('#notasalumnosbimestres-reportefiltroporcajero').val("0").trigger("change");
 		$('#notasalumnosbimestres-tabla-reportes').html("");
 		$('#PaginacionEventos').html("");
 		paginatornumeroseleccionado = 1;
-					//$('#notasalumnosbimestres-tabla-reportes').html(innerNota);
 	}
 
 

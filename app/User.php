@@ -16,7 +16,7 @@ class User extends Authenticatable
     /**
      * 
      */
-    private $inverseNames = false;
+    private $inverseNames = true;
 
     /**
      * The attributes that are mass assignable.

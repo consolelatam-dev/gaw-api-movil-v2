@@ -1309,7 +1309,7 @@ class FichaInscripcionesController extends Controller
                 foreach ($registro as $key => $value) {
                     array_push($arraydatosficha, array(
                         'id'             => Hashids::encode($value->id),
-                        'nombre_completo' => $value->solo_estudiante['first_name'] . ' ' . $value->solo_estudiante['last_name'],
+                        'nombre_completo' => $value->solo_estudiante['nombre_completo'] ?: '',
                     ));
                 }
                 if (count($arraydatosficha) > 0) {

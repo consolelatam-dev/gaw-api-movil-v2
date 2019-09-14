@@ -72,7 +72,6 @@ class NotasController extends Controller
 				foreach ($consulta as $key => $value) {
 					if($value->fichaestudiante->estado == 1){
 					$estudiante = $value->fichaestudiante->solo_estudiante;
-					$estudiante->setInverseNames(true);
 						array_push($notas,array(
 							'idnota' => Hashids::encode($value->id),
 							'ficha_inscripcion_id' => Hashids::encode($value->fichaestudiante->id),

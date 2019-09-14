@@ -257,22 +257,21 @@ class FichaInscripcionCargosController extends Controller
                     }
                     $mesesordenados = collect($arregloMeses)->sortBy('mes_pago');
 
+                    
 
                     $arreglo = [
                         'idficha' => $idficha,
-                        'first_name' => $estudiante->first_name,
-                        'last_name' => $estudiante->last_name,
-                        'genero'    => $estudiante->genero,
-                        'foto'    => $estudiante->foto,
-                        'ciclo' => $ciclo,
-                        'grado' => $grado,
-                        'seccion' => $seccion,
-                        'jornada' => $jornada,
+                        'identification' => $estudiante->carnet,
+                        'name' => $estudiante->nombre_completo,
+                        'photo'    => $estudiante->path_profile,
+                        'grade' => $ficha->gradoa->gradocompleto,
                         'inscripcion' => $inscripcion,
                         'mensualidades' => $mesesordenados->values()->all(),
                         'otros' => $arregloOtros,
                         'varios' => $arregloVarios,
                     ];
+
+                    
 
 
                     $this->records = $arreglo;

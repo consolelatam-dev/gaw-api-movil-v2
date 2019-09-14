@@ -1,6 +1,5 @@
 <a class="block">
     <div class="block-content">
-    	<h2 class="text-center font-w300 push-20">Reporte Consolidados</h2>
 	 	<div class="row">
 			<div class="col-sm-8">
 				<form id="consolidado-formulariodatosconsultareportes">

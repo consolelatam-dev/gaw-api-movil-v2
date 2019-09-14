@@ -965,6 +965,7 @@ $(document).ready(function() {
         //Load data to card inscription student
         var tagsInscription = "#ficha-inscripcion-student-";
         $(tagsInscription + "avatar").attr("src", "");
+        $(tagsInscription + "avatar-link").attr("link","")
         $(tagsInscription + 'name').text("");
         $(tagsInscription + 'address').text("");
         $(tagsInscription + 'email').html("");
@@ -989,6 +990,7 @@ $(document).ready(function() {
         $(tagsInscription + 'employee-register').text("");
 
         $(tagsInscription + "avatar").attr("src", informacionfichaygrado.estudiante.avatar);
+        $(tagsInscription + "avatar-link").attr("href",informacionfichaygrado.estudiante.avatar);
         $(tagsInscription + 'name').text(informacionfichaygrado.estudiante.nombre_completo);
         $(tagsInscription + 'address').text(informacionfichaygrado.estudiante.direccion);
         $(tagsInscription + 'email').html(informacionfichaygrado.estudiante.email);
@@ -1535,9 +1537,9 @@ $(document).ready(function() {
         var estudiantepago = "#estudiante-pago-";
         $(estudiantepago + 'imagen').attr("src", "");
         $(estudiantepago + 'imagen').attr("link", "");
-        $(estudiantepago + 'nombre_completo').text("");
+        $(estudiantepago + 'estudiante-codigo').text("");
+        $(estudiantepago + 'nombre-completo').text("");
         $(estudiantepago + 'grado').text("");
-        $(estudiantepago + 'ciclo').text("");
         listacargosenprocesodepago = [];
         listacargos = [];
         $('#tabla-cargos-pago tbody').html("");
@@ -1546,12 +1548,11 @@ $(document).ready(function() {
         MostrarFooterTablaSiHayCargos();
         var resultado = datos;
         idregistropago = resultado.idficha;
-        var photoPago = resultado.foto != null ? "usuarios/" + resultado.foto : resultado.genero == 0 ? "images/girl.png" : "images/boy.png";
-        $(estudiantepago + 'imagen').attr("src", photoPago);
-        $(estudiantepago + 'link').attr("href", photoPago);
-        $(estudiantepago + 'nombre_completo').text(resultado.nombre_completo);
-        $(estudiantepago + 'grado').text(resultado.grado + ' ' + resultado.jornada + ' ' + resultado.seccion);
-        $(estudiantepago + 'ciclo').text(resultado.ciclo);
+        $(estudiantepago + 'imagen').attr("src", resultado.photo);
+        $(estudiantepago + 'link').attr("href", resultado.photo);
+        $(estudiantepago + 'estudiante-codigo').text(resultado.identification);
+        $(estudiantepago + 'nombre-completo').text(resultado.name);
+        $(estudiantepago + 'grado').text(resultado.grade);
         var cargos = datos;
         var listacargos = '';
         if (!$.isEmptyObject(cargos.inscripcion)) {

@@ -66,7 +66,6 @@
 <a class="block">
     <div class="block-content">
 	 	<div class="row">
-			<h2 class="text-center font-w300 push-20">Reporte Notas</h2>
 			<div class="col-sm-8">
 				<form id="notasalumnosbimestres-formulariodatosconsultareportes">
 					<div class="block block-bordered" id="notasalumnosbimestres-Block-filtros-reportes">
@@ -85,22 +84,20 @@
 								<div class="col-sm-6">
 									<div class="block block-bordered">
 										<div class="block-header">
-											<div class="block-title text-center">Por Ciclos y niveles</div>
+											<div class="block-title text-center">Ciclo y Nivel</div>
 										</div>
 										<div class="block-content">	
 											<div class="row">
 												<div class="form-group col-sm-6">
 													<div class="form-material form-material-success">
 														<select id="notasalumnosbimestres-reportefiltroporciclo" class="form-control" style="width:100%;" name="ciclo">
-															
 														</select>
-														<label for="fecha_nacimiento">Ciclo</label>
+														<label for="notasalumnosbimestres-reportefiltroporciclo">Ciclo</label>
 													</div>
 												</div>
 												<div class="form-group col-sm-6">
 													<div class="form-material form-material-success">
 														<select id="notasalumnosbimestres-reportefiltropornivel" class="form-control" style="width:100%;" name="nivel">
-															<option value="0">Todos</option>
 															<option value="1">Pre Primaria</option>
 															<option value="2">Primaria</option>
 															<option value="3">Basico Matutino</option>
@@ -112,7 +109,7 @@
 															<option value="9">Basico Por Madurez Fin De Semana</option>
 															<option value="10">Diversificado Por Madurez Fin De Semana</option>
 														</select>
-														<label for="nivel">Nivel</label>
+														<label for="notasalumnosbimestres-reportefiltropornivel">Nivel</label>
 													</div>
 												</div>
 											</div>
@@ -122,14 +119,13 @@
 								<div class="col-sm-6">
 									<div class="block block-bordered">
 										<div class="block-header">
-											<div class="block-title text-center">Por grados</div>
+											<div class="block-title text-center">Grado</div>
 										</div>
 										<div class="block-content">	
 										<div class="row">
 											<div class="form-group col-sm-12">
 												<div class="form-material form-material-success">
 													<select class="form-control" style="width:100%;" id="notasalumnosbimestres-reportefiltroporgrado" name="grado">
-														<option value="0">Todos</option>
 													</select>
 													<label for="grado">Grado</label>
 												</div>

@@ -32,32 +32,32 @@
                             <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="si si-users"></i><span class="sidebar-mini-hide">Usuarios</span></a>
                             <ul>
                                 <li  id="side-li-usuarios-externos">
-                                    <a class="nav-submenu" data-toggle="nav-submenu" href="#">Externo</a>
+                                    <a class="nav-submenu" data-toggle="nav-submenu" href="#">Clientes</a>
                                     <ul>
                                         <li>
                                             <a href="#/estudiantes"  id="side-li-usuarios-externos-estudiantes">Estudiantes</a>
                                         </li>
                                         <li>
-                                            <a href="#/encargados" id="side-li-usuarios-externos-encargados">Encargados</a>
+                                            <a href="#/encargados" id="side-li-usuarios-externos-encargados">Responsables</a>
                                         </li>
                                     </ul>
                                 </li>
                                 <li id="side-li-usuarios-internos">
-                                    <a class="nav-submenu" data-toggle="nav-submenu" href="#">Interno</a>
+                                    <a class="nav-submenu" data-toggle="nav-submenu" href="#">Colaboradores</a>
                                     <ul>
                                         @can('content-admin')
                                             <li id="menu-admin">
-                                                <a href="#/admin" id="side-li-usuarios-internos-administradores">Admin</a>
+                                                <a href="#/admin" id="side-li-usuarios-internos-administradores">Gerentes</a>
                                             </li>
                                             <li>
-                                                <a href="#/secretarias" id="side-li-usuarios-internos-secretarias">Secretarías</a>
+                                                <a href="#/secretarias" id="side-li-usuarios-internos-secretarias">Asistentes</a>
                                             </li>
                                         @endcan
                                         <li>
-                                            <a href="#/profesores" id="side-li-usuarios-internos-profesores">Profesores</a>
+                                            <a href="#/profesores" id="side-li-usuarios-internos-profesores">Educadores</a>
                                         </li>
                                         <!--<li>
-                                            <a href="base_ui_blocks_draggable.html">Conserjeria</a>
+                                            <a href="base_ui_blocks_draggable.html">Mantenimiento</a>
                                         </li>-->
                                     </ul>
                                 </li>
@@ -69,35 +69,35 @@
                             <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-book"></i><span class="sidebar-mini-hide">Catálogos</span></a>
                             <ul>
                                 <li>
-                                    <a href="#/departamentos" id="side-li-catalogos-departamentos">Departamentos <span class="label label-warning">Primeros</span></a>
+                                    <a href="#/departamentos" id="side-li-catalogos-departamentos">Departamentos</a>
                                 </li>
                                 <li>
-                                    <a href="#/municipios" id="side-li-catalogos-municipios">Municipios <span class="label label-warning">Primeros</span></a>
+                                    <a href="#/municipios" id="side-li-catalogos-municipios">Municipios</a>
                                 </li>
 
                                 <li>
-                                    <a href="#/secciones" id="side-li-catalogos-secciones">Secciones  <span class="label label-warning">Primeros</span></a>
+                                    <a href="#/secciones" id="side-li-catalogos-secciones">Secciones</a>
                                 </li>
                                 <li>
-                                    <a href="#/cargos" id="side-li-catalogos-cargos">Pagos  <span class="label label-warning">Primeros</span></a>
+                                    <a href="#/cargos" id="side-li-catalogos-cargos">Pagos</a>
                                 </li>
                                 <li>
-                                    <a href="#/grados" id="side-li-catalogos-grados">Grados  <span class="label label-warning">Primeros</span></a>
+                                    <a href="#/grados" id="side-li-catalogos-grados">Grados</a>
                                 </li>
                                 <li>
-                                    <a href="#/cursos" id="side-li-catalogos-cursos">Cursos  <span class="label label-warning">Primeros</span></a>
+                                    <a href="#/cursos" id="side-li-catalogos-cursos">Cursos</a>
                                 </li>
                                 <li>
-                                    <a href="#/tipofaltas" id="side-li-catalogos-tipofaltas">Tipo de faltas</a>
+                                    <a href="#/tipofaltas" id="side-li-catalogos-tipofaltas">Faltas disciplinarias</a>
                                 </li>
 
                                 @can('content-admin')
                                     <li>
-                                        <a href="#/cajas" id="side-li-catalogos-cajas">Cajas <span class="label label-warning">Primeros</span></a>
+                                        <a href="#/cajas" id="side-li-catalogos-cajas">Cajas</a>
                                     </li>
                                 @endif
                                 <li>
-                                    <a href="#/ciclos" id="side-li-catalogos-ciclos">Ciclos  <span class="label label-danger">Segundo</span></a>
+                                    <a href="#/ciclos" id="side-li-catalogos-ciclos">Ciclos </a>
                                 </li>
                             </ul>
                         </li>
@@ -107,17 +107,17 @@
                         <ul>
                          @can('content-usuariosregistradores')
                             <li>
-                                <a href="#/gestiongrados">Grados <span class="label label-danger">Ultimo</span></a>
+                                <a href="#/gestiongrados">Grados</a>
                             </li>
                          @endcan
                          @can('content-docentes')
                             <li>
-                                <a href="#/gestiongrados">Grados <span class="label label-danger">Ultimo</span></a>
+                                <a href="#/gestiongrados">Grados</a>
                             </li>
                          @endcan
                          @can('content-usuariosregistradores')
                             <li>
-                                <a href="#/inscripcion">Estudiante   <span class="label label-danger">Ultimo</span></a>
+                                <a href="#/inscripcion">Estudiante</a>
                             </li>
                          @endcan
                          @can('content-usuariosregistradores')
@@ -131,7 +131,7 @@
                             </li>
                          @endcan
 
-                         @can('content-usuariosregistradores')
+                         {{--  @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/frases">Frases</a>
                             </li>
@@ -140,20 +140,20 @@
                             <li>
                                 <a href="#/frases">Frases</a>
                             </li>
-                         @endcan
+                         @endcan  --}}
                          @can('content-usuariosregistradores')
                             <li>
-                                <a href="#/solvencia">Solvencia<span class="label label-success">Nuevo</span> </a>
+                                <a href="#/solvencia">Solvencia</a>
                             </li>
                            <li>
-                                <a href="#/cobrossms">Cobros por sms <span class="label label-success">Nuevo</span></a>
+                                <a href="#/cobrossms">Cobranza</a>
                             </li>
                           @endcan
-                         @can('content-usuariosregistradores')
+                         {{--  @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/solicitud_credencial">Solicitudes credenciales <span class="label label-success">4</span></a>
                             </li>
-                         @endcan
+                         @endcan  --}}
                          @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/caja">Cajero</a>
@@ -176,13 +176,13 @@
                         <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-list-alt"></i><span class="sidebar-mini-hide">Reportes</span></a>
                         <ul>
                             <li>
-                                <a href="#/ventas" id="">Recibos</a>
+                                <a href="#/ventas" id="">Pagos</a>
                             </li>
                             <li>
-                                <a href="#/reporte_consolidado_pago" id="">Consolidado Pagos</a>
+                                <a href="#/reporte_consolidado_pago" id="">Consolidado</a>
                             </li>
                             <li>
-                                <a href="#/inscripciones" id="">Inscripciones</a>
+                                <a href="#/inscripciones" id="">Matriculas</a>
                             </li>
                             <li>
                                 <a href="#/asistencias" id="">Asistencias</a>
@@ -195,7 +195,7 @@
                     <li id="side-li-graficas"><a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-list-alt"></i><span class="sidebar-mini-hide">Graficas</span></a>
                         <ul>
                             <li>
-                                <a href="#/graficacuadrodehonor" id="">Cuadros de honor</a>
+                                <a href="#/graficacuadrodehonor" id="">Laureados</a>
                             </li>
                         </ul>
                     </li>

@@ -1,43 +1,42 @@
 
 <div class="block-content" id="content-pago"  hidden="">
-    <div class="btn-group">
-	    <button class="btn  btn-success btn-content-listado-inscritos" type="button"><i class="fa fa-list-ul"> Listado</i></button> 
-		@can('content-admin')
-	     <button class="btn btn-danger" type="button" id="botonircontenido-anularrecibos"><i class="fa fa-cut"></i> Anular Recibos</button>
-	    @endcan
+	<div class="row items-push">
+		<div class="form-group col-sm-12 col-sm-12 col-md-12 col-lg-12">
+			<button class="btn btn-md  btn-success btn-content-listado-inscritos" type="button"><i class="fa fa-list-ul"> Listado</i></button> 
+			@can('content-admin')
+				<button class="btn btn-md btn-danger" type="button" id="botonircontenido-anularrecibos"><i class="fa fa-cut"></i> Anular </button>
+			@endcan
+		</div>
 	</div>
-
     <div class="row items-push">
-        <div class="col-sm-12 col-lg-12 col-md-12">
-            <div class="block  block-bordered">
-                <div class="block-header">
-                    <h2 class="block-title text-center">Información Estudiante</h2>
-                </div>
-                <div class="block-content">
-                	<table class="table">
-                		<thead>
-                			<tr>
-                				<th>
-								<div class="row items-push js-gallery" id="DetalleSancionFotos">
-									<div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
-										<a class="img-link img-thumb" href="" id="estudiante-pago-link">
-                							<img class="rounded" style="width: 75px; height: 75px;" id="estudiante-pago-imagen">    
-										</a>
-									</div>  
+		<div class="col-sm-12 col-lg-12 col-md-12" >
+			<div class="block  block-bordered" >
+				<div class="block-header">
+					<h2 class="block-title text-center">Información del Estudiante</h2>
+				</div>
+				<div class="block-content">
+					<div class="row">
+						<div class="col-sm-2 col-md-2 col-lg-2">
+							<div class="row items-push js-gallery">
+								<div class="col-sm-12 col-md-12 col-lg-12 animated fadeIn">
+									<a class="img-link img-thumb" href="" id="estudiante-pago-link">
+										<img class="img-avatar img-avatar128" id="estudiante-pago-imagen">    
+									</a>
 								</div>
-                				</th>
-                				<th id="estudiante-pago-nombre_completo">
-                					
-                				</th>
-                				<th>
-                					<span id="estudiante-pago-grado"></span>
-                				</th>
-                			</tr>
-                		</thead>
-                	</table>
-                </div>
-            </div>
-        </div>
+							</div>
+						</div>
+						<div class="col-sm-10 col-md-10 col-lg-10">
+							<small class="text-muted">ID</small>
+							<h6 id="estudiante-pago-estudiante-codigo"></h6>
+							<small class="text-muted">Estudiante</small>
+							<h6 id="estudiante-pago-nombre-completo"></h6>
+							<small class="text-muted">Grado </small> 
+							<h6 id="estudiante-pago-grado"></h6>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 	</div>
 	<div class="row items-push">
 		<div class="col-sm-12 col-lg-6 col-md-6">
