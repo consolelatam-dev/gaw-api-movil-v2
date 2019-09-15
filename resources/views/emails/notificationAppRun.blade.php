@@ -1,1 +1,1 @@
-<h1>Aplicacion ejecutandose correctamente.<h1> {{$app}}
+<h1>{{$app}}  Aplicacion ejecutandose correctamente.<h1> 

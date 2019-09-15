@@ -33,6 +33,6 @@ class NotificationAppRunMail extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.notificationAppRun')->subject('Aplicacion ejecutandose');
+        return $this->view('emails.notificationAppRun')->subject('Running...');
     }
 }
