@@ -39,7 +39,6 @@ class UserRequestStore extends FormRequest
             'foto' => 'image|mimes:jpeg,png|between:10,1000',
             'genero' => 'required|numeric|between:0,1',
             'religion' => 'alpha_spaces|min:2|max:100',
-            'datos_varios' => 'json',
             'role' => 'numeric|between:1,5'
         ];
     }

@@ -39,7 +39,6 @@ class UserRequestUpdate extends FormRequest
             'foto'             => 'sometimes|image|mimes:jpeg,png|between:10,1000',
             'genero'           => 'sometimes|required|numeric|between:0,1',
             'religion'         => 'sometimes|alpha_spaces|min:2|max:100',
-            'datos_varios'     => 'sometimes|json',
             'role'             => 'sometimes|numeric|between:1,5',
             'carnet'           => 'sometimes|required_if:role,5|nullable',
         ];

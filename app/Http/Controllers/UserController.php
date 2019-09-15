@@ -203,7 +203,6 @@ class UserController extends Controller
                 $registro->foto             = $subio ? $nombre : $registro->foto;
                 $registro->genero           = $request->input('genero', $registro->genero);
                 $registro->religion         = $request->input('religion', $registro->religion);
-                $registro->datos_varios     = $request->input('datos_varios', $registro->datos_varios);
                 $registro->role             = $request->input('role', $registro->role);
                 $registro->disciplina_tempt = (empty($request->input('disciplina_tempt')) ? 0 : 1);
                 $registro->carnet           = $request->input('carnet', $registro->carnet);
@@ -729,7 +728,7 @@ class UserController extends Controller
     {
         \DB::statement(\DB::raw('set @rownum=0'));
         $users = User::select(
-            \DB::raw("@rownum := @rownum + 1 AS rownum, CONCAT(users.last_name,' ', users.first_name) as nombre_completo"),
+            \DB::raw("@rownum := @rownum + 1 AS rownum"),
             'id',
             'first_name',
             'last_name',

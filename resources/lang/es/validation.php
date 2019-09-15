@@ -119,7 +119,6 @@ return [
         'foto'                             => 'foto',
         'genero'                           => 'genero',
         'religion'                         => 'religión',
-        'datos_varios'                     => 'datos varios',
         'role'                             => 'rol',
         'disciplina_tempt'                 => 'disciplina',
         'user_id'                          => 'usuario',

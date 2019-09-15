@@ -45,7 +45,6 @@ class NewStudentAndInscriptionRequest extends FormRequest
             'telefonos' => 'string',
             'direccion' => 'string|between:2,150',
             'genero' => 'required|numeric|between:0,1',
-            'datos_varios' => 'string|between:1,2000',
             'ciclo_grado_id' => 'required|numeric',
             'es_becado' => 'numeric|between:0,1'
         ];

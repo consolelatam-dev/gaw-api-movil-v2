@@ -35,7 +35,6 @@ class UserRequestStoreStudent extends FormRequest
             'direccion' => 'string|between:4,75',
             'genero' => 'required|numeric|between:0,1',
             'religion' => 'alpha_spaces|min:2|max:100',
-            'datos_varios' => 'json' 
         ];
     }
 }
