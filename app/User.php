@@ -67,7 +67,7 @@ class User extends Authenticatable
     //Accesors
     public function getCajeroAttribute()
     {
-        return strtoupper($this->attributes['first_name']) . " " . strtoupper($this->attributes['last_name']);
+        return self::normalizeChars(strtoupper($this->attributes['first_name'])) . " " . self::normalizeChars(strtoupper($this->attributes['last_name']));
     }
 
     public function getIdHashAttribute()
@@ -81,6 +81,10 @@ class User extends Authenticatable
 
     public function getLastNameAttribute(){
         return self::normalizeChars($this->attributes['last_name']);
+    }
+
+    public function getDireccionAttribute(){
+        return self::normalizeChars($this->attributes['direccion']);
     }
 
     public function getNombreCompletoAttribute()
@@ -274,7 +278,7 @@ class User extends Authenticatable
 
     public function setDireccionAttribute($value)
     {
-        $this->attributes['direccion'] = ucfirst(mb_strtolower($value));
+        $this->attributes['direccion'] =  self::normalizeChars(ucfirst(mb_strtolower($value)));
     }
 
     public function routeNotificationForNexmo()
