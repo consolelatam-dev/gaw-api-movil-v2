@@ -42,7 +42,7 @@ class ApiDeskController extends Controller
 
             $user = User::where('email', $request->email)->first();
 
-            if(!($user->isAdmin() || $user->isSecratary())){
+            if(!($user->isAdmin() || $user->isSecretary())){
                 return $this->message = "No tiene autorizado hacer la transferencia.";
             }
             
@@ -84,7 +84,7 @@ class ApiDeskController extends Controller
                     }
                 }
 
-                if( $userCheck && ( $userCheck->isAdmin() || $userCheck->isSecratary() || $userCheck->isTeacher() )){
+                if( $userCheck && ( $userCheck->isAdmin() || $userCheck->isSecretary() || $userCheck->isTeacher() )){
                     $asistencia             = new Asistencias();
                     $asistencia->user_id    = $userCheck->id;
                     $asistencia->estado     = 1; //$check['tipo'] ?: 1;

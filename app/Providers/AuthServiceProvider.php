@@ -29,7 +29,7 @@ class AuthServiceProvider extends ServiceProvider
             return $user->isAdmin();
         });
         Gate::define('content-usuariosregistradores',function($user){
-            return $user->isAdmin() || $user->isSecratary();
+            return $user->isAdmin() || $user->isSecretary();
         });
         Gate::define('content-docentes',function($user){
             return $user->isTeacher();

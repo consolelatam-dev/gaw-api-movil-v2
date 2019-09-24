@@ -34,7 +34,7 @@ class DashboardController extends Controller
         {
             $this->request = $request;
             $arraydatos = array();
-            if(Auth::user()->isAdmin() || Auth::user()->isSecratary())
+            if(Auth::user()->isAdmin() || Auth::user()->isSecretary())
             {
                 $arraydatos = $this->dashboardadmin();  
             }
@@ -126,7 +126,7 @@ class DashboardController extends Controller
                     }
                 }
             }
-            else if(Auth::user()->isSecratary())
+            else if(Auth::user()->isSecretary())
             {
                 $asistencias = Asistencias::whereBetween('fechahora',[$fechainicio,$fechafin])->count();
             }
