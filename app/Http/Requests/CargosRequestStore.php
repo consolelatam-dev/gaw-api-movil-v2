@@ -37,8 +37,11 @@ class CargosRequestStore extends FormRequest
             'es_promocion' => 'numeric|between:0,1',
             'fecha_inicia_promo' => 'required_if:es_promocion,1|date_format:"d-m-Y"',
             'fecha_fin_promo' => 'required_if:es_promocion,1|date_format:"d-m-Y"',
-            //'ciclo_aplica_promocion' => 'required_if:es_promocion,1'
             //'id_cargo_sin_promo' => 'required_if:es_promocion,1|numeric'
+            'aplicar_moratoria' => 'numeric|between:0,1',
+            'dia_vencimiento_pago' => 'required_if:aplicar_moratoria,1|numeric|between:1,31',
+            'frecuencia_moratoria' => 'required_if:aplicar_moratoria,1|numeric|between:1,4',
+            'monto_frecuencia' => 'required_if:aplicar_moratoria,1|numeric'
         ];
     }
 }

@@ -18,7 +18,11 @@ class FichaInscripcionCargos extends Model
     	'ciclo_grado_cargo_id',
         'cargo_id',
     	'monto',
-    	'estado'
+        'estado',
+        'fecha_limite_pago',
+        'fecha_efectuo_pago',
+        'frecuencia_aplicada',
+        'monto_mora_aplicada'
     ];
 
     protected $appends = [
@@ -62,5 +66,16 @@ class FichaInscripcionCargos extends Model
             default:
                 return 'N/D';
         }
+    }
+
+    //Mutators
+    public function setMontoMoraAplicadaAttribute($value)
+    {
+        if (empty($value)) {
+            $this->attributes['monto_mora_aplicada'] = $this->attributes['monto_mora_aplicada'];
+        } else {
+            $this->attributes['monto_mora_aplicada'] = $value;
+        }
+
     }
 }

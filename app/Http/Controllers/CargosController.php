@@ -16,6 +16,7 @@ use Hashids;
 
 
 use Illuminate\Support\Collection;
+
 class CargosController extends Controller
 {
     /**
@@ -31,31 +32,23 @@ class CargosController extends Controller
 
     public function index()
     {
-        try 
-        {
+        try {
             $registros = Cargos::all();
-            if($registros->isEmpty())
-            {
+            if ($registros->isEmpty()) {
                 $this->message = 'No existen registros.';
                 $this->result = false;
                 $this->statusCode = 200;
-            }
-            else
-            {
+            } else {
                 $this->records = $registros;
                 $this->message = 'Consulta satisfactoria.';
                 $this->result = true;
-                $this->statusCode = 200; 
+                $this->statusCode = 200;
             }
-        } 
-        catch (\Exception $e) 
-        {
+        } catch (\Exception $e) {
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 500;
-        }
-        finally
-        {
+        } finally {
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
@@ -63,7 +56,6 @@ class CargosController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
-
     }
 
     /**
@@ -84,23 +76,16 @@ class CargosController extends Controller
      */
     public function store(CargosRequestStore $request)
     {
-       try
-        {
+        try {
             \DB::beginTransaction();
-            if(!empty($request->es_cargo) && $request->es_cargo != null) 
-            {
+            if (!empty($request->es_cargo) && $request->es_cargo != null) {
                 $arraydatosguardados = array();
-                foreach ($request->nivel_aplica as $key => $value)
-                  {
-
-                        $existeMesPago = Cargos::where('mes_pago',$request->mes_pago)
-                                                ->where('descripcion',$request->descripcion)
-                                                ->where('nivel_aplica',$value)
-                                                ->where('tipo_cargo',$request->tipo_cargo)
-                                                ->count();
-                     if($existeMesPago <= 0)
-                     {  
-
+                foreach ($request->nivel_aplica as $key => $value) {
+                    if ( !(Cargos::where('mes_pago', $request->mes_pago)
+                        ->where('descripcion', $request->descripcion)
+                        ->where('nivel_aplica', $value)
+                        ->where('tipo_cargo', $request->tipo_cargo)
+                        ->exists()) ) {
                         $nuevoRegistro = new Cargos();
                         $nuevoRegistro->fill($request->all());
                         $nuevoRegistro->aplica_becados = $request->has('aplica_becados') ? 1 : 0;
@@ -109,112 +94,90 @@ class CargosController extends Controller
                         $nuevoRegistro->es_cargo = $request->has('es_cargo') ? 1 : 0;
                         $nuevoRegistro->save();
 
-                        if($nuevoRegistro)
-                        {
-                            array_push($arraydatosguardados,$nuevoRegistro);
-                        } 
-                     }  
-                  }
+                        if ($nuevoRegistro) {
+                            array_push($arraydatosguardados, $nuevoRegistro);
+                        }
+                    }
+                }
 
-                 if(count($arraydatosguardados) > 0)
-                 {
+                if (count($arraydatosguardados) > 0) {
                     \DB::commit();
                     $this->message = "Cargo creado exitosamente ";
                     $this->result = true;
                     $this->statusCode = 200;
-                    $this->records = $arraydatosguardados;       
-                 }
-                 else{
+                    $this->records = $arraydatosguardados;
+                } else {
                     \DB::rollback();
-                    $this->message = "No se pudo crear el Pago  ".$request->descripcion."Del estudiante";
+                    $this->message = "No se pudo crear el Pago  " . $request->descripcion . "Del estudiante";
                     $this->result = false;
                     $this->statusCode = 200;
-                    
-                 }
-            }
-            else
-            {
-                   
-                   if(!empty($request->es_promocion))
-                   {
+                }
+            } else {
 
-                       $arraydatoscargosconpromocion =  array();
-                       foreach ($request->id_cargo_sin_promo as $key => $value) 
-                       {
-                                
-                         $cargo = Cargos::find($value);
-                         if($cargo)
-                         {
-                            
+                if (!empty($request->es_promocion)) {
+
+                    $arraydatoscargosconpromocion =  array();
+                    foreach ($request->id_cargo_sin_promo as $key => $value) {
+
+                        $cargo = Cargos::find($value);
+                        if ($cargo) {
+
                             $fecha_inicia_promo = empty($request->fecha_inicia_promo) ? "1969-01-01" : Carbon::createFromFormat('d-m-Y', $request->fecha_inicia_promo)->format('Y-m-d');
                             $fecha_fin_promo = empty($request->fecha_fin_promo) ? "1969-01-01" : Carbon::createFromFormat('d-m-Y', $request->fecha_fin_promo)->format('Y-m-d');
-                         
+
                             $nuevoRegistro = new Cargos();
                             $nuevoRegistro->fill($request->all());
                             $nuevoRegistro->mes_pago = $cargo->mes_pago;
                             $nuevoRegistro->aplica_becados = $request->has('aplica_becados') ? 1 : 0;
                             $nuevoRegistro->tipo_cargo = $cargo->tipo_cargo;
                             $nuevoRegistro->es_promocion = 1;
-                            $nuevoRegistro->fecha_inicia_promo = $fecha_inicia_promo." 00:00:00";
-                            $nuevoRegistro->fecha_fin_promo = $fecha_fin_promo." 23:59:59";
+                            $nuevoRegistro->fecha_inicia_promo = $fecha_inicia_promo . " 00:00:00";
+                            $nuevoRegistro->fecha_fin_promo = $fecha_fin_promo . " 23:59:59";
                             $nuevoRegistro->nivel_aplica = $cargo->nivel_aplica;
                             $nuevoRegistro->es_cargo = $request->has('es_cargo') ? 1 : 0;
                             $nuevoRegistro->id_cargo_sin_promo = $value;
                             $nuevoRegistro->save();
 
-                            if($nuevoRegistro)
-                            {
-                                array_push($arraydatoscargosconpromocion,$nuevoRegistro);
-                            } 
-                         }
-                      }
-                     if(count($arraydatoscargosconpromocion) > 0)
-                     {
+                            if ($nuevoRegistro) {
+                                array_push($arraydatoscargosconpromocion, $nuevoRegistro);
+                            }
+                        }
+                    }
+                    if (count($arraydatoscargosconpromocion) > 0) {
                         \DB::commit();
                         $this->message = "Cargo creado exitosamente ";
                         $this->result = true;
                         $this->statusCode = 200;
-                        $this->records = $arraydatoscargosconpromocion;       
-                     }
-                     else{
+                        $this->records = $arraydatoscargosconpromocion;
+                    } else {
                         throw new \Exception("No se pudo crear el cargo.");
-                        
-                     }
-                   }
-                   else{
-                        $nuevoRegistro = new Cargos();
-                        $nuevoRegistro->fill($request->all());
-                        $nuevoRegistro->aplica_becados = $request->has('aplica_becados') ? 1 : 0;
-                        $nuevoRegistro->tipo_cargo = 0;
-                        $nuevoRegistro->nivel_aplica = 0;
-                        $nuevoRegistro->es_cargo = 0;
-                        $nuevoRegistro->save();
+                    }
+                } else {
+                    $nuevoRegistro = new Cargos();
+                    $nuevoRegistro->fill($request->all());
+                    $nuevoRegistro->aplica_becados = $request->has('aplica_becados') ? 1 : 0;
+                    $nuevoRegistro->tipo_cargo = 0;
+                    $nuevoRegistro->nivel_aplica = 0;
+                    $nuevoRegistro->es_cargo = 0;
+                    $nuevoRegistro->save();
 
-                        if(!$nuevoRegistro)
-                        {
-                            throw new \Exception("No fue posible almacenar el registro.");
-                        }
-                        else
-                        {
-                            \DB::commit();
-                            $this->records = $nuevoRegistro;
-                            $this->message = 'El registro se almaceno correctamente.';
-                            $this->result = true;
-                            $this->statusCode = 200;   
-                        }
-                   }                    
+                    if (!$nuevoRegistro) {
+                        throw new \Exception("No fue posible almacenar el registro.");
+                    } else {
+                        \DB::commit();
+                        $this->records = $nuevoRegistro;
+                        $this->message = 'El registro se almaceno correctamente.';
+                        $this->result = true;
+                        $this->statusCode = 200;
+                    }
+                }
             }
-
-        }
-        catch (\Exception $e) 
-        {
+        } catch (\Exception $e) {
             \DB::rollback();
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 200;
-        }
-        finally
-        {
+        } finally {
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
@@ -232,34 +195,26 @@ class CargosController extends Controller
      */
     public function show($id)
     {
-        try 
-        {
+        try {
             $registro = Cargos::find(Hashids::decode($id))[0];
-            if(empty($registro))
-            {
+            if (empty($registro)) {
                 $this->message = 'No existe el registro.';
                 $this->result = false;
                 $this->statusCode = 422;
-            }
-            else
-            {
-                $registro->fecha_inicia_promo = empty($registro->fecha_inicia_promo) ? "" :  Carbon::createFromFormat('Y-m-d H:i:s', $registro->fecha_inicia_promo)->format('d-m-Y');
+            } else {
+                $registro->fecha_inicia_promo = empty($registro->fecha_inicia_promo) ? "" : Carbon::createFromFormat('Y-m-d H:i:s', $registro->fecha_inicia_promo)->format('d-m-Y');
 
-                $registro->fecha_fin_promo = empty($registro->fecha_fin_promo) ? "" :  Carbon::createFromFormat('Y-m-d H:i:s', $registro->fecha_fin_promo)->format('d-m-Y');
+                $registro->fecha_fin_promo = empty($registro->fecha_fin_promo) ? "" : Carbon::createFromFormat('Y-m-d H:i:s', $registro->fecha_fin_promo)->format('d-m-Y');
                 $this->records = $registro;
                 $this->message = 'Consulta satisfactoria.';
                 $this->result = true;
-                $this->statusCode = 200; 
+                $this->statusCode = 200;
             }
-        } 
-        catch (\Exception $e) 
-        {
+        } catch (\Exception $e) {
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 500;
-        }
-        finally
-        {
+        } finally {
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
@@ -289,29 +244,26 @@ class CargosController extends Controller
      */
     public function update(CargosRequestUpdate $request, $idcargo)
     {
-       try
-        {
+        try {
             \DB::beginTransaction();
             $id = Hashids::decode($idcargo)[0];
             $registro = Cargos::find($id);
-            if(empty($registro))
-            {
+            if (empty($registro)) {
                 \DB::rollback();
                 $this->result = false;
                 $this->message = 'El registro no existe.';
                 $this->statusCode = 200;
-            }
-            else
-            {
+            } else {
 
-                $existeMesPago = Cargos::where('id','!=', $id)
-                                        ->where('nivel_aplica',$request->nivel_aplica)
-                                        ->where('tipo_cargo',$request->tipo_cargo)
-                                        ->where('mes_pago',$request->mes_pago)
-                                        ->where('es_promocion', true)
-                                        ->first();
-            
-                if(count($existeMesPago) <= 0){
+                $existeMesPago = Cargos::where('id', '!=', $id)
+                    ->where('nivel_aplica', $request->nivel_aplica)
+                    ->where('tipo_cargo', $request->tipo_cargo)
+                    ->where('mes_pago', $request->mes_pago)
+                    ->where('es_promocion', true)
+                    ->where('aplicar_moratoria', true)
+                    ->first();
+
+                if (count($existeMesPago) <= 0) {
 
                     $fecha_inicia_promo = empty($request->fecha_inicia_promo) ? "1969-01-01" : Carbon::createFromFormat('d-m-Y', $request->fecha_inicia_promo)->format('Y-m-d');
                     $fecha_fin_promo = empty($request->fecha_fin_promo) ? "1969-01-01" : Carbon::createFromFormat('d-m-Y', $request->fecha_fin_promo)->format('Y-m-d');
@@ -322,45 +274,42 @@ class CargosController extends Controller
                     $registro->monto_becado = $request->input('monto_becado', $registro->monto_becado);
                     $registro->mes_pago = $request->input('mes_pago', $registro->mes_pago);
                     $registro->tipo_cargo = $request->input('tipo_cargo', $registro->tipo_cargo);
-                    $registro->activo = $request->has('activo') ? 1: 0 ;
+                    $registro->activo = $request->has('activo') ? 1 : 0;
                     $registro->es_promocion = $request->has('es_promocion') ? 1 : 0;
-                    $registro->fecha_inicia_promo = $fecha_inicia_promo." 00:00:00";
-                    $registro->fecha_fin_promo = $fecha_fin_promo." 23:59:59";
+                    $registro->fecha_inicia_promo = $fecha_inicia_promo . " 00:00:00";
+                    $registro->fecha_fin_promo = $fecha_fin_promo . " 23:59:59";
                     $registro->id_cargo_sin_promo = empty($request->id_cargo_sin_promo) ? NULL : $request->id_cargo_sin_promo;
-                    $registro->nivel_aplica = $request->input('nivel_aplica',$registro->nivel_aplica);
+                    $registro->nivel_aplica = $request->input('nivel_aplica', $registro->nivel_aplica);
                     $registro->es_cargo = $request->has('es_cargo') ? 1 : 0;
+                    $registro->aplicar_moratoria = $request->has('aplicar_moratoria') ? 1 : 0;
+                    $registro->dia_vencimiento_pago = $request->input('dia_vencimiento_pago', $registro->dia_vencimiento_pago);
+                    $registro->frecuencia_moratoria = $request->input('frecuencia_moratoria', $registro->frecuencia_moratoria);
+                    $registro->monto_frecuencia = $request->input('monto_frecuencia', $registro->monto_frecuencia);
                     $registro->save();
 
 
-                    if(!$registro)
-                    {
-                        throw new \Exception("No fue posible editar el registro.");                    
-                    }
-                    else
-                    {
+                    if (!$registro) {
+                        throw new \Exception("No fue posible editar el registro.");
+                    } else {
                         \DB::commit();
                         $this->records = $registro;
                         $this->message = 'El registro se edito correctamente.';
                         $this->result = true;
                         $this->statusCode = 200;
-                    }  
-               }else{
-                \DB::rollback();
-                $this->message = 'Ya existe un pago con las mismas caracteristicas.';
-                $this->result = false;
-                $this->statusCode = 200;               
-              }                 
+                    }
+                } else {
+                    \DB::rollback();
+                    $this->message = 'Ya existe un pago con las mismas caracteristicas.';
+                    $this->result = false;
+                    $this->statusCode = 200;
+                }
             }
-        }
-        catch (\Exception $e) 
-        {
+        } catch (\Exception $e) {
             \DB::rollback();
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 200;
-        }
-        finally
-        {
+        } finally {
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
@@ -378,48 +327,40 @@ class CargosController extends Controller
      */
     public function destroy($idcargo)
     {
-        try 
-        {
+        try {
             \DB::beginTransaction();
             $id = Hashids::decode($idcargo)[0];
 
             $registro = Cargos::find($id);
-            if($registro)
-            {
-                $fichainscripcion = FichaInscripcionCargos::where('cargo_id',$id)->count();
-                $ciclogrado = CicloGradoCargos::where('cargo_id',$id)->count();
+            if ($registro) {
+                $fichainscripcion = FichaInscripcionCargos::where('cargo_id', $id)->count();
+                $ciclogrado = CicloGradoCargos::where('cargo_id', $id)->count();
 
-                if($fichainscripcion <= 0 && $ciclogrado  <= 0 ){
+                if ($fichainscripcion <= 0 && $ciclogrado  <= 0) {
 
                     $registro->delete();
                     \DB::commit();
                     $this->message = 'Pago eliminado correctamente.';
                     $this->result = true;
                     $this->statusCode = 200;
-                }else{
+                } else {
                     \DB::rollback();
                     $this->message = 'No se puede eliminar este pago . Puede que ya se este asignado a un grado o un estudiante';
                     $this->result = false;
                     $this->statusCode = 200;
                 }
-            }
-            else
-            { 
+            } else {
                 \DB::rollback();
                 $this->message = 'No existe el registro.';
                 $this->result = false;
                 $this->statusCode = 200;
             }
-        } 
-        catch (\Exception $e) 
-        {
+        } catch (\Exception $e) {
             \DB::rollback();
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 200;
-        }
-        finally
-        {
+        } finally {
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
@@ -428,18 +369,18 @@ class CargosController extends Controller
             return response()->json($response, $this->statusCode);
         }
     }
-    
+
     public function getCargos(Request $request)
     {
         \DB::statement(\DB::raw('set @rownum=0'));
         $cargos = Cargos::select(
-                \DB::raw('@rownum  := @rownum  + 1 AS rownum'),
-                'id',
-                'descripcion',
-                'monto',
-                'aplica_becados',
-                'nivel_aplica'
-            )->orderBy('mes_pago','asc')->get();
+            \DB::raw('@rownum  := @rownum  + 1 AS rownum'),
+            'id',
+            'descripcion',
+            'monto',
+            'aplica_becados',
+            'nivel_aplica'
+        )->orderBy('mes_pago', 'asc')->orderBy('created_at', 'desc')->get();
 
 
         $colect = new Collection;
@@ -449,19 +390,19 @@ class CargosController extends Controller
                 'rownum' => $value->rownum,
                 'id' => $value->id,
                 'descripcion' => $value->descripcion,
-                'colmonto' => "Q.".$value->monto,
+                'colmonto' => "Q." . $value->monto,
                 'colaplica_becados' => $value->aplica_becados == 1 ? "<span class='label label-success'>SI</span>" : "<span class='label label-warning'>NO</span>",
                 'nivel_aplica' => $value->nivel_aplica,
-                'descripconconnivel' => $value->descripcion ." ".$this->ConvertirNiveles($value->nivel_aplica),
-            ]);   
+                'descripconconnivel' => $value->descripcion . " " . $this->ConvertirNiveles($value->nivel_aplica),
+            ]);
         }
 
         $datatables =  Datatables::of($colect->values())
-            ->addColumn('action', function($admin){
+            ->addColumn('action', function ($admin) {
                 $uuid = Hashids::encode($admin['id']);
-                $editar = '<a class="btn btn-info push-5-r push-10 btn-editar"   data-idregistro="'.$uuid.'"><i class="fa fa-pencil"></i></a>';
-                $eliminar = '<a class="btn btn-danger push-5-r push-10 btn-eliminar" href="#modal-eliminar" data-toggle="modal" data-idregistro="'.$uuid.'"><i class="fa fa-times"></i></a>';
-                return $editar." ".$eliminar;
+                $editar = '<a class="btn btn-info push-5-r push-10 btn-editar"   data-idregistro="' . $uuid . '"><i class="fa fa-pencil"></i></a>';
+                $eliminar = '<a class="btn btn-danger push-5-r push-10 btn-eliminar" href="#modal-eliminar" data-toggle="modal" data-idregistro="' . $uuid . '"><i class="fa fa-times"></i></a>';
+                return $editar . " " . $eliminar;
             });
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
@@ -472,31 +413,23 @@ class CargosController extends Controller
 
     public function cargosNoPromo()
     {
-        try 
-        {
-            $registros = Cargos::whereRaw('es_promocion = 0 AND activo = 1')->get(['id','descripcion','nivel_aplica']);
-            if($registros->isEmpty())
-            {
+        try {
+            $registros = Cargos::whereRaw('es_promocion = 0 AND activo = 1')->get(['id', 'descripcion', 'nivel_aplica']);
+            if ($registros->isEmpty()) {
                 $this->message = 'No existen registros.';
                 $this->result = false;
                 $this->statusCode = 200;
-            }
-            else
-            {
+            } else {
                 $this->records = $registros;
                 $this->message = 'Consulta satisfactoria.';
                 $this->result = true;
-                $this->statusCode = 200; 
+                $this->statusCode = 200;
             }
-        } 
-        catch (\Exception $e) 
-        {
+        } catch (\Exception $e) {
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 500;
-        }
-        finally
-        {
+        } finally {
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
@@ -506,35 +439,29 @@ class CargosController extends Controller
         }
     }
 
-            
+
     public function CargosPorNivelGrado($nivel)
     {
-        try 
-        {
+        try {
             $reg = array();
 
             $niv = Hashids::decode($nivel)[0];
-               
-            $registro = Cargos::where('nivel_aplica',$niv)->get();
+
+            $registro = Cargos::where('nivel_aplica', $niv)->get();
 
             foreach ($registro as $key => $value) {
-                array_push($reg,array('id'=> $value->id,'descripcion' => $value->descripcion." ".$this->ConvertirNiveles($value->nivel_aplica)));
+                array_push($reg, array('id' => $value->id, 'descripcion' => $value->descripcion . " " . $this->ConvertirNiveles($value->nivel_aplica)));
             }
-            
+
             $this->message = 'Registros consultados correctamente .';
             $this->records = $reg;
             $this->result = true;
-            $this->statusCode = 200;    
-    
-        } 
-        catch (\Exception $e) 
-        {
+            $this->statusCode = 200;
+        } catch (\Exception $e) {
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 200;
-        }
-        finally
-        {
+        } finally {
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
@@ -549,37 +476,34 @@ class CargosController extends Controller
     {
         switch ($nivel) {
             case 1:
-                return "Pre primaria";        
-            break;
+                return "Pre primaria";
+                break;
             case 2:
                 return "Primaria";
-            break;
+                break;
             case 3:
                 return "Basico Matutino";
-            break;
+                break;
             case 4:
                 return "Basico Vespertino";
-            break;
+                break;
             case 5:
                 return "Diversificado Matutino";
-            break;
+                break;
             case 6:
                 return "Diversificado Vespertino";
-            break;
+                break;
             case 7:
                 return  "Basico Normal Fin De Semana";
-            break;
+                break;
             case 8:
                 return "Diversificado Normal Fin De Semana";
-            break;
+                break;
             case 9:
                 return "Basico Por Madurez Fin De Semana";
-            break;
+                break;
             case 10:
                 return "Diversificado Por Madurez Fin De Semana";
         }
     }
-
-
 }
-

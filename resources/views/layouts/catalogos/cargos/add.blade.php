@@ -1,9 +1,8 @@
 <style type="text/css">
-        fieldset { 
+    fieldset {
         border: 1px solid #ccc;
         padding: 10px;
     }
-
 </style>
 
 <div class="modal fade" id="modal-add-cargo" role="dialog" aria-hidden="true">
@@ -19,158 +18,75 @@
                     <h3 class="block-title text-center">Nuevo pago</h3>
                 </div>
                 <div class="block-content">
-                    <form class="js-validation-add form-horizontal push-10-t" id="form-add-cargo" role="form" method="POST" action="{{url('crud/cargos')}}" name="form-add-cargo">
+                    <form class="js-validation-add form-horizontal push-10-t" id="form-add-cargo" role="form"
+                        method="POST" action="{{url('crud/cargos')}}" name="form-add-cargo">
                         {{ csrf_field() }}
                         <div class="form-group">
-                         <div class="col-xs-12">
-                            <label for="descripcion">Descripción</label>
-                            <div class="form-material form-material-success">
-                                <textarea class="form-control" name="descripcion" placeholder="Ingrese la descripcion " rows="3"></textarea>
+                            <div class="col-xs-12">
+                                <label for="descripcion">Descripción</label>
+                                <div class="form-material form-material-success">
+                                    <textarea class="form-control" name="descripcion"
+                                        placeholder="Ingrese la descripcion " rows="3"></textarea>
+                                </div>
                             </div>
-                         </div>
-                        </div>
-                        <div class="form-group">
-                          <div class="col-xs-12">
-                            <label for="monto">Monto</label>
-                            <div class="input-group   input-group-lg form-material form-material-success">
-                                <span class="input-group-addon" id="monto">Q.</span>
-                                <input type="number" class="form-control" placeholder="Ingrese el monto" aria-describedby="monto" name="monto">                               
-                            </div>
-                          </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <label class="css-input css-checkbox css-checkbox-success">
-                                <input type="checkbox" name="aplica_becados" value="1" data-add="aplica_becado" class="agregarcontenidosdinamicos"><span></span> Aplica para alumnos becados
-                            </label>
-                        </div>
-                       <div id="Contenidodinamicoaplica_becados" class="col-sm-12">
-                           
-                       </div>               
-                        <div class="form-group col-sm-12">
-                            <label class="css-input css-checkbox css-checkbox-success">
-                                <input type="checkbox" name="es_promocion" value="1" data-add="es_promocion" class="agregarcontenidosdinamicos"><span></span> El pago es una promoción
-                            </label>
-                        </div>
-                        <div  id="Contenidodinamocoes_promocion" class="col-sm-12">
-                            
-                        </div>
-                        <div class="form-group col-sm-12" id="contenidocheckboxescargodelestudiante">
-                           
-                        </div>
-                        <div class="form-group col-sm-12 " id="Contenidodinamicoes_cargo">
-                            
-                        </div>
-                        <div class="form-group" id="contenidomesdepago">
-                          
                         </div>
                         <div class="form-group">
                             <div class="col-xs-12">
+                                <label for="monto">Monto</label>
+                                <div class="input-group   input-group-lg form-material form-material-success">
+                                    <span class="input-group-addon" id="monto">Q.</span>
+                                    <input type="text" class="form-control" placeholder="Ingrese el monto"
+                                        aria-describedby="monto" name="monto">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group col-sm-12">
+                            <label class="css-input css-checkbox css-checkbox-success">
+                                <input type="checkbox" name="aplica_becados" value="1" data-add="aplica_becado"
+                                    class="agregarcontenidosdinamicos"><span></span> Aplica para alumnos becados
+                            </label>
+                        </div>
+                        <div id="Contenidodinamicoaplica_becados" class="col-sm-12">
+
+                        </div>
+                        <div class="form-group col-sm-12">
+                            <label class="css-input css-checkbox css-checkbox-success">
+                                <input type="checkbox" name="es_promocion" value="1" data-add="es_promocion"
+                                    class="agregarcontenidosdinamicos"><span></span> El pago es una promoción
+                            </label>
+                        </div>
+                        <div id="Contenidodinamocoes_promocion" class="col-sm-12">
+
+                        </div>
+                        <div class="form-group col-sm-12" id="contenidocheckboxescargodelestudiante">
+
+                        </div>
+                        <div class="form-group col-sm-12 " id="Contenidodinamicoes_cargo"></div>
+                        <div class="form-group" id="contenidomesdepago"></div>
+
+                        <div class="form-group col-sm-12" id="chkbox_habilitar_moratoria"></div>
+                        <div class="form-group col-sm-12" id="contenido_dinamico_aplicar_moratoria"></div>
+
+                        <div class="form-group">
+                            <div class="col-xs-12">
                                 <label class="css-input css-checkbox css-checkbox-success">
-                                    <input type="checkbox" name="activo" value="1" checked=""><span></span> Habilitar pago
-                                </label>  
+                                    <input type="checkbox" name="activo" value="1" checked=""><span></span> Habilitar
+                                    pago
+                                </label>
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                    <button id="btn-guardar" data-loading-text="Guardando pago..." class="btn btn-sm btn-success" type="submit" form="form-add-cargo" ><i class="fa fa-check"></i> Guardar</button>
+                    <button class="btn btn-sm btn-default" type="button" data-dismiss="modal"><i class="fa fa-close"></i> Cerrar</button>
+                    <button id="btn-guardar" data-loading-text="Guardando pago..." class="btn btn-sm btn-success                                                     "
+                        type="submit" form="form-add-cargo"><i class="fa fa-check"></i> Guardar</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
 <script type="text/javascript">
-        mensualidades = [
-                    {
-                    id : 1,
-                    mes : "Enero",
-                    },
-                    {
-                        id : 2,
-                        mes : "Febrero",
-                    },
-                    {
-                        id : 3,
-                        mes : "Marzo",
-                    },
-                    {
-                        id : 4,
-                        mes : "Abril",
-                    },
-                    {
-                        id : 5,
-                        mes : "Mayo",
-                    },
-                    {
-                        id : 6,
-                        mes : "Junio",
-                    },
-                    {
-                        id : 7,
-                        mes : "Julio",
-                    },
-                    {
-                        id : 8,
-                        mes : "Agosto",
-                    },
-                    {
-                        id : 9,
-                        mes : "Septiembre",
-                    },
-                    {
-                        id : 10,
-                        mes : "Octubre",
-                    },
-                    {
-                        id : 11,
-                        mes : "Noviembre",
-                    },
-                    {
-                        id : 12,
-                        mes : "Diciembre",
-                    }
-        ];
-
-        
-        
-        function ConvertirNiveles(nivel)
-        {
-            switch (nivel) {
-                case 1:
-                    return "Pre primaria";        
-                break;
-                case 2:
-                    return "Primaria";
-                break;
-                case 3:
-                    return "Basico Matutino";
-                break;
-                case 4:
-                    return "Basico Vespertino";
-                break;
-                case 5:
-                    return "Diversificado Matutino";
-                break;
-                case 6:
-                    return "Diversificado Vespertino";
-                break;
-                case 7:
-                    return  "Basico Normal Fin De Semana";
-                break;
-                case 8:
-                    return "Diversificado Normal Fin De Semana";
-                break;
-                case 9:
-                    return "Basico Por Madurez Fin De Semana";
-                break;
-                case 10:
-                    return "Diversificado Por Madurez Fin De Semana";
-            }
-        }
-
-        
-
         $('#Contenidodinamocoes_promocion').on('change','#fecha_fin_promo, #fecha_inicia_promo',function(){
            
             ValidarFechasCrearCargo();
@@ -214,24 +130,32 @@
             var escargoestudiante = '<label class="css-input css-checkbox css-checkbox-success">'+
                                         '<input type="checkbox" name="es_cargo" value="1" data-add="es_cargo" class="agregarcontenidosdinamicos" data-add><span></span> Es un pago del estudiante'+
                                     '</label>';
+            $('#contenidocheckboxescargodelestudiante').html(escargoestudiante);
 
-                $('#contenidocheckboxescargodelestudiante').html(escargoestudiante);
 
-
-                var mesdepago = '<div class="col-xs-12">' 
-                                mesdepago += '<div class="form-material success-material">';
-                                    mesdepago += '<select class="form-control"  name="mes_pago" id="mes_pago" style="width: 100%;" data-placeholder="Seleccione un mes" required>';
-                                              mesdepago  += '<option>Seleccione el mes limite de pago</option>';
-                                              mensualidades.forEach(function(valor,indice)
-                                              {
-                                                mesdepago += '<option value='+valor.id+'>'+valor.mes+'</option>';
-                                              });
-                                   mesdepago += '</select>';
-                                   mesdepago += '<label for="mes_pago">Mes limite del pago</label>';
-                                mesdepago+= '</div>';
+            var mesdepago = '<div class="col-xs-12">' 
+                mesdepago += '<div class="form-material success-material">';
+                    mesdepago += '<select class="form-control"  name="mes_pago" id="mes_pago" style="width: 100%;" data-placeholder="Seleccione un mes" required>';
+                                mesdepago  += '<option>Seleccione el mes limite de pago</option>';
+                                mensualidades.forEach(function(valor,indice)
+                                {
+                                mesdepago += '<option value='+valor.id+'>'+valor.mes+'</option>';
+                                });
+                    mesdepago += '</select>';
+                    mesdepago += '<label for="mes_pago">Mes limite del pago</label>';
+                mesdepago+= '</div>';
                     mesdepago +='</div>';
-                    $('#contenidomesdepago').html(mesdepago);
-                    $('#mes_pago').select2()
+            $('#contenidomesdepago').html(mesdepago);
+            $('#mes_pago').select2();
+
+            var chkBoxMoratoria = '<label class="css-input css-checkbox css-checkbox-success">';
+                chkBoxMoratoria += '<input type="checkbox" name="aplicar_moratoria" value="1" data-add="aplicar_moratoria" class="agregarcontenidosdinamicos"><span></span>Habilitar mora';
+                chkBoxMoratoria += '</label>';
+                $('#chkbox_habilitar_moratoria').html(chkBoxMoratoria);
+
+                    
+                            
+                        
         }
 
 
@@ -245,6 +169,8 @@
                         $('#contenidocheckboxescargodelestudiante').html("");
                         $('#contenidomesdepago').html("");
                         $('#Contenidodinamicoes_cargo').html("");
+                        $('#contenido_dinamico_aplicar_moratoria').html("");
+                        $('#chkbox_habilitar_moratoria').html("");
                         
                         var  innerHtml = '<fieldset>';
                                 innerHtml += '<legend>Promoción</legend>';
@@ -345,6 +271,49 @@
                         $('#tipo_cargo_add').select2();
                         $('#nivel_aplica_add').select2();
                     break;
+                    case  "aplicar_moratoria":
+                        var  innerHtml = '<fieldset>';
+                                innerHtml += '<legend>Aplicar Mora por pago atrasado</legend>';
+                                innerHtml += '<div class="form-group">';
+                                    innerHtml += '<div class="col-xs-12">';
+                                        innerHtml += '<label for="dia_vencimiento_pago">Día de vencimiento</label>';
+                                        innerHtml += '<div class="form-material form-material-success">';
+                                            innerHtml += '<select class="form-control"  name="dia_vencimiento_pago" id="dia_vencimiento_pago" style="width: 100%;" data-placeholder="Seleccione un día" required>';
+                                                innerHtml  += '<option>Seleccione el día de vencimiento</option>';
+                                                everyDayOfMonth.forEach(function(v,i){
+                                                    innerHtml += '<option value='+v+'>'+v+'</option>';
+                                                });
+                                            innerHtml += '</select>';
+                                        innerHtml+= '</div>';
+                                    innerHtml+= '</div>';
+                                innerHtml+= '</div>';
+                                innerHtml += '<div class="form-group">';
+                                    innerHtml += '<div class="col-xs-12">';
+                                        innerHtml += '<label for="frecuencia_moratoria">Frecuencia de pago</label>';
+                                        innerHtml += '<div class="form-material form-material-success">';
+                                            innerHtml += '<select class="form-control"  name="frecuencia_moratoria" id="frecuencia_moratoria" style="width: 100%;" data-placeholder="Seleccione una frecuencia de pago" required>';
+                                                innerHtml  += '<option>Seleccione una frecuencia de pago</option>';
+                                                frecuencyLatePayments.forEach(function(v,i){
+                                                        innerHtml += '<option value='+ (i+1) +'>'+v+'</option>';
+                                                    });
+                                            innerHtml += '</select>';
+                                        innerHtml += '</div>';
+                                    innerHtml += '</div>';
+                                innerHtml += '</div>';
+                                innerHtml += '<div class="form-group">';
+                                    innerHtml += '<div class="col-xs-12">';
+                                        innerHtml += '<label for="monto_frecuencia">Monto por frecuencia atrasada</label>';
+                                        innerHtml += '<div class="input-group input-group-lg form-material form-material-success">';
+                                            innerHtml += '<span class="input-group-addon" id="monto_frecuencia">Q.</span>';
+                                            innerHtml += '<input type="text" class="form-control" placeholder="Ingrese el monto" aria-describedby="monto_frecuencia" name="monto_frecuencia">';
+                                        innerHtml += '</div>';
+                                    innerHtml += '</div>';
+                                innerHtml += '</div>';
+                            innerHtml += '</fieldset>';
+                            $('#contenido_dinamico_aplicar_moratoria').html(innerHtml);
+                            $('#dia_vencimiento_pago').select2();
+                            $('#frecuencia_moratoria').select2();
+                    break;
 
                 }
             }else
@@ -357,11 +326,13 @@
 
                     break;
                     case  "aplica_becado":
-                        
                         $('#Contenidodinamicoaplica_becados').html("");
                     break;
                     case "es_cargo" :
                         $('#Contenidodinamicoes_cargo').html("");
+                    break;
+                    case "aplicar_moratoria" :
+                        $('#contenido_dinamico_aplicar_moratoria').html("");
                     break;
                 }
             }

@@ -1,29 +1,31 @@
 
+var frecuencyLatePayments = ["DIARIA", "SEMANAL", "MENSUAL", "ANUAL"]
 
-function genericAjax(method, url, data, funcion)
-{
-	data = !data ? "" : data;
-	$.ajax({
-		type: method,
-		url: url,
-		datatype: 'json',
-		data: data,
-		success: funcion,
-		error: function(err){
-                console.error(err);
+var everyDayOfMonth = Array.from({ length: 28 }, (v, k) => k + 1);
+
+function genericAjax(method, url, data, funcion) {
+    data = !data ? "" : data;
+    $.ajax({
+        type: method,
+        url: url,
+        datatype: 'json',
+        data: data,
+        success: funcion,
+        error: function (err) {
+            console.error(err);
         },
         statusCode: {
-            422: function(xhr){
+            422: function (xhr) {
                 var errors = $.parseJSON(xhr.responseText);
-                $.each(errors, function(key, value) {
-                    jQuery.notify({icon: "fa fa-times" , title: 'Error ', message: value},{type: "danger", z_index: 10000, delay: 5000});     
+                $.each(errors, function (key, value) {
+                    jQuery.notify({ icon: "fa fa-times", title: 'Error ', message: value }, { type: "danger", z_index: 10000, delay: 5000 });
                 });
             }
         },
-        complete : function(xhr, status) {
-	        console.log(status);
-	    }
-	});
+        complete: function (xhr, status) {
+            console.log(status);
+        }
+    });
 }
 
 function ConvertirMeses(numero) {
@@ -66,12 +68,99 @@ function ConvertirMeses(numero) {
     }
 }
 
-function showPhones(phones){
+function showPhones(phones) {
     var phone = '';
-    if(phones.length > 0){
-        $.each(phones, function(i,v){
+    if (phones.length > 0) {
+        $.each(phones, function (i, v) {
             phone += v.phone + '<br/>'
         });
     }
     return phone;
+}
+
+var mensualidades = [
+    {
+        id: 1,
+        mes: "Enero",
+    },
+    {
+        id: 2,
+        mes: "Febrero",
+    },
+    {
+        id: 3,
+        mes: "Marzo",
+    },
+    {
+        id: 4,
+        mes: "Abril",
+    },
+    {
+        id: 5,
+        mes: "Mayo",
+    },
+    {
+        id: 6,
+        mes: "Junio",
+    },
+    {
+        id: 7,
+        mes: "Julio",
+    },
+    {
+        id: 8,
+        mes: "Agosto",
+    },
+    {
+        id: 9,
+        mes: "Septiembre",
+    },
+    {
+        id: 10,
+        mes: "Octubre",
+    },
+    {
+        id: 11,
+        mes: "Noviembre",
+    },
+    {
+        id: 12,
+        mes: "Diciembre",
+    }
+];
+
+function ConvertirNiveles(nivel) {
+    switch (nivel) {
+        case 1:
+            return "Pre primaria";
+            break;
+        case 2:
+            return "Primaria";
+            break;
+        case 3:
+            return "Basico Matutino";
+            break;
+        case 4:
+            return "Basico Vespertino";
+            break;
+        case 5:
+            return "Diversificado Matutino";
+            break;
+        case 6:
+            return "Diversificado Vespertino";
+            break;
+        case 7:
+            return "Basico Normal Fin De Semana";
+            break;
+        case 8:
+            return "Diversificado Normal Fin De Semana";
+            break;
+        case 9:
+            return "Basico Por Madurez Fin De Semana";
+            break;
+        case 10:
+            return "Diversificado Por Madurez Fin De Semana";
+        default:
+            return "N/D";
+    }
 }

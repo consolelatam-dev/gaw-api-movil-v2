@@ -57,7 +57,6 @@
 @include('layouts.catalogos.cargos.delete')
 
 <!--Script-->
-<!--<script src="asset('app/js/user.admin.js')"></script>-->
 <script src="{{ asset('app/js/cargos/index.js') }}"></script>
 <script src="{{ asset('assets/js/pages/base_tables_datatables.js') }}"></script>
 
