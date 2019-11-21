@@ -965,7 +965,8 @@ $(document).ready(function() {
         //Load data to card inscription student
         var tagsInscription = "#ficha-inscripcion-student-";
         $(tagsInscription + "avatar").attr("src", "");
-        $(tagsInscription + "avatar-link").attr("link","")
+        $(tagsInscription + "avatar-link").attr("link","");
+        $(tagsInscription + 'identification').text("");
         $(tagsInscription + 'name').text("");
         $(tagsInscription + 'address').text("");
         $(tagsInscription + 'email').html("");
@@ -991,6 +992,7 @@ $(document).ready(function() {
 
         $(tagsInscription + "avatar").attr("src", informacionfichaygrado.estudiante.avatar);
         $(tagsInscription + "avatar-link").attr("href",informacionfichaygrado.estudiante.avatar);
+        $(tagsInscription + 'identification').text(informacionfichaygrado.estudiante.identification);
         $(tagsInscription + 'name').text(informacionfichaygrado.estudiante.nombre_completo);
         $(tagsInscription + 'address').text(informacionfichaygrado.estudiante.direccion);
         $(tagsInscription + 'email').html(informacionfichaygrado.estudiante.email);
@@ -1634,13 +1636,13 @@ $(document).ready(function() {
     }
 
     function AgregarCargoALista(indice, valor, esmes, esinscripcion) {
-        return '<a href="javascript:void(0);" class="list-group-item">' + '<span class="badge label ' + (valor.vencio == 1 ? "label-danger" : "label-success") + '">' + ConvertirMeses(parseInt(valor.mes_pago)) + '</span>' + '<span class="badge label label-info">Q.' + valor.monto + '</span>' +
+        return '<a href="javascript:void(0);" class="list-group-item"><span class="badge label label-warning" title="Monto por atrasos Q.'+ valor.monto_mora_aplicada + ', cobro de mora: ' + valor.frecuencia_aplicada + '. ' +valor.total_frecuencia_atrasada +' atrasado.">'+ ((valor.cobrar_mora && valor.vencio) ? 'Q.'+valor.total_mora_atrasada  : '') + '</span><span class="badge label ' + (valor.vencio ? "label-danger" : "label-success") + '" title="Fecha limite de pago">' + valor.fecha_limite_pago + '</span>' + '<span class="badge label label-info">Q.' + valor.monto + '</span>' + 
             //(esinscripcion ? '<span class="badge label label-info"><input type="checkbox" class="checkesinscripcionporabono" value='+indice+' title="Es un abono ?"></span>' : '')+
             (esinscripcion ? '<span class="badge badge-info"><select class="form-control form-control-sm checkesinscripcionporabono" data-indice=' + indice + '><option value="1">Normal</option><option value="2">Editada</option><option value="3">Abono</option></select></span>' : '') + '<label class="css-input css-checkbox css-checkbox-info">' + '<input  type="checkbox" class="checkseleccionarcargo ' + (esmes == true ? "checkseleccionarcargosmeses" : "") + '" ' + (esmes == true ? "disabled" : "") + '  ' + (esmes == true ? "data-esmes" : "") + ' ' + (esinscripcion == true ? "data-tipodeinscripcion='1'" : "") + '  value=' + indice + ' data-indice_c=' + indice + '  data-informacioncargo=\'' + (JSON.stringify(valor).replace(/\\'/g, "'")) + '\'  id="checkboxcargo' + indice + '" ><span></span>' + valor.descripcion + '</label>' + '</a>';
     }
 
     function AgregarCargosVariosALista(indice, valor) {
-        return '<a href="javascript:void(0);" class="list-group-item">' + '<span class="badge label ' + (valor.vencio == 1 ? "label-danger" : "label-success") + '">' + ConvertirMeses(parseInt(valor.mes_pago)) + '</span>' + '<span class="badge label label-info">Q.' + valor.monto + '</span>' + '<span class="botonagregarcargosvarios" data-tipo="varios" data-indice_c=' + indice + ' data-informacioncargo=\'' + (JSON.stringify(valor).replace(/\\'/g, "'")) + '\'><button class="btn btn-xs btn-success"><i class="fa fa-plus"></i></button>  ' + valor.descripcion + '</span>' + '</a>';
+        return '<a href="javascript:void(0);" class="list-group-item"><span class="badge label label-warning" title="Monto por atrasos Q.'+ valor.monto_mora_aplicada + ', cobro de mora: ' + valor.frecuencia_aplicada + '. ' +valor.total_frecuencia_atrasada +' atrasado.">'+ ( (valor.cobrar_mora && valor.vencio) ? 'Q.'+valor.total_mora_atrasada  : '') + '</span><span class="badge label ' + (valor.vencio ? "label-danger" : "label-success") + '" title="Fecha limite de pago">' + valor.fecha_limite_pago + '</span>' + '<span class="badge label label-info">Q.' + valor.monto + '</span>' + '<span class="botonagregarcargosvarios" data-tipo="varios" data-indice_c=' + indice + ' data-informacioncargo=\'' + (JSON.stringify(valor).replace(/\\'/g, "'")) + '\'><button class="btn btn-xs btn-success"><i class="fa fa-plus"></i></button>  ' + valor.descripcion + '</span>' + '</a>';
     }
     $('#cargos-alumno-pago').on('change', '.checkesinscripcionporabono', function() {
         var tipo = $(this).val();
@@ -1671,7 +1673,7 @@ $(document).ready(function() {
                 var tipodeinscripcion = elemento.data("tipodeinscripcion");
                 var addtr = "<tr id='filaCargoTabla" + indice + "' data-idcargo=" + indice + " class='cargosdetabla'>";
                 addtr += "<td style='width: 20%;'>" + datos.descripcion + "</td>";
-                addtr += "<td style='width: 20%;' id='cantidadcargo" + indice + "'>";
+                addtr += "<td style='width: 15%;' id='cantidadcargo" + indice + "'>";
                 if (elemento.data("tipo") && elemento.data("tipo") == "varios") {
                     addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
                     addtr += "<div class='form-material'>";
@@ -1680,7 +1682,7 @@ $(document).ready(function() {
                     addtr += "</div>";
                 } else addtr += 1;
                 addtr += "</td>";
-                addtr += "<td style='width: 20%;' id='montocargo" + indice + "'>";
+                addtr += "<td style='width: 15%;' id='montocargo" + indice + "'>";
                 if (tipodeinscripcion != undefined && (tipodeinscripcion == 2 || tipodeinscripcion == 3)) {
                     addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
                     addtr += "<div class='form-material'>";
@@ -1690,8 +1692,20 @@ $(document).ready(function() {
                 } else addtr += "Q." + datos.monto;
                 addtr += "</td>";
                 //addtr += "<td id='montocargo"+indice+"'>Q."+datos.monto+"</td>";
-                addtr += "<td style='width: 20%;' class='Subtotal' id='subtotalcargo" + indice + "'>Q." + (1 * parseFloat(datos.monto)) + "</td>";
-                addtr += "<td style='width: 20%;'><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo=" + indice + " id='botoneliminarfilaentabla" + indice + "'><i class='fa fa-trash'></i></a></td>";
+                addtr += "<td style='width: 20%;' class='Subtotal' id='subtotalcargo" + indice + "'>";
+                addtr += " Q." + (1 * parseFloat(datos.monto));
+                addtr += "</td>";
+                addtr += "<td style='width: 25%;' class='Mora' id='moracargo" + indice + "'>";
+                if(datos.cobrar_mora && datos.vencio && (datos.total_mora_atrasada > 0)){
+                    addtr += "<div class='form-group' style='margin-top:-15px;'>";
+                        addtr += "<div class='input-group input-group-sm form-material form-material-success'>";
+                            addtr += "<span class='input-group-addon' id='total_mora_atrasada'>Q.</span>"
+                            addtr += "<input type='text' class='form-control inputtotalmora' aria-describedby='total_mora_atrasada'  value=" + datos.total_mora_atrasada + " data-idcargo=" + indice + " title='Mora por pago atrasado'>";
+                        addtr += "</div>"
+                    addtr += "</div>"
+                }
+                addtr += "</td>";
+                addtr += "<td style='width: 5%;'><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo=" + indice + " id='botoneliminarfilaentabla" + indice + "'><i class='fa fa-trash'></i></a></td>";
                 addtr += "</tr>";
                 $('#tabla-cargos-pago tbody').append(addtr);
                 CalcularTotalCargos();

@@ -956,6 +956,7 @@ class FichaInscripcionesController extends Controller
 
             $datos = array(
                 'estudiante'            => array(
+                    'identification'            => $estudiante->carnet,
                     'avatar'                    => $estudiante->path_profile,
                     'nombre_completo'           => $estudiante->nombre_completo,
                     'telefonos'                 => $estudiante->phones,

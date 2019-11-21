@@ -127,9 +127,9 @@ class CicloGradoCargosController extends Controller
                                         'ciclo_grado_cargo_id' => $nuevociclogrados->id,
                                         'cargo_id' => NULL,
                                         'monto' => $nuevociclogrados->monto,
-                                        'fecha_limite_pago' => ($nuevociclogrados->ciclo->ciclo . "-" . $nuevociclogrados->cargo->month_and_day_late_payment),
+                                        'fecha_limite_pago' => ($nuevociclogrados->ciclo->ciclo . "-" . $nuevociclogrados->cargo->concatMonthAndDayLatePayment()),
                                         'frecuencia_aplicada' => $nuevociclogrados->cargo->frecuencia_moratoria,
-                                        'monto_mora_aplicada' => $nuevociclogrados->cargo->monto_frecuencia
+                                        'total_mora_pagado' => $nuevociclogrados->cargo->monto_frecuencia
                                     ]);
                                     if ($fichapagos) {
                                         $arr++;
@@ -242,9 +242,9 @@ class CicloGradoCargosController extends Controller
                                             'ciclo_grado_cargo_id' => $registro->id,
                                             'cargo_id' => NULL,
                                             'monto' => $registro->monto,
-                                            'fecha_limite_pago' => ($registro->ciclo->ciclo . "-" . $registro->cargo->month_and_day_late_payment),
+                                            'fecha_limite_pago' => ($registro->ciclo->ciclo . "-" . $registro->cargo->concatMonthAndDayLatePayment()),
                                             'frecuencia_aplicada' => $registro->cargo->frecuencia_moratoria,
-                                            'monto_mora_aplicada' => $registro->cargo->monto_frecuencia
+                                            'total_mora_pagado' => $registro->cargo->monto_frecuencia
                                         ]);
 
                                         array_push($arrayestudiantes, $fichapagos);

@@ -68,6 +68,10 @@
                                     </td>
                                 </tr>
                                 <tr>
+                                    <td class="text-right" style="width: 25%;">Identificación</td>
+                                    <td style="width: 75%;" class="font-w600 text-left"><span id="ficha-inscripcion-student-identification"></span></td>
+                                </tr>
+                                <tr>
                                     <td class="text-right" style="width: 25%;">Estudiante</td>
                                     <td style="width: 75%;" class="font-w600 text-left"><span id="ficha-inscripcion-student-name"></span></td>
                                 </tr>
