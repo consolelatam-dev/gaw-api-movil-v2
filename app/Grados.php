@@ -29,6 +29,10 @@ class Grados extends Model
         'descripcion_nivel',
     ];
 
+    public function getEsSemestralAttribute(){
+        return $this->attributes['es_semestral'] ? true : false;
+    }
+
     public function setNombreAttribute($value)
     {
         $this->attributes['nombre'] = ucfirst($value);

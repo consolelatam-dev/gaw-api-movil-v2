@@ -278,7 +278,7 @@ $(document).ready(function(){
             jsondatos = {      
                 'nombre' : 'Liceo de Computación Siglo 21 No. 1',
                 'establecimiento' : 'Liceo de Computación Siglo 21 No. 1',
-                'telefono' : '2251-3852 y 4103-7063',
+                'telefono' : '2508-7494',
                 'direccion' : '12 avenida 13-67 zona 1 Guatemala',
                 'correo' : 'info@liceosiglo21guate.com',
                 'pagina' : 'www.liceosiglo21guate.com',

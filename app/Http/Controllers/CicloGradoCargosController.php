@@ -432,14 +432,14 @@ class CicloGradoCargosController extends Controller
     public function ConsultarCargosXGrado($idgrado)
     {
         try {
-            $ciclo_id = Hashids::decode($idgrado)[0];
+            $grado_id = Hashids::decode($idgrado)[0];
 
-            $grado = CicloGrados::with('grado')->find($ciclo_id);
+            $grado = CicloGrados::with('grado')->find($grado_id);
             //$ciclogrados = CicloGradoCargos::with('grado','ciclo','cargo')->where('grado_id',$grado_id)->where('ciclo_id',$ciclo_id)->get();
 
             if (count($grado) > 0) {
                 $array_cargos = array();
-                $inscripcion =  Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica ', [$grado->grado->nivel])->first();
+                $inscripcion =  Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ? ', [$grado->grado->nivel])->first();
 
                 $cargosGrado = CicloGradoCargos::with('cargo')->whereRaw('grado_id = ? AND ciclo_id = ?', [$grado->grado_id, $grado->ciclo_id])->get();
 

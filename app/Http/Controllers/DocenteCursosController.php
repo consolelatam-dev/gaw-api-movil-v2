@@ -216,7 +216,7 @@ class DocenteCursosController extends Controller
     public function ConsultarArregloCursosParaAsignacioncursosagradosXGrado($idciclogrado){
         try 
         {
-            $arreglocursos = array('asignadosagrado' => array() , 'sinasignar' => array());
+            $arreglocursos = array('grado' => '', 'es_semestral' => false, 'asignadosagrado' => array() , 'sinasignar' => array());
             
 
             $id = Hashids::decode($idciclogrado)[0];
@@ -254,7 +254,10 @@ class DocenteCursosController extends Controller
                     }
                 }
                 
-                if(count($arreglocursos['asignadosagrado']) > 0 || count($arreglocursos['sinasignar']) >0 ){                
+                if(count($arreglocursos['asignadosagrado']) > 0 || count($arreglocursos['sinasignar']) >0 ){  
+                    $grado =  CicloGrados::find($id);
+                    $arreglocursos['grado'] = $grado->gradocompleto;
+                    $arreglocursos['es_semestral'] = $grado->grado->es_semestral ? true : false;
                     $this->result = true;
                     $this->message = "Los registros se consultaron correctamente.";
                     $this->statusCode = 200;

@@ -2,6 +2,8 @@
 
 namespace App;
 
+use Auth;
+use Hashids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -21,6 +23,10 @@ class DocenteCursos extends Model
         'periodo',
     ];
 
+    protected $appends = [
+        'id_hash'
+    ];
+
     public function ciclogrado()
     {
         return $this->belongsTo('App\CicloGrados', 'ciclo_grado_id');
@@ -38,7 +44,29 @@ class DocenteCursos extends Model
 
     public function notas()
     {
-        return $this->hasMany('App\Notas', 'docente_curso_id', 'id')->with('fichaestudiante');
+        return $this->hasMany('App\Notas', 'docente_curso_id', 'id')->whereHas('fichaestudiante', function($q){
+            $q->whereEstado(1);
+        });
+    }
+
+    public function studentsReproach(){
+        return $this->hasMany('App\Notas', 'docente_curso_id', 'id')
+            ->whereResultado(false)
+            ->whereFinalizarIngresoBimestres(true)
+            ->whereHas('fichaestudiante', function($q){ $q->whereEstado(1); });
+    }
+
+    public static function isTeacherCourse($idTeacher, $idCourse){
+        return DocenteCursos::whereUserId($idTeacher)->whereCursoId($idCourse)->exists();
+    }
+
+    public static function canAdmin(){
+        return Auth::user()->isAdmin() || Auth::user()->isSecretary();
+    }
+
+    //Accessors 
+    public function getIdHashAttribute(){
+        return Hashids::encode($this->attributes['id']);
     }
 
 }

@@ -11,6 +11,9 @@ use App\FichaInscripciones;
 use App\Notas;
 use Hashids;
 use Validator;
+use Auth;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 use App\Http\Requests\AsignarRecuperacionesRequest;
 class RecuperacionesController extends Controller
@@ -28,57 +31,86 @@ class RecuperacionesController extends Controller
 			$this->repositoryRecuperacion = $repositoryRecuperacion;
 	}
 
-	public function ConsultarRecuperacionesGradoYCurso(Request $request){
+	public function studentsReproachCourse($id){
 		try {
-			$idgrado = Hashids::decode($request->idgrado)[0];
-			$idcurso = Hashids::decode($request->idcurso)[0];
+			$idDocenteCurso = Hashids::decode($id)[0];
 
+			$registro = new \stdClass;
+			$minCursosPerder = 0;
+			$recuperacion = new Collection();
+			$perdieron = new Collection();
+			$closedNotas = new Collection();
+			$btnEnableInNotasRecuperacion = $btnSaveNotasRecuperacion = $btnCoursesReproach = "";
 
-	        $consultarrecuperaciones = $this->repositoryRecuperacion->GradoYCursosConRecuperaciones($idgrado,$idcurso);
-	        $existeperdieron = count($consultarrecuperaciones['perdieron']);
-	        $existerecuperan = count($consultarrecuperaciones['recuperacion']);
+			$docenteCurso = DocenteCursos::with(['ciclogrado' => function($cicloGrado) use (&$minCursosPerder){
+				$minCursosPerder = $cicloGrado->first()->grado->min_cursos_perder;
+			}, 'docente', 'curso', 'studentsReproach' => function ($notas) use ($recuperacion, $perdieron, &$minCursosPerder, $closedNotas, &$btnCoursesReproach) {
+				$notas->each(function (Notas $nota) use ($recuperacion, $perdieron, &$minCursosPerder, $closedNotas, &$btnCoursesReproach) {
+					
+					$coursesLostByFicha = Notas::coursesLostByFicha($nota->ficha_inscripcion_id); 
+					
+					$btnCoursesReproach = "<button class='btn btn-warning btn-sm btn-courses-reproach' value='".$nota->fichaestudiante->id_hash."' data-student='".$nota->fichaestudiante->solo_estudiante->nombre_completo."' title='Cursos perdidos: $coursesLostByFicha'><i class='fa fa-eye'></i> Cursos perdidos</button>";
+					
+					if($minCursosPerder >= $coursesLostByFicha){
+						$closedNotas->push($nota->getOriginal('finalizar_ingreso_recuperaciones'));
+						$recuperacion->push([
+							'id_nota' => $nota->id_hash,
+							'ficha_inscripcion_id' => $nota->fichaestudiante->id_hash,
+							'carnet' => $nota->fichaestudiante->solo_estudiante->carnet,
+							'estudiante' => $nota->fichaestudiante->solo_estudiante->nombre_completo,
+							'cursos_perdidos' => $coursesLostByFicha,
+							'nota_recuperacion' => $nota->nota_recuperacion,
+							'resultado_recuperacion' => $nota->resultado_recuperacion,
+							'fecha_nota_recuperacion' => $nota->fecha_nota_recuperacion,
+							'fin_ingreso_recuperaciones' => $nota->finalizar_ingreso_recuperaciones,
+							'color' => Notas::color($nota->nota_recuperacion),
+							'btn_courses_reproach' => $btnCoursesReproach
+						]);
+					} else {
+						$perdieron->push([
+							'id_nota' => $nota->id_hash,
+							'ficha_inscripcion_id' => $nota->fichaestudiante->id_hash,
+							'carnet' => $nota->fichaestudiante->solo_estudiante->carnet,
+							'estudiante' => $nota->fichaestudiante->solo_estudiante->nombre_completo,
+							'cursos_perdidos' => $coursesLostByFicha,
+							'nota_recuperacion' => $nota->nota_recuperacion,
+							'resultado_recuperacion' => $nota->resultado_recuperacion,
+							'fecha_nota_recuperacion' => $nota->fecha_nota_recuperacion,
+							'fin_ingreso_recuperaciones' => $nota->finalizar_ingreso_recuperaciones,
+							'color' => Notas::color($nota->nota_recuperacion),
+							'btn_courses_reproach' => $btnCoursesReproach
+						]);
+					}
+					
+				});
+			}])->find($idDocenteCurso);
 
-			if($existeperdieron > 0 || $existerecuperan > 0){
-				$this->result = true;
-				$this->message = "Recuperaciones consultadas exitosamente !";
-				$this->records = $consultarrecuperaciones;
-				$this->statusCode = 200;
-			}else{
-				$this->result = false;
-				$this->message = "No Existen estudiantes con recuperaciones o que perdieron el curso";
-				$this->statusCode = 200;
-			}
-		} catch (\Exception $e) {
-			$this->result = false;
-			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error.';
-			$this->statusCode = 500;
-		}
-		finally{
-			$response = [
-				'result' => $this->result,
-				'message' => $this->message,
-				'records' => $this->records
-			];
-
-			return response()->json($response,$this->statusCode);
-		}
-	}
-
-	public function ConsultarCursosPerdidosXFicha($id){
-		try {
+			$isClosedInNotas = Notas::closeInNotas($closedNotas->values()->all());
+			$isManage = ( DocenteCursos::isTeacherCourse(Auth::user()->id, $docenteCurso->curso_id) || Auth::user()->isAdmin() && !$isClosedInNotas);
 			
-	        $consultarcursosperdidos = $this->repositoryRecuperacion->CursosPerdidosPorEstudiante($id);
 
-			if(count($consultarcursosperdidos) > 0){
-				$this->result = true;
-				$this->message = "Recuperaciones consultadas exitosamente !";
-				$this->records = $consultarcursosperdidos[0];
-				$this->statusCode = 200;
-			}else{
-				$this->result = false;
-				$this->message = "No se encontro ningún curso perdido";
-				$this->statusCode = 200;
+			$btnEnableInNotasRecuperacion = "<button class='btn btn-info btn-sm' id='btn-enable-notas-recuperacion' title='Agregar notas de recuperación'><i class='fa fa-check'></i> Habilitar</button>";
+			
+			$btnSaveNotasRecuperacion = "<button class='btn  btn-success btn-sm' id='btn-save-notas-recuperacion' title='Guardar los cambios' style='display: none;'><i class='fa fa-save'></i> Guardar</button>";
+			
+			if ($docenteCurso) {
+				$registro->grado = $docenteCurso->ciclogrado->gradocompleto;
+				$registro->min_cursos_perder = $minCursosPerder;
+				$registro->curso = $docenteCurso->curso->nombre;
+				$registro->teacher = $docenteCurso->docente->nombre_completo;
+				$registro->manage = $isManage;
+				$registro->is_close_added_notas = $isClosedInNotas;
+				$registro->btn_enable_inputs = $isManage ? $btnEnableInNotasRecuperacion : "";
+				$registro->btn_save_notas = $isManage ? $btnSaveNotasRecuperacion : "";
+				$registro->recuperacion = $recuperacion->sortBy('estudiante')->values()->all();
+				$registro->perdieron = $perdieron->sortBy('estudiante')->values()->all();
 			}
+
+			$this->result = get_object_vars($registro) ? true : false;
+			$this->message = $this->result ? "Consulta exitosa." : "No hay registros.";
+			$this->statusCode = 200;
+			$this->records = $registro;
+			
 		} catch (\Exception $e) {
 			$this->result = false;
 			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error.';
@@ -95,68 +127,70 @@ class RecuperacionesController extends Controller
 		}
 	}
 
-	public function AsignarRecuperaciones(AsignarRecuperacionesRequest $request){
+	public function coursesReproachByStudent($enrollment){
+		try {
+
+			$idEnrollment = Hashids::decode($enrollment)[0];
+
+			$cursos = Notas::coursesReproachByStudent($idEnrollment);
+			
+			$this->result = $cursos->count() > 0 ? true : false;
+			$this->message = $this->result ? "¡Cursos perdidos!" : "No se encontro ningún curso perdido";
+			$this->records = $cursos;
+			$this->statusCode = 200;
+			
+		} catch (\Exception $e) {
+			$this->result = false;
+			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error.';
+			$this->statusCode = 500;
+		}
+		finally{
+			$response = [
+				'result' => $this->result,
+				'message' => $this->message,
+				'records' => $this->records
+			];
+
+			return response()->json($response,$this->statusCode);
+		}
+	}
+
+	public function asignarNotasRecuperaciones(AsignarRecuperacionesRequest $request){
 		try 
         {
         	\DB::beginTransaction();
+			$notas = json_decode($request->notas, true);
 
-			$array_notasguardadas = array();
-        	$notas = json_decode($request->notas, true);
-			$nota = $request->nota;
-			$accion = $request->accion;
-			//case : crear, editar
-			
-        	$array_errores = array();
-        										 
-			if(count($notas) > 0){
-				foreach ($notas as $key => $value) {
-		    		$idnota = $value['idnota'];//Hashids::decode($value['idnota'])[0];
-					$validator = Validator::make(collect($value)->all(), [
-				            'idnota' => 'required',
-				            'nota_recuperacion' => 'required|numeric|between:0,100',
-				    ]);
+			foreach($notas as $nota){
+				$validator = Validator::make(collect($nota)->all(), [
+					'idnota' => 'required',
+					'nota' => 'required|numeric|between:0,100',
+				]);
 
-				    if ($validator->fails()) {
-				        $this->mensaje_error = implode(', ',$validator->errors()->all()); 
-				        //array_push($array_errores, $validator->errors());
-				    }else{
-				    	$updatenota = Notas::with('fichaestudiante')->find($idnota);
-			        	if($updatenota->fichaestudiante->estado == 1){
-			        		switch ($accion) {
-			        			case 'crear':
-			        				$updatenota->nota_recuperacion = $value['nota_recuperacion'];
-			        				$updatenota->save();
+				if ($validator->fails()) {
+					$this->mensaje_error = implode(', ',$validator->errors()->all()); 
+				}else{
+					$idNota = Hashids::decode($nota['idnota'])[0];
 
-			        				if($updatenota) array_push($array_notasguardadas, $updatenota);
-			        			break;
-			        			case 'editar':
-			        				$updatenota->nota_recuperacion = $value['nota_recuperacion'];
-			        				$updatenota->save();
-			        		
-			        				if($updatenota) array_push($array_notasguardadas, $updatenota);
-			        			break;
-			        		}
-		    			}else{
-		    				$this->mensaje_error = "El estudiante no esta activo.";
-		    			}
-				    }
-	    		}
-			}else{
-				$this->mensaje_error = "No se recibieron notas !";
+					$updateNota = Notas::find($idNota);
+					
+					$updateNota->nota_recuperacion = $nota['nota'];
+					$updateNota->resultado_recuperacion = $nota['nota'] < 60 ? false : true;
+					$updateNota->fecha_nota_recuperacion = Carbon::now();
+					$updateNota->finalizar_ingreso_recuperaciones = true;
+					$updateNota->save();
+
+					if(!$updateNota){
+						throw new \Exception("Ocurrio un error almacenando las notas.");
+					}
+				}
 			}
+
+			\DB::commit();
+			$this->message = "Notas asignadas correctamente";
+			$this->result = true;
+			$this->statusCode = 200;
 			
-			if(count($array_notasguardadas) > 0){
-				\DB::commit();
-		    	$this->message = "notas asignadas correctamente";
-	    		$this->result = true;
-	    		$this->statusCode = 200;
-			}else{
-				\DB::rollback();
-				$this->message = $this->mensaje_error;
-				$this->result = false;
-				$this->statusCode = 200;
-			}	
-			//nota : nota , accion : "crear", docente_curso_id: iddocentecursoactivo ,notas : JSON.stringify(arreglonotas)
          } 
         catch (\Exception $e) 
         {

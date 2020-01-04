@@ -32,7 +32,7 @@ class ConfiguracionSistemaController extends Controller
             }
             
         } 
-        catch (Exception $e) 
+        catch (\Exception $e) 
         {
               $this->message = $e->getMessage(); 
               $this->result = false;
@@ -72,7 +72,7 @@ class ConfiguracionSistemaController extends Controller
             }
             
         } 
-        catch (Exception $e) 
+        catch (\Exception $e) 
         {
               $this->message = $e->getMessage(); 
               $this->result = false;
@@ -112,7 +112,7 @@ class ConfiguracionSistemaController extends Controller
             }
             
         } 
-        catch (Exception $e) 
+        catch (\Exception $e) 
         {
               $this->message = $e->getMessage(); 
               $this->result = false;
@@ -152,7 +152,7 @@ class ConfiguracionSistemaController extends Controller
             }
             
         } 
-        catch (Exception $e) 
+        catch (\Exception $e) 
         {
               $this->message = $e->getMessage(); 
               $this->result = false;

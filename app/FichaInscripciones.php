@@ -5,6 +5,7 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Auth;
+use Hashids;
 use Illuminate\Support\Facades\Session;
 use App\Ciclos;
 use Carbon\Carbon;
@@ -24,6 +25,15 @@ class FichaInscripciones extends Model
     	'es_becado',
     	'estado'
     ];
+
+    protected $appends = [
+        'id_hash'
+    ];
+
+    //Accessors 
+    public function getIdHashAttribute(){
+        return Hashids::encode($this->attributes['id']);
+    }
 
 
 

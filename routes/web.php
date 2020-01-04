@@ -202,16 +202,18 @@ Route::group(['middleware' => 'auth'], function(){
 
 		Route::group(['middleware' => ['notas']], function(){
 			Route::post('asignarnotas','NotasController@AsignarNotas');
+			Route::post('finalizaringresonotasbimestres','NotasController@FinalizarIngresoBimestres');
+			Route::get('students-reproach-course/{idDocenteCurso}','RecuperacionesController@studentsReproachCourse');
+			Route::post('asignar-notas-recuperaciones','RecuperacionesController@asignarNotasRecuperaciones');
+			Route::get('courses-reproach-student/{enrollment}','RecuperacionesController@coursesReproachByStudent');
+			Route::get('teacher-coures-ciclo-grado/{id}','CicloGradosController@docenteCursosByCicloGrado');
 		});
 
 		Route::group(['middleware' => ['docente']],function(){
 			
-			Route::post('finalizaringresonotasbimestres','NotasController@FinalizarIngresoBimestres');
-			Route::get('formatoexcelnotas/{id}','NotasController@FormatoExcelNotas');	
 			
-			Route::get('consultarrecuperacionesxgradoycurso','RecuperacionesController@ConsultarRecuperacionesGradoYCurso');
-			Route::get('consultarcursosperdidosxficha/{id}','RecuperacionesController@ConsultarCursosPerdidosXFicha');		
-			Route::post('asignarrecuperaciones','RecuperacionesController@AsignarRecuperaciones');
+			Route::get('formatoexcelnotas/{id}','NotasController@FormatoExcelNotas');	
+					
 			Route::get('finalizarrecuperacion/{id}','RecuperacionesController@FinalizarRecuperacionXId');
 		});
 
@@ -242,6 +244,9 @@ Route::group(['middleware' => 'auth'], function(){
 		//solvencia 
 
 		Route::post('cambiarciclosesionsolvencia/{id}','CiclosController@cambarCicloSesionSolvencia');
+
+		//grados activos
+		Route::get('grados-activos/{ciclo}','CicloGradosController@gradosActivos');
 			
 		
 

@@ -26,7 +26,22 @@ class AsignarDocenteACursoRequest extends FormRequest
     public function rules()
     {
         return [
-            'user_id' => 'required'
+            'user_id' => 'required|numeric'
+        ];
+    }
+
+    public function attributes()
+    {
+        return [
+            'user_id' => 'Docente'
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'user_id.required' => 'El :attribute es obligatorio.',
+            'user_id.numeric' => 'El :attribute es obligatorio.'
         ];
     }
 }

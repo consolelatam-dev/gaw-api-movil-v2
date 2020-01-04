@@ -5,6 +5,10 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Auth;
+use Illuminate\Support\Collection;
+use Hashids;
+use App\DocenteCursos;
+
 class CicloGrados extends Model
 {
     use SoftDeletes;
@@ -14,22 +18,23 @@ class CicloGrados extends Model
     protected $table = 'ciclo_grados';
 
     protected $fillable = [
-    	'ciclo_id',
-    	'grado_id',
-    	'seccion_id',
-    	'limite_estudiantes',
-    	'cant_estudiantes',
-    	'estado'
+        'ciclo_id',
+        'grado_id',
+        'seccion_id',
+        'limite_estudiantes',
+        'cant_estudiantes',
+        'estado'
     ];
-     protected $appends = [
+    protected $appends = [
         'gradocompleto'
     ];
 
-    public function getGradoCompletoAttribute(){
-        if(!$this->ciclo() && !$this->grado() && !$this->seccion()){
+    public function getGradoCompletoAttribute()
+    {
+        if (!$this->ciclo() && !$this->grado() && !$this->seccion()) {
             return '';
         }
-        return $this->grado->nombre ." ". $this->seccion->letra ." ".$this->grado->descripcion_nivel." ".$this->ciclo->ciclo; 
+        return $this->grado->nombre . " " . $this->seccion->letra . " " . $this->grado->descripcion_nivel . " " . $this->ciclo->ciclo;
     }
 
     public function ciclo()
@@ -45,56 +50,102 @@ class CicloGrados extends Model
         return $this->belongsTo('App\Secciones');
     }
 
-    public function docentecursos(){
-        return $this->hasMany('App\DocenteCursos','ciclo_grado_id','id')->with('docente','curso');
+    public function docentecursos()
+    {
+        return $this->hasMany('App\DocenteCursos', 'ciclo_grado_id', 'id')->with('docente', 'curso');
     }
-    
-    public function docentecursospordocente(){
-        return $this->hasMany('App\DocenteCursos','ciclo_grado_id','id')->where('user_id',Auth::user()->id)->with('docente','curso');   
+
+    public function docentecursospordocente()
+    {
+        return $this->hasMany('App\DocenteCursos', 'ciclo_grado_id', 'id')->where('user_id', Auth::user()->id)->with('docente', 'curso');
+    }
+
+    public function fichasActivas(){
+        return $this->hasMany('App\FichaInscripciones', 'ciclo_grado_id', 'id')->whereEstado(1);
     }
 
     public function fichas()
     {
-        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->orderBy('created_at', 'DESC')->with('estudiante','registro','asistencias','faltas');
+        return $this->hasMany('App\FichaInscripciones', 'ciclo_grado_id', 'id')->orderBy('created_at', 'DESC')->with('estudiante', 'registro', 'asistencias', 'faltas');
     }
 
-    public function fichasimple(){
-        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('solo_estudiante','cargost');
-
+    public function fichasimple()
+    {
+        return $this->hasMany('App\FichaInscripciones', 'ciclo_grado_id', 'id')->with('solo_estudiante', 'cargost');
     }
 
     public function fichasreportexciclo()
     {
-        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('solo_estudiante','estudiante','recibosrepeortesciclos');   
+        return $this->hasMany('App\FichaInscripciones', 'ciclo_grado_id', 'id')->with('solo_estudiante', 'estudiante', 'recibosrepeortesciclos');
     }
 
 
-    public function reportenotasdocentecursos(){
+    public function reportenotasdocentecursos()
+    {
 
-        return $this->hasMany('App\DocenteCursos','ciclo_grado_id','id')->with('docente','curso');   
+        return $this->hasMany('App\DocenteCursos', 'ciclo_grado_id', 'id')->with('docente', 'curso');
     }
 
-    public function reportenotasconsolidadosfichaestudiantes(){
-        
-        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('notas','solo_estudiante');   
+    public function reportenotasconsolidadosfichaestudiantes()
+    {
+
+        return $this->hasMany('App\FichaInscripciones', 'ciclo_grado_id', 'id')->with('notas', 'solo_estudiante');
     }
 
-    public function reportecargosconsolidadosfichaestudiantes(){
-        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('cargost','estudiante');
+    public function reportecargosconsolidadosfichaestudiantes()
+    {
+        return $this->hasMany('App\FichaInscripciones', 'ciclo_grado_id', 'id')->with('cargost', 'estudiante');
     }
-    public function graficascuadrodehonoralumnosdestacados(){
-        return $this->hasMany('App\FichaInscripciones','ciclo_grado_id','id')->with('notasgraficascuadrodehonor','solo_estudiante');   
+    public function graficascuadrodehonoralumnosdestacados()
+    {
+        return $this->hasMany('App\FichaInscripciones', 'ciclo_grado_id', 'id')->with('notasgraficascuadrodehonor', 'solo_estudiante');
     }
 
-    public function notPlacesOnGroup(){
+    public function notPlacesOnGroup()
+    {
         return $this->cant_estudiantes >= $this->limite_estudiantes;
     }
 
-    public function isEnabled(){
+    public function isEnabled()
+    {
         return $this->estado;
     }
 
-    public function addStudentOnClass(){
+    public function addStudentOnClass()
+    {
         $this->attributes['cant_estudiantes'] += 1;
+    }
+
+    public static function groupByCiclo($ciclo)
+    {
+        $grados = new Collection();
+        CicloGrados::where('ciclo_id', $ciclo)->where('estado', true)->each(function (CicloGrados $grado) use ($grados) {
+            $grados->push([
+                'id' => Hashids::encode($grado->id),
+                'name' => $grado->gradocompleto
+            ]);
+        });
+
+        return $grados;
+    }
+
+    public static function groupByCicloAndDocente($ciclo, $docente)
+    {
+        $grados = new Collection();
+
+        CicloGrados::select(\DB::raw('ciclo_grados.*'))
+            ->where('ciclo_id', $ciclo)
+            ->join('docente_cursos', function ($join) use ($docente) {
+                $join->on('docente_cursos.ciclo_grado_id', '=', 'ciclo_grados.id')
+                    ->where('docente_cursos.user_id', $docente);
+            })
+            ->groupBy('ciclo_grados.id')
+            ->each(function (CicloGrados $grado) use ($grados) {
+                $grados->push([
+                    'id' => Hashids::encode($grado->id),
+                    'name' => $grado->gradocompleto
+                ]);
+            });
+        return $grados;
     }
 }

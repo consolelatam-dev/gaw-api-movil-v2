@@ -171,11 +171,6 @@ class RecuperacionesRepository{
 	public function GradoYCursosConRecuperaciones($idgrado,$idcurso){
 
 		$grado = CicloGrados::with('grado')->find($idgrado);	
-		
-
-		//$totalCursosDelGrado = $this->ObtenerTotalCursosDeGradoDisponibles($idgrado);
-
-		$recuperacionesEstudiantes = array();
 
 		$this->cantidadBimestresDeGrado = $grado->grado->cantidad_ingreso_notas;
 		$this->minimoCursosAPerder = $grado->grado->min_cursos_perder;
@@ -187,12 +182,7 @@ class RecuperacionesRepository{
 												->where('ciclo_grado_id',$this->idgrado)
 												->get();
 
-
-		//$this->RecorrerFichas($fichaInscripciones);
-
-		//return $this->idcurso;
-
-		return  $this->RecorrerFichas($fichaInscripciones);//response()->json($this->RecorrerFichas($fichaInscripciones));
+		return  $this->RecorrerFichas($fichaInscripciones);
 
 	}
 

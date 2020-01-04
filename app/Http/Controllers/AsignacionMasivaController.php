@@ -54,15 +54,12 @@ class AsignacionMasivaController extends Controller
 
                 foreach ($cargos as $key => $cargo) 
                 {
-                    //if($grado->nivel == $cargo->nivel_aplica)
-                    //{
                         $cicloGradoCargo = new CicloGradoCargos();
                         $cicloGradoCargo->ciclo_id = $ciclo->id;
                         $cicloGradoCargo->grado_id = $grado->id;
                         $cicloGradoCargo->cargo_id = $cargo->id;
                         $cicloGradoCargo->monto = $cargo->monto;
                         $cicloGradoCargo->save();
-                    //}
                 }
 
             }

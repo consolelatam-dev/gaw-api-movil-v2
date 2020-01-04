@@ -124,7 +124,7 @@ class GradosController extends Controller
             }else{
                 $nuevoRegistro = new Grados();
                 $nuevoRegistro->fill($request->all());
-                $nuevoRegistro->activo = $request->input('activo', 0);
+                $nuevoRegistro->activo = $request->has('activo') ? 1 : 0;
                 $nuevoRegistro->acepta_menores = $request->input('acepta_menores');
                 $nuevoRegistro->es_semestral = $request->input('es_semestral');
                 $nuevoRegistro->save();
@@ -238,7 +238,7 @@ class GradosController extends Controller
                     $registro->nombre = $request->input('nombre', $registro->nombre);
                     $registro->descripcion = $request->input('descripcion', $registro->descripcion);
                     $registro->nivel = $request->input('nivel', $registro->nivel);
-                    $registro->activo = $request->input('activo', $registro->activo);
+                    $registro->activo =  $request->has('activo') ? 1 : 0;
                     $registro->acepta_menores = $request->input('acepta_menores', $registro->acepta_menores);
                     $registro->es_semestral = $request->input('es_semestral', $registro->es_semestral);
                     $registro->min_cursos_perder = $request->input('min_cursos_perder',$registro->min_cursos_perder);

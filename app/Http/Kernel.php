@@ -15,6 +15,8 @@ class Kernel extends HttpKernel
      */
     protected $middleware = [
         \Illuminate\Foundation\Http\Middleware\CheckForMaintenanceMode::class,
+        \App\Http\Middleware\TransformsRequest::class,
+        \App\Http\Middleware\TrimStrings::class,
     ];
 
     /**
@@ -32,20 +34,16 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
 
-        'config' => [
-        ],
+        'config' => [],
 
         'api' => [
             'throttle:60,1',
             'bindings',
         ],
 
-        'desktop' => [
-            
-        ],
+        'desktop' => [],
 
-        'movil' => [
-        ],
+        'movil' => [],
     ];
 
     /**

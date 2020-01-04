@@ -1413,7 +1413,7 @@ class UserController extends Controller
             $idStudent = Hashids::decode($request->student)[0];
             $idParent = Hashids::decode($request->parent)[0];
 
-            $delete = \DB::delete('DELETE FROM user_parents where user_id='.$idStudent.' AND parent_id='.$idParent);
+            $delete = \DB::delete('DELETE FROM user_parents where user_id = :student AND parent_id = :parent ', ['student' => $idStudent, 'parent' => $idParent]);
             
             if($delete){
                 $this->message              = 'Familiar eliminado correctamente del estudiante.';

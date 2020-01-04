@@ -26,7 +26,6 @@ class AsignarNotasRequest extends FormRequest
     public function rules()
     {
         return [
-            'accion' => 'required|string',
             'docente_curso_id' => 'required',
             'nota' => 'required',
             'notas' => 'required|json'

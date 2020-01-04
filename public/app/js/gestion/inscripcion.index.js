@@ -1703,6 +1703,7 @@ $(document).ready(function() {
                             addtr += "<input type='text' class='form-control inputtotalmora' aria-describedby='total_mora_atrasada'  value=" + datos.total_mora_atrasada + " data-idcargo=" + indice + " title='Mora por pago atrasado'>";
                         addtr += "</div>"
                     addtr += "</div>"
+                    CalcularTotalMora();
                 }
                 addtr += "</td>";
                 addtr += "<td style='width: 5%;'><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo=" + indice + " id='botoneliminarfilaentabla" + indice + "'><i class='fa fa-trash'></i></a></td>";
@@ -1836,9 +1837,19 @@ $(document).ready(function() {
         }
         $('.Subtotal').each(function() {
             sumasubtotal = $(this).text().replace('Q.', '');
-            subtotalval += parseFloat(sumasubtotal);
+            subtotalval +=  (sumasubtotal);
             $('#TotalpagoCargos').text("Q." + subtotalval);
         });
+    }
+
+    function CalcularTotalMora(){
+        var total = 0; 
+        $('#TotalPagoMora').text("");
+        $('.Mora').each(function(){
+            total += $(this);
+            $('#TotalPagoMora').text("Q." + total);
+        });
+        
     }
 
     function MostrarFooterTablaSiHayCargos() {
