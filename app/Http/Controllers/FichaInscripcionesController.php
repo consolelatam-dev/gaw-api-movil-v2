@@ -860,7 +860,7 @@ class FichaInscripcionesController extends Controller
 
             $moneda = new \NumberFormatter('es_GT', \NumberFormatter::CURRENCY);
 
-            $ficha               = FichaInscripciones::with('estudiante', 'cargost', 'ciclo_grado', 'notas', 'registro','log')->find(Hashids::decode($id))[0];
+            $ficha               = FichaInscripciones::with('estudiante', 'ciclo_grado', 'notas', 'registro','log')->find(Hashids::decode($id))[0];
             $estudiante          = $ficha->estudiante;
             $nivelgrado          = $ficha->ciclo_grado->grado->nivel;
             $registro            = $ficha->registro;
@@ -896,13 +896,6 @@ class FichaInscripcionesController extends Controller
                 }
 
             }
-
-            foreach($ficha->cargost as $cargo){
-                if($cargo->cargo_grado->cargo->tipo_cargo === 1){
-                    $mensualidad = $moneda->formatCurrency($cargo->monto, 'GTQ');
-                    break;
-                }
-            }
             
             $pagosyrecibosrealizados = array();
             foreach ($ficharecibos as $key => $value) {
@@ -916,7 +909,7 @@ class FichaInscripcionesController extends Controller
                 foreach ($value->detalle as $llave => $valor) {
                     $sumatoriasubtotal += $valor['monto'] * $valor['cantidad'];
                     $arrdetalle = array(
-                        'cargo'    => (!is_null($valor['ficha_cargo']['cargo_grado']) ? $valor['ficha_cargo']['cargo_grado']['cargo']['descripcion'] : $valor['ficha_cargo']['cargo']['descripcion']),
+                        'cargo'    => (!is_null($valor['ficha_cargo']['ficha_cargo']) ? $valor['ficha_cargo']['cargo_grado']['cargo']['descripcion'] : $valor['ficha_cargo']['cargo']['descripcion']),
                         'monto'    => $moneda->formatCurrency($valor['monto'], 'GTQ'),
                         'cantidad' => $valor['cantidad'],
                         'subtotal' => $moneda->formatCurrency(($valor['monto'] * $valor['cantidad']), 'GTQ'),
@@ -925,13 +918,26 @@ class FichaInscripcionesController extends Controller
 
                 }
 
-                foreach ($value->detalle as $k => $v) {
-                    if (isset($v['ficha_cargo']['cargo'])) {
-                        $imprimirFicha       = true;
-                        $noReciboInscripcion = $value->no_recibo;
-                        $valorInscripcion    = $moneda->formatCurrency($v['ficha_cargo']['cargo']['monto'], 'GTQ');
-                        $fechaInscripcion    = Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->format('d/m/Y');
-                        break;
+                foreach($value->detalle as $inscripcion){
+                    if($inscripcion['ficha_cargo']['cargo']){
+                        if($inscripcion['ficha_cargo']['cargo']['tipo_cargo'] === 2){
+                            $imprimirFicha       = true;
+                            $noReciboInscripcion = $value->no_recibo;
+                            $valorInscripcion    = $moneda->formatCurrency($inscripcion['monto'], 'GTQ');
+                            $fechaInscripcion    = Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->format('d/m/Y');
+                            break;
+                        }
+                    }
+                }
+
+                foreach($value->detalle as $mes){
+                    if($mes['ficha_cargo']['cargo_grado']){
+                        if($mes['ficha_cargo']['cargo_grado']['cargo']){
+                            if($mes['ficha_cargo']['cargo_grado']['cargo']['tipo_cargo'] === 1){
+                                $mensualidad = $moneda->formatCurrency($mes['monto'], 'GTQ');
+                                break;
+                            }
+                        }
                     }
                 }
 
@@ -971,7 +977,7 @@ class FichaInscripcionesController extends Controller
                     'manager_phones'            => $estudiante->manager() ? $estudiante->manager()->phones : '',
                     'manager_relationship'      => $estudiante->descriptionRelationship() ?: '',
                     'manager_email'             => $estudiante->manager() ? ($estudiante->manager()->email ? '<a href="mailto:'.$estudiante->manager()->email.'">'.$estudiante->manager()->email.'</a>' : '') : '',
-                    'registro'                  => $registro->nombre_completo
+                    'registro'                  => $registro->short_name
                 ),
                 'grado'                 => array(
                     'ciclo'             => $ciclogrado->ciclo->ciclo,

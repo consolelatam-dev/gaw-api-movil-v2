@@ -13,7 +13,7 @@ class FichaInscripcionOficialController extends Controller
 {
     public function getFichaTemplateWord($id){
         $moneda = new \NumberFormatter('es_GT', \NumberFormatter::CURRENCY);
-        $ficha               = FichaInscripciones::with('estudiante', 'cargost', 'ciclo_grado','registro')->find(Hashids::decode($id))[0];
+        $ficha               = FichaInscripciones::with('estudiante', 'ciclo_grado','registro')->find(Hashids::decode($id))[0];
         $estudiante          = $ficha->estudiante;
         $carnet              = $estudiante->carnet ?: '';
         $registro            = $ficha->registro;
@@ -26,21 +26,27 @@ class FichaInscripcionOficialController extends Controller
         $ciclogrado             = CicloGrados::with('ciclo', 'grado', 'seccion')->find($ficha->ciclo_grado_id);
         $ficharecibos           = Recibos::with('cajasesion', 'detalle')->where('estado', 1)->where('ficha_inscripcion_id', $ficha->id)->get();
 
-        foreach($ficha->cargost as $cargo){
-            if($cargo->cargo_grado->cargo->tipo_cargo === 1){
-                $mensualidad = $moneda->formatCurrency($cargo->monto, 'GTQ');
-                break;
-            }
-        }
-
         foreach ($ficharecibos as $key => $value) {
-            foreach ($value->detalle as $k => $v) {
-                if (isset($v['ficha_cargo']['cargo'])) {
-                    $imprimirFicha       = true;
-                    $noReciboInscripcion = $value->no_recibo;
-                    $valorInscripcion    = $moneda->formatCurrency($v['ficha_cargo']['cargo']['monto'], 'GTQ');
-                    $fechaInscripcion    = Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->format('d/m/Y');
-                    break;
+            foreach($value->detalle as $inscripcion){
+                if($inscripcion['ficha_cargo']['cargo']){
+                    if($inscripcion['ficha_cargo']['cargo']['tipo_cargo'] === 2){
+                        $imprimirFicha       = true;
+                        $noReciboInscripcion = $value->no_recibo;
+                        $valorInscripcion    = $moneda->formatCurrency($inscripcion['monto'], 'GTQ');
+                        $fechaInscripcion    = Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->format('d/m/Y');
+                        break;
+                    }
+                }
+            }
+
+            foreach($value->detalle as $mes){
+                if($mes['ficha_cargo']['cargo_grado']){
+                    if($mes['ficha_cargo']['cargo_grado']['cargo']){
+                        if($mes['ficha_cargo']['cargo_grado']['cargo']['tipo_cargo'] === 1){
+                            $mensualidad = $moneda->formatCurrency($mes['monto'], 'GTQ');
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -71,7 +77,7 @@ class FichaInscripcionOficialController extends Controller
             $estudiante->manager() ? $estudiante->manager()->telefonos : '',
             $estudiante->descriptionRelationship() ?: '',
             $estudiante->manager() ? ($estudiante->manager()->email ?: '') : '',
-            $registro->nombre_completo
+            $registro->short_name
         );
         
         $path = public_path() . "/templates/ficha_s21_guate.docx";        

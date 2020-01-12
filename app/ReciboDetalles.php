@@ -18,7 +18,9 @@ class ReciboDetalles extends Model
     	'ficha_inscripcion_cargo_id',
     	'monto',
         'cantidad',
-    	'estado'
+        'estado',
+        'mora_aplicada',
+        'monto_mora'
     ];
 
     /*protected $primaryKey = [

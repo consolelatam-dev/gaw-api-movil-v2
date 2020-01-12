@@ -244,7 +244,7 @@ class AsignacionMasivaController extends Controller
                 'id',
                 'ciclo',
                 'activo'
-            )->get();
+            )->orderBy('ciclo','DESC')->get();
 
         $datatables =  Datatables::of($ciclos)
             ->addColumn('gradosxciclo',function($cicl){

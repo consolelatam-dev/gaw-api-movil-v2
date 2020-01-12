@@ -116,6 +116,10 @@ class CicloGradoCargosController extends Controller
                     ->where('grado_id', $grado_id)
                     ->get();
 
+                $aplicaMoratoria = $nuevociclogrados->cargo->aplicar_moratoria;
+                $frecuenciaAplicada = $aplicaMoratoria ? $nuevociclogrados->cargo->frecuencia_moratoria : 1;
+                $montoMoraAplicada =  $aplicaMoratoria ? $nuevociclogrados->cargo->monto_frecuencia : 0;
+
                 if (count($ciclogrado) > 0) {
                     foreach ($ciclogrado as $grado) {
                         if (count($grado->fichasreportexciclo) > 0) {
@@ -128,8 +132,8 @@ class CicloGradoCargosController extends Controller
                                         'cargo_id' => NULL,
                                         'monto' => $nuevociclogrados->monto,
                                         'fecha_limite_pago' => ($nuevociclogrados->ciclo->ciclo . "-" . $nuevociclogrados->cargo->concatMonthAndDayLatePayment()),
-                                        'frecuencia_aplicada' => $nuevociclogrados->cargo->frecuencia_moratoria,
-                                        'total_mora_pagado' => $nuevociclogrados->cargo->monto_frecuencia
+                                        'frecuencia_aplicada' => $frecuenciaAplicada,
+                                        'monto_mora_aplicada' => $montoMoraAplicada
                                     ]);
                                     if ($fichapagos) {
                                         $arr++;
@@ -220,6 +224,10 @@ class CicloGradoCargosController extends Controller
                 $registro->update([
                     'monto' => $request->monto
                 ]);
+                
+                $aplicaMoratoria = $registro->cargo->aplicar_moratoria;
+                $frecuenciaAplicada = $aplicaMoratoria ? $registro->cargo->frecuencia_moratoria : 1;
+                $montoMoraAplicada =  $aplicaMoratoria ? $registro->cargo->monto_frecuencia : 0;
 
                 $ciclogrado = CicloGrados::with('fichasreportexciclo')
                     ->where('ciclo_id', $registro->ciclo_id)
@@ -243,8 +251,8 @@ class CicloGradoCargosController extends Controller
                                             'cargo_id' => NULL,
                                             'monto' => $registro->monto,
                                             'fecha_limite_pago' => ($registro->ciclo->ciclo . "-" . $registro->cargo->concatMonthAndDayLatePayment()),
-                                            'frecuencia_aplicada' => $registro->cargo->frecuencia_moratoria,
-                                            'total_mora_pagado' => $registro->cargo->monto_frecuencia
+                                            'frecuencia_aplicada' => $frecuenciaAplicada,
+                                            'monto_mora_aplicada' => $montoMoraAplicada
                                         ]);
 
                                         array_push($arrayestudiantes, $fichapagos);

@@ -149,6 +149,7 @@
 
 	function DibujarTablaReporte(notascursogrado)
 	{
+		console.log(notascursogrado);
 		$('#PaginacionEventos').html("");
 		$('#PaginacionEventos').bootpag({
 		total: notascursogrado.last_page,
@@ -189,6 +190,9 @@
 						innerNota +='</div>';
 						innerNota +='<div class="main">';
 							innerNota +='<h2 class="text-center">Boleta de calificaciones</h2>';
+							if(valest.grado.es_semestral){
+								innerNota +='<h2 class="text-center">Semestre '+ valest.grado.semestre +'</h2>';
+							}
 							innerNota +='<section>';
 							innerNota +='<div>';
 								innerNota +='<table class="tablahead tablenota" width="100%">';

@@ -1677,7 +1677,7 @@ $(document).ready(function() {
                 if (elemento.data("tipo") && elemento.data("tipo") == "varios") {
                     addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
                     addtr += "<div class='form-material'>";
-                    addtr += "<input type='text' class='form-control inputcargovariocantidad' value='1' data-idcargo=" + indice + ">";
+                    addtr += "<input type='text' onclick='select()' class='form-control inputcargovariocantidad' value='1' data-idcargo=" + indice + ">";
                     addtr += "</div>";
                     addtr += "</div>";
                 } else addtr += 1;
@@ -1686,7 +1686,7 @@ $(document).ready(function() {
                 if (tipodeinscripcion != undefined && (tipodeinscripcion == 2 || tipodeinscripcion == 3)) {
                     addtr += "<div class='form-group  has-success' style='margin-top:-20px;'>";
                     addtr += "<div class='form-material'>";
-                    addtr += "<input type='text' class='form-control inputcargoprecio'  value=" + datos.monto + " data-idcargo=" + indice + ">";
+                    addtr += "<input type='text' onclick='select()' class='form-control inputcargoprecio'  value=" + datos.monto + " data-idcargo=" + indice + ">";
                     addtr += "</div>";
                     addtr += "</div>";
                 } else addtr += "Q." + datos.monto;
@@ -1700,16 +1700,16 @@ $(document).ready(function() {
                     addtr += "<div class='form-group' style='margin-top:-15px;'>";
                         addtr += "<div class='input-group input-group-sm form-material form-material-success'>";
                             addtr += "<span class='input-group-addon' id='total_mora_atrasada'>Q.</span>"
-                            addtr += "<input type='text' class='form-control inputtotalmora' aria-describedby='total_mora_atrasada'  value=" + datos.total_mora_atrasada + " data-idcargo=" + indice + " title='Mora por pago atrasado'>";
+                            addtr += "<input type='text'  onclick='select()' class='form-control input-monto-mora' aria-describedby='total_mora_atrasada'  value=" + datos.total_mora_atrasada + " data-idcargo=" + indice + " title='Mora por pago atrasado'>";
                         addtr += "</div>"
                     addtr += "</div>"
-                    CalcularTotalMora();
                 }
                 addtr += "</td>";
                 addtr += "<td style='width: 5%;'><a class='btn btn-xs btn-danger btn-eliminarfilatabla' data-idcargo=" + indice + " id='botoneliminarfilaentabla" + indice + "'><i class='fa fa-trash'></i></a></td>";
                 addtr += "</tr>";
                 $('#tabla-cargos-pago tbody').append(addtr);
                 CalcularTotalCargos();
+                CalcularTotalMora();
                 //precioeditable  =  elemento.data("esprecioeditable") ? true :false;   
                 //esabono = elemento.data("esabono") ? true : false;
                 tipodeinscripcion = listacargosenprocesodepago.push({
@@ -1719,7 +1719,13 @@ $(document).ready(function() {
                     nombre: datos.descripcion,
                     cantidad: 1,
                     tipo_pago_inscripcion: tipodeinscripcion,
-                    monto: datos.monto
+                    monto: datos.monto,
+                    mora_aplicada: datos.cobrar_mora && datos.vencio,
+                    monto_mora: datos.total_mora_atrasada,
+                    fecha_limite_pago: datos.fecha_limite_pago,
+                    frecuencia_aplicada: frecuencyLatePayments.indexOf(datos.frecuencia_aplicada.toUpperCase())+1,
+                    monto_mora_aplicada: datos.monto_mora_aplicada,
+                    total_mora_atrasada: datos.total_mora_atrasada
                 });
                 MostrarFooterTablaSiHayCargos();
             }
@@ -1757,7 +1763,13 @@ $(document).ready(function() {
                     nombre: valor.nombre,
                     cantidad: valorinput,
                     tipo_pago_inscripcion: valor.tipo_pago_inscripcion,
-                    monto: valor.monto
+                    monto: valor.monto,
+                    mora_aplicada: valor.mora_aplicada,
+                    monto_mora: valor.monto_mora,
+                    fecha_limite_pago: valor.fecha_limite_pago,
+                    frecuencia_aplicada: valor.frecuencia_aplicada,
+                    monto_mora_aplicada: valor.monto_mora_aplicada,
+                    total_mora_atrasada: valor.total_mora_atrasada
                 };
                 listacargosenprocesodepago[index] = json;
                 return false;
@@ -1787,7 +1799,13 @@ $(document).ready(function() {
                     nombre: valor.nombre,
                     cantidad: valor.cantidad,
                     tipo_pago_inscripcion: valor.tipo_pago_inscripcion,
-                    monto: valorinput
+                    monto: valorinput,
+                    mora_aplicada: valor.mora_aplicada,
+                    monto_mora: valor.monto_mora,
+                    fecha_limite_pago: valor.fecha_limite_pago,
+                    frecuencia_aplicada: valor.frecuencia_aplicada,
+                    monto_mora_aplicada: valor.monto_mora_aplicada,
+                    total_mora_atrasada: valor.total_mora_atrasada
                 };
                 listacargosenprocesodepago[index] = json;
                 return false;
@@ -1824,6 +1842,7 @@ $(document).ready(function() {
             });
             listacargosenprocesodepago = nuevalista;
             CalcularTotalCargos();
+            CalcularTotalMora();
             DejarEnDisabledBotonesDeEliminarYCheckboxDeTablaMensualidades('.checkseleccionarcargosmeses', true)
         }
         MostrarFooterTablaSiHayCargos();
@@ -1837,19 +1856,58 @@ $(document).ready(function() {
         }
         $('.Subtotal').each(function() {
             sumasubtotal = $(this).text().replace('Q.', '');
-            subtotalval +=  (sumasubtotal);
+            subtotalval +=  parseFloat(sumasubtotal);
             $('#TotalpagoCargos').text("Q." + subtotalval);
         });
     }
 
     function CalcularTotalMora(){
-        var total = 0; 
         $('#TotalPagoMora').text("");
-        $('.Mora').each(function(){
-            total += $(this);
-            $('#TotalPagoMora').text("Q." + total);
+        var monto = totalMora = 0; 
+
+        $("#tabla-cargos-pago tbody .input-monto-mora").each(function(){
+            monto = $(this).val();
+            totalMora += parseFloat(monto);
         });
+
+        $('#TotalPagoMora').text("Q." + totalMora);
+        console.log(listacargosenprocesodepago);
+    }
+
+    $('#tabla-cargos-pago tbody').on('change', '.input-monto-mora', changeValueMora);
+
+    function changeValueMora(){
+        var mount = $(this).val();
+        var idCargo = $(this).data("idcargo");
         
+        if (!Number(mount) || mount <= 0 || mount == "") {
+            mount = 0;
+            $(this).val(0);
+        }
+        
+        //cambia el valor de cantidad en arreglo de cargos..
+        $.each(listacargosenprocesodepago, function(index, valor) {
+            if (valor.id == idCargo) {
+                var json = {
+                    id: valor.id,
+                    cargo_id: valor.cargo_id,
+                    ficha_inscripcion_cargo_id: valor.ficha_inscripcion_cargo_id,
+                    nombre: valor.nombre,
+                    cantidad: valor.cantidad,
+                    tipo_pago_inscripcion: valor.tipo_pago_inscripcion,
+                    monto: valor.monto,
+                    mora_aplicada: valor.mora_aplicada,
+                    monto_mora: parseFloat(mount),
+                    fecha_limite_pago: valor.fecha_limite_pago,
+                    frecuencia_aplicada: valor.frecuencia_aplicada,
+                    monto_mora_aplicada: valor.monto_mora_aplicada,
+                    total_mora_atrasada: valor.total_mora_atrasada
+                };
+                listacargosenprocesodepago[index] = json;
+                return false;
+            }
+        });
+        CalcularTotalMora();
     }
 
     function MostrarFooterTablaSiHayCargos() {

@@ -93,6 +93,7 @@ class ReporteNotasController extends Controller
 
 	public function FiltrarTodosLosAlumnosYNotas(){
 		$arraynotas = array();
+		$semestre = 1;
 		$consulta = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->get();
 			  if(count($consulta) > 0){
 					foreach ($consulta as  $grado){
@@ -104,7 +105,9 @@ class ReporteNotasController extends Controller
 											if(!empty($ficha->notas) && count($ficha->notas) > 0){
 												
 												foreach ($ficha->notas as  $nota){
+													
 													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
+														$semestre = $nota->docentecurso->periodo;
 														array_push($notas,array(
 															'curso' => $nota->docentecurso->curso->nombre,
 															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
@@ -122,6 +125,7 @@ class ReporteNotasController extends Controller
 														'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 														'nivel' => $grado->grado->nivel,
 														'es_semestral' => $grado->grado->es_semestral,
+														'semestre' => $semestre,
 														'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 													),
 													'carnet' => $ficha->carnet,
@@ -141,6 +145,7 @@ class ReporteNotasController extends Controller
 
 	public function FiltrarSoloXCiclo($idciclo){
 		$arraynotas = array();
+		$semestre = 1;
 		$consulta = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->where('ciclo_id',$idciclo)->get();
 			  if(count($consulta) > 0){
 					foreach ($consulta as  $grado){
@@ -159,6 +164,7 @@ class ReporteNotasController extends Controller
 												
 												foreach ($ficha->notas as  $nota){
 													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
+														$semestre = $nota->docentecurso->periodo;
 														array_push($notas,array(
 															'curso' => $nota->docentecurso->curso->nombre,
 															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
@@ -176,6 +182,7 @@ class ReporteNotasController extends Controller
 														'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 														'nivel' => $grado->grado->nivel,
 														'es_semestral' => $grado->grado->es_semestral,
+														'semestre' => $semestre,
 														'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 													),
 													'carnet' => $ficha->carnet,
@@ -195,6 +202,7 @@ class ReporteNotasController extends Controller
 
 	public function FiltrarSoloXGrado($idgrado){
 		$arraynotas = array();
+		$semestre = 1;
 		$grado = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->find($idgrado);
 			  if($grado){
 					if($grado->estado == 1){
@@ -209,7 +217,9 @@ class ReporteNotasController extends Controller
 										if(!empty($ficha->notas) && count($ficha->notas) > 0){
 											
 											foreach ($ficha->notas as  $nota){
+												
 												if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
+													$semestre = $nota->docentecurso->periodo;
 													array_push($notas,array(
 														'curso' => $nota->docentecurso->curso->nombre,
 														'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
@@ -227,6 +237,7 @@ class ReporteNotasController extends Controller
 													'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 													'nivel' => $grado->grado->nivel,
 													'es_semestral' => $grado->grado->es_semestral,
+													'semestre' => $semestre,
 													'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 												),
 												'carnet' => $ficha->carnet,
@@ -245,6 +256,7 @@ class ReporteNotasController extends Controller
 
 	public function FiltrarSoloXNivel($nivel){
 		$arraynotas = array();
+		$semestre = 1;
 		$consulta = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->get();
 			  if(count($consulta) > 0){
 					foreach ($consulta as  $grado){
@@ -261,7 +273,9 @@ class ReporteNotasController extends Controller
 													if(!empty($ficha->notas) && count($ficha->notas) > 0){
 														
 														foreach ($ficha->notas as  $nota){
+															
 															if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
+																$semestre = $nota->docentecurso->periodo;
 																array_push($notas,array(
 																	'curso' => $nota->docentecurso->curso->nombre,
 																	'docente' => !(empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_nam : 'S/A'),									
@@ -279,6 +293,7 @@ class ReporteNotasController extends Controller
 																'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 																'nivel' => $grado->grado->nivel,
 																'es_semestral' => $grado->grado->es_semestral,
+																'semestre' => $semestre,
 																'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 															),
 															'carnet' => $ficha->carnet,
@@ -302,6 +317,7 @@ class ReporteNotasController extends Controller
 
 	public function FiltrarSoloXFicha($idficha){
 		$arraynotas = array();
+		$semestre = 1;
 
 		$ficha = FichaInscripciones::with('ciclogrado_reporte','solo_estudiante','notas')
 									->find($idficha);
@@ -318,7 +334,9 @@ class ReporteNotasController extends Controller
 											if(!empty($ficha->notas) && count($ficha->notas) > 0){
 												
 												foreach ($ficha->notas as  $nota){
+													
 													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
+														$semestre = $nota->docentecurso->periodo;
 														array_push($notas,array(
 															'curso' => $nota->docentecurso->curso->nombre,
 															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
@@ -336,6 +354,7 @@ class ReporteNotasController extends Controller
 														'nombre'=> $ficha->ciclogrado_reporte->grado->nombre ." ".$ficha->ciclogrado_reporte->seccion->letra." ".$ficha->ciclogrado_reporte->grado->descripcion_nivel." ".$ficha->ciclogrado_reporte->ciclo->ciclo,
 														'nivel' => $ficha->ciclogrado_reporte->grado->nivel,
 														'es_semestral' => $ficha->ciclogrado_reporte->grado->es_semestral,
+														'semestre' => $semestre,
 														'cantidad_ingreso_notas' => $ficha->ciclogrado_reporte->grado->cantidad_ingreso_notas
 													),
 													'carnet' => $ficha->carnet,
@@ -351,6 +370,7 @@ class ReporteNotasController extends Controller
 
 	public function FiltrarConCicloYNivel($ciclo,$nivel){
 		$arraynotas = array();
+		$semestre = 1;
 		$consulta = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->where('ciclo_id',$ciclo)->get();
 			  if(count($consulta) > 0){
 					foreach ($consulta as  $grado){
@@ -368,6 +388,7 @@ class ReporteNotasController extends Controller
 													if(!empty($ficha->notas) && count($ficha->notas) > 0){
 														foreach ($ficha->notas as  $nota){
 															if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
+																$semestre = $nota->docentecurso->periodo;
 																array_push($notas,array(
 																	'curso' => $nota->docentecurso->curso->nombre,
 																	'docente' => !(empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
@@ -385,6 +406,7 @@ class ReporteNotasController extends Controller
 																'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
 																'nivel' => $grado->grado->nivel,
 																'es_semestral' => $grado->grado->es_semestral,
+																'semestre' => $semestre,
 																'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 															),
 															'carnet' => $ficha->carnet,

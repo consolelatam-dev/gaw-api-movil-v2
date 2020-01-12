@@ -117,6 +117,9 @@
       </header>
       <main>
         <h2 class="textcenter">BOLETA DE CALIFICACIONES {{ date('Y')}}</h2>
+        @if($estudiante['grado']['es_semestral'])
+          <h2 class="textcenter">SEMESTRE {{$estudiante['grado']['semestre']}}</h2>
+        @endif
         <section>
           <div>
             <table class="tablahead" width="100%">

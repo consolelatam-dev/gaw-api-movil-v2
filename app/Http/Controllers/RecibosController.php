@@ -112,6 +112,9 @@ class RecibosController extends Controller
 
     		foreach ($recibo_lineas as $key => $linea) 
             {
+                $moraAplicada = $linea['mora_aplicada'];
+                $montoMora = $moraAplicada ? $linea['monto_mora'] : 0;
+
                 if(!empty($linea['ficha_inscripcion_cargo_id']))
                 {
                     $ficha_inscripcion_cargo_id = Hashids::decode($linea['ficha_inscripcion_cargo_id'])[0];
@@ -120,12 +123,15 @@ class RecibosController extends Controller
 
                     if($ficha_inscripcion_cargo->estado == 0)
                     {
+                        
                     	$detalle = ReciboDetalles::create([
                             'recibo_id' => $recibo->id,
                             'ficha_inscripcion_cargo_id' => $ficha_inscripcion_cargo_id,
                             'monto' => $ficha_inscripcion_cargo->monto,
                             'cantidad' => 1,
-                            'estado' => 1
+                            'estado' => 1,
+                            'mora_aplicada' => $moraAplicada,
+                            'monto_mora' => $montoMora
                         ]); 
 
                     	$this->cambiarEstadoFichaInscripcionCargo($ficha_inscripcion_cargo);
@@ -142,13 +148,16 @@ class RecibosController extends Controller
                     $id_ficha = Hashids::decode($request['id_ficha'])[0];
                     $monto = $linea['monto'];
 
-                    $nuevoCargoFicha = $this->crearCargoFicha($cargo_id, $id_ficha,$linea['tipo_pago_inscripcion'],$monto);
+                    $nuevoCargoFicha = $this->crearCargoFicha($cargo_id, $id_ficha,$linea,$monto);
                     $detalle = ReciboDetalles::create([
                         'recibo_id' => $recibo->id,
                         'ficha_inscripcion_cargo_id' => $nuevoCargoFicha->id,
                         'monto' => $monto,
                         'cantidad' => $linea['cantidad'],
-                        'estado' => 1
+                        'estado' => 1,
+                        'mora_aplicada' => $moraAplicada,
+                        'monto_mora' => $montoMora
+                        
                     ]); 
 
                     //$this->cambiarEstadoFichaInscripcionCargo($nuevoCargoFicha);
@@ -168,9 +177,17 @@ class RecibosController extends Controller
     	});    	
     }
 
-    private function crearCargoFicha($cargo_id,$id_ficha,$tipo_pago_inscripcion,$monto_cliente)
+    private function crearCargoFicha($cargo_id,$id_ficha,$linea,$monto_cliente)
     {
-    	return \DB::transaction( function() use ($cargo_id,$id_ficha,$tipo_pago_inscripcion,$monto_cliente){
+    	return \DB::transaction( function() use ($cargo_id,$id_ficha,$linea,$monto_cliente){
+            
+            $tipo_pago_inscripcion = $linea['tipo_pago_inscripcion'];
+            $fechaLimitePago = Carbon::createFromFormat('d-m-Y', $linea['fecha_limite_pago'])->format('Y-m-d');
+            $fechaEfectuoPago = Carbon::now();
+            $frecuenciaAplicada = $linea['frecuencia_aplicada'];
+            $montoMoraAplicada = $linea['monto_mora_aplicada'];
+            $totalMoraAtrasada = $linea['total_mora_atrasada'];
+
             $cargo = Cargos::find($cargo_id);
             $ficha = FichaInscripciones::find($id_ficha);
             $verificarSiExisteElPago = FichaInscripcionCargos::where('ficha_inscripcion_id',$id_ficha)->where('cargo_id',$cargo_id)->first();
@@ -211,25 +228,45 @@ class RecibosController extends Controller
                         case 1:
                             $nuevoCargoFicha->update([
                                 'monto' => $monto_real,
-                                'estado' => 1
+                                'estado' => 1,
+                                'fecha_limite_pago' => $fechaLimitePago,
+                                'fecha_efectuo_pago' => $fechaEfectuoPago,
+                                'frecuencia_aplicada' => $frecuenciaAplicada,
+                                'monto_mora_aplicada' => $montoMoraAplicada,
+                                'total_mora_atrasada' => $totalMoraAtrasada
                             ]);
                         break;
                         case 2:
                             $nuevoCargoFicha->update([
                                 'monto' => $monto_real,
-                                'estado' => 1
+                                'estado' => 1,
+                                'fecha_limite_pago' => $fechaLimitePago,
+                                'fecha_efectuo_pago' => $fechaEfectuoPago,
+                                'frecuencia_aplicada' => $frecuenciaAplicada,
+                                'monto_mora_aplicada' => $montoMoraAplicada,
+                                'total_mora_atrasada' => $totalMoraAtrasada
                             ]);
                         break;
                         case 3:
                             if($monto_real > $monto_cliente){
                                 $nuevoCargoFicha->update([
                                     'monto' => ($monto_real-$monto_cliente),
-                                    'estado' => 4
+                                    'estado' => 4,
+                                    'fecha_limite_pago' => $fechaLimitePago,
+                                    'fecha_efectuo_pago' => $fechaEfectuoPago,
+                                    'frecuencia_aplicada' => $frecuenciaAplicada,
+                                    'monto_mora_aplicada' => $montoMoraAplicada,
+                                    'total_mora_atrasada' => $totalMoraAtrasada
                                 ]);
                             }else if($monto_real == $monto_cliente){
                                 $nuevoCargoFicha->update([
                                     'monto' => ($monto_real-$monto_cliente),
-                                    'estado' => 5
+                                    'estado' => 5,
+                                    'fecha_limite_pago' => $fechaLimitePago,
+                                    'fecha_efectuo_pago' => $fechaEfectuoPago,
+                                    'frecuencia_aplicada' => $frecuenciaAplicada,
+                                    'monto_mora_aplicada' => $montoMoraAplicada,
+                                    'total_mora_atrasada' => $totalMoraAtrasada
                                 ]);
                             }else if($monto_real < $monto_cliente){
                                 throw new \Exception("Usted esta intentando ingresar un monto mas alto , que la deuda de Q.".$monto_real);
@@ -240,7 +277,12 @@ class RecibosController extends Controller
                 }else{
                     $nuevoCargoFicha->update([
                         'monto' => $monto_real,
-                        'estado' => 1
+                        'estado' => 1,
+                        'fecha_limite_pago' => $fechaLimitePago,
+                        'fecha_efectuo_pago' => $fechaEfectuoPago,
+                        'frecuencia_aplicada' => $frecuenciaAplicada,
+                        'monto_mora_aplicada' => $montoMoraAplicada,
+                        'total_mora_atrasada' => $totalMoraAtrasada
                     ]);
                 }
             }else{
@@ -258,7 +300,12 @@ class RecibosController extends Controller
                                 'ficha_inscripcion_id' => $id_ficha,
                                 'cargo_id' => $cargo_id,
                                 'monto' => $monto_real,
-                                'estado' => 1
+                                'estado' => 1,
+                                'fecha_limite_pago' => $fechaLimitePago,
+                                'fecha_efectuo_pago' => $fechaEfectuoPago,
+                                'frecuencia_aplicada' => $frecuenciaAplicada,
+                                'monto_mora_aplicada' => $montoMoraAplicada,
+                                'total_mora_atrasada' => $totalMoraAtrasada
                             ]);
                         break;
                         case 2:
@@ -266,7 +313,12 @@ class RecibosController extends Controller
                                 'ficha_inscripcion_id' => $id_ficha,
                                 'cargo_id' => $cargo_id,
                                 'monto' => $monto_real,
-                                'estado' => 1
+                                'estado' => 1,
+                                'fecha_limite_pago' => $fechaLimitePago,
+                                'fecha_efectuo_pago' => $fechaEfectuoPago,
+                                'frecuencia_aplicada' => $frecuenciaAplicada,
+                                'monto_mora_aplicada' => $montoMoraAplicada,
+                                'total_mora_atrasada' => $totalMoraAtrasada
                             ]);
                         break;
                         case 3:
@@ -275,14 +327,24 @@ class RecibosController extends Controller
                                     'ficha_inscripcion_id' => $id_ficha,
                                     'cargo_id' => $cargo_id,
                                     'monto' => ($monto_real-$monto_cliente),
-                                    'estado' => 4
+                                    'estado' => 4,
+                                    'fecha_limite_pago' => $fechaLimitePago,
+                                    'fecha_efectuo_pago' => $fechaEfectuoPago,
+                                    'frecuencia_aplicada' => $frecuenciaAplicada,
+                                    'monto_mora_aplicada' => $montoMoraAplicada,
+                                    'total_mora_atrasada' => $totalMoraAtrasada
                                 ]);
                             }else if($monto_real == $monto_cliente){
                                 $nuevoCargoFicha = FichaInscripcionCargos::create([
                                     'ficha_inscripcion_id' => $id_ficha,
                                     'cargo_id' => $cargo_id,
                                     'monto' => ($monto_real-$monto_cliente),
-                                    'estado' => 5
+                                    'estado' => 5,
+                                    'fecha_limite_pago' => $fechaLimitePago,
+                                    'fecha_efectuo_pago' => $fechaEfectuoPago,
+                                    'frecuencia_aplicada' => $frecuenciaAplicada,
+                                    'monto_mora_aplicada' => $montoMoraAplicada,
+                                    'total_mora_atrasada' => $totalMoraAtrasada
                                 ]);
                             }else if($monto_real < $monto_cliente){
                                 throw new \Exception("Usted esta intentando ingresar un monto mas alto , que la deuda de Q.".$monto_real);
@@ -294,7 +356,12 @@ class RecibosController extends Controller
                         'ficha_inscripcion_id' => $id_ficha,
                         'cargo_id' => $cargo_id,
                         'monto' => $monto_real,
-                        'estado' => 1
+                        'estado' => 1,
+                        'fecha_limite_pago' => $fechaLimitePago,
+                        'fecha_efectuo_pago' => $fechaEfectuoPago,
+                        'frecuencia_aplicada' => $frecuenciaAplicada,
+                        'monto_mora_aplicada' => $montoMoraAplicada,
+                        'total_mora_atrasada' => $totalMoraAtrasada
                     ]);
                 }
             }

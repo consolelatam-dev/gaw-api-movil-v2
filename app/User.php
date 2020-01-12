@@ -188,7 +188,10 @@ class User extends Authenticatable
         if(!$this->manager()){
             return null;
         }
-        return $this->parents()->where('es_encargado',1)->first()->relationship;
+        if($this->parents()->where('es_encargado',1)->first()){
+            return $this->parents()->where('es_encargado',1)->first()->relationship;
+        }
+        return $this->parents()->first()->relationship;
     }
 
     public function mother(){
@@ -325,7 +328,7 @@ class User extends Authenticatable
 
     //Es menor
     public function isYoung(){
-        return $this->edad <= 18;
+        return $this->edad < 18;
     }
 
     //barcode for user by carnet

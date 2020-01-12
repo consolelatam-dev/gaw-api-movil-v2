@@ -26,14 +26,13 @@ class FichaInscripcionCargos extends Model
         'fecha_efectuo_pago',
         'frecuencia_aplicada',
         'monto_mora_aplicada',
-        'total_mora_pagado'
+        'total_mora_atrasada'
     ];
 
     protected $appends = [
         'status',
         'pago_vencido',
         'cobrar_mora',
-        'total_mora_atrasada',
         'total_frecuencia_atrasada'
     ];
 
@@ -62,12 +61,12 @@ class FichaInscripcionCargos extends Model
         }
     }
 
-    public function setMontoMoraPagadoAttribute($value)
+    public function setTotalMoraAtrasadaAttribute($value)
     {
         if (empty($value)) {
-            $this->attributes['total_mora_pagado'] = $this->attributes['total_mora_pagado'];
+            $this->attributes['total_mora_atrasada'] = $this->attributes['total_mora_atrasada'];
         } else {
-            $this->attributes['total_mora_pagado'] = $value;
+            $this->attributes['total_mora_atrasada'] = $value;
         }
     }
 
