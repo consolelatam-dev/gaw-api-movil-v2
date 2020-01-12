@@ -817,15 +817,19 @@ $(document).ready(function () {
     /**When click btn save nota */
     $('#table-notas-alumnos thead').on('click','.col-head-nota .btn-head-save-nota',function(e){
         e.preventDefault();
-        if(!inProcess){
-            inProcess = true;
-            $(this).prop("disabled",true);
-            var bimestre = $(this).data('nota');
-            notas = getValInputs(bimestre);
-            jsonNotas = {nota: bimestre, docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(notas)};
-            saveNotas(jsonNotas);
+        if(confirm("¿Esta seguro de registrar el ingreso de notas al curso? \nPuede editar luego las notas.")){ 
+            if(!inProcess){
+                inProcess = true;
+                $(this).prop("disabled",true);
+                var bimestre = $(this).data('nota');
+                notas = getValInputs(bimestre);
+                jsonNotas = {nota: bimestre, docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(notas)};
+                saveNotas(jsonNotas);
+            } else {
+                $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando el registro de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
+            }
         } else {
-            $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando el registro de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
+            notasByCurso(idCursoSeleccionado);
         }
     });
 
