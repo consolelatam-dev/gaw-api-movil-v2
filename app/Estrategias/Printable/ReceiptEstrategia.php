@@ -54,12 +54,13 @@ class ReceiptEstrategia implements Estrategia
                 }
 
                 $description = $item->ficha_cargo->cargo ? $item->ficha_cargo->cargo->short_description : ( $item->ficha_cargo->cargo_grado ? $item->ficha_cargo->cargo_grado->cargo->short_description : 'N/D' ) ;
-                $subtotal = $item->monto * $item->cantidad;
-                $total += $item->monto;
+                $subtotal = ($item->monto * $item->cantidad) + $item->monto_mora;
+                $total += $subtotal;
                 $line = [
                     "description" => $description,
                     "quantity" => (String) $item->cantidad,
                     "value" => $currency->formatCurrency($item->monto, 'GTQ'),
+                    "late_payment" => $currency->formatCurrency($item->monto_mora, 'GTQ'),
                     "subtotal" => $currency->formatCurrency($subtotal, 'GTQ')
                 ];
                 array_push($items, $line);

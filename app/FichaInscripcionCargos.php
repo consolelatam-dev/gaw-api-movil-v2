@@ -54,8 +54,8 @@ class FichaInscripcionCargos extends Model
     //Mutators
     public function setMontoMoraAplicadaAttribute($value)
     {
-        if (empty($value)) {
-            $this->attributes['monto_mora_aplicada'] = $this->attributes['monto_mora_aplicada'];
+        if (empty($value) || $value === 0) {
+            $this->attributes['monto_mora_aplicada'] = 0;
         } else {
             $this->attributes['monto_mora_aplicada'] = $value;
         }
@@ -63,8 +63,8 @@ class FichaInscripcionCargos extends Model
 
     public function setTotalMoraAtrasadaAttribute($value)
     {
-        if (empty($value)) {
-            $this->attributes['total_mora_atrasada'] = $this->attributes['total_mora_atrasada'];
+        if (empty($value) || $value === 0) {
+            $this->attributes['total_mora_atrasada'] = 0;
         } else {
             $this->attributes['total_mora_atrasada'] = $value;
         }

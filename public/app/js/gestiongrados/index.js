@@ -828,9 +828,7 @@ $(document).ready(function () {
             } else {
                 $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando el registro de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
             }
-        } else {
-            notasByCurso(idCursoSeleccionado);
-        }
+        } 
     });
 
     /** Get all values input from column selected */
@@ -1036,8 +1034,6 @@ $(document).ready(function () {
             } else {
                 $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando el registro de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
             }
-        } else {
-            notasRecuperacionByCurso(idCursoSeleccionado);
         }
     });
 

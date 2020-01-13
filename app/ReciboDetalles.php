@@ -42,8 +42,8 @@ class ReciboDetalles extends Model
     //Mutators
     public function setMontoMoraAttribute($value)
     {
-        if (empty($value)) {
-            $this->attributes['monto_mora'] = $this->attributes['monto_mora'];
+        if (empty($value) || $value === 0) {
+            $this->attributes['monto_mora'] = 0;
         } else {
             $this->attributes['monto_mora'] = $value;
         }

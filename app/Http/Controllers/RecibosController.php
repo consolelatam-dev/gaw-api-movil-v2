@@ -135,7 +135,7 @@ class RecibosController extends Controller
                         ]); 
 
                     	$this->cambiarEstadoFichaInscripcionCargo($ficha_inscripcion_cargo);
-                        $this->total += $detalle->monto; 
+                        $this->total += ($detalle->monto * $detalle->cantidad) + $detalle->monto_mora; 
                     }
                     else
                     {
@@ -161,7 +161,7 @@ class RecibosController extends Controller
                     ]); 
 
                     //$this->cambiarEstadoFichaInscripcionCargo($nuevoCargoFicha);
-                    $this->total += $detalle->monto * $detalle->cantidad;
+                    $this->total += ($detalle->monto * $detalle->cantidad) + $detalle->monto_mora;
                 }  
             }
 
@@ -181,11 +181,11 @@ class RecibosController extends Controller
     {
     	return \DB::transaction( function() use ($cargo_id,$id_ficha,$linea,$monto_cliente){
             
-            $tipo_pago_inscripcion = $linea['tipo_pago_inscripcion'];
+            $tipo_pago_inscripcion = array_key_exists('tipo_pago_inscripcion', $linea) ? $linea['tipo_pago_inscripcion'] : "";
             $fechaLimitePago = Carbon::createFromFormat('d-m-Y', $linea['fecha_limite_pago'])->format('Y-m-d');
             $fechaEfectuoPago = Carbon::now();
             $frecuenciaAplicada = $linea['frecuencia_aplicada'];
-            $montoMoraAplicada = $linea['monto_mora_aplicada'] ? $linea['monto_mora_aplicada'] : 0 ;
+            $montoMoraAplicada = $linea['monto_mora_aplicada'];
             $totalMoraAtrasada = $linea['total_mora_atrasada'];
 
             $cargo = Cargos::find($cargo_id);
@@ -465,15 +465,17 @@ class RecibosController extends Controller
         foreach ($reciboDetalle->detalle as $key => $detalle) 
         {
             $cargo = [];
+            $subtotal = ($detalle->monto*$detalle->cantidad ) + $detalle->monto_mora;
             if(!empty($detalle->ficha_cargo->cargo_grado))
             {
                 $cargo = [
                     'descripcion' => $detalle->ficha_cargo->cargo_grado->cargo->descripcion,
-                    'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),//$moneda->formatCurrency($detalle->monto, 'GTQ'),
+                    'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),
                     'cantidad' => $detalle->cantidad, 
-                    'subtotal' => $moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ')
+                    'aplica_mora' => $detalle->mora_aplicada,
+                    'monto_mora' => $detalle->monto_mora,
+                    'subtotal' => $moneda->formatCurrency($subtotal,'GTQ')
                 ];
-                //array_push($cargos, $cargo);
             }
             else if(!empty($detalle->ficha_cargo->cargo))
             {
@@ -481,7 +483,9 @@ class RecibosController extends Controller
                     'descripcion' => $detalle->ficha_cargo->cargo->descripcion,
                     'monto' => $moneda->formatCurrency($detalle->monto, 'GTQ'),
                     'cantidad' => $detalle->cantidad,
-                    'subtotal' => $moneda->formatCurrency(($detalle->monto*$detalle->cantidad ),'GTQ') 
+                    'aplica_mora' => $detalle->mora_aplicada,
+                    'monto_mora' => $detalle->monto_mora,
+                    'subtotal' => $moneda->formatCurrency($subtotal,'GTQ') 
                 ];
                 //array_push($cargosVarios, $varios);
             }

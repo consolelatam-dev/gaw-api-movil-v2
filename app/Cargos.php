@@ -75,8 +75,8 @@ class Cargos extends Model
 
     public function setMontoFrecuenciaAttribute($value)
     {
-        if (empty($value)) {
-            $this->attributes['monto_frecuencia'] = $this->attributes['monto_frecuencia'];
+        if (empty($value) || $value === 0) {
+            $this->attributes['monto_frecuencia'] = 0;
         } else {
             $this->attributes['monto_frecuencia'] = $value;
         }
