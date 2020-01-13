@@ -1924,7 +1924,7 @@ $(document).ready(function() {
         });
     });
     $('#Boton-pago-cargos-tabla').on('click', function() {
-        var totalpago = $('#TotalpagoCargos').text();
+        var totalpago = ( parseFloat($('#TotalpagoCargos').text().replace('Q.', '')) + parseFloat($('#TotalPagoMora').text().replace('Q.', '')) ); // $('#TotalpagoCargos').text() ;
         $('#mostrar-total-pagos').text("");
         $('#mostrar-total-pagos').text(totalpago);
         $('#modal-crear-pago').modal("show");
@@ -1953,7 +1953,7 @@ $(document).ready(function() {
                     delay: 5000
                 });
             } else {
-                if (efectivotransaccion >= parseFloat($('#TotalpagoCargos').text().replace('Q.', ''))) {
+                if (efectivotransaccion >= ( parseFloat($('#TotalpagoCargos').text().replace('Q.', '')) + parseFloat($('#TotalPagoMora').text().replace('Q.', '')) )  ) {
                     $('#modal-crear-pago').modal("hide");
                     pagoenproceso = true;
                     $('#Boton-pago-cargos-tabla').button('loading');

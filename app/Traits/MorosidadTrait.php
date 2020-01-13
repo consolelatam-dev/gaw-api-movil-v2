@@ -52,22 +52,34 @@ trait MorosidadTrait
 	
 	private function daysBetweenDayLimitPayAndToday()
     {
-        return Carbon::today()->diffInDays($this->dateLimitPay);
+        if($this->pagoVencido($this->dateLimitPay)){
+            return Carbon::today()->diffInDays($this->dateLimitPay);
+        }
+        return 0;
     }
 
     private function weeksBetweenDayLimitPayAndToday()
     {
-        return Carbon::today()->diffInWeeks($this->dateLimitPay);
+        if($this->pagoVencido($this->dateLimitPay)){
+            return Carbon::today()->diffInWeeks($this->dateLimitPay);
+        }
+        return 0;
     }
 
     private function monthsBetweenDayLimitPayAndToday()
     {
-        return Carbon::today()->diffInMonths($this->dateLimitPay);
+        if($this->pagoVencido($this->dateLimitPay)){
+            return Carbon::today()->diffInMonths($this->dateLimitPay);
+        }
+        return 0;
     }
 
     private function yearsBetweenDayLimitPayAndToday()
     {
-        return Carbon::today()->diffInYears($this->dateLimitPay);
+        if($this->pagoVencido($this->dateLimitPay)){
+            return Carbon::today()->diffInYears($this->dateLimitPay);
+        }
+        return 0;
 	}
 	
 }

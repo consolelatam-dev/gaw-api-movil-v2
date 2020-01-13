@@ -99,10 +99,6 @@ class Cargos extends Model
 
     public function frecuenciaAplicada($ciclo)
     {
-        if (!$this->aplicar_moratoria) {
-            return '';
-        }
-
         $this->aplicarMorosidad($ciclo);
         return $this->frecuenciaDescripcion;
     }
@@ -111,10 +107,6 @@ class Cargos extends Model
 
     public function totalFrecuenciaAtrasada($ciclo)
     {
-        if (!$this->aplicar_moratoria || !($this->latePay($ciclo)) ) {
-            return '';
-        }
-
         $this->aplicarMorosidad($ciclo);
         return $this->frecuenciaAtrasada;
     }
@@ -126,9 +118,6 @@ class Cargos extends Model
 
     public function dateLimitPay($ciclo)
     {
-        if (!$this->aplicar_moratoria) {
-            return '';
-        }
         return Carbon::parse($ciclo . "-" . $this->concatMonthAndDayLatePayment())->format('d-m-Y');
     }
 
