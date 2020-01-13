@@ -39,4 +39,14 @@ class ReciboDetalles extends Model
         return $this->hasOne('App\FichaInscripcionCargos','id','ficha_inscripcion_cargo_id')->with('cargo_grado','cargo');
     }
 
+    //Mutators
+    public function setMontoMoraAttribute($value)
+    {
+        if (empty($value)) {
+            $this->attributes['monto_mora'] = $this->attributes['monto_mora'];
+        } else {
+            $this->attributes['monto_mora'] = $value;
+        }
+    }
+
 }

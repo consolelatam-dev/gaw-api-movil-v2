@@ -185,7 +185,7 @@ class RecibosController extends Controller
             $fechaLimitePago = Carbon::createFromFormat('d-m-Y', $linea['fecha_limite_pago'])->format('Y-m-d');
             $fechaEfectuoPago = Carbon::now();
             $frecuenciaAplicada = $linea['frecuencia_aplicada'];
-            $montoMoraAplicada = $linea['monto_mora_aplicada'];
+            $montoMoraAplicada = $linea['monto_mora_aplicada'] ? $linea['monto_mora_aplicada'] : 0 ;
             $totalMoraAtrasada = $linea['total_mora_atrasada'];
 
             $cargo = Cargos::find($cargo_id);
