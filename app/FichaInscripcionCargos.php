@@ -119,8 +119,16 @@ class FichaInscripcionCargos extends Model
 
     public function getCobrarMoraAttribute()
     {
-        if ($this->cargo_grado->cargo->aplicar_moratoria) {
-            return true;
+        if(is_null($this->attributes['cargo_id'])){
+            if ($this->cargo_grado->cargo->aplicar_moratoria) {
+                return true;
+            }
+        }
+
+        if(is_null($this->attributes['ciclo_grado_cargo_id'])){
+            if ($this->cargo->aplicar_moratoria) {
+                return true;
+            }
         }
         return false;
     }
