@@ -65,6 +65,7 @@ $(document).ready(function(){
                             innrecibo += '<th>Cargo</th>';
                             innrecibo += '<th>Cantidad</th>';
                             innrecibo += '<th>Precio</th>';
+                            innrecibo += '<th>Mora</th>';
                             innrecibo += '<th>Subtotal</th>';
                           innrecibo += '</tr>';
                           var contfil = 0;
@@ -74,7 +75,7 @@ $(document).ready(function(){
                                 var cargos = (valor.ficha_cargo.cargo_grado) != null ? valor.ficha_cargo.cargo_grado.cargo  : valor.ficha_cargo.cargo;
                                 
                                 contfil++;
-                                totalcomra += (parseFloat(valor.monto) * parseFloat(valor.cantidad));
+                                totalcomra += ( (parseFloat(valor.monto) * parseFloat(valor.cantidad)) + valor.monto_mora );
                                 
                                innrecibo += '<tr>';
                                     innrecibo += '<td class="text-center">'+contfil+'</td>';
@@ -83,7 +84,8 @@ $(document).ready(function(){
                                     innrecibo += '<span class="badge badge-success">'+valor.cantidad+'</span>';
                                     innrecibo += '</td>';
                                     innrecibo += '<td>Q.'+valor.monto+'</td>';
-                                    innrecibo += '<td>Q.'+(valor.cantidad * valor.monto)+'</td>';
+                                    innrecibo += '<td>Q.'+valor.monto_mora+'</td>';
+                                    innrecibo += '<td>Q.'+ ((valor.cantidad * valor.monto) + valor.monto_mora) +'</td>';
                                innrecibo += '</tr>';   
                             });
                           innrecibo += '<tr>';

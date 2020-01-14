@@ -536,12 +536,12 @@ class RecibosController extends Controller
                 $vuelto = (!empty($recibo->vuelto)) ? $recibo->vuelto : 0; 
                 foreach($recibo->detalle as $llave  => $valor)
                 {
-                    $sumatoriasubtotal += $valor['monto'] * $valor['cantidad'];
+                    $sumatoriasubtotal += ( ($valor['monto'] * $valor['cantidad']) + $valor['monto_mora'] );
                     $arrdetalle = array(
                             'cargo' =>  (!is_null($valor['ficha_cargo']['cargo_grado']) ? $valor['ficha_cargo']['cargo_grado']['cargo']['descripcion'] : $valor['ficha_cargo']['cargo']['descripcion']),
                             'monto' => $moneda->formatCurrency($valor['monto'],'GTQ'),
                             'cantidad' => $valor['cantidad'],
-                            'subtotal' => $moneda->formatCurrency(($valor['monto']*$valor['cantidad']),'GTQ')
+                            'subtotal' => $moneda->formatCurrency($sumatoriasubtotal,'GTQ')
                         );
                     array_push($detalle, $arrdetalle);
                 }

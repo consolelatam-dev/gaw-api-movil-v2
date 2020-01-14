@@ -103,7 +103,7 @@ class DashboardController extends Controller
                     ++$cobros;
                     foreach ($recibo->detallerecibo as $key => $detalle) 
                     {
-                        $totalCobros += $detalle->monto * $detalle->cantidad;
+                        $totalCobros += ($detalle->monto * $detalle->cantidad) + $detalle->monto_mora;
                     }
                 }
 
@@ -128,7 +128,18 @@ class DashboardController extends Controller
             }
             else if(Auth::user()->isSecretary())
             {
+                $recibos = Recibos::whereBetween('created_at',[$fechainicio,$fechafin])->where('estado',1)->with('detallerecibo')->whereHas('cajasesion', function($query){
+                    $query->whereCajaUserId(Auth::user()->id);})->get();
                 $asistencias = Asistencias::whereBetween('fechahora',[$fechainicio,$fechafin])->count();
+                
+                foreach ($recibos as $key => $recibo) 
+                {
+                    ++$cobros;
+                    foreach ($recibo->detallerecibo as $key => $detalle) 
+                    {
+                        $totalCobros += ($detalle->monto * $detalle->cantidad) + $detalle->monto_mora;
+                    }
+                }
             }
             else if(Auth::user()->isTeacher())
             {
@@ -144,7 +155,7 @@ class DashboardController extends Controller
             }
             else
             {
-                throw new \Exception("No tiene autorizado esta aqui");              
+                throw new \Exception("No tiene autorizado estar aqui");              
             }
             
             $datos = [
