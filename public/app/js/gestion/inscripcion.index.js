@@ -1093,9 +1093,10 @@ $(document).ready(function() {
                                                     listarecibosficha += '<thead>';
                                                         listarecibosficha += '<tr>';
                                                             listarecibosficha += '<th class="text-left" style="width: 5%;">#</th>';
-                                                            listarecibosficha += '<th class"text-left" style="width:50%;">Descripción</th>';
-                                                            listarecibosficha += '<th class="text-center" style="width: 20%;">Valor</th>';
-                                                            listarecibosficha += '<th class="text-center" style="width: 5%;">Cantidad</th>';
+                                                            listarecibosficha += '<th class"text-left" style="width:40%;">Descripción</th>';
+                                                            listarecibosficha += '<th class="text-right" style="width: 10%;">Valor</th>';
+                                                            listarecibosficha += '<th class="text-center" style="width: 15%;">Cantidad</th>';
+                                                            listarecibosficha += '<th class="text-right" style="width: 10%;">Mora</th>';
                                                             listarecibosficha += '<th class="text-right" style="width: 20%;">Subtotal</th>';
                                                         listarecibosficha += '</tr>';
                                                     listarecibosficha += '</thead>';
@@ -1104,21 +1105,26 @@ $(document).ready(function() {
                                                         listarecibosficha += '<tr>';
                                                             listarecibosficha += '<td class="text-left">' + (++indet) + '</td>';
                                                             listarecibosficha += '<td class="text-left">' + (detalle.cargo) + '</td>';
-                                                            listarecibosficha += '<td class="text-center">' + (detalle.monto) + '</td>';
+                                                            listarecibosficha += '<td class="text-right">' + (detalle.monto) + '</td>';
                                                             listarecibosficha += '<td class="text-center">' + detalle.cantidad + '</td>';
+                                                            listarecibosficha += '<td class="text-right">';
+                                                                if(detalle.mora_aplicada){
+                                                                    listarecibosficha += detalle.monto_mora;
+                                                                }
+                                                            listarecibosficha +=  '</td>';
                                                             listarecibosficha += '<td class="text-right">' + detalle.subtotal + '</td>';
                                                         listarecibosficha += '</tr>';
                                                     });
                                                         listarecibosficha += '<tr>';
-                                                            listarecibosficha += '<td colspan="4" class="font-w600 text-right" style="border-top:1px solid black;">Total:</td>';
+                                                            listarecibosficha += '<td colspan="5" class="font-w600 text-right" style="border-top:1px solid black;">Total:</td>';
                                                             listarecibosficha += '<td class="text-right" style="border-top:1px solid black;"> ' + value.sumatoriasubtotal + '</td>';
                                                         listarecibosficha += '</tr>';
                                                         listarecibosficha += '<tr>';
-                                                            listarecibosficha += '<td colspan="4" class="font-w600 text-right">Efectivo:</td>';
+                                                            listarecibosficha += '<td colspan="5" class="font-w600 text-right">Efectivo:</td>';
                                                             listarecibosficha += '<td class="text-right">' + (value.vuelto) + '</td>';
                                                         listarecibosficha += '</tr>';
                                                         listarecibosficha += '<tr>';
-                                                            listarecibosficha += '<td colspan="4" class="font-w600 text-right">Vuelto:</td>';
+                                                            listarecibosficha += '<td colspan="5" class="font-w600 text-right">Vuelto:</td>';
                                                             listarecibosficha += '<td class="text-right">' + value.total + '</td>';
                                                         listarecibosficha += '</tr>';
                                                     listarecibosficha += '</tbody>';

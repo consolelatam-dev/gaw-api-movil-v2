@@ -919,12 +919,15 @@ class FichaInscripcionesController extends Controller
                 $sumatoriasubtotal = 0;
                 $vuelto            = (!empty($value->vuelto)) ? $value->vuelto : 0;
                 foreach ($value->detalle as $llave => $valor) {
-                    $sumatoriasubtotal += $valor['monto'] * $valor['cantidad'];
+                    $subTotal = ( ($valor['monto'] * $valor['cantidad']) + $valor['monto_mora'] );
+                    $sumatoriasubtotal += $subTotal;
                     $arrdetalle = array(
-                        'cargo'    => (!is_null($valor['ficha_cargo']['ficha_cargo']) ? $valor['ficha_cargo']['cargo_grado']['cargo']['descripcion'] : $valor['ficha_cargo']['cargo']['descripcion']),
+                        'cargo'    => (is_null($valor['ficha_cargo']['cargo_grado']) ? $valor['ficha_cargo']['cargo']['descripcion'] : $valor['ficha_cargo']['cargo_grado']['cargo']['descripcion']),
                         'monto'    => $moneda->formatCurrency($valor['monto'], 'GTQ'),
                         'cantidad' => $valor['cantidad'],
-                        'subtotal' => $moneda->formatCurrency(($valor['monto'] * $valor['cantidad']), 'GTQ'),
+                        'mora_aplicada' => $valor['mora_aplicada'],
+                        'monto_mora' => $moneda->formatCurrency($valor['monto_mora'], 'GTQ'),
+                        'subtotal' => $moneda->formatCurrency($subTotal, 'GTQ'),
                     );
                     array_push($detalle, $arrdetalle);
 
