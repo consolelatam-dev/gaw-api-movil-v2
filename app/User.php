@@ -117,12 +117,13 @@ class User extends Authenticatable
     }
 
     public function getPhonesAttribute(){
+        $phonesUser = array();
         if(!$this->telefonos){
-            return array();
+            return $phonesUser;
         }
         $phones = explode(",", $this->telefonos);
 
-        $phonesUser = array();
+        
         foreach($phones as $phone){
             $replaceCharacterPhone = str_ireplace("-","",$phone);
             $item = [

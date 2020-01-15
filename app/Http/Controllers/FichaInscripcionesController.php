@@ -134,11 +134,14 @@ class FichaInscripcionesController extends Controller
 
                             foreach ($cargosGrado as $key => $value) {
 
-                                $cargosFicha                       = new FichaInscripcionCargos();
-                                $cargosFicha->ficha_inscripcion_id = $inscripcion->id;
-                                $cargosFicha->ciclo_grado_cargo_id = $value->id;
-                                $cargosFicha->monto                = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
-                                $cargosFicha->estado               = 0;
+                                $cargosFicha                        = new FichaInscripcionCargos();
+                                $cargosFicha->ficha_inscripcion_id  = $inscripcion->id;
+                                $cargosFicha->ciclo_grado_cargo_id  = $value->id;
+                                $cargosFicha->monto                 = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
+                                $cargosFicha->estado                = 0;
+                                $cargosFicha->fecha_limite_pago     = ($value->ciclo->ciclo . "-" . $value->cargo->concatMonthAndDayLatePayment());
+                                $cargosFicha->frecuencia_aplicada   = $value->cargo->frecuencia_moratoria;
+                                $cargosFicha->monto_mora_aplicada   = $value->cargo->monto_frecuencia;
                                 $cargosFicha->save();
                             }
                             $no_estudiante = $grado_inscribir->cant_estudiantes + 1;
@@ -168,14 +171,14 @@ class FichaInscripcionesController extends Controller
                                 'estudiante' => array(
                                     'nombres'   => $datosFicha->estudiante->nombre_completo,
                                     'direccion' => (!empty($datosFicha->estudiante->direccion) ? $datosFicha->estudiante->direccion : 'N/T'),
-                                    'telefonos' => (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T'),
+                                    'telefonos' => $datosFicha->estudiante->phones,
                                     'edad'      => (!empty($datosFicha->estudiante->edad) ? $datosFicha->estudiante->edad : 'N/T'),
                                     'email'     => (!empty($datosFicha->estudiante->email) ? $datosFicha->estudiante->email : 'N/T'),
                                 ),
                                 'encargado'  => array(
                                     'nombres'   => $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->nombre_completo : '',
                                     'direccion' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->direccion : '',
-                                    'telefonos' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->phones : '',
+                                    'telefonos' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->phones : array(),
 
                                 ),
                                 'grado'      => array(
@@ -258,6 +261,9 @@ class FichaInscripcionesController extends Controller
                                 $cargosFicha->ciclo_grado_cargo_id = $value->id;
                                 $cargosFicha->monto                = $request->es_becado == 1 ? ($value->cargo->aplica_becados == 1 ? $value->cargo->monto_becado : $value->monto) : $value->monto;
                                 $cargosFicha->estado               = 0;
+                                $cargosFicha->fecha_limite_pago     = ($value->ciclo->ciclo . "-" . $value->cargo->concatMonthAndDayLatePayment());
+                                $cargosFicha->frecuencia_aplicada   = $value->cargo->frecuencia_moratoria;
+                                $cargosFicha->monto_mora_aplicada   = $value->cargo->monto_frecuencia;
                                 $cargosFicha->save();
                             }
                         }
@@ -288,14 +294,14 @@ class FichaInscripcionesController extends Controller
                             'estudiante' => array(
                                 'nombres'   => $datosFicha->estudiante->nombre_completo,
                                 'direccion' => (!empty($datosFicha->estudiante->direccion) ? $datosFicha->estudiante->direccion : 'N/T'),
-                                'telefonos' => (!empty($datosFicha->estudiante->telefonos) ? $datosFicha->estudiante->telefonos : 'N/T'),
+                                'telefonos' => $datosFicha->estudiante->phones,
                                 'edad'      => (!empty($datosFicha->estudiante->edad) ? $datosFicha->estudiante->edad : 'N/T'),
                                 'email'     => (!empty($datosFicha->estudiante->email) ? $datosFicha->estudiante->email : 'N/T'),
                             ),
                             'encargado'  => array(
                                 'nombres'   => $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->nombre_completo : '',
                                 'direccion' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->direccion : '',
-                                'telefonos' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->phones : '',
+                                'telefonos' =>  $datosFicha->estudiante->manager() ? $datosFicha->estudiante->manager()->phones : array(),
 
                             ),
                             'grado'      => array(
@@ -423,6 +429,9 @@ class FichaInscripcionesController extends Controller
                     $paymentStudent->ciclo_grado_cargo_id = $pay->id;
                     $paymentStudent->monto                = $request->es_becado == 1 ? ($pay->cargo->aplica_becados == 1 ? $pay->cargo->monto_becado : $pay->monto) : $pay->monto;
                     $paymentStudent->estado               = 0;
+                    $paymentStudent->fecha_limite_pago     = ($pay->ciclo->ciclo . "-" . $pay->cargo->concatMonthAndDayLatePayment());
+                    $paymentStudent->frecuencia_aplicada   = $pay->cargo->frecuencia_moratoria;
+                    $paymentStudent->monto_mora_aplicada   = $pay->cargo->monto_frecuencia;
                     $paymentStudent->save();
                 }
             }
@@ -460,7 +469,7 @@ class FichaInscripcionesController extends Controller
                 'encargado'  => array(
                     'nombres'       => $dataInscription->estudiante->manager() ? $dataInscription->estudiante->manager()->nombre_completo : '',
                     'direccion'     =>  $dataInscription->estudiante->manager() ? $dataInscription->estudiante->manager()->direccion : '',
-                    'telefonos'     =>  $dataInscription->estudiante->manager() ? $dataInscription->estudiante->manager()->phones : ''
+                    'telefonos'     =>  $dataInscription->estudiante->manager() ? $dataInscription->estudiante->manager()->phones : array()
                 ),
                 'grado'      => array(
                     'nombre'        => $dataInscription->grado->grado->nombre,
@@ -753,10 +762,13 @@ class FichaInscripcionesController extends Controller
                     }
                     if (!$coincidencia) {
                         FichaInscripcionCargos::create([
-                            'ficha_inscripcion_id' => $nuevaInscripcion->id,
-                            'ciclo_grado_cargo_id' => $carggrado->id,
-                            'monto'                => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
-                            'estado'               => 0,
+                            'ficha_inscripcion_id'  => $nuevaInscripcion->id,
+                            'ciclo_grado_cargo_id'  => $carggrado->id,
+                            'monto'                 => (!empty($request['es_becado']) ? ($carggrado->cargo->aplica_becados == 1 ? $carggrado->cargo->monto_becado : $carggrado->monto) : $carggrado->monto),
+                            'estado'                => 0,
+                            'fecha_limite_pago'     => ($carggrado->ciclo->ciclo . "-" . $carggrado->cargo->concatMonthAndDayLatePayment()),
+                            'frecuencia_aplicada'   => $carggrado->cargo->frecuencia_moratoria,
+                            'monto_mora_aplicada'   => $carggrado->cargo->monto_frecuencia,
                         ]);
                         /*if($primercargodelgradoeseneroofrebrero && ($grado_salio->grado->es_semestral==1 && $grado_inscribir->grado->es_semestral==1 )  && $carggrado->cargo->mes_pago <=6)
                         {

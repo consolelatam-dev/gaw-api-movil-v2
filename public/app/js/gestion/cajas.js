@@ -89,7 +89,7 @@ $(document).ready(function(){
                                innrecibo += '</tr>';   
                             });
                           innrecibo += '<tr>';
-                            innrecibo += '<td colspan="4"></td>';
+                            innrecibo += '<td colspan="5"></td>';
                             innrecibo += '<td ><h3>Q.'+totalcomra+'</h3></td>';
                           innrecibo += '</tr>';
                         innrecibo += '</tbody>';
