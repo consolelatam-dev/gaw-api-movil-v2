@@ -1405,6 +1405,11 @@ $(document).ready(function() {
             filcar += '<td>' + cont + '</td>';
             filcar += '<td>' + valor.cargo + '</td>';
             filcar += '<td><input type="text" class="form-control" value=' + valor.monto + ' ' + (valor.estado == 1 ? "disabled" : "") + ' id="inputeditarmontocargoficha' + valor.id + '" ></td>';
+            filcar += '<td>';
+                if(valor.aplica_mora){
+                    filcar += '<span class="badge label label-info" title="Fecha limite de pago: '+valor.fecha_limite_pago+'. Mora: '+valor.frecuencia_aplicada+'">'+ valor.monto_mora_aplicada +'</span>';
+                }
+            filcar += '</td>';
             filcar += '<td>' + (valor.estado == 1 ? "<label class='label label-success'>Pagado</label>" : "<label class='label label-warning'>Pendiente</label>") + '</td>';
             filcar += '<td>';
             filcar += '<div class="btn-group-xs">';
@@ -1418,7 +1423,7 @@ $(document).ready(function() {
             } else {
                 filcar += '<button class="btn btn-xs btn-success btn-oneditarcargoestudiantes" value=' + valor.id + ' id="botoneditarcargoficha' + valor.id + '">';
                 filcar += '<i class="fa fa-send"></i>';
-                filcar += '</button>';
+                filcar += '</button> &nbsp;';
                 filcar += '<button class="btn btn-xs btn-danger btn-eliminarcargoestudiantes" value=' + valor.id + '>';
                 filcar += '<i class="fa fa-trash-o"></i>';
                 filcar += '</button>';

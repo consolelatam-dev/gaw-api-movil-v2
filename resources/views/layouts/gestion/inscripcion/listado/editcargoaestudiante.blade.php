@@ -20,7 +20,8 @@
 							 		<td>#</td>
 							 		<td>Cargo</td>
 							 		<td>Monto</td>
-							 		<td>Estado</td>
+									<td>Mora</td> 
+									<td>Estado</td>
 							 		<td>Acciones</td>
 							 	</tr>
 							</thead> 

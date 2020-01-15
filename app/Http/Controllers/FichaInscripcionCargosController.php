@@ -368,8 +368,9 @@ class FichaInscripcionCargosController extends Controller
             $id =   Hashids::decode($idficha)[0];
             $ficha = FichaInscripciones::with('estudiante', 'ciclo_grado')->find($id);
             $nivelgrado = $ficha->ciclo_grado->grado->nivel;
+            $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
 
-            $cargos_estudiante = FichaInscripcionCargos::with('cargo', 'cargo_grado')->where('ficha_inscripcion_id', $id)->get();
+            $cargos_estudiante = FichaInscripcionCargos::with('cargo', 'cargo_grado')->where('ficha_inscripcion_id', $id)->where('estado','!=',1)->get();
             if ($cargos_estudiante->count() > 0) {
 
                 $arraycargos = array(
@@ -384,7 +385,11 @@ class FichaInscripcionCargosController extends Controller
                             'id' => Hashids::encode($value->id),
                             'monto' => $value->monto,
                             'estado' => $value->estado,
-                            'cargo' => (!is_null($value->cargo) ? $value->cargo->descripcion : $value->cargo_grado->cargo->descripcion)
+                            'cargo' => (!is_null($value->cargo) ? $value->cargo->descripcion : $value->cargo_grado->cargo->descripcion),
+                            'aplica_mora' => $value->cobrar_mora,
+                            'fecha_limite_pago' => $value->fecha_limite_pago,
+                            'frecuencia_aplicada' => $value->frecuencia_aplicada,
+                            'monto_mora_aplicada' => $moneda->formatCurrency($value->monto_mora_aplicada, 'GTQ')
                         );
                         array_push($arraycargos['cargos'], $pusharr);
                     }
