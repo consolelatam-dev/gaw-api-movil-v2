@@ -190,6 +190,8 @@ class ReporteConsolidadosPagosController extends Controller
 										'recibo'	  => array(
 											'no_recibo'	  => (!empty($sepago) ? $sepago->recibo->no_recibo : ''),
 											'monto'		  => (!empty($sepago) ? $moneda->formatCurrency($sepago->monto, 'GTQ') : ''),
+											'mora_aplicada' => (!empty($sepago) ? $sepago->mora_aplicada : false),
+											'monto_mora' => (!empty($sepago) ? $moneda->formatCurrency($sepago->monto_mora, 'GTQ') : ''),
 											'fecha'	 	  => (!empty($sepago) ? Carbon::createFromFormat('Y-m-d H:i:s', $sepago->recibo->created_at)->format('d/m/Y') : '' )
 										)
 								));

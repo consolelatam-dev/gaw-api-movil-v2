@@ -23,6 +23,12 @@ class ReciboDetalles extends Model
         'monto_mora'
     ];
 
+    protected $appends = [
+        'description',
+        'sub_total'
+    ];
+    
+
     /*protected $primaryKey = [
     	'recibo_id',
     	'ficha_inscripcion_cargo_id',
@@ -37,6 +43,22 @@ class ReciboDetalles extends Model
     public function ficha_cargo()
     {
         return $this->hasOne('App\FichaInscripcionCargos','id','ficha_inscripcion_cargo_id')->with('cargo_grado','cargo');
+    }
+
+    //apends
+    public function getDescriptionAttribute(){
+        if( is_null( $this->ficha_cargo->cargo_grado ) ){
+            return $this->ficha_cargo->cargo->short_description;
+        }
+
+        if( is_null( $this->ficha_cargo->cargo ) ){
+            return $this->ficha_cargo->cargo_grado->cargo->short_description;
+        }
+        return '';
+    }
+
+    public function getSubTotalAttribute(){
+        return ( ($this->monto * $this->cantidad) + $this->monto_mora);
     }
 
     //Mutators

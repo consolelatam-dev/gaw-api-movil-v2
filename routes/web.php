@@ -80,9 +80,9 @@ Route::group(['middleware' => 'auth'], function(){
 
 		  Route::group(['middleware' => ['usuariosregistradores']] ,function(){
 				
-			Route::get('reportecobrosdatatable','ReportesCobrosController@reportesDataTable');
-			Route::get('reporteexcelrecibos','ReportesCobrosController@reporteexcelrecibos');
-			Route::get('reportepdfrecibos','ReportesCobrosController@reportepdfrecibos');
+			Route::get('cobros-report','ReportesCobrosController@cobrosReport');
+			Route::get('cobros-export-excel','ReportesCobrosController@cobrosExportExcel');
+			Route::get('cobros-export-pdf','ReportesCobrosController@cobrosExportPdf');
 			Route::get('reporteinscripciones','ReportesInscripcionesController@reportesDataTable');
 			Route::get('reporteexcelinscripciones','ReportesInscripcionesController@reporteexcelinscripciones');
 			Route::get('reportepdfinscripciones','ReportesInscripcionesController@reportepdfinscripciones');
@@ -121,7 +121,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::post('restaurarclavecaja/{id}','CajasController@restaurarClave');
 			Route::post('activardesactivarcaja/{id}','CajasController@activarDesativarCaja');
 			Route::post('cierrecajas','CajasController@cierreCajas');
-			Route::get('consultartodosloscajeros','CajasController@ConsultarTodosLosCajeros');
+			Route::get('cajeros','CajasController@cajeros');
 		});
 		
 		Route::group(['middleware' => ['usuariosregistradores']],function(){		
@@ -154,7 +154,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::post('editarinscripcion','FichaInscripcionesController@EditarInscripcionEstudiante');
 			Route::get('fichaestudiante/{id}','FichaInscripcionesController@fichaEstudiante');
 			Route::get('getinscripcionyhistorialrecibos/{id}','FichaInscripcionesController@getInscripcionYHistorialRecibos');
-			Route::get('consultartodaslasfichasporciclogrado/{id}','FichaInscripcionesController@ConsultarTodasLasFichasPorCicloGrado');
+			Route::get('students-ciclo-grado/{id}','FichaInscripcionesController@studentsByCicloGrado');
 
 			Route::get('obtenersesionciclo/{id}', 'CiclosController@obtenerSesionCiclo'); 
 			Route::get('obtenersesionciclocargosxgrado/{id}','CiclosController@obtenerSesionCiclocargosxgrado');
@@ -162,7 +162,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('obtenersesioncargosxgrado','CicloGradosController@obtenerSesionCargosxgrado');
 			Route::get('consultartodoslosgradosdeunciclo/{id}','CicloGradosController@ConsultarTodosLosGradosdeunCiclo');
 			Route::get('grados', 'CicloGradosController@grados');
-			Route::get('consultartodoslosgradosxcicloynivel','CicloGradosController@ConsultarTodosLosGradosciclosXcicloYnivel');
+			Route::get('grados-by-ciclo-nivel','CicloGradosController@gradosByCicloAndNivel');
 			Route::get('cargosficha/{id}','FichaInscripcionCargosController@cargosFicha');
 			Route::post('cargosfichaeditar/{id}','FichaInscripcionCargosController@cargosFichaEditar');
 			Route::get('eliminarcargoxfichaestudiante/{id}','FichaInscripcionCargosController@EliminarCargosXfichaEstudiante');
@@ -315,7 +315,7 @@ Route::group(['middleware' => 'auth'], function(){
 			Route::get('cargosxgrado',function(){ return view('layouts.catalogos.cargosxgrado.index');}); 
 			Route::get('docentecursos',function(){ return view('layouts.catalogos.docentecursos.index');});
 
-			Route::get('ventas',function(){ return view('layouts.reportes.ventas');});
+			Route::get('cobros',function(){ return view('layouts.reportes.cobros');});
 			Route::get('asistencias',function(){ return view('layouts.reportes.asistencias.index');});
 			Route::get('inscripciones',function(){ return view('layouts.reportes.inscripciones.index');});
 			Route::get('notas',function(){ return view('layouts.reportes.notas.index');});

@@ -39,7 +39,7 @@ $(document).ready(function(){
 		var idciclo = $('#consolidado-reportefiltroporciclo').val();
 		var nivelaplica = $('#consolidado-reportefiltropornivel').val();
 
-		$.getJSON("ws/web/consultartodoslosgradosxcicloynivel",
+		$.getJSON("ws/web/grados-by-ciclo-nivel",
 		{ idciclo : idciclo , nivelaplica : nivelaplica},function(result){
 			
 			if(result.result)
@@ -60,7 +60,7 @@ $(document).ready(function(){
 		{
 			var optgrad = '<option value="0">Todos</option>';
 			$.each(datos,function(index,valor){
-				optgrad += '<option value='+valor.id+'>'+valor.descripciongrado+'</option>';
+				optgrad += '<option value='+valor.id+'>'+valor.name+'</option>';
 			});
 			$('#consolidado-reportefiltroporgrado').html(optgrad);
 			$('#consolidado-reportefiltroporgrado').select2();

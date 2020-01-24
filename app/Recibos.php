@@ -4,6 +4,8 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
+use Auth;
 
 use Carbon\Carbon;
 
@@ -24,8 +26,12 @@ class Recibos extends Model
         'estado'
     ];
 
-    protected $apends = [
-        'created_format'
+    protected $appends = [
+        'created_format',
+        'payer',
+        'receiver',
+        'total_receipt',
+        'grado'
     ];
 
     public function detalle()
@@ -53,8 +59,46 @@ class Recibos extends Model
         return $this->hasOne('App\FichaInscripciones','id','ficha_inscripcion_id')->with('estudiante','gradoa');
     }
 
+    //appends
     public function getCreatedFormatAttribute(){
         return Carbon::createFromFormat('Y-m-d H:i:s', $this->created_at)->format('d-m-Y H:i:s');
+    }
+
+    public function getPayerAttribute(){
+        if( is_null( $this->estudiante->solo_estudiante ) ){
+            return 'N/D';
+        }
+
+        return $this->estudiante->solo_estudiante->nombre_completo;
+    }
+
+    public function getReceiverAttribute(){
+        if( is_null( $this->cajasesion->caja ) ){
+            return 'N/D';
+        }
+
+        return $this->cajasesion->caja->cajero->short_name;
+    }
+
+    public function getTotalReceiptAttribute(){
+        $total = 0;
+        if( is_null( $this->detallerecibo ) ){
+            return $total;
+        }
+
+        foreach($this->detallerecibo as $detalle){
+            $total += $detalle->sub_total;
+        }
+        return $total;
+    }
+
+    public function getGradoAttribute(){
+        if( is_null( $this->ficha )){
+            if( is_null( $this->ficha->gradoa )){
+                return '';
+            }
+        }
+        return $this->ficha->gradoa->gradocompleto;
     }
 
     public function document(){
@@ -67,6 +111,170 @@ class Recibos extends Model
             return intval( Recibos::where('id_documento',$document)->get()->last()->no_recibo ) + 1;
         }
         return 1;
+    }
+    
+
+    //function report by range date
+    public static function groupByRangeDate($startDate, $endDate){
+        if(Auth::user()->isAdmin()){
+            return self::with('detallerecibo')->whereBetween('created_at',[$startDate, $endDate])->orderBy('created_at','DESC')->get();
+        }
+
+        if(Auth::user()->isSecretary() && Auth::user()->cajas_usuario){
+            return self::with('detallerecibo')->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q){
+                $q->whereCajaUserId(Auth::user()->id);
+            })->orderBy('created_at','DESC')->get();
+        }
+    }
+
+    public static function groupByCiclo($startDate, $endDate, $ciclo){
+        if(Auth::user()->isAdmin()){
+            return self::with('detallerecibo')->whereHas('ficha', function($ficha) use ($ciclo){
+                $ficha->whereHas('gradoa', function($grado) use ($ciclo){
+                    $grado->whereCicloId($ciclo);
+                })->groupBy('ciclo_id');
+            })->whereBetween('created_at',[$startDate, $endDate])->orderBy('created_at','DESC')->get();
+        }
+
+        if(Auth::user()->isSecretary() && Auth::user()->cajas_usuario){
+            return self::with('detallerecibo')->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q){
+                $q->whereCajaUserId(Auth::user()->id);
+            })->whereHas('ficha', function($ficha) use ($ciclo){
+                $ficha->whereHas('gradoa', function($grado) use ($ciclo){
+                    $grado->whereCicloId($ciclo);
+                })->groupBy('ciclo_id');
+            })->orderBy('created_at','DESC')->get();
+        }
+    }
+
+    public static function groupByCicloAndNivel($startDate, $endDate, $ciclo, $nivel){
+        if(Auth::user()->isAdmin()){
+            return self::with('detallerecibo')->whereHas('ficha', function($ficha) use ($ciclo, $nivel){
+                $ficha->whereHas('gradoa', function($grado) use ($ciclo, $nivel){
+                    $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
+                        $g->whereNivel($nivel);
+                    });
+                })->groupBy('ciclo_id');
+            })->whereBetween('created_at',[$startDate, $endDate])->orderBy('created_at','DESC')->get();
+        }
+
+        if(Auth::user()->isSecretary() && Auth::user()->cajas_usuario){
+            return self::with('detallerecibo')->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q){
+                $q->whereCajaUserId(Auth::user()->id);
+            })->whereHas('ficha', function($ficha) use ($ciclo, $nivel){
+                $ficha->whereHas('gradoa', function($grado) use ($ciclo, $nivel){
+                    $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
+                        $g->whereNivel($nivel);
+                    });
+                })->groupBy('ciclo_id');
+            })->orderBy('created_at','DESC')->get();
+        }
+    }
+
+    public static function groupByCicloNivelAndGrado($startDate, $endDate, $ciclo, $nivel, $grado){
+        if(Auth::user()->isAdmin()){
+            return self::with('detallerecibo')->whereHas('ficha', function($ficha) use ($ciclo, $nivel, $grado){
+                $ficha->whereCicloGradoId($grado)->whereHas('gradoa', function($grado) use ($ciclo, $nivel){
+                    $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
+                        $g->whereNivel($nivel);
+                    });
+                })->groupBy('ciclo_id');
+            })->whereBetween('created_at',[$startDate, $endDate])->orderBy('created_at','DESC')->get();
+        }
+
+        if(Auth::user()->isSecretary() && Auth::user()->cajas_usuario){
+            return self::with('detallerecibo')->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q){
+                $q->whereCajaUserId(Auth::user()->id);
+            })->whereHas('ficha', function($ficha) use ($ciclo, $nivel, $grado){
+                $ficha->whereCicloGradoId($grado)->whereHas('gradoa', function($grado) use ($ciclo, $nivel){
+                    $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
+                        $g->whereNivel($nivel);
+                    });
+                })->groupBy('ciclo_id');
+            })->orderBy('created_at','DESC')->get();
+        }
+    }
+
+    public static function groupByCicloNivelGradoAndEstudiante($startDate, $endDate, $ciclo, $nivel, $grado, $student){
+        if(Auth::user()->isAdmin()){
+            return self::with('detallerecibo')->whereHas('ficha', function($ficha) use ($ciclo, $nivel, $grado){
+                $ficha->whereCicloGradoId($grado)->whereHas('gradoa', function($grado) use ($ciclo, $nivel){
+                    $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
+                        $g->whereNivel($nivel);
+                    });
+                })->groupBy('ciclo_id');
+            })->whereFichaInscripcionId($student)->whereBetween('created_at',[$startDate, $endDate])->orderBy('created_at','DESC')->get();
+        }
+
+        if(Auth::user()->isSecretary() && Auth::user()->cajas_usuario){
+            return self::with('detallerecibo')->whereFichaInscripcionId($student)->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q){
+                $q->whereCajaUserId(Auth::user()->id);
+            })->whereHas('ficha', function($ficha) use ($ciclo, $nivel, $grado){
+                $ficha->whereCicloGradoId($grado)->whereHas('gradoa', function($grado) use ($ciclo, $nivel){
+                    $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
+                        $g->whereNivel($nivel);
+                    });
+                })->groupBy('ciclo_id');
+            })->orderBy('created_at','DESC')->get();
+        }
+    }
+
+    public static function groupByCicloNivelGradoEstudianteAndCajero($startDate, $endDate, $ciclo, $nivel, $grado, $student, $cajero){
+        if(Auth::user()->isAdmin()){
+            return self::with('detallerecibo')->whereHas('ficha', function($ficha) use ($ciclo, $nivel, $grado){
+                $ficha->whereCicloGradoId($grado)->whereHas('gradoa', function($grado) use ($ciclo, $nivel){
+                    $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
+                        $g->whereNivel($nivel);
+                    });
+                })->groupBy('ciclo_id');
+            })->whereFichaInscripcionId($student)->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q) use ($cajero){
+                $q->whereCajaUserId($cajero);
+            })->orderBy('created_at','DESC')->get();
+        }
+
+        if(Auth::user()->isSecretary() && Auth::user()->cajas_usuario){
+            return self::with('detallerecibo')->whereFichaInscripcionId($student)->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q){
+                $q->whereCajaUserId(Auth::user()->id);
+            })->whereHas('ficha', function($ficha) use ($ciclo, $nivel, $grado){
+                $ficha->whereCicloGradoId($grado)->whereHas('gradoa', function($grado) use ($ciclo, $nivel){
+                    $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
+                        $g->whereNivel($nivel);
+                    });
+                })->groupBy('ciclo_id');
+            })->orderBy('created_at','DESC')->get();
+        }
+    }
+
+    public static function groupByCajero($startDate, $endDate, $cajero){
+        if(Auth::user()->isAdmin()){
+            return self::with('detallerecibo')->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q) use ($cajero){
+                $q->whereCajaUserId($cajero);
+            })->orderBy('created_at','DESC')->get();
+        }
+
+        if(Auth::user()->isSecretary() && Auth::user()->cajas_usuario){
+            return self::with('detallerecibo')->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q){
+                $q->whereCajaUserId(Auth::user()->id);
+            })->orderBy('created_at','DESC')->get();
+        }
+    }
+
+    public static function groupByGradoAndCajero($startDate, $endDate, $grado, $cajero){
+        if(Auth::user()->isAdmin()){
+            return self::with('detallerecibo')->whereHas('ficha', function($ficha) use ($grado){
+                $ficha->whereCicloGradoId($grado);
+            })->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q) use ($cajero){
+                $q->whereCajaUserId($cajero);
+            })->orderBy('created_at','DESC')->get();
+        }
+
+        if(Auth::user()->isSecretary() && Auth::user()->cajas_usuario){
+            return self::with('detallerecibo')->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q){
+                $q->whereCajaUserId(Auth::user()->id);
+            })->whereHas('ficha', function($ficha) use ($grado){
+                $ficha->whereCicloGradoId($grado);
+            })->orderBy('created_at','DESC')->get();
+        }
     }
 
 }

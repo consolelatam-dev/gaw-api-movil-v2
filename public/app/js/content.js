@@ -271,10 +271,10 @@ var sammy = $.sammy(function()
 
 
 	/*Reportes    */
-	this.get('#/ventas', function(context)
+	this.get('#/cobros', function(context)
 	{
 		context.app.swap('');
-		context.$element().load('layouts/ventas',function(){});
+		context.$element().load('layouts/cobros',function(){});
 	});
 
 	this.get('#/asistencias', function(context)

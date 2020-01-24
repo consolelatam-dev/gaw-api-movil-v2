@@ -14,18 +14,16 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                     </div>
                     <div class="block-content" id="contenido-informacion-alumno">
                         <div class="row">
-                             <?php $fotopefil = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "") ? "usuarios/" . Auth::user()->foto : (Auth::user()->genero == 1 ? "images/boy.png" : "images/girl.png")))?>
-
                             <div class="col-sm-3 col-md-3 col-lg-3">
-                                <img class="img-avatar img-avatar96"  src="{{$fotopefil}}">
+                                <img class="img-avatar img-avatar96"  src="{{ Auth::user()->path_profile }}">
                             </div>
                             <div class="col-sm-9 col-md-9 col-lg-9">
-                                <h5><small>Nombre :</small>{{Auth::user()->nombre_completo}}</h5>
-                                <h5><small>Edad : </small>{{Auth::user()->edad}} Años</h5>
-                                <h5><small>Encargado : </small> {{ Auth::user()->manager() ? Auth::user()->manager()->nombre_completo }} </h5>
+                                <h5><small>Nombre: </small>&nbsp;{{Auth::user()->nombre_completo}}</h5>
+                                <h5><small>Edad: </small>&nbsp;{{Auth::user()->edad}} Años</h5>
+                                <h5><small>Encargado: </small>&nbsp;{{ Auth::user()->manager() ? Auth::user()->manager()->nombre_completo : '' }} </h5>
                                 <hr>
-                                <h5 id="informacion-alumno-grado"><small>Grado :</small> 5to. Computación</h5>
-                                <h5 id="informacion-alumno-carnet"><small>Carnet :</small>32CC2</h5>
+                                <h5><small>Grado: </small> <span id="informacion-alumno-grado"> </span></h5>
+                                <h5><small>Carnet: </small> <span id="informacion-alumno-carnet"> </span></h5>
                             </div>
                         </div>
                     </div>
@@ -34,7 +32,7 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
             <div class="col-sm-12 col-lg-6 col-md-6" >
                 <div class="block  block-bordered" >
                     <div class="block-header">
-                        <h2 class="block-title text-center">Filtros</h2>
+                        <h2 class="block-title text-center">Filtro</h2>
                     </div>
                     <div class="block-content" id="contenido-informacion-alumno">
                         <div class="h4 text-success text-center animated fadeIn"><small><i class="si si-calendar"></i><span class="fecha-consulta-reporte"> <?php echo " " . $dias[date('w')] . " " . date('d') . " de " . $meses[date('n') - 1]; ?></span></small></div>

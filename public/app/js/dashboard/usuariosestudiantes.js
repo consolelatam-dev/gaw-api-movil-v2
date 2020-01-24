@@ -59,14 +59,12 @@ $(document).ready(function() {
                 $('#asistencias-salio').hide();
                 $('#hora-asistio').text("");
                 $('#hora-salio').text("");
-                //$('#contenido-notas').html("");
-                //$('#contenido-solvencia').html("");
-                //$('#contenido-faltas').html("");
+                
                 $('#mensualidadespagadasyporpagar').html("");
                 $('#Table-notas-alumnos thead , #Table-notas-alumnos tbody').html("");
                 $('#Table-faltas-alumnos tbody').html("");
-                $('#informacion-alumno-grado').html("<small>Grado :</small>" + result.records.grado);
-                $('#informacion-alumno-carnet').html("<small>Carnet :</small>" + result.records.carnet);
+                $('#informacion-alumno-grado').html(result.records.grado);
+                $('#informacion-alumno-carnet').html(result.records.carnet);
                 if (result.records.asistencias.length > 0) {
                     $.each(result.records.asistencias, function(index, value) {
                         switch (value.estado) {

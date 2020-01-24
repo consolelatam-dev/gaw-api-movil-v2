@@ -26,7 +26,8 @@ class CicloGrados extends Model
         'estado'
     ];
     protected $appends = [
-        'gradocompleto'
+        'gradocompleto',
+        'id_hash'
     ];
 
     public function getGradoCompletoAttribute()
@@ -119,9 +120,9 @@ class CicloGrados extends Model
     public static function groupByCiclo($ciclo)
     {
         $grados = new Collection();
-        CicloGrados::where('ciclo_id', $ciclo)->where('estado', true)->each(function (CicloGrados $grado) use ($grados) {
+        CicloGrados::whereCicloId($ciclo)->whereEstado(true)->each(function (CicloGrados $grado) use ($grados) {
             $grados->push([
-                'id' => Hashids::encode($grado->id),
+                'id' => $grado->id_hash,
                 'name' => $grado->gradocompleto
             ]);
         });
@@ -142,10 +143,60 @@ class CicloGrados extends Model
             ->groupBy('ciclo_grados.id')
             ->each(function (CicloGrados $grado) use ($grados) {
                 $grados->push([
-                    'id' => Hashids::encode($grado->id),
+                    'id' => $grado->id_hash,
                     'name' => $grado->gradocompleto
                 ]);
             });
         return $grados;
+    }
+
+    public static function groupByNivel($nivel){
+        $grados = new Collection();
+
+        CicloGrados::whereEstado(true)->whereHas('grado', function($q) use ($nivel){
+            $q->whereNivel($nivel)->whereActivo(true);
+        })->each(function(CicloGrados $grado) use ($grados){
+            $grados->push([
+                'id' => $grado->id_hash,
+                'name' => $grado->gradocompleto
+            ]);
+        });
+        
+        return $grados;
+    }
+
+    public static function groupByCicloAndNivel($ciclo, $nivel){
+        $grados = new Collection();
+
+        CicloGrados::whereCicloId($ciclo)->whereEstado(true)->whereHas('grado', function($q) use ($nivel){
+            $q->whereNivel($nivel)->whereActivo(true);
+        })->each(function(CicloGrados $grado) use ($grados){
+            $grados->push([
+                'id' => $grado->id_hash,
+                'name' => $grado->gradocompleto
+            ]);
+        });
+        
+        return $grados;
+    }
+
+    public static function groupAllActive(){
+        $grados = new Collection();
+
+        CicloGrados::whereEstado(true)->whereHas('grado', function($query){
+            $query->whereActivo(true);
+        })->each(function(CicloGrados $grado) use ($grados){
+            $grados->push([
+                'id' => $grado->id_hash,
+                'name' => $grado->gradocompleto
+            ]);
+        });
+        
+        return $grados;
+    }
+
+    //Appends 
+    public function getIdHashAttribute(){
+        return Hashids::encode($this->attributes['id']);
     }
 }

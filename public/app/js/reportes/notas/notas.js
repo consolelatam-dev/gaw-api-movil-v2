@@ -39,7 +39,7 @@
 		var idciclo = $('#notasalumnosbimestres-reportefiltroporciclo').val();
 		var nivelaplica = $('#notasalumnosbimestres-reportefiltropornivel').val();
 		
-		$.getJSON("ws/web/consultartodoslosgradosxcicloynivel",
+		$.getJSON("ws/web/grados-by-ciclo-nivel",
 		{ idciclo : idciclo , nivelaplica : nivelaplica},function(result){
 			
 			if(result.result)
@@ -55,7 +55,7 @@
 	{
 		var optgrad = '';
 		$.each(datos,function(index,valor){
-			optgrad += '<option value='+valor.id+'>'+valor.descripciongrado+'</option>';
+			optgrad += '<option value='+valor.id+'>'+valor.name+'</option>';
 		});
 		$('#notasalumnosbimestres-reportefiltroporgrado').html(optgrad);
 		$('#notasalumnosbimestres-reportefiltroporgrado').select2();
@@ -71,7 +71,7 @@
 	{
 
 		$('#notasalumnosbimestres-resportefiltroporficha').html('<option value="0">Todos</option>').trigger("change");
-		$.getJSON("ws/web/consultartodaslasfichasporciclogrado/"+id,function(result){
+		$.getJSON("ws/web/students-ciclo-grado/"+id,function(result){
 			if(result.result)
 			{
 				AgregarVAloresASelectFichas(result.records);
@@ -88,7 +88,7 @@
 		{
 			var optficha = '<option value="0">Todos</option>';
 			$.each(datos,function(index,valor){
-				optficha += '<option value='+valor.id+'>'+valor.nombre_completo+'</option>';
+				optficha += '<option value='+valor.id+'>'+valor.name+'</option>';
 			});
 			$('#notasalumnosbimestres-resportefiltroporficha').html(optficha);
 			$('#notasalumnosbimestres-resportefiltroporficha').select2();

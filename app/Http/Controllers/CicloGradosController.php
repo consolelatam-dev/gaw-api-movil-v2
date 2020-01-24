@@ -536,49 +536,35 @@ class CicloGradosController extends Controller
         }
     }
 
-    public function ConsultarTodosLosGradosciclosXcicloYnivel(Request $request)
+    public function gradosByCicloAndNivel(Request $request)
     {
         try {
-            $idciclo = Hashids::decode($request->idciclo)[0];
-            $nivelaplica = $request->nivelaplica;
+            
+            $ciclo = ($request->idciclo == 0) ? 0 : Hashids::decode($request->idciclo)[0];
+            $nivel = $request->nivelaplica;
 
-            $consulta = CicloGrados::with('grado', 'ciclo', 'seccion')->where('ciclo_id', $idciclo)->get();
 
-            if ($consulta->count() > 0) {
-                $arraygrados = array();
-
-                if ($nivelaplica != 0) {
-                    foreach ($consulta as $key => $value) {
-                        if ($value->grado->nivel == $nivelaplica) {
-                            array_push($arraygrados, array(
-                                'id' => Hashids::encode($value->id),
-                                'descripciongrado' => $value->grado->nombre . " " . $value->seccion->letra . " " . $value->grado->descripcion_nivel . " " . $value->ciclo->ciclo,
-                            ));
-                        }
-                    }
-                } else {
-                    foreach ($consulta as $key => $value) {
-                        array_push($arraygrados, array(
-                            'id' => Hashids::encode($value->id),
-                            'descripciongrado' => $value->grado->nombre . " " . $value->seccion->letra . " " . $value->grado->descripcion_nivel . " " . $value->ciclo->ciclo,
-                        ));
-                    }
-                }
-                if (count($arraygrados) > 0) {
-                    $this->message = "Resultados obtenidos correctamente";
-                    $this->result = true;
-                    $this->statusCode = 200;
-                    $this->records = $arraygrados;
-                } else {
-                    $this->message = "No exsiten datos";
-                    $this->result = false;
-                    $this->statusCode = 200;
-                }
-            } else {
-                $this->message = "No exsiten datos";
-                $this->result = false;
-                $this->statusCode = 200;
+            if($ciclo > 0 && $nivel == 0){
+                $grados = CicloGrados::groupByCiclo($ciclo);
             }
+
+            if($ciclo > 0 && $nivel > 0){
+                $grados = CicloGrados::groupByCicloAndNivel($ciclo, $nivel);
+            }
+
+            if($ciclo == 0 && $nivel > 0){
+                $grados = CicloGrados::groupByNivel($nivel);
+            }
+            
+            if($ciclo == 0 && $nivel == 0){
+                $grados = CicloGrados::groupAllActive();
+            }
+
+            $this->result = $grados->count() > 0 ?  true : false;
+            $this->message = $this->result ? "Consulta exitosa" : "No existen registros";
+            $this->records = $grados->values()->all();
+            $this->statusCode = 200;
+
         } catch (\Exception $e) {
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;

@@ -104,7 +104,7 @@ $cantidad_datos_mostrar = 1;
 			@endif
 			@foreach($estudiante['cargos'] as $cargo)
 				@if($cargo['pagado'])
-					<td> R. {{$cargo['recibo']['no_recibo']}} , <br/> M. {{$cargo['recibo']['monto']}}, <br/>F. {{$cargo['recibo']['fecha']}}</td>
+					<td> R. {{$cargo['recibo']['no_recibo']}} , <br/> P. {{$cargo['recibo']['monto']}}, {!! $cargo['recibo']['mora_aplicada'] ?  ( "<br/>M.". $cargo['recibo']['monto_mora'])."," : '' !!} <br/>F. {{$cargo['recibo']['fecha']}}</td>
 				@else
 					<td></td>	
 				@endif

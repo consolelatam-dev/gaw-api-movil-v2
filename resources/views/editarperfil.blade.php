@@ -8,7 +8,7 @@
                             <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
                         </li>
                     </ul>
-                    <h3 class="block-title text-center">Hola <em> {{Auth::user()->first_name}} {{Auth::user()->last_name}} cambia tu perfil </em> </h3>
+                    <h3 class="block-title text-center">Hola <em> {{Auth::user()->nombre_completo}} cambia tu perfil </em> </h3>
                 </div>
                 <div class="block-content block-content-full block-content-narrow">
                      <h1 class="h2 font-w600 push-30-t push-5"></h1>
@@ -74,9 +74,8 @@
                            </div>
                            <div class="col-sm-6">
                              <div class="row">
-                                 <?php $foto = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "") ? "usuarios/" . Auth::user()->foto : (Auth::user()->genero == 1 ? "images/boy.png" : "images/girl.png")))?>
                                  <div class="col-sm-12">
-                                    <img class="img-avatar img-avatar96 center-block" src="{{$foto}}" id="imagen-perfil">
+                                    <img class="img-avatar img-avatar96 center-block" src="{{ Auth::user()->path_profile }}" id="imagen-perfil">
                                  </div>
                               </div>
                               <div class="row">

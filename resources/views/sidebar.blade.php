@@ -176,7 +176,7 @@
                         <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-list-alt"></i><span class="sidebar-mini-hide">Reportes</span></a>
                         <ul>
                             <li>
-                                <a href="#/ventas" id="">Pagos</a>
+                                <a href="#/cobros" id="">Cobros</a>
                             </li>
                             <li>
                                 <a href="#/reporte_consolidado_pago" id="">Consolidado</a>

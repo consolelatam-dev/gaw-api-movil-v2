@@ -314,7 +314,7 @@ class DashboardController extends Controller
                     'grado_nivel' => $datosgrado['grado']['nivel'],
                     'gradoes_semestral' => $datosgrado['grado']['es_semestral'],
                     'cantidad_ingreso_notas' => $datosgrado['grado']['cantidad_ingreso_notas'],
-                    'carnet' => (is_null(Auth::user()->carnet) ? "N/T" : Auth::user()->carnet),//$ficha->carnet,
+                    'carnet' => (is_null(Auth::user()->carnet) ? "N/T" : Auth::user()->carnet),
                     'notas' => $notas,
                     'cargos' => $cargosestudiante->sortBy('mes_pago')->values()->all(),
                     'asistencias' => $asistencias,

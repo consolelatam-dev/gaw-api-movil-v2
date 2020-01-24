@@ -107,7 +107,7 @@ $(document).ready(function(){
 		var idciclo = $('#reportecobrosfiltroporciclo').val();
 		var nivelaplica = $('#reportecobrosfiltropornivel').val();
 
-		$.getJSON("ws/web/consultartodoslosgradosxcicloynivel",
+		$.getJSON("ws/web/grados-by-ciclo-nivel",
 		{ idciclo : idciclo , nivelaplica : nivelaplica},function(result){
 			
 			if(result.result)
@@ -128,7 +128,7 @@ $(document).ready(function(){
 		{
 			var optgrad = '<option value="">Seleccione grado</option>';
 			$.each(datos,function(index,valor){
-				optgrad += '<option value='+valor.id+'>'+valor.descripciongrado+'</option>';
+				optgrad += '<option value='+valor.id+'>'+valor.name+'</option>';
 			});
 			$('#reportecobrosfiltroporgrado').html(optgrad);
 			$('#reportecobrosfiltroporgrado').select2();
@@ -148,7 +148,7 @@ $(document).ready(function(){
 	{
 
 		$('#resportecobrosfiltroporficha').html('<option value="0">Todos</option>').trigger("change");
-		$.getJSON("ws/web/consultartodaslasfichasporciclogrado/"+id,function(result){
+		$.getJSON("ws/web/students-ciclo-grado/"+id,function(result){
 			if(result.result)
 			{
 				$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
@@ -167,7 +167,7 @@ $(document).ready(function(){
 		{
 			var optficha = '<option value="0">Todos</option>';
 			$.each(datos,function(index,valor){
-				optficha += '<option value='+valor.id+'>'+valor.nombre_completo+'</option>';
+				optficha += '<option value='+valor.id+'>'+valor.name+'</option>';
 			});
 			$('#resportecobrosfiltroporficha').html(optficha);
 			$('#resportecobrosfiltroporficha').select2();

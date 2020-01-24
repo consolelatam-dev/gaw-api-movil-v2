@@ -1317,41 +1317,27 @@ class FichaInscripcionesController extends Controller
         }
     }
 
-    public function ConsultarTodasLasFichasPorCicloGrado($ciclogrado)
+    public function studentsByCicloGrado($id)
     {
         try
         {
-            $id       = Hashids::decode($ciclogrado)[0];
-            $registro = FichaInscripciones::with('solo_estudiante')->where('ciclo_grado_id', $id)->get();
+            $idCicloGrado = ($id == "0") ? 0 : Hashids::decode($id)[0];
+            $students = new Collection();
 
-            if ($registro->count() > 0) {
-
-                $arraydatosficha = array();
-
-                foreach ($registro as $key => $value) {
-                    array_push($arraydatosficha, array(
-                        'id'             => Hashids::encode($value->id),
-                        'nombre_completo' => $value->solo_estudiante['nombre_completo'] ?: '',
-                    ));
-                }
-                if (count($arraydatosficha) > 0) {
-                    $this->array_sort_by($arraydatosficha, 'nombre_completo');
-                    $this->message    = 'Consulta satisfactoria.';
-                    $this->result     = true;
-                    $this->statusCode = 200;
-                    $this->records    = $arraydatosficha;
-                } else {
-
-                    $this->message    = 'No existen estudiantes en el grado del ciclo';
-                    $this->result     = false;
-                    $this->statusCode = 200;
-                }
-            } else {
-                $this->message    = 'No existen estudiantes en el grado';
-                $this->result     = false;
-                $this->statusCode = 200;
-
+            if($idCicloGrado > 0){
+                FichaInscripciones::whereHas('solo_estudiante')->whereCicloGradoId($idCicloGrado)->each(function(FichaInscripciones $ficha) use ($students){
+                    $students->push([
+                        'id' => $ficha->id_hash,
+                        'name' => $ficha->solo_estudiante->nombre_completo
+                    ]);
+                });
             }
+
+            $this->result = $students->count() > 0 ? true : false;
+            $this->message = $this->result ? "Consulta exitosa" : "No hay registros";
+            $this->statusCode = 200;
+            $this->records = $students->sortBy('name')->values()->all();
+            
         } catch (\Exception $e) {
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;

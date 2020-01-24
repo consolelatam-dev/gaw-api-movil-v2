@@ -3,6 +3,12 @@ var frecuencyLatePayments = ["DIARIA", "SEMANAL", "MENSUAL", "ANUAL"]
 
 var everyDayOfMonth = Array.from({ length: 28 }, (v, k) => k + 1);
 
+var gradeLevels = ["PRE PRIMARIA", "PRIMARIA", "BASICO MATUTINO", "BASICO VESPERTINO", "DIVERSIFICADO MATUTINO", "DIVERSIFICADO VESPERTINO", "BASICO NORMAL FIN DE SEMANA", "DIVERSIFICADO NORMAL FIN DE SEMANA", "BASICO POR MADUREZ FIN DE SEMANA", "DIVERSIFICADO POR MADUREZ FIN DE SEMANA" ];
+var dateToday = new Date().toLocaleDateString();
+var dateTodayFormatDmYGuion = dateToday.split("/").join("-");
+
+
+
 function genericAjax(method, url, data, funcion) {
     data = !data ? "" : data;
     $.ajax({

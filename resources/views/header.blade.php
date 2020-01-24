@@ -4,10 +4,9 @@
         <li>
             <div class="btn-group">
                 <button class="btn btn-default btn-image dropdown-toggle" data-toggle="dropdown" type="button">
-                    <!--<img src="{{ url('assets/img/avatars/avatar10.jpg') }}" alt="Avatar">-->
-                    <?php $fotopefil = (((!is_null(Auth::user()->foto) && Auth::user()->foto != "") ? "usuarios/" . Auth::user()->foto : (Auth::user()->genero == 1 ? "images/boy.png" : "images/girl.png")))?>
+                    
 
-                    <img src="{{ $fotopefil }}" alt="Avatar">
+                    <img src="{{ Auth::user()->path_profile }}" alt="Avatar">
 
                     <span class="caret"></span>
                 </button>
@@ -144,7 +143,7 @@
 <script src="{{ asset('app/js/header.js') }}"></script>
 <script type="text/javascript">
 
-    function ClearStorage ()
+    function ClearStorage()
     {
         sessionStorage.clear()
         localStorage.clear()

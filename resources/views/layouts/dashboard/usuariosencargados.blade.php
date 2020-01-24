@@ -27,15 +27,14 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                             <div class="col-sm-12">
                                 <div id="contenido-lista-estudiantes-a-cargo">
                                     <ul class="nav-users push">
-                                    @if(count(Auth::user()->hijos) > 0)
+                                    @if(count(Auth::user()->students) > 0)
 
-                                        @foreach(Auth::user()->hijos as $hijo)
-                                            <?php $fotoperfil = (((!is_null($hijo->foto) && $hijo->foto != "") ? "usuarios/" . $hijo->foto : ($hijo->genero == 1 ? "images/boy.png" : "images/girl.png")))?>
-                                            <li class="lista-hijos" data-iduser="{{$hijo->id}}">
+                                        @foreach(Auth::user()->students as $hijo)
+                                            <li class="lista-hijos" data-iduser="{{$hijo->user_id}}">
                                                 <a href="javascript:void(0);">
-                                                    <img class="img-avatar" src="{{$fotoperfil}}">
-                                                    <i class="fa fa-circle text-success"></i>{{$hijo->nombre_completo}}
-                                                    <div class="font-w400 text-muted"><small>{{$hijo->email}}</small></div>
+                                                    <img class="img-avatar" src="{{ $hijo->student->path_profile }}">
+                                                    <i class="fa fa-circle text-success"></i>{{$hijo->student->nombre_completo}}
+                                                    <div class="font-w400 text-muted"><small>{{$hijo->student->email}}</small></div>
                                                 </a>
                                             </li>
                                         @endforeach

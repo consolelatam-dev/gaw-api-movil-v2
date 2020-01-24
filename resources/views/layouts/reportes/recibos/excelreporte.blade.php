@@ -1,73 +1,57 @@
-<?php
-$moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
-?>
-
 <style type="text/css">
       table, th, td {
           border: 1px solid #000;
-          
       }
 </style>
 <table>
 	<thead>
             <tr>
-                  <td width="10"><h2><i>No.</i></h2></td>
-                  <td width="40"><h2><i>Estudiante</i></h2></td>
-                  <td width="40"><h2><i>Grado</i></h2></td>
-                  <td width="40"><h2><i>Cajero</i></h2></td>
-                  <td width="40"><h2><i>Estado</i></h2></td>
-                  <td width="20"><h2><i>Fecha</i></h2></th>
+                  <th width="10"><h2><i>No.</i></h2></th>
+                  <th width="40"><h2><i>Estudiante</i></h2></th>
+                  <th width="40"><h2><i>Grado</i></h2></th>
+                  <th width="40"><h2><i>Cajero</i></h2></th>
+                  <th width="40"><h2><i>Estado</i></h2></th>
+                  <th width="30"><h2><i>Fecha</i></h2></th>
             </tr>
 	</thead>
       <tbody>
-            <?php $total = 0; ?>
-            @foreach($recibos as $recibo)
-               <tr style="background-color: #d9edf7;"> <!-- style="background-color: #70b9eb;"-->
-                  <td width="10"><h3><strong>{{$recibo['norecibo']}}</strong></h3></td>
-                  <td width="40"><h3><strong>{{$recibo['estudiante']}}</strong></h3></td>
-                  <td width="40"><h3><strong>{{$recibo['grado']}}</strong></h3></td>
-                  <td width="40"><h3><strong>{{$recibo['cajero']}}</strong></h3></td>
-                  <td width="40" style='color:{{ $recibo["estado"] == 1 ? "#4BB277" : "#CF5F50" }}'><h3><strong>{{$recibo['estado'] == 1 ? "ACTIVO" : "ANULADO"}}</strong></h3></td>
-                  <td width="20"><h3><strong>{{$recibo['fecha']}} </strong></h3></td>
+            @foreach($records['receipts'] as $receipt)
+               <tr> 
+                  <td width="10" style="background-color: #d9edf7;"><h3><strong>{{ $receipt['recibo'] }}</strong></h3></td>
+                  <td width="40" style="background-color: #d9edf7;"><h3><strong>{{ $receipt['estudiante'] }}</strong></h3></td>
+                  <td width="40" style="background-color: #d9edf7;"><h3><strong>{{ $receipt['grado'] }}</strong></h3></td>
+                  <td width="40" style="background-color: #d9edf7;"><h3><strong>{{ $receipt['cajero'] }}</strong></h3></td>
+                  <td width="40" style="background-color: #d9edf7; color:{{ $receipt['estado'] == 1 ? '#4BB277' : '#CF5F50' }}"><h3><strong>{{ $receipt['estado'] == 1 ? "ACTIVO" : "ANULADO"}}</strong></h3></td>
+                  <td width="30" style="background-color: #d9edf7;"><h3><strong>{{ $receipt['fecha'] }} </strong></h3></td>
                </tr>
-               @if(count($recibo['cargos']) > 0 )
+               @if(count($receipt['cargos']) > 0 )
                   <tr>
-                     <td width="10"><strong></strong></td>
-                     <td width="10"><strong></strong></td>
-                     <td width="40"><strong>Cargo</strong></td>
-                     <td width="40"><strong>Cantidad</strong></td>
-                     <td width="40"><strong>Monto</strong></td>
-                     <td width="20"><strong>Subtotal</strong></td>
+                     <th width="10"><strong></strong></th>
+                     <th width="40"><strong>Cargo</strong></th>
+                     <th width="40"><strong>Cantidad</strong></th>
+                     <th width="40"><strong>Monto</strong></th>
+                     <th width="40"><strong>Mora</strong></th>
+                     <th width="30"><strong>Subtotal</strong></th>
                   </tr>
-                  <?php $sumasubtotal = 0; ?>
-                  @foreach($recibo['cargos'] as $cargo)
-                     <?php
-                        $sumasubtotal +=  $subtotal = ($cargo['cantidad'] * $cargo['monto'])
-                        
-                      ?>
+                  @foreach($receipt['cargos'] as $cargo)
                      <tr>
-                           <td width="10"></td>
                            <td width="10"></td>
                            <td width="40">{{ $cargo['cargo']}}</td>
                            <td width="40" style="text-align:left">{{ $cargo['cantidad']}}</td>
-                           <td width="40">{{ $moneda->formatCurrency($cargo['monto'], 'GTQ') }}</td>
-                           <td width="20">{{ $moneda->formatCurrency($subtotal, 'GTQ') }}</td>
+                           <td width="40">{{ $cargo['monto'] }}</td>
+                           <td width="40">{{ $cargo['mora_aplicada'] ? $cargo['monto_mora'] : '' }}</td>
+                           <td width="30">{{ $cargo['subtotal'] }}</td>
                      </tr>
                   @endforeach
                      <tr>
-                       <td colspan="4"></td>
-                       <td>Total</td>
-                       <td style="border-top:1px solid gray; color:{{ $recibo['estado'] == 1 ? '#4BB277' : '#CF5F50' }}">{{ $recibo['estado'] ==  1 ?  $moneda->formatCurrency($sumasubtotal, 'GTQ') : "-".$moneda->formatCurrency($sumasubtotal, 'GTQ') }}</td>
+                       <td colspan="5" style="text-align:right">Total</td>
+                       <td style="border-top:1px solid gray; color:{{ $receipt['estado'] == 1 ? '#4BB277' : '#CF5F50' }}">{{ $receipt['estado'] ==  1 ?  $receipt['total']  : "-".$receipt['total']  }}</td>
                      </tr>
-                     <?php 
-                        if($recibo["estado"] == 1)
-                              $total += $sumasubtotal; 
-                     ?>
                @endif
             @endforeach
-            <tr style="background-color:#d9edf7;">
-              <td colspan="5" height="20" style="text-align:right"><h2>TOTAL</h2></td>
-              <td height="20"><h2>{{ $moneda->formatCurrency($total, 'GTQ') }}</h2></td>
+            <tr>
+              <td colspan="5" height="20" style="background-color: #d9edf7; text-align:right"><h2>TOTAL</h2></td>
+              <td height="20" style="background-color: #d9edf7;"><h2>{{ $records['total']  }}</h2></td>
             </tr>
       </tbody>
 </table>

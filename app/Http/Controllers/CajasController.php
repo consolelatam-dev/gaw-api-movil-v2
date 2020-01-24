@@ -20,6 +20,8 @@ use Datatables;
 use Hashids;
 use App\PrintTransacciones;
 
+use Illuminate\Support\Collection;
+
 
 
 class CajasController extends Controller
@@ -657,44 +659,28 @@ class CajasController extends Controller
     }
 
 
-    public function ConsultarTodosLosCajeros()
+    public function cajeros()
     {
 
        try
         {
+            $cajeros = new Collection();
+
+            if(Auth::user()->isAdmin()){
+                Cajas::with(['cajero' => function($query) use ($cajeros){
+                    $query->each(function(User $cajero) use ($cajeros){
+                        $cajeros->push([
+                            'id' => $cajero->idHash,
+                            'name' => $cajero->nombre_completo
+                        ]);
+                    });
+                }])->get();
+            }
             
-            $cajas = Cajas::with('cajero')->get();
-
-            if($cajas->count() > 0){   
-                
-                $arreglocajeros = array();
-
-                foreach ($cajas as $key => $value) {
-                    array_push($arreglocajeros,array(
-                            'id' => Hashids::encode($value->cajero->id),
-                            'nombre_completo' => $value->cajero->first_name ." ".$value->cajero->last_name
-                        ));
-                }
-                if(count($arreglocajeros) > 0)
-                {
-                    $this->message = "Cajeros obtenidos correctamente";
-                    $this->result = true;
-                    $this->statusCode = 200;
-                    $this->records = $arreglocajeros;    
-                }
-                else
-                {
-                    $this->message = 'No se obtuvo ningun registro';
-                    $this->result = false;
-                    $this->statusCode = 200;       
-                }
-
-            }
-            else{
-                $this->message = 'No eixsten cajas';
-                $this->result = false;
-                $this->statusCode = 200;
-            }
+            $this->result = $cajeros->count() > 0 ? true : false;
+            $this->message = $this->result ? "Consulta exitosa" : "Sin registros";
+            $this->records = $cajeros->sortBy('name')->values()->all();
+            $this->statusCode = 200;
             
         }
         catch (\Exception $e) 

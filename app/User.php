@@ -107,13 +107,21 @@ class User extends Authenticatable
 
     public function getPathProfileAttribute(){
         if(!$this->foto){
-            if($this->genero){
-                return 'images/boy.png';
-            }
-            return 'images/girl.png';
+            return $this->imageProfileDefault();
+        }
+
+        if(!file_exists("usuarios/$this->foto")){
+            return $this->imageProfileDefault();
         }
 
         return "usuarios/$this->foto";
+    }
+
+    private function imageProfileDefault(){
+        if($this->genero){
+            return 'images/boy.png';
+        }
+        return 'images/girl.png';
     }
 
     public function getPhonesAttribute(){
