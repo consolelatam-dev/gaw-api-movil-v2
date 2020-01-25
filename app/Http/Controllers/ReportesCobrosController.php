@@ -88,7 +88,7 @@ class ReportesCobrosController extends Controller
 
         $grado = ($filter->grado == "0") ? 0 : Hashids::decode($filter->grado)[0];
         $student = ($filter->student == "0") ? 0 : Hashids::decode($filter->student)[0];
-        $receiver = ($filter->receiver == "0") ? 0 : Hashids::decode($filter->receiver)[0];
+        $receiver = ($filter->receiver == "0" || empty($filter->receiver)) ? 0 : Hashids::decode($filter->receiver)[0];
 
         $data = array();
 

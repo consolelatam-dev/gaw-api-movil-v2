@@ -43,8 +43,7 @@ class UserController extends Controller
 
     public function index()
     {
-        try
-        {
+        try {
             $registros = User::all();
             if ($registros->isEmpty()) {
                 $this->message    = 'No existen registros.';
@@ -72,8 +71,7 @@ class UserController extends Controller
 
     public function show($id)
     {
-        try
-        {
+        try {
             $registro = User::with('fichas')->find(Hashids::decode($id))[0];
             if (!$registro) {
                 $this->message    = 'No existe registro.';
@@ -108,8 +106,7 @@ class UserController extends Controller
      */
     public function store(UserRequestStore $request)
     {
-        try
-        {
+        try {
             \DB::beginTransaction();
 
             $subio  = false;
@@ -162,8 +159,7 @@ class UserController extends Controller
      */
     public function update(UserRequestUpdate $request, $id)
     {
-        try
-        {
+        try {
             \DB::beginTransaction();
 
             $registro = User::find(Hashids::decode($id))[0];
@@ -182,7 +178,6 @@ class UserController extends Controller
                     if (is_file($foto)) {
                         unlink($foto);
                     }
-
                 }
 
                 $fecha_nacimiento = empty($request->fecha_nacimiento) ? $registro->fecha_nacimiento : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
@@ -240,8 +235,7 @@ class UserController extends Controller
 
     public function destroy($id)
     {
-        try
-        {
+        try {
 
             $idusuario = Hashids::decode($id)[0];
             \DB::beginTransaction();
@@ -275,7 +269,6 @@ class UserController extends Controller
                 $this->message    = 'Usuario eliminado  correctamente.';
                 $this->result     = true;
                 $this->statusCode = 200;
-
             } else if ($registro->role == 5) {
                 $consregistrado = User::with('fichas')->find($idusuario);
                 if (count($consregistrado->fichas) <= 0) {
@@ -296,7 +289,7 @@ class UserController extends Controller
                     $this->statusCode = 200;
                 }
             } else if ($registro->role == 6) {
-                $consregistrado = UserParents::where('parent_id',$registro->id)->get(); 
+                $consregistrado = UserParents::where('parent_id', $registro->id)->get();
                 if ($consregistrado->count() <= 0) {
 
                     $foto = 'usuarios/' . $registro->foto;
@@ -315,7 +308,6 @@ class UserController extends Controller
                     $this->result     = false;
                     $this->statusCode = 200;
                 }
-
             }
 
             /*if(!$registro)
@@ -359,8 +351,7 @@ class UserController extends Controller
      */
     public function storeUserSystem(UserRequestStoreAdmin $request)
     {
-        try
-        {
+        try {
             \DB::beginTransaction();
 
             $subio  = false;
@@ -410,8 +401,7 @@ class UserController extends Controller
 
     public function storeUserStudent(UserRequestStoreStudent $request)
     {
-        try
-        {
+        try {
             \DB::beginTransaction();
             $nuevoRegistro = new User();
             $nuevoRegistro->fill($request->all());
@@ -447,8 +437,7 @@ class UserController extends Controller
 
     public function storeUserParent(UserRequestStoreParent $request)
     {
-        try
-        {
+        try {
             \DB::beginTransaction();
 
             $fecha_nacimiento = empty($request->fecha_nacimiento) ? '1969-12-01' : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
@@ -544,64 +533,39 @@ class UserController extends Controller
             $this->result  = false;
             $this->message = env('APP_DEBUG') ? $e->getMessage() : "Ocurrio un error !";
         } finally {
-            return response()->json(array('result' => $this->result,
+            return response()->json(array(
+                'result' => $this->result,
                 'message'                              => $this->message,
                 'records'                              => $this->records,
             ), $this->statusCode);
-
         }
     }
 
     public function loginAdmin(LoginRequest $request)
     {
-        try
-        {
+        try {
             if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
-                $cajero = User::where('role', '<', 3)->with('caja')->find(Auth::user()->id);
+                if ( Auth::user()->isAdminUser() ) {
+                    $cajero = User::where('role', '<', 3)->with('caja')->find(Auth::user()->id);
 
-                if (!empty($cajero->caja)) {
-                    if (session()->exists('cajero')) {
-                        session()->forget('cajero');
+                    if (!empty($cajero->caja)) {
+                        if (session()->exists('cajero')) {
+                            session()->forget('cajero');
+                        }
+                        $request->session()->put('cajero', $cajero);
                     }
-                    $request->session()->put('cajero', $cajero);
+
+                    $this->statusCode = 200;
+                    $this->records    = Auth::user();
+                    $this->message    = 'Autenticado exitosamente';
+                    $this->result     = true;
+                } else {
+                    $this->statusCode = 200;
+                    $this->message    = 'Usted no tiene permisos para acceder a la plaforma de administración.';
+                    $this->result     = false;
+                    Auth::logout();
+                    session()->flush();
                 }
-
-                /*$url = 'http://192.168.1.4:8080/gawadmin/public/accesocliente';
-                //$url = 'http://gaw.xecasoft.com/test';
-
-                $parametros = array(
-                'url' => $request->url,
-                'email' => Auth::user()->email
-                );
-
-                $ch = curl_init();
-                curl_setopt($ch, CURLOPT_URL, $url);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch, CURLOPT_POST, true);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $parametros);
-                $result = curl_exec($ch);
-                curl_close($ch);
-
-                $result_arr = json_decode($result, true);
-                $resultado = $result_arr['message'];
-
-                dd($resultado);
-                $json = file_get_contents($url);
-                $array = json_decode($json, true);
-
-                if(!$url_gaw)
-                {
-                \Log::info("Ocurrio un error guardando el acceso del del cliente al sistema @ " . \Carbon\Carbon::now());
-                }
-                else
-                {
-
-                }*/
-
-                $this->statusCode = 200;
-                $this->records    = Auth::user();
-                $this->message    = 'Autenticado exitosamente';
-                $this->result     = true;
             } else {
                 $this->statusCode = 200;
                 $this->message    = 'Datos incorrectos';
@@ -630,8 +594,7 @@ class UserController extends Controller
 
     public function usuariosXrol($rol)
     {
-        try
-        {
+        try {
             $usuarios = User::where('role', '=', $rol)->get();
             if ($usuarios->count() > 0) {
                 $this->statusCode = 200;
@@ -640,7 +603,6 @@ class UserController extends Controller
                 $this->records    = $usuarios;
             } else {
                 throw new \Exception("No se realizo la consulta");
-
             }
         } catch (\Exception $e) {
             $this->statusCode = 200;
@@ -688,7 +650,6 @@ class UserController extends Controller
             $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
         return $datatables->make(true);
-
     }
     public function getEstudiantes(Request $request)
     {
@@ -794,20 +755,21 @@ class UserController extends Controller
 
     public function getEncargadosInscripcion(Request $request)
     {
-        try{
+        try {
             $search = $request->search;
             $searchEmpty = (($request->search_empty == 0 && $request->has("search_empty")) && $search == '') ? false : true;
             $limit = $request->limit ?: 10;
             $order = $request->order ?: 'DESC';
 
-            $query = User::whereRaw('role = 6 AND (first_name LIKE ? OR last_name LIKE ? OR cui = ? OR telefonos LIKE ?)', ['%'.$search.'%', '%'.$search.'%', $search, '%'.$search.'%'
-            ])->orderBy('created_at', $order )
-            ->take($limit)
-            ->get();
-            
-            if($query->count() > 0 && $searchEmpty){
+            $query = User::whereRaw('role = 6 AND (first_name LIKE ? OR last_name LIKE ? OR cui = ? OR telefonos LIKE ?)', [
+                '%' . $search . '%', '%' . $search . '%', $search, '%' . $search . '%'
+            ])->orderBy('created_at', $order)
+                ->take($limit)
+                ->get();
+
+            if ($query->count() > 0 && $searchEmpty) {
                 $records = array();
-                foreach($query as $key => $value){
+                foreach ($query as $key => $value) {
                     $cui = $value->cui ?: 'NT';
                     array_push($records, array(
                         'id'                => $value->idhash,
@@ -815,8 +777,8 @@ class UserController extends Controller
                         'telefonos'         => str_replace(',', '<br/>', $value->telefonos),
                         'cui'               => $cui,
                         'gender'            => $value->genero,
-                        'chooseManager'     => '<label class="css-input css-checkbox css-checkbox-lg css-checkbox-success"><input type="checkbox" class="parent-selected" data-uuid="'.$value->idhash.'" data-name="'.$value->nombre_completo.'" data-phone="'.$value->telefonos.'" data-cui="'.$cui.'" data-gender="'.$value->genero.'"><span></span><label>',
-                        'btnEdit'          => '<a class="btn btn-info push-5-r push-10 btn-edit-parent"   data-uuid="' .$value->idhash.'"><i class="fa fa-pencil"></i></a>'
+                        'chooseManager'     => '<label class="css-input css-checkbox css-checkbox-lg css-checkbox-success"><input type="checkbox" class="parent-selected" data-uuid="' . $value->idhash . '" data-name="' . $value->nombre_completo . '" data-phone="' . $value->telefonos . '" data-cui="' . $cui . '" data-gender="' . $value->genero . '"><span></span><label>',
+                        'btnEdit'          => '<a class="btn btn-info push-5-r push-10 btn-edit-parent"   data-uuid="' . $value->idhash . '"><i class="fa fa-pencil"></i></a>'
                     ));
                 }
                 $this->records    = $records;
@@ -917,7 +879,6 @@ class UserController extends Controller
             if (is_null($value->cajas_usuario)) {
                 array_push($arrayadminysecre, $value);
             }
-
         }
         $datatables = Datatables::of(collect($arrayadminysecre))
             ->addColumn('nombre_completo', function ($users) {
@@ -942,7 +903,6 @@ class UserController extends Controller
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
         }
         return $datatables->make(true);
-
     }
 
     public function filtroInscripcionEstudiante(Request $request)
@@ -954,8 +914,7 @@ class UserController extends Controller
 
     public function datosEstudiante($id)
     {
-        try
-        {
+        try {
             // $registro = User::with('parents','historialfichasestudiante')->find(Hashids::decode($id))[0];
             $registro = User::getUserByUuid($id);
             if (!$registro) {
@@ -997,8 +956,8 @@ class UserController extends Controller
                     }
                 }
 
-                $parents = array(); 
-                foreach($registro->parents as $parent){
+                $parents = array();
+                foreach ($registro->parents as $parent) {
                     $item = [
                         'uuid'              => $parent->parent->idhash,
                         'name'              => $parent->parent->nombre_completo,
@@ -1007,8 +966,8 @@ class UserController extends Controller
                         'relationship'      => $parent->relationship,
                         'is_manager'        => $parent->es_encargado,
                         'detail'            => $parent->observaciones,
-                        'btn_edit_parent'   => '<a class="btn btn-info push-5-r push-10 btn-edit-parent btn-sm" data-uuid="' .$parent->parent->idhash.'" title="Editar datos del familiar"><i class="fa fa-pencil"></i></a>',
-                        'btn_delete_parent'   => '<a class="btn btn-danger push-5-r push-10 btn-delete-parent btn-sm" href="#modal-delete-parent-from-student" data-toggle="modal" data-uuid="' .$parent->parent->idhash.'" data-uuid-student="' .$registro->idhash.'" title="Eliminar familiar"><i class="fa fa-trash"></i></a>'
+                        'btn_edit_parent'   => '<a class="btn btn-info push-5-r push-10 btn-edit-parent btn-sm" data-uuid="' . $parent->parent->idhash . '" title="Editar datos del familiar"><i class="fa fa-pencil"></i></a>',
+                        'btn_delete_parent'   => '<a class="btn btn-danger push-5-r push-10 btn-delete-parent btn-sm" href="#modal-delete-parent-from-student" data-toggle="modal" data-uuid="' . $parent->parent->idhash . '" data-uuid-student="' . $registro->idhash . '" title="Eliminar familiar"><i class="fa fa-trash"></i></a>'
                     ];
                     array_push($parents, $item);
                 }
@@ -1021,14 +980,14 @@ class UserController extends Controller
                     'direccion'                 => $registro->direccion ?: $registro->direccion,
                     'full_address'              => $registro->full_address,
                     'edad'                      => (!empty($registro->edad) ? $registro->edad : 'N/D'),
-                    'email'                     => (!empty($registro->email) ? '<a href="mailto:'.$registro->email.'">'.$registro->email."</a>" : 'N/D'),
+                    'email'                     => (!empty($registro->email) ? '<a href="mailto:' . $registro->email . '">' . $registro->email . "</a>" : 'N/D'),
                     'phones'                 => $registro->phones,
                     'genero'                    => $registro->sexo,
                     'foto'                      => $registro->path_profile,
                     'parents'                   => $parents,
                     'historialfichasestudiante' => $array_historialEstudiante,
                 );
-              
+
                 $this->records    = $array_datosEstudiante;
                 $this->message    = 'Consulta satisfactoria.';
                 $this->result     = true;
@@ -1050,8 +1009,7 @@ class UserController extends Controller
 
     public function studentWithParents($id)
     {
-        try
-        {
+        try {
             $id       = Hashids::decode($id)[0];
             $registro = User::with('parents')->find($id);
             if (!$registro) {
@@ -1081,8 +1039,7 @@ class UserController extends Controller
 
     public function ConsultarUsuariosQueInscribieron()
     {
-        try
-        {
+        try {
             $usuarios = array();
             $consulta = User::with('reportefichasextendidasporusuario')
                 ->where('role', '<=', 2)
@@ -1108,7 +1065,6 @@ class UserController extends Controller
                 $this->message    = "No existen usuarios con recibos.";
                 $this->statusCode = 200;
             }
-
         } catch (\Exception $e) {
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
@@ -1125,8 +1081,7 @@ class UserController extends Controller
 
     public function ConsultarEstudiantesQueTienenFichas()
     {
-        try
-        {
+        try {
 
             $estudiantes = array();
             $usuarios    = User::select(\DB::raw('users.*'))
@@ -1154,7 +1109,6 @@ class UserController extends Controller
                 $this->message    = "No existen estudiantes.";
                 $this->statusCode = 200;
             }
-
         } catch (\Exception $e) {
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
@@ -1171,8 +1125,7 @@ class UserController extends Controller
 
     public function cambiarPassword(Request $request)
     {
-        try
-        {
+        try {
 
             if (Auth::attempt(['email' => Auth::user()->email, 'password' => $request->passwordviejo])) {
                 $usuario = User::find(Auth::user()->id);
@@ -1205,8 +1158,7 @@ class UserController extends Controller
 
     public function EditarDatosUsuario(Request $request)
     {
-        try
-        {
+        try {
             \DB::beginTransaction();
             $user = User::find($request->user()->id);
 
@@ -1251,7 +1203,6 @@ class UserController extends Controller
                 $this->message    = "No existe el usuario";
                 $this->statusCode = 200;
             }
-
         } catch (\Exception $e) {
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
@@ -1268,8 +1219,7 @@ class UserController extends Controller
 
     public function solicitarPassword(Request $request)
     {
-        try
-        {
+        try {
             if ($request->email_recuperacion) {
                 $existe_usuario = User::where('email', $request->email_recuperacion)->first();
 
@@ -1311,8 +1261,7 @@ class UserController extends Controller
 
     public function consultarInformacionUsuarioCompleto($id)
     {
-        try
-        {
+        try {
             $registro = User::find(Hashids::decode($id))[0];
             if (!$registro) {
                 $this->message    = 'No existe registro.';
@@ -1378,8 +1327,7 @@ class UserController extends Controller
 
     public function parentWithStudents($id)
     {
-        try
-        {
+        try {
             $registro = User::with('students')->find(Hashids::decode($id))[0];
             if (!$registro) {
                 $this->message    = 'No existe registro.';
@@ -1408,14 +1356,13 @@ class UserController extends Controller
 
     public function deleteParentFromStudent(DeleteParentFromStudentRequest $request)
     {
-        try
-        {
+        try {
             $idStudent = Hashids::decode($request->student)[0];
             $idParent = Hashids::decode($request->parent)[0];
 
             $delete = \DB::delete('DELETE FROM user_parents where user_id = :student AND parent_id = :parent ', ['student' => $idStudent, 'parent' => $idParent]);
-            
-            if($delete){
+
+            if ($delete) {
                 $this->message              = 'Familiar eliminado correctamente del estudiante.';
                 $this->result               = true;
                 $this->statusCode           = 200;
@@ -1424,8 +1371,6 @@ class UserController extends Controller
                 $this->result     = false;
                 $this->statusCode = 200;
             }
-
-            
         } catch (\Exception $e) {
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
@@ -1442,12 +1387,11 @@ class UserController extends Controller
 
     public function assocStudentFromParents(AssocStudentFromParentsRequest $request)
     {
-        try
-        {
+        try {
             \DB::beginTransaction();
 
             $parents = json_decode($request->parents, true);
-            if(!$parents){
+            if (!$parents) {
                 $this->result     = false;
                 $this->statusCode = 200;
                 return $this->message = 'Asociar por lo menos un familiar del estudiante.';
@@ -1455,24 +1399,24 @@ class UserController extends Controller
 
             $studentId = User::getUserByUuid($request->student)->id;
 
-            if(!$studentId){
+            if (!$studentId) {
                 $this->result     = false;
                 $this->statusCode = 200;
                 return $this->message = 'El estudiante no existe';
             }
 
-            foreach($parents as $parent ){
+            foreach ($parents as $parent) {
                 $parentId = User::getUserByUuid($parent['uuid'])->id;
                 $existsParentsFromStudent = UserParents::where('user_id', $studentId)
-                                                            ->where('parent_id', $parentId )
-                                                            ->first();
-                if($existsParentsFromStudent){
+                    ->where('parent_id', $parentId)
+                    ->first();
+                if ($existsParentsFromStudent) {
                     \DB::rollback();
                     $this->result     = false;
                     $this->statusCode = 200;
                     return $this->message = "Uno de los familiares esta asociado al estudiante.";
-                }  
-                                                                          
+                }
+
                 $parentStudent                  = new UserParents();
                 $parentStudent->user_id         = $studentId;
                 $parentStudent->parent_id       = $parentId;
@@ -1486,7 +1430,7 @@ class UserController extends Controller
             $this->records      = array();
             $this->message      = "Registro de familiares exitosamente.";
             $this->result       = true;
-            $this->statusCode   = 200;            
+            $this->statusCode   = 200;
         } catch (\Exception $e) {
             \DB::rollback();
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
@@ -1501,5 +1445,4 @@ class UserController extends Controller
             return response()->json($response, $this->statusCode);
         }
     }
-
 }

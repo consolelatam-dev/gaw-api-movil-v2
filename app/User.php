@@ -335,6 +335,10 @@ class User extends Authenticatable
         return $this->role === 6;
     }
 
+    public function isAdminUser(){
+        return ($this->isAdmin() || $this->isSecretary());
+    }
+
     //Es menor
     public function isYoung(){
         return $this->edad < 18;
