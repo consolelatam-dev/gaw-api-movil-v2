@@ -42,7 +42,21 @@
 										<div class="block-title text-center">
 											Filtros
 										</div>
-										<label><i class="fa fa-warning text-warning"> *Campos obligatorios</i></label>
+										<hr/>
+										<div class="row">
+											<div class="col-sm-6">
+												<label><i class="fa fa-warning text-warning"> *Campos obligatorios</i></label>
+											</div>
+											<div class="form-group col-sm-6">
+												<div class="form-material form-material-success">
+													<select class="form-control" style="width:100%" id="receipt-report-order" name="order">
+														<option value="ASC">Ascendente <i class="fa fa-arrow-up"></i></option>
+														<option value="DESC">Descendente <i class="fa fa-arrow-down"></i></option>
+													</select>
+													<label for="receipt-report-order">Orden</label>
+												</div>
+											</div>
+										</div>
 									</div>
 									<div class="block-content">
 										<div class="row">

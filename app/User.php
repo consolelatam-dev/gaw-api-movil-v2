@@ -336,7 +336,7 @@ class User extends Authenticatable
     }
 
     public function isAdminUser(){
-        return ($this->isAdmin() || $this->isSecretary());
+        return ($this->isAdmin() || $this->isSecretary() || $this->isTeacher());
     }
 
     //Es menor

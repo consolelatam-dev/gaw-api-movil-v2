@@ -8,12 +8,7 @@ use Carbon\Carbon;
 use Auth;
 use Hashids;
 use App\Recibos;
-use App\Ciclos;
-use App\CicloGrados;
-use App\CajaSesiones;
 use Excel;
-use PDF;
-use Illuminate\Support\Collection;
 
 
 class ReportesCobrosController extends Controller
@@ -77,7 +72,7 @@ class ReportesCobrosController extends Controller
     private function report($filter)
     {
 
-
+        $order = empty($filter->order) ? "ASC" : $filter->order;
         $startDate = empty($filter->start_date) ? Carbon::now()->format('Y-m-d') . " 00:00:00" : Carbon::createFromFormat('d-m-Y', $filter->start_date)->format('Y-m-d') . " 00:00:00";
         $endDate = empty($filter->end_date) ? Carbon::now()->format('Y-m-d') . " 23:59:59" : Carbon::createFromFormat('d-m-Y', $filter->end_date)->format('Y-m-d') . " 23:59:59";
 
@@ -93,35 +88,35 @@ class ReportesCobrosController extends Controller
         $data = array();
 
         if ($ciclo == 0 && $nivel == 0 && $grado == 0 && $student == 0 && $receiver == 0) {
-            $data = Recibos::groupByRangeDate($startDate, $endDate);
+            $data = Recibos::groupByRangeDate($startDate, $endDate, $order);
         }
 
         if ($ciclo != 0 && $nivel == 0 && $grado == 0 && $student == 0 && $receiver == 0) {
-            $data = Recibos::groupByCiclo($startDate, $endDate, $ciclo);
+            $data = Recibos::groupByCiclo($startDate, $endDate, $ciclo, $order);
         }
 
         if ($ciclo != 0 && $nivel != 0 && $grado == 0 && $student == 0 && $receiver == 0) {
-            $data = Recibos::groupByCicloAndNivel($startDate, $endDate, $ciclo, $nivel);
+            $data = Recibos::groupByCicloAndNivel($startDate, $endDate, $ciclo, $nivel, $order);
         }
 
         if ($ciclo != 0 && $nivel != 0 && $grado != 0 && $student == 0 && $receiver == 0) {
-            $data = Recibos::groupByCicloNivelAndGrado($startDate, $endDate, $ciclo, $nivel, $grado);
+            $data = Recibos::groupByCicloNivelAndGrado($startDate, $endDate, $ciclo, $nivel, $grado, $order);
         }
 
         if ($ciclo != 0 && $nivel != 0 && $grado != 0 && $student != 0 && $receiver == 0) {
-            $data = Recibos::groupByCicloNivelGradoAndEstudiante($startDate, $endDate, $ciclo, $nivel, $grado, $student);
+            $data = Recibos::groupByCicloNivelGradoAndEstudiante($startDate, $endDate, $ciclo, $nivel, $grado, $student, $order);
         }
 
         if ($ciclo != 0 && $nivel != 0 && $grado != 0 && $student != 0 && $receiver != 0) {
-            $data = Recibos::groupByCicloNivelGradoEstudianteAndCajero($startDate, $endDate, $ciclo, $nivel, $grado, $student, $receiver);
+            $data = Recibos::groupByCicloNivelGradoEstudianteAndCajero($startDate, $endDate, $ciclo, $nivel, $grado, $student, $receiver, $order);
         }
 
         if ($ciclo == 0 && $nivel == 0 && $grado == 0 && $student == 0 && $receiver != 0) {
-            $data = Recibos::groupByCajero($startDate, $endDate, $receiver);
+            $data = Recibos::groupByCajero($startDate, $endDate, $receiver, $order);
         }
 
         if ($ciclo != 0 && $nivel != 0 && $grado != 0 && $student == 0 && $receiver != 0) {
-            $data = Recibos::groupByGradoAndCajero($startDate, $endDate, $grado, $receiver);
+            $data = Recibos::groupByGradoAndCajero($startDate, $endDate, $grado, $receiver, $order);
         }
 
         return $this->receipts($data);
