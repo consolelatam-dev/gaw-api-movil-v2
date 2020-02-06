@@ -641,10 +641,10 @@ class RecibosController extends Controller
             $id = Hashids::decode($idficha)[0];
             $recibos = Recibos::where('ficha_inscripcion_id',$id)
                                 ->orderBy('id','desc')
-                                ->get(['id','no_recibo','estado']);
+                                ->get();
             if(count($recibos)> 0){
                 $this->result =true;
-                $this->message = "Los se consultaron correctamente";
+                $this->message = "Los recibos se consultaron correctamente";
                 $this->statusCode = 200;
                 $this->records = $recibos;
             }else{

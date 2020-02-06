@@ -414,7 +414,7 @@ class CargosController extends Controller
     public function cargosNoPromo()
     {
         try {
-            $registros = Cargos::whereRaw('es_promocion = 0 AND activo = 1')->get(['id', 'descripcion', 'nivel_aplica']);
+            $registros = Cargos::whereRaw('es_promocion = 0 AND activo = 1')->get();
             if ($registros->isEmpty()) {
                 $this->message = 'No existen registros.';
                 $this->result = false;
