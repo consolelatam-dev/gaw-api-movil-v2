@@ -170,7 +170,6 @@ function ConvertirNiveles(nivel) {
 }
 
 function everyDayOfMonth(month) {
-    console.log(month);
     if (month == 2) {
         return Array.from({ length: 28 }, (v, k) => k + 1);
     }
