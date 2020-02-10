@@ -29,7 +29,7 @@ class ReceiptEstrategia implements Estrategia
                 return $this->message;
             }
 
-            /* $company = [
+            $company = [
                 "name" => "LICEO DE COMPUTACION SIGLO 21 No. 1",
                 "address" => "12 avenida 13-67 zona 1 Guatemala",
                 "url" => "http://www.liceosiglo21guate.com",
@@ -38,16 +38,16 @@ class ReceiptEstrategia implements Estrategia
                 "legal_name" => "ARESE S.A.",
                 "vat" => "Nit. 1188443-6",
                 "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución.Entidad excenta del IVA según Res. AD 99-024068 del 26-04-99"
-            ]; */
+            ];
 
-            $company = [
+            /* $company = [
                 "name" => "LICEO DE COMPUTACION SIGLO 21",
                 "address" => "1ra. Calle 1-04 Zona 1 San Antonio Suchitepéquez",
                 "url" => "http://www.liceosiglo21.com",
                 "mail" => "info@liceosiglo21.com",
                 "phone" => "7870-5377",
                 "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución. Excento de IVA Art. 8 Decreto No. 27-92 del Congreso de la República."
-            ];
+            ]; */
 
             
             $student = [

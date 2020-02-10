@@ -294,13 +294,16 @@
             });
             $('#mes_pago_edit').select2();
 
-            $('#dia_vencimiento_pago_edit').html("");
-            let optDay = '<option>Seleccione el día de vencimiento</option>';
-            everyDayOfMonth.forEach(function(v,i){
-                optDay += '<option value='+v+'>'+v+'</option>'
+            $("#form-edit-cargo #mes_pago_edit").on('change', function(){
+                $('#dia_vencimiento_pago_edit').html("");
+                let days = everyDayOfMonth( $(this).val() );
+                let optDay = '<option>Seleccione el día de vencimiento</option>';
+                days.forEach(function(v,i){
+                    optDay += '<option value='+v+'>'+v+'</option>';
+                });
+                $('#dia_vencimiento_pago_edit').append(optDay);
+                $('#dia_vencimiento_pago_edit').select2();
             });
-            $('#dia_vencimiento_pago_edit').append(optDay);
-            $('#dia_vencimiento_pago_edit').select2();
 
             $('#frecuencia_moratoria_edit').html("");
             let optFrecuency = '<option>Seleccione una frecuencia de pago</option>';

@@ -52,9 +52,9 @@
 <script src="{{asset('assets/js/plugins/ckeditor/ckeditor.js')}}"></script>
 
 <script src="{{asset('assets/js/pages/base_forms_wizard.js')}}"></script>
-<script src="{{ asset('app/js/scriptsglobales.js') }}"></script>
-<script src="{{ asset('app/js/content.js') }}"></script>
-<script src="{{ asset('app/js/generic.js') }}"></script>
+<script src="{{ asset('app/js/scriptsglobales.js?version=1') }}"></script>
+<script src="{{ asset('app/js/content.js?version=1') }}"></script>
+<script src="{{ asset('app/js/generic.js?version=1') }}"></script>
 
 <script src="https://unpkg.com/@reactivex/rxjs@5.0.3/dist/global/Rx.js"></script>
 

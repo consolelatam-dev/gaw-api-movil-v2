@@ -1,9 +1,7 @@
 
-var frecuencyLatePayments = ["DIARIA", "SEMANAL", "MENSUAL", "ANUAL"]
+var frecuencyLatePayments = ["DIARIA", "SEMANAL", "MENSUAL", "ANUAL"];
 
-var everyDayOfMonth = Array.from({ length: 28 }, (v, k) => k + 1);
-
-var gradeLevels = ["PRE PRIMARIA", "PRIMARIA", "BASICO MATUTINO", "BASICO VESPERTINO", "DIVERSIFICADO MATUTINO", "DIVERSIFICADO VESPERTINO", "BASICO NORMAL FIN DE SEMANA", "DIVERSIFICADO NORMAL FIN DE SEMANA", "BASICO POR MADUREZ FIN DE SEMANA", "DIVERSIFICADO POR MADUREZ FIN DE SEMANA" ];
+var gradeLevels = ["PRE PRIMARIA", "PRIMARIA", "BASICO MATUTINO", "BASICO VESPERTINO", "DIVERSIFICADO MATUTINO", "DIVERSIFICADO VESPERTINO", "BASICO NORMAL FIN DE SEMANA", "DIVERSIFICADO NORMAL FIN DE SEMANA", "BASICO POR MADUREZ FIN DE SEMANA", "DIVERSIFICADO POR MADUREZ FIN DE SEMANA"];
 var dateToday = new Date().toLocaleDateString();
 var dateTodayFormatDmYGuion = dateToday.split("/").join("-");
 
@@ -170,3 +168,17 @@ function ConvertirNiveles(nivel) {
             return "N/D";
     }
 }
+
+function everyDayOfMonth(month) {
+    console.log(month);
+    if (month == 2) {
+        return Array.from({ length: 28 }, (v, k) => k + 1);
+    }
+
+    if (month == 4 || month == 6 || month == 9 || month == 11) {
+        return Array.from({ length: 30 }, (v, k) => k + 1);
+    }
+
+
+    return Array.from({ length: 31 }, (v, k) => k + 1);
+} 

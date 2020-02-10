@@ -11,7 +11,7 @@
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-right">
-                    <li class="dropdown-header">{{Auth::user()->first_name}}</li>
+                    <li class="dropdown-header">{{Auth::user()->short_name}}</li>
                     <!-- <li>
                         <a tabindex="-1" href="base_pages_inbox.html">
                             <i class="si si-envelope-open pull-right"></i>

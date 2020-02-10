@@ -78,8 +78,10 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-sm btn-default" type="button" data-dismiss="modal"><i class="fa fa-close"></i> Cerrar</button>
-                    <button id="btn-guardar" data-loading-text="Guardando pago..." class="btn btn-sm btn-success                                                     "
+                    <button class="btn btn-sm btn-default" type="button" data-dismiss="modal"><i
+                            class="fa fa-close"></i> Cerrar</button>
+                    <button id="btn-guardar" data-loading-text="Guardando pago..."
+                        class="btn btn-sm btn-success                                                     "
                         type="submit" form="form-add-cargo"><i class="fa fa-check"></i> Guardar</button>
                 </div>
             </div>
@@ -87,15 +89,17 @@
     </div>
 </div>
 <script type="text/javascript">
-        $('#Contenidodinamocoes_promocion').on('change','#fecha_fin_promo, #fecha_inicia_promo',function(){
+    $('#Contenidodinamocoes_promocion').on('change','#fecha_fin_promo, #fecha_inicia_promo',function(){
            
             ValidarFechasCrearCargo();
-        })
+        });
     
         function ValidarFechasCrearCargo()
         {
             var fechainicio = $('#fecha_inicia_promo').val();
             var fechafin = $('#fecha_fin_promo').val();
+
+
             
             var f1 = new Date();
             var f2 = new Date();
@@ -136,7 +140,7 @@
             var mesdepago = '<div class="col-xs-12">' 
                 mesdepago += '<div class="form-material success-material">';
                     mesdepago += '<select class="form-control"  name="mes_pago" id="mes_pago" style="width: 100%;" data-placeholder="Seleccione un mes" required>';
-                                mesdepago  += '<option>Seleccione el mes limite de pago</option>';
+                                mesdepago  += '';
                                 mensualidades.forEach(function(valor,indice)
                                 {
                                 mesdepago += '<option value='+valor.id+'>'+valor.mes+'</option>';
@@ -147,6 +151,17 @@
                     mesdepago +='</div>';
             $('#contenidomesdepago').html(mesdepago);
             $('#mes_pago').select2();
+
+            $("#contenidomesdepago #mes_pago").on('change', function(){
+                $('#dia_vencimiento_pago').html("");
+                let days = everyDayOfMonth( $(this).val() );
+                let optDay = '<option>Seleccione el día de vencimiento</option>';
+                days.forEach(function(v,i){
+                    optDay += '<option value='+v+'>'+v+'</option>';
+                });
+                $('#dia_vencimiento_pago').append(optDay);
+                $('#dia_vencimiento_pago').select2();
+            });
 
             var chkBoxMoratoria = '<label class="css-input css-checkbox css-checkbox-success">';
                 chkBoxMoratoria += '<input type="checkbox" name="aplicar_moratoria" value="1" data-add="aplicar_moratoria" class="agregarcontenidosdinamicos"><span></span>Habilitar mora';
@@ -280,7 +295,8 @@
                                         innerHtml += '<div class="form-material form-material-success">';
                                             innerHtml += '<select class="form-control"  name="dia_vencimiento_pago" id="dia_vencimiento_pago" style="width: 100%;" data-placeholder="Seleccione un día" required>';
                                                 innerHtml  += '<option>Seleccione el día de vencimiento</option>';
-                                                everyDayOfMonth.forEach(function(v,i){
+                                                let days = everyDayOfMonth($("#mes_pago").val());
+                                                days.forEach(function(v,i){
                                                     innerHtml += '<option value='+v+'>'+v+'</option>';
                                                 });
                                             innerHtml += '</select>';

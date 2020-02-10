@@ -3,11 +3,11 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-//use App\Traits\ValidateAbleTrait;
+use App\Traits\ValidateAbleTrait;
 
 class LoginRequest extends FormRequest
 {
-    //use ValidateAbleTrait;
+    use ValidateAbleTrait;
     /**
      * Determine if the user is authorized to make this request.
      *

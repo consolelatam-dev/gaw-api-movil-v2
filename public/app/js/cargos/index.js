@@ -147,6 +147,15 @@ $(document).ready(function () {
                 if (result.records.aplicar_moratoria == 1) {
                     $('#form-edit-cargo #aplicar_moratoria_edit').prop("checked", false);
                     $('#form-edit-cargo #aplicar_moratoria_edit').click();
+                    $("#form-edit-cargo #dia_vencimiento_pago_edit").html("");
+                    let days = everyDayOfMonth( result.records.mes_pago );
+                    let optDay = '';
+                    days.forEach(function (v, i) {
+                        optDay += '<option value=' + v + '>' + v + '</option>';
+                    });
+                    $('#form-edit-cargo #dia_vencimiento_pago_edit').append(optDay);
+                    $('#form-edit-cargo #dia_vencimiento_pago_edit').select2();
+
                     $('#form-edit-cargo #dia_vencimiento_pago_edit').val(result.records.dia_vencimiento_pago).trigger("change")
                     $('#form-edit-cargo #frecuencia_moratoria_edit').val(result.records.frecuencia_moratoria).trigger("change")
                     $('#form-edit-cargo #monto_frecuencia_edit').val(result.records.monto_frecuencia);
