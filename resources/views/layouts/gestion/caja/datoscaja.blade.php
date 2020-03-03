@@ -103,6 +103,7 @@
                                 <th style="width: 30px;">#</th>
                                 <th colspan="2">Número de recibo</th>
                                 <th>Estudiante</th>
+                                <th>Total</th>
                                 <th class="hidden-xs" style="width: 15%;">Fecha</th>
                             </tr>
                         </thead>

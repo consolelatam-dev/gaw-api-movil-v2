@@ -129,7 +129,10 @@ class ReportesCobrosController extends Controller
 
         if (count($receipts) > 0) {
             foreach ($receipts as $receipt) {
-                $total += $receipt->total_receipt;
+                if($receipt->estado == 1){
+                    $total += $receipt->total_receipt;
+                }
+                
                 $receiptHead = array(
                     'recibo'        => $receipt->no_recibo,
                     'estudiante'    => $receipt->payer,

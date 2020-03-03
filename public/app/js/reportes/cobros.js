@@ -182,7 +182,7 @@ $(document).ready(function(){
         {
             $.each(records.receipts, function (index, receipt) { 
             var innrecibo = '<tbody class="js-table-sections-header">';
-                   innrecibo += '<tr class="success row-receipt" >';
+				   innrecibo += '<tr '+(receipt.estado ? 'class="success row-receipt"' : 'class="danger row-receipt"')+'>';
                       innrecibo += '<td class="text-center">';
                          innrecibo +='<i class="fa fa-angle-right"></i>';
                        innrecibo +='</td>';

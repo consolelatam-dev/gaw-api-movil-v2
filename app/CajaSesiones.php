@@ -50,9 +50,4 @@ class CajaSesiones extends Model
     {
         return $this->hasMany('App\Recibos','caja_sesion_id','id')->with('detalle');
     }
-
-    public static function incTransaction(){
-        return ++$this->no_transacciones;
-    }
-
 }

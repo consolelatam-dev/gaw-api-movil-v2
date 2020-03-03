@@ -52,8 +52,9 @@ $(document).ready(function(){
                               innrecibo += '<td class="text-center">';
                                  innrecibo +='<i class="fa fa-angle-right"></i>';
                                innrecibo +='</td>';
-                               innrecibo += '<td class="font-w600" colspan="2">'+value.no_recibo+'</td>';
+                               innrecibo += '<td class="font-w600" colspan="2">'+value.no_recibo+ (value.estado ? '':' ANULADO')+'</td>';
                                innrecibo += '<td>'+value.estudiante.solo_estudiante.nombre_completo +'</td>';
+                               innrecibo += '<td>Q.'+value.total_receipt+'</td>';
                                innrecibo += '<td class="hidden-xs">';
                                  innrecibo += '<em class="text-muted">'+value.created_at+'</em>';
                                innrecibo += '</td>';

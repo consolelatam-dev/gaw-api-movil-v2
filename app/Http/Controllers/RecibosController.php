@@ -742,6 +742,7 @@ class RecibosController extends Controller
                         ]);
 
                        if($reciboeditado){
+                            $this->actualizarSesionReciboAnulado($recibo);
                             \DB::commit();
                             $this->result = true;
                             $this->message = "Recibo #".$recibo->no_recibo." Anulado exitosamente !";
@@ -761,7 +762,7 @@ class RecibosController extends Controller
                         ]);
 
                        if($reciboeditado){
-                            $this->actualizarSesionReciboAnulado($reciboeditado);
+                            $this->actualizarSesionReciboAnulado($recibo);
                             \DB::commit();
                             $this->result = true;
                             $this->message = "Recibo".$reciboeditado->no_recibo." Anulado exitosamente !";
@@ -801,12 +802,13 @@ class RecibosController extends Controller
 
     private function actualizarSesionReciboAnulado($receipt){
         $cajasesion = CajaSesiones::find($receipt->caja_sesion_id);
-        $cajasesion->no_transacciones = $cajasesion->incTransaction();
+        $cajasesion->no_transacciones = $cajasesion->no_transacciones + 1;
         $cajasesion->efectivo_cerro = $cajasesion->efectivo_cerro - ($receipt->total_receipt);
         $cajasesion->save();
-        if(!$cajasesion){
-            throw new \Exception("No fue posible anular el recibo.");
-            
+        if($cajasesion){
+            return $cajasesion;
+        } else{
+            throw new \Exception("No fue posible anular el recibo.");    
         }
     }
 
