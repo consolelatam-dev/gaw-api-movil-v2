@@ -60,7 +60,7 @@
                                                 <h4 class="font-w300 push-10 lead">Número de transacciones : <small id="informacion-sesion-numerotransaccioens"> 8 </small></h4>
                                             </li>
                                             <li>
-                                                 <h4 class="font-w300 push-10 lead">Efectivo total sesión : <small><label class="label label-info" id="informacion-sesion-efectivosesion"> Q . 8000</label></small></h4>
+                                                 <h4 class="font-w300 push-10 lead">Efectivo total sesión : <small><label class="label label-info" id="informacion-sesion-efectivosesion"> Q.00.00</label></small></h4>
                                             </li>
                                         </ul>          
                                     </div>
@@ -101,7 +101,7 @@
                             </tr>
                             <tr>
                                 <th style="width: 30px;">#</th>
-                                <th colspan="2">numero de compra</th>
+                                <th colspan="2">Número de recibo</th>
                                 <th>Estudiante</th>
                                 <th class="hidden-xs" style="width: 15%;">Fecha</th>
                             </tr>

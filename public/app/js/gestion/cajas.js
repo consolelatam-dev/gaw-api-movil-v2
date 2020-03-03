@@ -29,7 +29,7 @@ $(document).ready(function(){
                 var usuario = resultado.usuario;
                 var sesion  = resultado.caja.sesionactiva;
                 var recibos = sesion.recibos;
-                var urlfoto = "images/";
+                
 
                     
                 uuidusuario = usuario.id;
@@ -39,21 +39,21 @@ $(document).ready(function(){
                 $('#informacion-sesion-numerotransaccioens').text(sesion.numerotransacciones);
                 $('#informacion-sesion-efectivosesion').text(sesion.efectivocerro);
                 
-                var foto = (resultado.usuario.genero == 0 ? "girl.png" : "boy.png");
+                $('#informacion-alumno-foto').attr("src",resultado.usuario.foto);
                 
-                $('#informacion-alumno-foto').attr("src",urlfoto + foto);
+                
 
 
                 if(recibos.length > 0)
                 {
                     $.each(recibos, function (index, value) { 
                     var innrecibo = '<tbody class="js-table-sections-header">';
-                           innrecibo += '<tr>';
+                           innrecibo += '<tr  style="'+ (value.estado ? 'background-color:#c3e6cb':'background-color:#f5c6cb')+'">';
                               innrecibo += '<td class="text-center">';
                                  innrecibo +='<i class="fa fa-angle-right"></i>';
                                innrecibo +='</td>';
                                innrecibo += '<td class="font-w600" colspan="2">'+value.no_recibo+'</td>';
-                               innrecibo += '<td>'+value.estudiante.solo_estudiante.first_name + " "+value.estudiante.solo_estudiante.last_name +'</td>';
+                               innrecibo += '<td>'+value.estudiante.solo_estudiante.nombre_completo +'</td>';
                                innrecibo += '<td class="hidden-xs">';
                                  innrecibo += '<em class="text-muted">'+value.created_at+'</em>';
                                innrecibo += '</td>';

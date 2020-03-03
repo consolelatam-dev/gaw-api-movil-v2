@@ -128,17 +128,14 @@ class DashboardController extends Controller
             }
             else if(Auth::user()->isSecretary())
             {
-                $recibos = Recibos::whereBetween('created_at',[$fechainicio,$fechafin])->where('estado',1)->with('detallerecibo')->whereHas('cajasesion', function($query){
+                $recibos = Recibos::whereBetween('created_at',[$fechainicio,$fechafin])->whereEstado(1)->with('detallerecibo')->whereHas('cajasesion', function($query){
                     $query->whereCajaUserId(Auth::user()->id);})->get();
                 $asistencias = Asistencias::whereBetween('fechahora',[$fechainicio,$fechafin])->count();
                 
                 foreach ($recibos as $key => $recibo) 
                 {
                     ++$cobros;
-                    foreach ($recibo->detallerecibo as $key => $detalle) 
-                    {
-                        $totalCobros += ($detalle->monto * $detalle->cantidad) + $detalle->monto_mora;
-                    }
+                    $totalCobros += $recibo->total_receipt;
                 }
             }
             else if(Auth::user()->isTeacher())

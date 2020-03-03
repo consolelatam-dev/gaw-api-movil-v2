@@ -617,7 +617,8 @@ class CajasController extends Controller
                                             'email' => $cajero->email,
                                             'telefonos' => $cajero->telefonos,
                                             'genero' => $cajero->genero,
-                                            'id' => Hashids::encode($cajero->id));
+                                            'foto' => $cajero->path_profile,
+                                            'id' => $cajero->idhash);
 
                    $arreglorecibos = Recibos::with('detalle','estudiante')->where('caja_sesion_id',$cajero->caja->sesion->id)->orderBy('created_at','desc')->get();
 
