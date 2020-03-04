@@ -132,7 +132,7 @@ class Recibos extends Model
             return self::with('detallerecibo')->whereHas('ficha', function($ficha) use ($ciclo){
                 $ficha->whereHas('gradoa', function($grado) use ($ciclo){
                     $grado->whereCicloId($ciclo);
-                })->groupBy('ciclo_id');
+                });
             })->whereBetween('created_at',[$startDate, $endDate])->orderBy('created_at', $order)->get();
         }
 
@@ -142,7 +142,7 @@ class Recibos extends Model
             })->whereHas('ficha', function($ficha) use ($ciclo){
                 $ficha->whereHas('gradoa', function($grado) use ($ciclo){
                     $grado->whereCicloId($ciclo);
-                })->groupBy('ciclo_id');
+                });
             })->orderBy('created_at', $order)->get();
         }
     }
@@ -154,7 +154,7 @@ class Recibos extends Model
                     $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
                         $g->whereNivel($nivel);
                     });
-                })->groupBy('ciclo_id');
+                });
             })->whereBetween('created_at',[$startDate, $endDate])->orderBy('created_at', $order)->get();
         }
 
@@ -166,7 +166,7 @@ class Recibos extends Model
                     $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
                         $g->whereNivel($nivel);
                     });
-                })->groupBy('ciclo_id');
+                });
             })->orderBy('created_at', $order)->get();
         }
     }
@@ -178,7 +178,7 @@ class Recibos extends Model
                     $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
                         $g->whereNivel($nivel);
                     });
-                })->groupBy('ciclo_id');
+                });
             })->whereBetween('created_at',[$startDate, $endDate])->orderBy('created_at', $order)->get();
         }
 
@@ -190,7 +190,7 @@ class Recibos extends Model
                     $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
                         $g->whereNivel($nivel);
                     });
-                })->groupBy('ciclo_id');
+                });
             })->orderBy('created_at', $order)->get();
         }
     }
@@ -202,7 +202,7 @@ class Recibos extends Model
                     $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
                         $g->whereNivel($nivel);
                     });
-                })->groupBy('ciclo_id');
+                });
             })->whereFichaInscripcionId($student)->whereBetween('created_at',[$startDate, $endDate])->orderBy('created_at', $order)->get();
         }
 
@@ -214,7 +214,7 @@ class Recibos extends Model
                     $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
                         $g->whereNivel($nivel);
                     });
-                })->groupBy('ciclo_id');
+                });
             })->orderBy('created_at', $order)->get();
         }
     }
@@ -226,7 +226,7 @@ class Recibos extends Model
                     $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
                         $g->whereNivel($nivel);
                     });
-                })->groupBy('ciclo_id');
+                });
             })->whereFichaInscripcionId($student)->whereBetween('created_at',[$startDate, $endDate])->whereHas('cajasesion', function($q) use ($cajero){
                 $q->whereCajaUserId($cajero);
             })->orderBy('created_at', $order)->get();
@@ -240,7 +240,7 @@ class Recibos extends Model
                     $grado->whereCicloId($ciclo)->whereHas('grado', function($g) use ($nivel){
                         $g->whereNivel($nivel);
                     });
-                })->groupBy('ciclo_id');
+                });
             })->orderBy('created_at', $order)->get();
         }
     }
