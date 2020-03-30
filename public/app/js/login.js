@@ -87,7 +87,7 @@ $(document).ready(function () {
                 },
             }
         }
-        else if (window.document.location.origin === "http://qagaw.xecasoft.com" || window.document.location.origin === "http://gaw.xecasoft.com") {
+        else if (window.document.location.origin === "http://qagaw.xecasoft.com" || window.document.location.origin === "http://gaw.xecasoft.com" || window.document.location.origin === "http://gaw.local/") {
             jsondatos = {
                 'nombre': 'Gestión y control de establecimientos educativos',
                 'establecimiento': 'Gestión y control de establecimientos educativos',
@@ -98,10 +98,10 @@ $(document).ready(function () {
                 'logo': 'assets/css/pdf/logoxeca.png',
                 'piepagina': 'GAW',
                 'configuracionboletanota': {
-                    "colornotaperdio": "#D26A5C",
+                    "colornotaperdio": "#DF815C",
                     "colornotagano": "#46C37B",
                     "colorprimario": "#46C37B",
-                    "colorsecundario": "#46C37B"
+                    "colorsecundario": "#F3B760"
                 },
             }
         }

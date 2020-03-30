@@ -89,43 +89,19 @@
     }
 
     .colorprimario {
-      background: {
-          {
-          $colorprimario
-        }
-      }
-
-      ;
+      background: {{$colorprimario}};
     }
 
     .colorsecundario {
-      background: {
-          {
-          $colorsecundario
-        }
-      }
-
-      ;
+      background: {{$colorsecundario}};
     }
 
     .colornotagano {
-      color: {
-          {
-          $colornotagano
-        }
-      }
-
-      ;
+      color: {{$colornotagano}};
     }
 
     .colornotaperdio {
-      color : {
-          {
-          $colornotaperdio
-        }
-      }
-
-      ;
+      color : {{$colornotaperdio}};
     }
 
     section {
