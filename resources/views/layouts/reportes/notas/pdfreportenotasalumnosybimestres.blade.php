@@ -158,7 +158,7 @@
                   
                   <th colspan="{{ $cantidadingresonotas }}" style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>
                   
-                  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>
+                  {{--  <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>  --}}
                 </tr>
                 <tr>
                   @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
@@ -236,7 +236,7 @@
                       @if($cantidadingresonotas == 4)
                         <td style="color : {{ ($nota4) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$nota4}}</td> 
                       @endif
-                      <td style="color : {{ ($promedio) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$promedio}}</td>
+                      {{--  <td style="color : {{ ($promedio) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$promedio}}</td>  --}}
                     </tr>
                 @endforeach
                 <?php
@@ -257,7 +257,7 @@
                       $promediocuadrodehonor = round($promediocuadrodehonor,2);
                     }
                 ?>
-                <tr>
+                {{--  <tr>
                    <td colspan="2" style="text-align:center;">Promedio</td>
                     @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
                       <td style="color : {{ ($prom1) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$prom1}}</td>
@@ -272,7 +272,7 @@
                       <td style="color : {{ ($prom4) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$prom4}}</td> 
                     @endif
                     <td></td>
-                </tr>
+                </tr>  --}}
               </tbody>
             </table>
          </div>
@@ -280,7 +280,7 @@
       </main>
       <footer>
          <section>
-           <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }} </div><br>
+           {{--  <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }} </div><br>  --}}
           <div style="float:left; color:black;">
             Observaciones: _______________________________________________________________________<br><br>
             ____________________________________________________________________________________<br><br>
