@@ -165,9 +165,11 @@
     <div id="foto">
       <img src="{{$estudiante['foto']}}">
     </div>
-    <h3 class="textcenter" style="font-family: serif;">{{ Session::get('datosestablecimiento')['establecimiento']}}</h3>
-    <h5 class="textcenter" style="font-family: serif;">{{Session::get('datosestablecimiento')['direccion']}}</h5>
-    <h5 class="textcenter" style="font-family: serif;">Tel: {{Session::get('datosestablecimiento')['telefono']}}</h5>
+    <div class="textcenter">
+      <h2 style="font-family: serif;">{{Session::get('datosestablecimiento')['establecimiento']}}</h2>
+      <h3 style="font-family: serif;">{{Session::get('datosestablecimiento')['direccion']}}</h3>
+      <h3 style="font-family: serif; margin-left:89px;">{{Session::get('datosestablecimiento')['telefono']}}</h3>
+    </div>
   </header>
   <main>
     <h2 class="textcenter">BOLETA DE CALIFICACIONES {{ date('Y')}}</h2>
