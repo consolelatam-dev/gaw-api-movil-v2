@@ -128,7 +128,8 @@ class ReporteNotasController extends Controller
 														'semestre' => $semestre,
 														'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 													),
-													'carnet' => $ficha->carnet,
+													'carnet' => $ficha->solo_estudiante->carnet,
+													'foto' => $ficha->solo_estudiante->path_profile,
 													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas
 												));
@@ -185,7 +186,8 @@ class ReporteNotasController extends Controller
 														'semestre' => $semestre,
 														'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 													),
-													'carnet' => $ficha->carnet,
+													'carnet' => $ficha->solo_estudiante->carnet,
+													'foto' => $ficha->solo_estudiante->path_profile,
 													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas
 												));
@@ -240,7 +242,8 @@ class ReporteNotasController extends Controller
 													'semestre' => $semestre,
 													'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 												),
-												'carnet' => $ficha->carnet,
+												'carnet' => $ficha->solo_estudiante->carnet,
+												'foto' => $ficha->solo_estudiante->path_profile,
 												'nombre' => $ficha->solo_estudiante->nombre_completo,
 												'notas' => $notas
 											));
@@ -296,7 +299,8 @@ class ReporteNotasController extends Controller
 																'semestre' => $semestre,
 																'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 															),
-															'carnet' => $ficha->carnet,
+															'carnet' => $ficha->solo_estudiante->carnet,
+															'foto' => $ficha->solo_estudiante->path_profile,
 															'nombre' => $ficha->solo_estudiante->nombre_completo,
 															'notas' => $notas
 														));
@@ -357,7 +361,8 @@ class ReporteNotasController extends Controller
 														'semestre' => $semestre,
 														'cantidad_ingreso_notas' => $ficha->ciclogrado_reporte->grado->cantidad_ingreso_notas
 													),
-													'carnet' => $ficha->carnet,
+													'carnet' => $ficha->solo_estudiante->carnet,
+													'foto' => $ficha->solo_estudiante->path_profile,
 													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas
 												));
@@ -409,7 +414,8 @@ class ReporteNotasController extends Controller
 																'semestre' => $semestre,
 																'cantidad_ingreso_notas' => $grado->grado->cantidad_ingreso_notas
 															),
-															'carnet' => $ficha->carnet,
+															'carnet' => $ficha->solo_estudiante->carnet,
+															'foto' => $ficha->solo_estudiante->path_profile,
 															'nombre' => $ficha->solo_estudiante->nombre_completo,
 															'notas' => $notas
 														));
