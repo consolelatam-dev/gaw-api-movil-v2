@@ -168,7 +168,7 @@
     <div class="textcenter">
       <h2 style="font-family: serif;">{{Session::get('datosestablecimiento')['establecimiento']}}</h2>
       <h3 style="font-family: serif;">{{Session::get('datosestablecimiento')['direccion']}}</h3>
-      <h3 style="font-family: serif; margin-left:89px;">{{Session::get('datosestablecimiento')['telefono']}}</h3>
+      <h3 style="font-family: serif;">{{Session::get('datosestablecimiento')['telefono']}}</h3>
     </div>
   </header>
   <main>
