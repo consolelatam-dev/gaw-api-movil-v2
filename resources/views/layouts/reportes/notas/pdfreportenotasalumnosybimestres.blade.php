@@ -320,12 +320,12 @@
     <section>
       {{--  <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }} </div><br>
       --}}
-      <div style="float:left; color:black;">
+      {{-- <div style="float:left; color:black;">
         Observaciones: _______________________________________________________________________<br><br>
         ____________________________________________________________________________________<br><br>
         ____________________________________________________________________________________<br><br>
         ____________________________________________________________________________________<br><br>
-      </div>
+      </div> --}}
       <div style="float:right; color:black;">
         <p>Firma y sello</p>
       </div>
