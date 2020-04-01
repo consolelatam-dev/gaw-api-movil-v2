@@ -30,7 +30,8 @@ class ReporteNotasController extends Controller
 		  $arraynew =  $arraynotasalumnos['data'];
 		  $view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynew'))->render();
 	      $pdf = \App::make('dompdf.wrapper');
-	      $pdf->loadHTML($view);
+		  $pdf->loadHTML($view);
+		  $pdf->setPaper('legal', 'portrait');
 	      return $pdf->stream('reportenotas');
 	}
 
