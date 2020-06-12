@@ -51,7 +51,7 @@ $(document).ready(function () {
                 },
             }
         }
-        else if (window.document.location.origin === "http://admin.liceosiglo21.com" || window.document.location.origin === "http://estudiantes.liceosiglo21.com" || window.document.location.origin === "http://docentes.liceosiglo21.com") {
+        else if (window.document.location.origin === "http://admin.liceosiglo21.com" || window.document.location.origin === "http://estudiantes.liceosiglo21.com" || window.document.location.origin === "http://maestros.liceosiglo21.com") {
             jsondatos = {
                 'nombre': 'Liceo de Computación Siglo 21',
                 'establecimiento': 'Liceo de Computación Siglo 21',
