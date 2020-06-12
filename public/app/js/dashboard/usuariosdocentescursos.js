@@ -40,15 +40,5 @@ $(document).ready(function() {
             }
         });
     }
-    window.setInterval(function() {
-        $.getJSON('ws/web/mostrarfrasesaleatorios', {
-            cantidaddatos: '1'
-        }, function(result) {
-            if (result.result) {
-                var dato = result.records[0];
-                $('#frase-texto').text(dato.frase);
-                $('#frase-autor').text(dato.autor);
-            }
-        });
-    }, 10000);
+    
 })
