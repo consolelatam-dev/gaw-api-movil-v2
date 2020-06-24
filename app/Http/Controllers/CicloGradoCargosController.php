@@ -224,7 +224,7 @@ class CicloGradoCargosController extends Controller
                 $registro->update([
                     'monto' => $request->monto
                 ]);
-                
+
                 $aplicaMoratoria = $registro->cargo->aplicar_moratoria;
                 $frecuenciaAplicada = $aplicaMoratoria ? $registro->cargo->frecuencia_moratoria : 1;
                 $montoMoraAplicada =  $aplicaMoratoria ? $registro->cargo->monto_frecuencia : 0;
@@ -243,7 +243,7 @@ class CicloGradoCargosController extends Controller
                             foreach ($grado->fichasreportexciclo as $value) {
                                 if ($value->estado == 1) {
                                     $existecargoenestudiatne = FichaInscripcionCargos::where('ficha_inscripcion_id', $value->id)->where('ciclo_grado_cargo_id', $registro->id)->count();
-                                    
+
                                     if ($existecargoenestudiatne <= 0) {
                                         $fichapagos = FichaInscripcionCargos::create([
                                             'ficha_inscripcion_id' => $value->id,
@@ -447,17 +447,23 @@ class CicloGradoCargosController extends Controller
 
             if (count($grado) > 0) {
                 $array_cargos = array();
-                $inscripcion =  Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ? ', [$grado->grado->nivel])->first();
+                $inscripcion =  Cargos::whereRaw('tipo_cargo = 2  AND activo = 1 AND nivel_aplica = ? ', [$grado->grado->nivel])->get();
+                
+                
 
                 $cargosGrado = CicloGradoCargos::with('cargo')->whereRaw('grado_id = ? AND ciclo_id = ?', [$grado->grado_id, $grado->ciclo_id])->get();
+                
+                $otros =  Cargos::whereRaw('tipo_cargo = 0  AND activo = 1 AND nivel_aplica = ? ', [$grado->grado->nivel])->get();
 
                 if (count($inscripcion) > 0) {
-                    array_push($array_cargos, array(
-                        'id'            => $inscripcion->id,
-                        'descripcion'   => $inscripcion->descripcion,
-                        'mes_pago'      => $inscripcion->mes_pago,
-                        'tipo_cargo'    => $inscripcion->tipo_cargo,
-                    ));
+                    foreach ($inscripcion as $value) {
+                        array_push($array_cargos, array(
+                            'id'            => $value->id,
+                            'descripcion'   => $value->descripcion,
+                            'mes_pago'      => $value->mes_pago,
+                            'tipo_cargo'    => $value->tipo_cargo,
+                        ));
+                    }
                 }
 
                 if (count($cargosGrado) > 0) {
@@ -467,6 +473,17 @@ class CicloGradoCargosController extends Controller
                             'descripcion' => $value->cargo->descripcion,
                             'mes_pago'    => $value->cargo->mes_pago,
                             'tipo_cargo'  => $value->cargo->tipo_cargo
+                        ));
+                    }
+                }
+
+                if (count($otros) > 0) {
+                    foreach ($otros as $value) {
+                        array_push($array_cargos, array(
+                            'id'            => $value->id,
+                            'descripcion'   => $value->descripcion,
+                            'mes_pago'      => $value->mes_pago,
+                            'tipo_cargo'    => $value->tipo_cargo,
                         ));
                     }
                 }

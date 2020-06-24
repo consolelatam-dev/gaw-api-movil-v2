@@ -34,7 +34,7 @@ $cantidad_datos_mostrar = 1;
 <table>
 	<thead>
 		<tr>
-			<td colspan="{{$cantidad_datos_mostrar }}"><h1>Reporte consolidado de pagos {{$consolidado['nombre']}} </h1></td>
+			<td colspan="{{$cantidad_datos_mostrar }}">Consolidado de pagos: {{$consolidado['nombre']}}</td>
 		</tr>
 		<tr>
 			<th>No.</th>
@@ -102,13 +102,16 @@ $cantidad_datos_mostrar = 1;
 			@if($consolidado['datos_mostrar']['direccion'])
 				<td>{{$estudiante['direccion']}}</td>
 			@endif
+
 			@foreach($estudiante['cargos'] as $cargo)
-				@if($cargo['pagado'])
+				@if($cargo['pagado'] && !$cargo['encabezado'])
 					<td> R. {{$cargo['recibo']['no_recibo']}} , <br/> P. {{$cargo['recibo']['monto']}}, {!! $cargo['recibo']['mora_aplicada'] ?  ( "<br/>M.". $cargo['recibo']['monto_mora'])."," : '' !!} <br/>F. {{$cargo['recibo']['fecha']}}</td>
 				@else
 					<td></td>	
 				@endif
-			@endforeach
+			@endforeach	
+			
+			
 	    </tr>
     	@endforeach
     </tbody>

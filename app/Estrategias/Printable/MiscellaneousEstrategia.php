@@ -14,20 +14,30 @@ class MiscellaneousEstrategia implements Estrategia
 
     public function run(PrintTransacciones $transaction)
     {
-       try
-       {    
-           $currency = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
-            $query = PrintTransacciones::with(['recibo' => function($recibo) use ($transaction){
-                $recibo->with(['cajasesion' => function($sesion) use ($transaction){
-                    $sesion->whereHas('caja', function($caja) use ($transaction){
+        try {
+            $currency = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
+            $query = PrintTransacciones::with(['recibo' => function ($recibo) use ($transaction) {
+                $recibo->with(['cajasesion' => function ($sesion) use ($transaction) {
+                    $sesion->whereHas('caja', function ($caja) use ($transaction) {
                         $caja->where('id_cod_equipo', $transaction->code);
                     });
                 }]);
-            }])->where('estado','<',3)->where('cod_documento', $transaction->document)->first();
-            
-            if(!$this->isValidQuery($query)){
+            }])->where('estado', '<', 3)->where('cod_documento', $transaction->document)->first();
+
+            if (!$this->isValidQuery($query)) {
                 return $this->message;
             }
+
+            $company = [
+                "name" => "Instituto Privado Mixto Jose Ernesto Monzon",
+                "address" => "2da. Av. final Norte 1-27 zona 1 Mazatenango, Suchitepequez.",
+                "url" => "http://institutojem.edu.gt",
+                "mail" => "",
+                "phone" => "7871-8805",
+                "legal_name" => "",
+                "vat" => "NIT 106082655 EXENTO DE IVA",
+                "tax_description" => "Presentar este recibo cuando la direccion lo solicite (exigir que sellen su tarjeta de pago)"
+            ];
 
             /* $company = [
                 "name" => "LICEO DE COMPUTACION SIGLO 21 No. 1",
@@ -40,36 +50,36 @@ class MiscellaneousEstrategia implements Estrategia
                 "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución.Entidad excenta del IVA según Res. AD 99-024068 del 26-04-99"
             ]; */
 
-            $company = [
+            /* $company = [
                 "name" => "LICEO DE COMPUTACION SIGLO 21",
                 "address" => "1ra. Calle 1-04 Zona 1 San Antonio Suchitepéquez",
                 "url" => "http://www.liceosiglo21.com",
                 "mail" => "info@liceosiglo21.com",
                 "phone" => "7870-5377",
                 "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución. Excento de IVA Art. 8 Decreto No. 27-92 del Congreso de la República."
-            ];
+            ]; */
 
-            
+
             $student = [
                 "license" => $query->recibo->ficha->estudiante->carnet ?: '',
                 "name" => $query->recibo->ficha->estudiante->nombre_completo ?: '',
-                "carer" => $query->recibo->ficha->gradoa->grado->nombre ." ".$query->recibo->ficha->gradoa->seccion->letra,
+                "carer" => $query->recibo->ficha->gradoa->grado->nombre . " " . $query->recibo->ficha->gradoa->seccion->letra,
             ];
 
             $items = array();
-            
+
             $total = 0;
-            foreach($query->recibo->detalle as $item){
-                if(!$this->isValidItemReceipt($item)){
+            foreach ($query->recibo->detalle as $item) {
+                if (!$this->isValidItemReceipt($item)) {
                     return $this->message;
                 }
 
-                $description = $item->ficha_cargo->cargo ? $item->ficha_cargo->cargo->short_description : ( $item->ficha_cargo->cargo_grado ? $item->ficha_cargo->cargo_grado->cargo->short_description : 'N/D' ) ;
+                $description = $item->ficha_cargo->cargo ? $item->ficha_cargo->cargo->short_description : ($item->ficha_cargo->cargo_grado ? $item->ficha_cargo->cargo_grado->cargo->short_description : 'N/D');
                 $subtotal = ($item->monto * $item->cantidad) + $item->monto_mora;
                 $total += $subtotal;
                 $line = [
                     "description" => $description,
-                    "quantity" => (String) $item->cantidad,
+                    "quantity" => (string) $item->cantidad,
                     "value" => $currency->formatCurrency($item->monto, 'GTQ'),
                     "late_payment" => $currency->formatCurrency($item->monto_mora, 'GTQ'),
                     "subtotal" => $currency->formatCurrency($subtotal, 'GTQ')
@@ -99,83 +109,79 @@ class MiscellaneousEstrategia implements Estrategia
             $this->records = $data;
             $this->message = "Send receipt...";
             $this->statusCode = 200;
-       } 
-       catch(\Exception $e)
-       {
-           $this->result = false;
-           $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-           $this->statusCode = 200;
-       }
-       finally
-       {
+        } catch (\Exception $e) {
+            $this->result = false;
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->statusCode = 200;
+        } finally {
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
                 'records' => $this->records
             ];
             return response()->json($response, $this->statusCode);
-       }
+        }
     }
 
     private function isValidQuery($query)
     {
-        if(!$query){
+        if (!$query) {
             $this->message = 'No hay comprobantes para imprimir en la cola ;)';
             return false;
         }
 
-        if(!$query->recibo){
+        if (!$query->recibo) {
             $this->message = 'This receipt is null :(';
             return false;
         }
 
-        if(!$query->recibo->cajasesion){
-            $this->message = 'Not having box session or null :( '.$query->recibo->id;
+        if (!$query->recibo->cajasesion) {
+            $this->message = 'Not having box session or null :( ' . $query->recibo->id;
             return false;
         }
 
-        if(!$query->recibo->cajasesion->caja){
-            $this->message = 'The box register is null :( '.$query->recibo->cajasesion->id;
+        if (!$query->recibo->cajasesion->caja) {
+            $this->message = 'The box register is null :( ' . $query->recibo->cajasesion->id;
             return false;
         }
 
-        if(!$query->recibo->cajasesion->caja->cajero){
-            $this->message = 'User the box is null :( '.$query->recibo->cajasesion->caja->user_id;
+        if (!$query->recibo->cajasesion->caja->cajero) {
+            $this->message = 'User the box is null :( ' . $query->recibo->cajasesion->caja->user_id;
             return false;
         }
 
-        if(!$query->recibo->detalle){
-            $this->message = 'Receipt not having items :( '.$query->recibo->id;
+        if (!$query->recibo->detalle) {
+            $this->message = 'Receipt not having items :( ' . $query->recibo->id;
             return false;
         }
 
-        if(!$query->recibo->ficha){
-            $this->message = 'Inscription is null :( '.$query->recibo->id;
+        if (!$query->recibo->ficha) {
+            $this->message = 'Inscription is null :( ' . $query->recibo->id;
             return false;
         }
 
-        if(!$query->recibo->ficha->estudiante){
-            $this->message = 'Student from inscription is null :( '.$query->recibo->ficha->id;
+        if (!$query->recibo->ficha->estudiante) {
+            $this->message = 'Student from inscription is null :( ' . $query->recibo->ficha->id;
             return false;
         }
 
-        if(!$query->recibo->ficha->gradoa){
-            $this->message = 'Student from inscription and grade is null :( '.$query->recibo->ficha->id;
+        if (!$query->recibo->ficha->gradoa) {
+            $this->message = 'Student from inscription and grade is null :( ' . $query->recibo->ficha->id;
             return false;
         }
 
-        if(!$query->recibo->ficha->gradoa->grado){
-            $this->message = 'The grade is null :( '.$query->recibo->ficha->gradoa->id;
+        if (!$query->recibo->ficha->gradoa->grado) {
+            $this->message = 'The grade is null :( ' . $query->recibo->ficha->gradoa->id;
             return false;
         }
 
-        if(!$query->recibo->ficha->gradoa->seccion){
-            $this->message = 'The section is null :( '.$query->recibo->ficha->gradoa->id;
+        if (!$query->recibo->ficha->gradoa->seccion) {
+            $this->message = 'The section is null :( ' . $query->recibo->ficha->gradoa->id;
             return false;
         }
 
-        if(!$query->recibo->ficha->gradoa->ciclo){
-            $this->message = 'The period of class is null :( '.$query->recibo->ficha->gradoa->id;
+        if (!$query->recibo->ficha->gradoa->ciclo) {
+            $this->message = 'The period of class is null :( ' . $query->recibo->ficha->gradoa->id;
             return false;
         }
 
@@ -184,18 +190,18 @@ class MiscellaneousEstrategia implements Estrategia
 
     private function isValidItemReceipt($item)
     {
-        if(!$item->ficha_cargo){
-            $this->message = 'Charge from inscription is null :( '.$item->id;
+        if (!$item->ficha_cargo) {
+            $this->message = 'Charge from inscription is null :( ' . $item->id;
             return false;
         }
 
-        if(!($item->ficha_cargo->cargo_grado || $item->ficha_cargo->cargo)){
-            $this->message = 'Charge and charge grade is null :( '.$item->ficha_cargo->id;
+        if (!($item->ficha_cargo->cargo_grado || $item->ficha_cargo->cargo)) {
+            $this->message = 'Charge and charge grade is null :( ' . $item->ficha_cargo->id;
             return false;
         }
 
-        if($item->ficha_cargo->cargo_grado && !$item->ficha_cargo->cargo_grado->cargo){
-            $this->message = 'Charge grade is null and inside charge from grade is null :( '.$item->ficha_cargo->id;
+        if ($item->ficha_cargo->cargo_grado && !$item->ficha_cargo->cargo_grado->cargo) {
+            $this->message = 'Charge grade is null and inside charge from grade is null :( ' . $item->ficha_cargo->id;
             return false;
         }
 

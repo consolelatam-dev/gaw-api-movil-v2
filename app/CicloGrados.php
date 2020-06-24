@@ -93,7 +93,7 @@ class CicloGrados extends Model
         return $this->hasMany('App\FichaInscripciones', 'ciclo_grado_id', 'id')->with('notas', 'solo_estudiante');
     }
 
-    public function reportecargosconsolidadosfichaestudiantes()
+    public function cargosestudiante()
     {
         return $this->hasMany('App\FichaInscripciones', 'ciclo_grado_id', 'id')->with('cargost', 'estudiante');
     }
