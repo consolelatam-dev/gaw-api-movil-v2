@@ -100,7 +100,10 @@ function fillPagos() {
 }
 
 $('#btn-consultar').on('click', function () {
-	consultar($('#frm-consolidado').serialize());
+	let grado = $('#grado').val();
+	if (grado != 0) {
+		consultar($('#frm-consolidado').serialize());
+	}
 });
 
 function consultar(datos) {
@@ -132,5 +135,8 @@ function consultar(datos) {
 
 
 $('#btn-export-excel').on('click', function () {
-	window.location.href = "reporte/reporteexcelconsolidadocargos?" + $('#frm-consolidado').serialize();
+	let grado = $('#grado').val();
+	if (grado != 0) {
+		window.location.href = "reporte/reporteexcelconsolidadocargos?" + $('#frm-consolidado').serialize();
+	}
 });

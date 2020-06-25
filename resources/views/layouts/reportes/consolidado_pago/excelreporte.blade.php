@@ -103,15 +103,18 @@ $cantidad_datos_mostrar = 1;
 				<td>{{$estudiante['direccion']}}</td>
 			@endif
 
-			@foreach($estudiante['cargos'] as $cargo)
-				@if($cargo['pagado'] && !$cargo['encabezado'])
-					<td> R. {{$cargo['recibo']['no_recibo']}} , <br/> P. {{$cargo['recibo']['monto']}}, {!! $cargo['recibo']['mora_aplicada'] ?  ( "<br/>M.". $cargo['recibo']['monto_mora'])."," : '' !!} <br/>F. {{$cargo['recibo']['fecha']}}</td>
-				@else
-					<td></td>	
+			@foreach($consolidado['cargos'] as $head)
+				<?php $encabezado = true; ?>
+				@foreach($estudiante['cargos'] as $cargo)
+					@if($head['id'] === $cargo['id'])
+					<?php $encabezado = false; ?>
+						<td> R. {{$cargo['recibo']['no_recibo']}} , <br/> P. {{$cargo['recibo']['monto']}}, {!! $cargo['recibo']['mora_aplicada'] ?  ( "<br/>M.". $cargo['recibo']['monto_mora'])."," : '' !!} <br/>F. {{$cargo['recibo']['fecha']}}</td>
+					@endif
+				@endforeach	
+				@if($encabezado)
+					<td style="text-align: center; vertical-align: middle;">NP</td>	
 				@endif
-			@endforeach	
-			
-			
+			@endforeach
 	    </tr>
     	@endforeach
     </tbody>
