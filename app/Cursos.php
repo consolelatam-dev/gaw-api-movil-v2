@@ -17,6 +17,7 @@ class Cursos extends Model
         'nombre',
         'descripcion',
         'activo',
+        'afecta_promedio'
     ];
 
     protected $appends = [

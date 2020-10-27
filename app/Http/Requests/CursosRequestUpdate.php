@@ -29,6 +29,7 @@ class CursosRequestUpdate extends FormRequest
         return [
             'nombre' => 'sometimes|required|string|min:4|max:100',
             'descripcion'  => 'sometimes|string|min:4|max:250',
+            'afecta_promedio' => 'sometimes|numeric|between:0,1',
             'activo' => 'sometimes|numeric|between:0,1'
         ];
     }

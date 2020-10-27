@@ -29,6 +29,7 @@ class CursosRequestStore extends FormRequest
         return [
             'nombre' => 'required|string|min:4|max:100',
             'descripcion'  => 'string|min:4|max:250',
+            'afecta_promedio' => 'numeric|between:0,1',
             'activo' => 'numeric|between:0,1'
         ];
     }

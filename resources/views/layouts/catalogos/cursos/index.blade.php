@@ -33,7 +33,8 @@
             	<thead>
             		<tr>
             			<th class="text-center">#</th>
-            			<th>Nombre</th>
+                        <th>Nombre</th>
+                        <th>Suma promedio</th>
             			<th class="text-center hidden-xs">Activo</th>
                         <th class="text-center">Acciones</th>
             		</tr>

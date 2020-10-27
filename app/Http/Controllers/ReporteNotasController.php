@@ -221,7 +221,7 @@ class ReporteNotasController extends Controller
 											
 											foreach ($ficha->notas as  $nota){
 												
-												if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
+												if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte && $nota->docentecurso->curso->afecta_promedio == 1){
 													$semestre = $nota->docentecurso->periodo;
 													array_push($notas,array(
 														'curso' => $nota->docentecurso->curso->nombre,
@@ -340,7 +340,7 @@ class ReporteNotasController extends Controller
 												
 												foreach ($ficha->notas as  $nota){
 													
-													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
+													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte && $nota->docentecurso->curso->afecta_promedio == 1){
 														$semestre = $nota->docentecurso->periodo;
 														array_push($notas,array(
 															'curso' => $nota->docentecurso->curso->nombre,

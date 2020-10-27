@@ -10,6 +10,7 @@ $(document).ready(function(){
 		columns = [
             { data: 'rownum', name: 'rownum', class: "text-center"},
             { data: 'nombre', name: 'nombre', class: "font-w600" },
+            { data : 'afecta_promedio',name:'afecta_promedio',class: 'text-center hidden-xs', orderable:false, searchable : false},
             { data : 'visibilidad',name:'visibilidad',class: 'text-center hidden-xs', orderable:false, searchable : false},
             { data: 'action', name: 'action', class: "text-center", orderable: false, searchable: false }
          ]
@@ -52,6 +53,8 @@ $(document).ready(function(){
                 $.each(result.records, function(index, el) {
                     $("#form-edit-curso #"+index+"_edit").val(el);
                 });
+
+                result.records.afecta_promedio == 1 ? $('#form-edit-curso #afecta_promedioEditar').prop("checked",true) :  $('#form-edit-curso #afecta_promedioEditar').prop("checked",false); 
 
                 result.records.activo == 1 ? $('#form-edit-curso #activoEditar').prop("checked",true) :  $('#form-edit-curso #activoEditar').prop("checked",false); 
 

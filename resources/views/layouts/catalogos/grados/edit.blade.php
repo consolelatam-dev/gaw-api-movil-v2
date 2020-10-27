@@ -13,7 +13,7 @@
                 <div class="block-content">
                     <form class="js-validation-edit form-horizontal push-10-t" id="form-edit-grado" name="form-edit-grado" role="form" method="PUT" action="{{url('crud/grados')}}">
                         {{ csrf_field() }}
-                        <input type="hidden" name="activo" value="1">
+                        
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-info">

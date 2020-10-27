@@ -32,7 +32,14 @@
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <label class="css-input css-checkbox css-checkbox-success">
-                                        <input type="checkbox" name="activo" value="1" id="activoEditar" ><span></span>Desea activar el curso
+                                        <input type="checkbox" name="afecta_promedio" value="1" id="afecta_promedioEditar" checked="" ><span></span>Suma al promedio
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-xs-12">
+                                <label class="css-input css-checkbox css-checkbox-success">
+                                        <input type="checkbox" name="activo" value="1" id="activoEditar" checked=""><span></span>Desea activar el curso
                                 </label>
                             </div>
                         </div> 
