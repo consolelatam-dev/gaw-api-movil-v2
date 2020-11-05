@@ -564,11 +564,11 @@ class CajasController extends Controller
 
     public function getSesion($id)
     {
-        $sesiones = CajaSesiones::where('caja_user_id', $id)
-            ->orderBy('id','DESC')
-            ->get();
-
-        return Datatables::of($sesiones)
+        return Datatables::eloquent(CajaSesiones::query())
+        ->order(function($query) {
+            $query->orderBy('id', 'desc');
+        })
+        ->where('caja_user_id', $id)
         ->addColumn('fecha_inicio_sesion', function($sesion){
             return Carbon::createFromFormat('Y-m-d H:i:s', $sesion->fecha_hora_abrio)->format('d-m-Y H:i:s');
         })
@@ -593,7 +593,7 @@ class CajasController extends Controller
              //   $cerrar_caja  = '<a class="btn btn-xs btn-success disabled" ><i class="si si-lock"></i></a>';
             $informacion_sesion = '<a class="btn btn-primary push-5-r push-10 btn-verrecibossesion" title="Información de la sesión" data-user_id="'.Hashids::encode($sesion->id).'"><i class="si si-info"></i></a>';
             return  $informacion_sesion;
-        })    
+        })  
         ->make(true);
     }
 
