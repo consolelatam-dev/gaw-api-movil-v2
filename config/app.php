@@ -187,8 +187,8 @@ return [
         App\Providers\GoogleDriveServiceProvider::class,
 
         //My personalized Service provider
-        App\Providers\DocumentTypesServiceProvider::class
-
+        App\Providers\DocumentTypesServiceProvider::class,
+        Tymon\JWTAuth\Providers\LaravelServiceProvider::class
 
 
 
