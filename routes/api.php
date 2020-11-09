@@ -1,8 +1,6 @@
 <?php
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -14,12 +12,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::group(['prefix' => 'service', 'namespace' => '\Api\Service\Printer'], function () {
-    Route::post('printing', 'PrintController');
+Route::group(['prefix' => 'service','namespace' => '\Api\Service\Printer'],function(){
+    Route::post('printing', 'PrintController' );
     Route::post('printing/receipt/{id}', 'PrintedReceiptController');
 });
 
 
-Route::group(['prefix' => 'mobile', 'namespace' => '\Api\Mobile', 'middleware' => 'api'], function () {
-    Route::post('onlyinvoke', 'LoginController');
-});
