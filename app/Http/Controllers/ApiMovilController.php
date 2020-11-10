@@ -9,6 +9,8 @@ use App\FichaInscripciones;
 use App\User;
 use App\Ciclos;
 use App\CicloGrados;
+use App\DocenteCursos;
+use App\UserParents;
 use Auth;
 use Carbon\Carbon;
 use Validator;
@@ -24,6 +26,37 @@ class ApiMovilController extends Controller
 	private $records = array();
 	private $statusCode = 200;
     private $descripcion = "";
+
+    private function getStrategy($userId, $role)
+    {
+        switch ($role) {
+            case 1:
+                # admin...
+                return true;
+                break;
+            case 3:
+                # teacher...
+                $cycles = CicloGrados::where('ciclo_id', Ciclos::currentCycle()->id)->pluck('id');
+                return DocenteCursos::where('user_id', $userId)
+                    ->whereIn('ciclo_grado_id', $cycles)
+                    ->get();
+                break;
+            case 5:
+                # student...
+                $cycles = CicloGrados::fromCurrentCycle()->pluck('id');
+                return FichaInscripciones::where('estudiante_id', $userId)
+                    ->whereIn('ciclo_grado_id', $cycles)->get();
+                break;
+            case 6:
+                # parent...
+                $relations = UserParents::where('parent_id', $userId)->pluck('user_id');
+                return User::whereIn('id', $relations)->get();
+                break;
+            default:
+                return false;
+                break;
+        }
+    }
 
 	public function login(Request $request)
 	{
@@ -44,10 +77,11 @@ class ApiMovilController extends Controller
                 $useredit->token = $token;
                 $useredit->save();
 
-                $this->records  = $useredit;
-                $this->message  = 'Autenticado Exitosamente';
-                $this->result   = true;   
-                $statusCode     = 200;
+                $this->records['user'] = $useredit;
+                $this->records['strategy'] = $this->getStrategy($useredit->id, $useredit->role);
+                $this->message = 'Autenticado Exitosamente';
+                $this->result = true;   
+                $statusCode = 200;
 
                 $response =
                 [

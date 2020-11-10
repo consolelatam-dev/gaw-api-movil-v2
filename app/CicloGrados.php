@@ -30,6 +30,11 @@ class CicloGrados extends Model
         'id_hash'
     ];
 
+    public static function fromCurrentCycle()
+    {
+        return CicloGrados::where('ciclo_id', Ciclos::currentCycle()->id);
+    }
+
     public function getGradoCompletoAttribute()
     {
         if (!$this->ciclo() && !$this->grado() && !$this->seccion()) {
