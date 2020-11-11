@@ -26,6 +26,7 @@ class ApiMovilController extends Controller
 	private $records = array();
 	private $statusCode = 200;
     private $descripcion = "";
+    private $strategy;
 
     private function getStrategy($userId, $role)
     {
@@ -77,8 +78,8 @@ class ApiMovilController extends Controller
                 $useredit->token = $token;
                 $useredit->save();
 
-                $this->records['user'] = $useredit;
-                $this->records['strategy'] = $this->getStrategy($useredit->id, $useredit->role);
+                $this->records = $useredit;
+                $this->strategy = $this->getStrategy($useredit->id, $useredit->role);
                 $this->message = 'Autenticado Exitosamente';
                 $this->result = true;   
                 $statusCode = 200;
@@ -88,6 +89,7 @@ class ApiMovilController extends Controller
                     'result'    =>  $this->result,
                     'message'   =>  $this->message,
                     'records'   =>  $this->records,
+                    'strategy'  =>  $this->strategy
                 ];
 
                 return response()->json($response, $statusCode);            
