@@ -229,7 +229,8 @@ class ReporteNotasController extends Controller
 														'nota1' => (is_null($nota->nota1) ? 0  : $nota->nota1),
 														'nota2' => (is_null($nota->nota2) ? 0  : $nota->nota2),
 														'nota3' => (is_null($nota->nota3) ? 0  : $nota->nota3),
-														'nota4' => (is_null($nota->nota4) ? 0  : $nota->nota4)
+														'nota4' => (is_null($nota->nota4) ? 0  : $nota->nota4),
+														'recuperacion' => (is_null($nota->nota_recuperacion) ? 0  : $nota->nota_recuperacion)
 													));
 												}
 											}
@@ -348,7 +349,8 @@ class ReporteNotasController extends Controller
 															'nota1' => (is_null($nota->nota1) ? 0  : $nota->nota1),
 															'nota2' => (is_null($nota->nota2) ? 0  : $nota->nota2),
 															'nota3' => (is_null($nota->nota3) ? 0  : $nota->nota3),
-															'nota4' => (is_null($nota->nota4) ? 0  : $nota->nota4)
+															'nota4' => (is_null($nota->nota4) ? 0  : $nota->nota4),
+															'recuperacion' => (is_null($nota->nota_recuperacion) ? 0  : $nota->nota_recuperacion)
 														));
 													}
 												}

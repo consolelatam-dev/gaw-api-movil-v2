@@ -194,6 +194,7 @@
                 class="colorsecundario">Bimestres</th>
 
                <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th> 
+               <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Recuperación</th> 
             </tr>
             <tr>
               @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 ||
@@ -228,6 +229,7 @@
                       $nota2 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota2'],2) : round($nota['nota2']));
                       $nota3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota3'],2) : round($nota['nota3']));
                       $nota4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota4'],2) : round($nota['nota4']));
+                      $recuperacion = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['recuperacion'],2) : round($nota['recuperacion']));
 
                       switch ($cantidadingresonotas) {
                         case 1:
@@ -275,6 +277,9 @@
               @endif
                <td style="color : {{ ($promedio) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$promedio}}
               </td>
+
+              <td style="color : {{ ($recuperacion) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$recuperacion}}
+              </td>
             </tr>
             @endforeach
             <?php
@@ -309,6 +314,7 @@
             @if($cantidadingresonotas == 4)
             <td style="color : {{ ($prom4) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$prom4}}</td>
             @endif
+            <td></td>
             <td></td>
             </tr>
           </tbody>
