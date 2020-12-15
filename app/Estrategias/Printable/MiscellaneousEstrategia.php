@@ -28,7 +28,7 @@ class MiscellaneousEstrategia implements Estrategia
                 return $this->message;
             }
 
-            $company = [
+            /* $company = [
                 "name" => "Instituto Privado Mixto Jose Ernesto Monzon",
                 "address" => "2da. Av. final Norte 1-27 zona 1 Mazatenango, Suchitepequez.",
                 "url" => "http://institutojem.edu.gt",
@@ -37,9 +37,9 @@ class MiscellaneousEstrategia implements Estrategia
                 "legal_name" => "",
                 "vat" => "NIT 106082655 EXENTO DE IVA",
                 "tax_description" => "Presentar este recibo cuando la direccion lo solicite (exigir que sellen su tarjeta de pago)"
-            ];
+            ]; */
 
-            /* $company = [
+            $company = [
                 "name" => "LICEO DE COMPUTACION SIGLO 21 No. 1",
                 "address" => "12 avenida 13-67 zona 1 Guatemala",
                 "url" => "http://www.liceosiglo21guate.com",
@@ -48,7 +48,7 @@ class MiscellaneousEstrategia implements Estrategia
                 "legal_name" => "ARESE S.A.",
                 "vat" => "Nit. 1188443-6",
                 "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución.Entidad excenta del IVA según Res. AD 99-024068 del 26-04-99"
-            ]; */
+            ];
 
             /* $company = [
                 "name" => "LICEO DE COMPUTACION SIGLO 21",

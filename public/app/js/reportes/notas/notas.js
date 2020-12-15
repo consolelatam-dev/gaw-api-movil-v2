@@ -229,6 +229,7 @@
 													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
 													innerNota += '<th colspan='+(cantidadingresonotas)+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>';
 													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>';
+													innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Recuperación</th>';
 												innerNota += '</tr>';
 												innerNota += '<tr>';
 													if(cantidadingresonotas == 1 || cantidadingresonotas == 2 || cantidadingresonotas == 3 || cantidadingresonotas == 4){
@@ -304,6 +305,7 @@
 															innerNota += '<td style="color :'+(nota4 < 60 ? "#d26a5c" : "#46c37b")+'">'+nota4+'</td>';
 														}
 														innerNota += '<td style="color :'+(promedio < 60 ? "#d26a5c" : "#46c37b")+'">'+promedio+'</td>';
+														innerNota += '<td style="color :'+(value.recuperacion < 60 ? "#d26a5c" : "#46c37b")+'">'+value.recuperacion+'</td>';
 													innerNota += '</tr>';
 													})
 													var prom1 = (es_decimal == 1 ?  parseFloat((sumatorianota1/cantidadcursos).toFixed(2)) : parseInt((sumatorianota1/cantidadcursos).toFixed()));
@@ -339,6 +341,7 @@
 														if(cantidadingresonotas == 4){
 															innerNota += '<td style="color :'+(prom4 < 60 ? "#d26a5c" : "#46c37b")+'">'+prom4+'</td>';
 														}
+														innerNota += '<td></td>';
 														innerNota += '<td></td>';
 													innerNota += '</tr>';
 
