@@ -44,6 +44,8 @@ class Kernel extends HttpKernel
         'desktop' => [],
 
         'movil' => [],
+
+        'mobile' => []
     ];
 
     /**

@@ -45,6 +45,8 @@ class RouteServiceProvider extends ServiceProvider
 
         $this->mapDesktopRoutes();
 
+        $this->mapMobileRoutes();
+
         //
     }
 
@@ -134,6 +136,24 @@ class RouteServiceProvider extends ServiceProvider
             'prefix' => 'desktop',
         ], function ($router) {
             require base_path('routes/desktop.php');
+        });
+    }
+
+    /**
+     * Define the "mobile" routes for the application.
+     *
+     * These routes are typically stateless.
+     *
+     * @return void
+     */
+    protected function mapMobileRoutes()
+    {
+        Route::group([
+            'middleware' => 'mobile',
+            'namespace' => $this->namespace,
+            'prefix' => 'mobile',
+        ], function($router) {
+            require base_path('routes/mobile.php');
         });
     }
 }

@@ -18,6 +18,7 @@ use Validator;
 use Hashids;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Exception;
 
 class ApiMovilController extends Controller
 {
@@ -38,20 +39,33 @@ class ApiMovilController extends Controller
             case 3:
                 # teacher...
                 $cycles = CicloGrados::where('ciclo_id', Ciclos::currentCycle()->id)->pluck('id');
-                return DocenteCursos::where('user_id', $userId)
+                $courses = DocenteCursos::where('user_id', $userId)
                     ->whereIn('ciclo_grado_id', $cycles)
                     ->get();
+                
+                if (count($courses) == 0) {
+                    throw new Exception("El docente no tiene asignado cursos en este ciclo, acceso denegado", 1);
+                }
+                return $courses;
                 break;
             case 5:
                 # student...
                 $cycles = CicloGrados::fromCurrentCycle()->pluck('id');
-                return FichaInscripciones::where('estudiante_id', $userId)
+                $inscription = FichaInscripciones::where('estudiante_id', $userId)
                     ->whereIn('ciclo_grado_id', $cycles)->get();
+                if (count($inscription) == 0) {
+                    throw new Exception("El alumno no está inscrito en este ciclo");
+                }
+                return $inscription;
                 break;
             case 6:
                 # parent...
                 $relations = UserParents::where('parent_id', $userId)->pluck('user_id');
-                return User::whereIn('id', $relations)->get();
+                $childs = User::whereIn('id', $relations)->get();
+                if (count($childs) == 0) {
+                    throw new Exception('El encargado no tiene alumnos inscritos');
+                }
+                return $childs;
                 break;
             default:
                 return false;
@@ -78,11 +92,18 @@ class ApiMovilController extends Controller
                 $useredit->token = $token;
                 $useredit->save();
 
-                $this->records = $useredit;
-                $this->strategy = $this->getStrategy($useredit->id, $useredit->role);
-                $this->message = 'Autenticado Exitosamente';
-                $this->result = true;   
-                $statusCode = 200;
+                try {
+                    $this->strategy = $this->getStrategy($useredit->id, $useredit->role);
+                    $this->message = 'Autenticado Exitosamente';
+                    $this->result = true;                    
+                } catch (Exception $ex) {
+                    $this->strategy = [];
+                    $this->message = $ex->getMessage();                    
+                    $this->result = false;
+                } finally {
+                    $this->statusCode = 200;
+                    $this->records = $useredit;
+                }
 
                 $response =
                 [
@@ -92,7 +113,7 @@ class ApiMovilController extends Controller
                     'strategy'  =>  $this->strategy
                 ];
 
-                return response()->json($response, $statusCode);            
+                return response()->json($response, $this->statusCode);
             }
             else
             {
