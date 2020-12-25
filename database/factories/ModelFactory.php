@@ -1,5 +1,10 @@
 <?php
+
+use App\Topic;
+use App\Unit;
 use Carbon\Carbon;
+use Faker\Generator;
+
 /*
 |--------------------------------------------------------------------------
 | Model Factories
@@ -15,7 +20,7 @@ $factory->define(App\User::class, function (Faker\Generator $faker) {
     static $password;
 
     return [
-    	'municipio_id' => 1,
+        'municipio_id' => 1,
         'first_name' => $faker->name,
         'last_name' => $faker->name,
         'email' => $faker->unique()->safeEmail,
@@ -24,5 +29,27 @@ $factory->define(App\User::class, function (Faker\Generator $faker) {
         'role' => 5,
         'password' => $password ?: $password = bcrypt('secret'),
         'remember_token' => str_random(10),
+    ];
+});
+
+$factory->define(Topic::class, function (Generator $faker) {
+    return [
+        'unit_id' => 1,
+        'title' => $faker->words(3, true),
+        'description' => $faker->words(3, true),
+        'credits' => $faker->numberBetween(0, 100)
+    ];
+});
+
+$factory->define(Unit::class, function (Generator $faker) {
+    return [
+        'teacher_course_id' => 1,
+        'name' => $faker->words(2, true),
+        'description' => $faker->words(3, true),
+        'status' => 1,
+        'value' => 100,
+        'percentage' => 0.20,
+        'unit_note' => 10,
+        'open' => $faker->boolean
     ];
 });

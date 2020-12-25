@@ -35,4 +35,9 @@ class AuthMobileController extends Controller
             'expires_in' => auth('mobile')->factory()->getTTL() * 60
         ]);
     }
+
+    public function logged()
+    {
+        return Auth::guard('mobile')->user();
+    }
 }

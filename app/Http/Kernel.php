@@ -45,7 +45,10 @@ class Kernel extends HttpKernel
 
         'movil' => [],
 
-        'mobile' => []
+        'mobile' => [
+            'auth:mobile',
+            'bindings'
+        ]
     ];
 
     /**

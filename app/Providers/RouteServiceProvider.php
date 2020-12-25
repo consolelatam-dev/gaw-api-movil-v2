@@ -149,7 +149,6 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapMobileRoutes()
     {
         Route::group([
-            'middleware' => 'mobile',
             'namespace' => $this->namespace,
             'prefix' => 'mobile',
         ], function($router) {
