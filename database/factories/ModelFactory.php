@@ -1,5 +1,6 @@
 <?php
 
+use App\Task;
 use App\Topic;
 use App\Unit;
 use Carbon\Carbon;
@@ -51,5 +52,17 @@ $factory->define(Unit::class, function (Generator $faker) {
         'percentage' => 0.20,
         'unit_note' => 10,
         'open' => $faker->boolean
+    ];
+});
+
+$factory->define(Task::class, function (Generator $faker) {
+    return [
+        'topic_id' => 1,
+        'title' => $faker->words(3, true),
+        'description' => $faker->sentence,
+        'value' => 10,
+        'active_since' => $faker->dateTimeBetween('-1 month', 'now'),
+        'active_unitl' => $faker->dateTimeBetween('now', '+1 month'),
+        'accept_delays' => $faker->boolean
     ];
 });

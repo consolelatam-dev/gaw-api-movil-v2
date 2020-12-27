@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
@@ -31,4 +32,5 @@ Route::post('logged', 'AuthMobileController@logged');
 Route::group(['middleware' => 'mobile'], function () {
     apiMobileResource(UnitController::class, 'unit', 'units');
     apiMobileResource(TopicController::class, 'topic', 'topics');
+    apiMobileResource(TaskController::class, 'task', 'tasks');
 });

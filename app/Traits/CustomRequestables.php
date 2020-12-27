@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Task;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpFoundation\Request;
 
