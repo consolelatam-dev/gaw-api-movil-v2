@@ -188,6 +188,7 @@ return [
 
         //My personalized Service provider
         App\Providers\DocumentTypesServiceProvider::class,
+        App\Providers\RouteGeneratorProvider::class,
         Tymon\JWTAuth\Providers\LaravelServiceProvider::class,
     ],
 
@@ -245,7 +246,8 @@ return [
         'Nexmo' => \Nexmo\Laravel\Facade\Nexmo::class,
 
         //My personalized aliases
-        'DocumentTypes' => App\Facades\DocumentTypesFacade::class
+        'DocumentTypes' => App\Facades\DocumentTypesFacade::class,
+        'RouteGenerator'   =>  App\Facades\RouteGeneratorFacade::class
     ],
 
 ];

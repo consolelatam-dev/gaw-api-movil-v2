@@ -74,4 +74,17 @@ class TaskController extends Controller
             ? response('true')
             : abort(500, 'Not Destroyed');
     }
+
+    /**
+     * Display the task comments
+     *
+     * Find and return all the task comments references
+     *
+     * @param Task $task
+     * @return \Illuminate\Http\Response
+     **/
+    public function comments(Task $task)
+    {
+        return response($task->comments);
+    }
 }

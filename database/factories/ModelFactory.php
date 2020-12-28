@@ -1,6 +1,7 @@
 <?php
 
 use App\Task;
+use App\TaskComment;
 use App\Topic;
 use App\Unit;
 use Carbon\Carbon;
@@ -64,5 +65,13 @@ $factory->define(Task::class, function (Generator $faker) {
         'active_since' => $faker->dateTimeBetween('-1 month', 'now'),
         'active_unitl' => $faker->dateTimeBetween('now', '+1 month'),
         'accept_delays' => $faker->boolean
+    ];
+});
+
+$factory->define(TaskComment::class, function (Generator $faker) {
+    return [
+        'task_id' => $faker->randomElement(Task::all()->pluck('id')),
+        'user_id' => 1,
+        'content' => $faker->sentence
     ];
 });

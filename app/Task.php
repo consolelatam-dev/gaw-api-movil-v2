@@ -14,4 +14,9 @@ class Task extends Model
     {
         return $this->belongsTo('App\Topic');
     }
+
+    public function comments()
+    {
+        return $this->hasMany('App\TaskComment');
+    }
 }
