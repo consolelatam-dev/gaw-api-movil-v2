@@ -15,12 +15,18 @@ class CreateTopicsTable extends Migration
     {
         Schema::create('topics', function (Blueprint $table) {
             $table->increments('id');
-            $table->integer('unit_id');
+            $table->integer('unit_id')->unsigned();
             $table->string('title', 128);
             $table->string('description')->nullable();
             $table->integer('credits')->default(0);
             $table->timestamps();
             $table->softDeletes();
+
+            $table->foreign('unit_id')
+                ->references('id')
+                ->on('units')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
         });
     }
 
