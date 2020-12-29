@@ -1,6 +1,7 @@
 <?php
 
 use App\Facades\RouteGeneratorFacade as RouteGenerator;
+use App\Http\Controllers\QuizController;
 use App\Http\Controllers\SubmittedTaskController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
@@ -31,4 +32,5 @@ Route::group(['middleware' => 'mobile'], function () {
             Route::post('score/{submittedTask}', 'SubmittedTaskController@score')->name('score');
         }
     ]);
+    RouteGenerator::mobileResource(QuizController::class, 'quiz', 'quizzes');
 });

@@ -1,5 +1,6 @@
 <?php
 
+use App\Quiz;
 use App\SubmittedTask;
 use App\Task;
 use App\TaskComment;
@@ -95,5 +96,19 @@ $factory->define(SubmittedTask::class, function (Generator $faker) {
         'score' => $faker->numberBetween(0, $task->score),
         'mime' => $faker->mimeType,
         'path' => $file
+    ];
+});
+
+$factory->define(Quiz::class, function (Generator $faker) {
+    return [
+        'topic_id' => $faker->randomElement(Topic::all()->pluck('id')),
+        'title' => $faker->words(3, true),
+        'description' => $faker->sentence,
+        'value' => $faker->randomElement([5, 10, 15]),
+        'timing' => $faker->time(),
+        'active_since' => $faker->dateTimeBetween('-1 month', 'now'),
+        'active_until' => $faker->dateTimeBetween('now', '+1 month'),
+        'random_questions' => $faker->boolean,
+        'show_rating' => $faker->boolean
     ];
 });
