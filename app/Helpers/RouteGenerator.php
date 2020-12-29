@@ -38,8 +38,8 @@ class RouteGenerator
             'index' => function () use ($controller) {
                 Route::post($method = 'index', $controller . 'index')->name($method);
             },
-            'show' => function () use ($controller) {
-                Route::post($method = 'show', $controller . $method)->name($method);
+            'show' => function () use ($controller, $model) {
+                Route::post($this->modelBinding($method = 'show', $model), $controller . $method)->name($method);
             },
             'store' => function () use ($controller) {
                 Route::post($method = 'store', $controller . $method)->name($method);

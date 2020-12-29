@@ -11,9 +11,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        $this->call(TopicsSeeder::class);
         $this->call(UnitsSeeder::class);
+        $this->call(TopicsSeeder::class);
         $this->call(TasksSeeder::class);
         $this->call(TaskCommentsSeeder::class);
+        $this->call(SubmittedTasksSeeder::class);
     }
 }

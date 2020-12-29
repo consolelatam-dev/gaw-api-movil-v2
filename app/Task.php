@@ -19,4 +19,9 @@ class Task extends Model
     {
         return $this->hasMany('App\TaskComment');
     }
+
+    public function submitted()
+    {
+        return $this->hasMany(SubmittedTask::class);
+    }
 }

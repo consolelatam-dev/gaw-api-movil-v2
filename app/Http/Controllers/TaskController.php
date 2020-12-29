@@ -87,4 +87,17 @@ class TaskController extends Controller
     {
         return response($task->comments);
     }
+
+    /**
+     * Display the task responses
+     *
+     * Find and return all the submitted tasks responsed
+     *
+     * @param Task $task Task for find
+     * @return \Illuminate\Http\Response
+     **/
+    public function submitted(Task $task)
+    {
+        return response($task->submitted);
+    }
 }

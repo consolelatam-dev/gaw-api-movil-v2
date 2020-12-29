@@ -1,6 +1,7 @@
 <?php
 
 use App\Facades\RouteGeneratorFacade as RouteGenerator;
+use App\Http\Controllers\SubmittedTaskController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TopicController;
@@ -23,5 +24,11 @@ Route::group(['middleware' => 'mobile'], function () {
         'append' => function () {
             Route::post('index/{task}', 'TaskCommentController@index')->name('index');
         },
+    ]);
+    RouteGenerator::mobileResource(SubmittedTaskController::class, 'submittedTask', 'submittedTasks', [
+        'except' => ['index'],
+        'append' => function () {
+            Route::post('score/{submittedTask}', 'SubmittedTaskController@score')->name('score');
+        }
     ]);
 });

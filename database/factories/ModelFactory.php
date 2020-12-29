@@ -1,11 +1,14 @@
 <?php
 
+use App\SubmittedTask;
 use App\Task;
 use App\TaskComment;
 use App\Topic;
 use App\Unit;
 use Carbon\Carbon;
 use Faker\Generator;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,15 +37,6 @@ $factory->define(App\User::class, function (Faker\Generator $faker) {
     ];
 });
 
-$factory->define(Topic::class, function (Generator $faker) {
-    return [
-        'unit_id' => 1,
-        'title' => $faker->words(3, true),
-        'description' => $faker->words(3, true),
-        'credits' => $faker->numberBetween(0, 100)
-    ];
-});
-
 $factory->define(Unit::class, function (Generator $faker) {
     return [
         'teacher_course_id' => 1,
@@ -53,6 +47,15 @@ $factory->define(Unit::class, function (Generator $faker) {
         'percentage' => 0.20,
         'unit_note' => 10,
         'open' => $faker->boolean
+    ];
+});
+
+$factory->define(Topic::class, function (Generator $faker) {
+    return [
+        'unit_id' => $faker->randomElement(Unit::all()->pluck('id')),
+        'title' => $faker->words(3, true),
+        'description' => $faker->words(3, true),
+        'credits' => $faker->numberBetween(0, 100)
     ];
 });
 
@@ -73,5 +76,24 @@ $factory->define(TaskComment::class, function (Generator $faker) {
         'task_id' => $faker->randomElement(Task::all()->pluck('id')),
         'user_id' => 1,
         'content' => $faker->sentence
+    ];
+});
+
+$factory->define(SubmittedTask::class, function (Generator $faker) {
+    //Get and Store an example picture
+    $url = 'https://picsum.photos/200.jpg';
+    $info = pathinfo($url);
+    $info['basename'] = $faker->word . '.jpg';
+    $contents = file_get_contents($url);
+    $file = 'storage/app/tests/' . $info['basename'];
+    file_put_contents($file, $contents);
+
+    $task = Task::find($faker->randomElement(Task::all()->pluck('id')));
+    return [
+        'task_id' => $task->id,
+        'user_id' => 1,
+        'score' => $faker->numberBetween(0, $task->score),
+        'mime' => $faker->mimeType,
+        'path' => $file
     ];
 });
