@@ -1,5 +1,6 @@
 <?php
 
+use App\MultiAnswerQuestion;
 use App\Quiz;
 use App\SubmittedTask;
 use App\Task;
@@ -110,5 +111,14 @@ $factory->define(Quiz::class, function (Generator $faker) {
         'active_until' => $faker->dateTimeBetween('now', '+1 month'),
         'random_questions' => $faker->boolean,
         'show_rating' => $faker->boolean
+    ];
+});
+
+$factory->define(MultiAnswerQuestion::class, function (Generator $faker) {
+    return [
+        'title' => $faker->sentence(4),
+        'description' => $faker->paragraph(2, false),
+        'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
+        'value' => $faker->randomElement([0.5, 1]),
     ];
 });

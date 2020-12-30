@@ -1,6 +1,7 @@
 <?php
 
 use App\Facades\RouteGeneratorFacade as RouteGenerator;
+use App\Http\Controllers\MultiAnswerQuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\SubmittedTaskController;
 use App\Http\Controllers\TaskCommentController;
@@ -33,4 +34,5 @@ Route::group(['middleware' => 'mobile'], function () {
         }
     ]);
     RouteGenerator::mobileResource(QuizController::class, 'quiz', 'quizzes');
+    RouteGenerator::mobileResource(MultiAnswerQuestionController::class, 'multiAnswerQuestion', 'multiAnswerQuestions');
 });
