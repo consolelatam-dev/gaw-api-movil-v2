@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Route;
  */
 class RouteGenerator
 {
+    /**
+     * @deprecated
+     */
     public function controllerToString($controllerClass, $functionName = null)
     {
         $base = '\\' . $controllerClass . '@';
@@ -27,16 +30,29 @@ class RouteGenerator
      **/
     public function modelBinding($url, $model)
     {
-        return $url . '/{' . $model . '}';
+        return $url . '/{' . camel_case($model) . '}';
     }
 
-    public function mobileResource($controller, $model, $prefix, $options = null)
+    public function mobileResource($model, $options = null)
     {
-        $controller = $this->controllerToString($controller);
+        $model = class_basename($model);
+        $pluralModel = str_plural($model);
+
+        $controller = isset($options['controller'])
+            ? $options['controller']
+            : $model . 'Controller@';
+
+        $except = isset($options['except'])
+            ? $options['except']
+            : [];
+
+        $merge = isset($options['merge'])
+            ? $options['merge']
+            : null;
 
         $methods = [
             'index' => function () use ($controller) {
-                Route::post($method = 'index', $controller . 'index')->name($method);
+                Route::post($method = 'index', $controller . $method)->name($method);
             },
             'show' => function () use ($controller, $model) {
                 Route::post($this->modelBinding($method = 'show', $model), $controller . $method)->name($method);
@@ -53,17 +69,17 @@ class RouteGenerator
         ];
 
         return Route::group([
-            'prefix' => $prefix,
-            'as' => $prefix . '.'
-        ], function () use ($methods, $options) {
+            'prefix' => snake_case($pluralModel, '-'),
+            'as' => camel_case($pluralModel) . '.'
+        ], function () use ($methods, $except, $merge) {
             foreach ($methods as $key => $method) {
-                if (!in_array($key, isset($options['except']) ? $options['except'] : [])) {
+                if (!in_array($key, $except)) {
                     $method();
                 }
             }
 
-            if (isset($options['append'])) {
-                $options['append']();
+            if (!is_null($merge)) {
+                $merge();
             }
         });
     }
