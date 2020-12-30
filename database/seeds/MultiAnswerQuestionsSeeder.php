@@ -12,6 +12,6 @@ class MultiAnswerQuestionsSeeder extends Seeder
      */
     public function run()
     {
-        factory(MultiAnswerQuestion::class, 25)->create();
+        factory(MultiAnswerQuestion::class, 100)->create();
     }
 }

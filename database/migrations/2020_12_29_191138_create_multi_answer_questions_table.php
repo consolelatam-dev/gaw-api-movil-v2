@@ -15,13 +15,13 @@ class CreateMultiAnswerQuestionsTable extends Migration
     {
         Schema::create('multi_answer_questions', function (Blueprint $table) {
             $table->increments('id');
+            $table->integer('quiz_id')->unsigned();
             $table->string('title', 64);
             $table->string('description');
-            $table->integer('quiz_id')->unsigned();
             $table->decimal('value');
             $table->timestamps();
             $table->softDeletes();
-            
+
             $table->foreign('quiz_id')
                 ->references('id')
                 ->on('quizzes')

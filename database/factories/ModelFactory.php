@@ -1,5 +1,6 @@
 <?php
 
+use App\MultiAnswerOption;
 use App\MultiAnswerQuestion;
 use App\Quiz;
 use App\SubmittedTask;
@@ -9,8 +10,6 @@ use App\Topic;
 use App\Unit;
 use Carbon\Carbon;
 use Faker\Generator;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -120,5 +119,14 @@ $factory->define(MultiAnswerQuestion::class, function (Generator $faker) {
         'description' => $faker->paragraph(2, false),
         'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
         'value' => $faker->randomElement([0.5, 1]),
+    ];
+});
+
+$factory->define(MultiAnswerOption::class, function (Generator $faker) {
+    $multiAnswerQuestionIds = MultiAnswerQuestion::all()->pluck('id');
+    return [
+        'multi_answer_question_id' => $faker->randomElement($multiAnswerQuestionIds),
+        'content' => $faker->words(4, true),
+        'is_right' => $faker->boolean(25)
     ];
 });

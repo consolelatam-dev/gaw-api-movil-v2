@@ -14,4 +14,9 @@ class MultiAnswerQuestion extends Model
     {
         return $this->belongsTo(Quiz::class);
     }
+
+    public function options()
+    {
+        return $this->hasMany(MultiAnswerOption::class);
+    }
 }
