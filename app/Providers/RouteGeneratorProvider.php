@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Helpers\RouteGenerator;
+use App\Helpers\Routing\RouteGenerator;
 use Illuminate\Support\ServiceProvider;
 
 class RouteGeneratorProvider extends ServiceProvider

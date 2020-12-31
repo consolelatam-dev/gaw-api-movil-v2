@@ -2,7 +2,7 @@
 
 namespace App\Facades;
 
-use App\Helpers\RouteGenerator;
+use App\Helpers\Routing\RouteGenerator;
 use Illuminate\Support\Facades\Facade;
 
 /**

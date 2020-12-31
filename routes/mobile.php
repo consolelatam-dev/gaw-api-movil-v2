@@ -1,40 +1,50 @@
 <?php
 
-use App\Facades\RouteGeneratorFacade as RouteGenerator;
-use App\MultiAnswerOption;
-use App\MultiAnswerQuestion;
-use App\Quiz;
-use App\SubmittedTask;
-use App\Task;
-use App\TaskComment;
-use App\Topic;
-use App\Unit;
+use App\Facades\RouteGeneratorFacade as Router;
+use App\Helpers\Routing\RouteParameter as Param;
+use App\Helpers\Routing\RouterContext as Context;
+use App\Helpers\Routing\RouterOptions as Options;
+use App\Http\Controllers\MultiAnswerOptionController;
+use App\Http\Controllers\MultiAnswerQuestionController;
+use App\Http\Controllers\QuizController;
+use App\Http\Controllers\SubmittedTaskController;
+use App\Http\Controllers\TaskCommentController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TopicController;
+use App\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', 'AuthMobileController@login');
 Route::post('logged', 'AuthMobileController@logged');
 
 Route::group(['middleware' => 'mobile'], function () {
-    RouteGenerator::mobileResource(Unit::class);
-    RouteGenerator::mobileResource(Topic::class);
-    RouteGenerator::mobileResource(Task::class, [
-        'merge' => function () {
-            Route::post('comments/{task}', 'TaskController@comments')->name('comments');
+    Router::apiResource(UnitController::class);
+    Router::apiResource(TopicController::class);
+
+    Router::apiResource($tasksContext = new Context(TaskController::class), new Options([
+        'merge' => function () use ($tasksContext) {
+            $param = new Param('comments', $tasksContext);
+            Route::post($param->getModelRouteBinding(), $param->getControllerFunction())->name($param->function);
         }
-    ]);
-    RouteGenerator::mobileResource(TaskComment::class, [
+    ]));
+
+    Router::apiResource($taskCommentContext = new Context(TaskCommentController::class), new Options([
         'except' => ['index'],
-        'merge' => function () {
-            Route::post('index/{task}', 'TaskCommentController@index')->name('index');
+        'merge' => function () use ($taskCommentContext) {
+            $param = new Param('index', $taskCommentContext);
+            Route::post($param->getModelRouteBinding(), $param->getControllerFunction())->name($param->function);
         },
-    ]);
-    RouteGenerator::mobileResource(SubmittedTask::class, [
+    ]));
+    
+    Router::apiResource($submittedTaskContext = new Context(SubmittedTaskController::class), new Options([
         'except' => ['index'],
-        'merge' => function () {
-            Route::post('score/{submittedTask}', 'SubmittedTaskController@score')->name('score');
+        'merge' => function () use ($submittedTaskContext) {
+            $param = new Param('score', $submittedTaskContext);
+            Route::post($param->getModelRouteBinding(), $param->getControllerFunction())->name($param->function);
         }
-    ]);
-    RouteGenerator::mobileResource(Quiz::class);
-    RouteGenerator::mobileResource(MultiAnswerQuestion::class);
-    RouteGenerator::mobileResource(MultiAnswerOption::class);
+    ]));
+    
+    Router::apiResource(QuizController::class);
+    Router::apiResource(MultiAnswerQuestionController::class);
+    Router::apiResource(MultiAnswerOptionController::class);
 });
