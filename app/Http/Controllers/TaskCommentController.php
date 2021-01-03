@@ -2,21 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TaskCommentRequest;
 use App\Task;
 use App\TaskComment;
+use App\Traits\CustomRequestables;
 use Illuminate\Http\Request;
 
 class TaskCommentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Task $task)
-    {
-        return response($task->comments);
-    }
+    use CustomRequestables;
 
     /**
      * Store a newly created resource in storage.
@@ -24,9 +18,11 @@ class TaskCommentController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(TaskCommentRequest $request)
     {
-        //
+        return response(TaskComment::create(
+            $this->validated($request)
+        ));
     }
 
     /**
@@ -41,18 +37,6 @@ class TaskCommentController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  TaskComment  $taskComment
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, TaskComment $taskComment)
-    {
-        //
-    }
-
-    /**
      * Remove the specified resource from storage.
      *
      * @param  TaskComment  $taskComment
@@ -60,6 +44,8 @@ class TaskCommentController extends Controller
      */
     public function destroy(TaskComment $taskComment)
     {
-        //
+        return $taskComment->delete()
+            ? response()->json(['deleted' => true])
+            : abort(500);
     }
 }

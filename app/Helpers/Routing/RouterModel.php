@@ -68,10 +68,14 @@ class RouterModel
      * Returns an url with model binding
      *
      * @param $method Method with model
+     * @param $methodFirst If the method will go before the binding
      * @return string
      **/
-    public function routeBinding($method)
+    public function routeBinding($method, $methodFirst = true)
     {
-        return $method . '/{' . $this->binding() . '}';
+        $bindingCharacters = '{' . $this->binding() . '}';
+        return $methodFirst
+            ? $method . '/' . $bindingCharacters
+            : $bindingCharacters . '/' . $method;
     }
 }

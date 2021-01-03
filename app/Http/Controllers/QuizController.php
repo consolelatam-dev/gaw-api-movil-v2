@@ -71,4 +71,17 @@ class QuizController extends Controller
             ? response()->json(['deleted' => true])
             : abort(500);
     }
+
+    /**
+     * Multi Answer Questions List
+     *
+     * Finid and return all multi answer questions related
+     *
+     * @param \App\Quiz $quiz Quiz to find
+     * @return \Illuminate\Http\Response
+     **/
+    public function multiAnswerQuestions(Quiz $quiz)
+    {
+        return response($quiz->multiAnswerQuestions);
+    }
 }

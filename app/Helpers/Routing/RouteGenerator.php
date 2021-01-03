@@ -36,7 +36,7 @@ class RouteGenerator
             },
             'show' => function () use ($context) {
                 $param = new RouteParameter('show', $context);
-                Route::post($param->getModelRouteBinding(), $param->getControllerFunction())
+                Route::post($param->getRoute(true), $param->getControllerFunction())
                     ->name($param->function);
             },
             'store' => function () use ($context) {
@@ -46,12 +46,12 @@ class RouteGenerator
             },
             'update' => function () use ($context) {
                 $param = new RouteParameter('update', $context);
-                Route::put($param->getModelRouteBinding(), $param->getControllerFunction())
+                Route::put($param->getRoute(true), $param->getControllerFunction())
                     ->name($param->function);
             },
             'destroy' => function () use ($context) {
                 $param = new RouteParameter('destroy', $context);
-                Route::delete($param->getModelRouteBinding(), $param->getControllerFunction())
+                Route::delete($param->getRoute(true), $param->getControllerFunction())
                     ->name($param->function);
             }
         ];

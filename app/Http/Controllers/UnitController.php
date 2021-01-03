@@ -69,7 +69,20 @@ class UnitController extends Controller
     public function destroy(Unit $unit)
     {
         return $unit->delete()
-            ? response('true')
+            ? response()->json(['deleted' => true])
             : abort(500, 'Not Destroyed');
+    }
+
+    /**
+     * Topics related
+     *
+     * Find and return all the topics related to this unit
+     *
+     * @param \App\Unit $unit
+     * @return \Illuminate\Http\Response
+     **/
+    public function topics(Unit $unit)
+    {
+        return response($unit->topics);
     }
 }

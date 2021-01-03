@@ -20,27 +20,30 @@ class RouteParameter
     }
 
     /**
-     * Route
+     * Function name for named route
      *
-     * Basic route from the function
-     *
+     * Convert to snake case the function name for url route convention
+
      * @return string
      **/
-    public function getRoute()
+    public function getName()
     {
         return snake_case($this->function, '-');
     }
 
     /**
-     * Binding Model Route
+     * Route
      *
-     * Return an route with an binding model
+     * Basic route from the function
      *
+     * @param bool $binding True if the route will contain your binding model
      * @return string
      **/
-    public function getModelRouteBinding()
+    public function getRoute($binding = false, $methodFirst = true)
     {
-        return $this->context->model->routeBinding($this->function);
+        return $binding
+            ? $this->context->model->routeBinding($this->getName(), $methodFirst)
+            : $this->getName();
     }
 
     /**

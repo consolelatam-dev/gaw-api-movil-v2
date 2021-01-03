@@ -40,20 +40,6 @@ class SubmittedTaskController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\SubmittedTask  $submittedTask
-     * @return \Illuminate\Http\Response
-     */
-    public function update(SubmittedTaskRequest $request, SubmittedTask $submittedTask)
-    {
-        return $submittedTask->update($this->validated($request))
-            ? response($submittedTask)
-            : abort(500, 'Not Updated');
-    }
-
-    /**
      * Remove the specified resource from storage.
      *
      * @param  \App\SubmittedTask  $submittedTask
@@ -74,11 +60,11 @@ class SubmittedTaskController extends Controller
      * @param SubmittedTask $submittedTask The specified resource
      * @return \Illuminate\Http\Response
      **/
-    public function score(SubmittedTaskScoreRequest $request, SubmittedTask $submittedTask)
+    public function setScore(SubmittedTaskScoreRequest $request, SubmittedTask $submittedTask)
     {
         if ($request->score <= $submittedTask->task->value) {
             return $submittedTask->update($this->validated($request))
-                ? response('true')
+                ? $submittedTask
                 : abort(500, 'false');
         } else {
             abort(400, 'Score is greater than value');

@@ -15,4 +15,9 @@ class Unit extends Model
     {
         return $this->belongsTo('App\DocenteCursos');
     }
+
+    public function topics()
+    {
+        return $this->hasMany(Topic::class);
+    }
 }

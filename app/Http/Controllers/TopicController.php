@@ -69,7 +69,33 @@ class TopicController extends Controller
     public function destroy(Topic $topic)
     {
         return $topic->delete()
-            ? response('true')
+            ? response()->json(['deleted' => true])
             : abort(500, 'Not Destroyed');
+    }
+
+    /**
+     * Related Tasks
+     *
+     * Find and return the topic related tasks
+     *
+     * @param \App\Topic $topic
+     * @return \Illuminate\Http\Response
+     **/
+    public function tasks(Topic $topic)
+    {
+        return response($topic->tasks);
+    }
+
+    /**
+     * Related Quizzes
+     *
+     * Find and return all the topic related quizzes
+     *
+     * @param \App\Topic $topic
+     * @return \Illuminate\Http\Response
+     **/
+    public function quizzes(Topic $topic)
+    {
+        return response($topic->quizzes);
     }
 }

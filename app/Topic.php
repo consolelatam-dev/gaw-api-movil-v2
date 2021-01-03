@@ -12,7 +12,7 @@ class Topic extends Model
 
     public function unit()
     {
-        return $this->belongsTo('App\Unit', 'id');
+        return $this->belongsTo(Unit::class);
     }
 
     public function tasks()
