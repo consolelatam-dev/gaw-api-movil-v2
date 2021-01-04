@@ -5,21 +5,16 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MultiAnswerQuestionRequest;
 use App\MultiAnswerQuestion;
 use App\Traits\CustomRequestables;
+use App\Traits\ResponseStandardization;
 use Illuminate\Http\Request;
+
+use const App\Traits\deleteError;
+use const App\Traits\updateError;
 
 class MultiAnswerQuestionController extends Controller
 {
     use CustomRequestables;
-
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        return response(MultiAnswerQuestion::all());
-    }
+    use ResponseStandardization;
 
     /**
      * Store a newly created resource in storage.
@@ -29,7 +24,7 @@ class MultiAnswerQuestionController extends Controller
      */
     public function store(MultiAnswerQuestionRequest $request)
     {
-        return response(MultiAnswerQuestion::create(
+        return $this->successResponse(MultiAnswerQuestion::create(
             $this->validated($request)
         ));
     }
@@ -42,7 +37,7 @@ class MultiAnswerQuestionController extends Controller
      */
     public function show(MultiAnswerQuestion $multiAnswerQuestion)
     {
-        return response($multiAnswerQuestion);
+        return $this->successResponse($multiAnswerQuestion);
     }
 
     /**
@@ -54,9 +49,9 @@ class MultiAnswerQuestionController extends Controller
      */
     public function update(MultiAnswerQuestionRequest $request, MultiAnswerQuestion $multiAnswerQuestion)
     {
-        return $multiAnswerQuestion->update($this->validated($request))
-            ? response($multiAnswerQuestion)
-            : abort(500);
+        return $this->conditionalResponse($multiAnswerQuestion->update(
+            $this->validated($request)
+        ), $multiAnswerQuestion, updateError);
     }
 
     /**
@@ -67,8 +62,19 @@ class MultiAnswerQuestionController extends Controller
      */
     public function destroy(MultiAnswerQuestion $multiAnswerQuestion)
     {
-        return $multiAnswerQuestion->delete()
-            ? response(['deleted' => true])
-            : abort(500);
+        return $this->conditionalResponse($multiAnswerQuestion->delete(), $multiAnswerQuestion, deleteError);
+    }
+
+    /**
+     * Multi Answer Options
+     *
+     * Returns the options related for the specified answer
+     *
+     * @param \App\MultiAnswerQuestion $multiAnswerQuestion The specified resource
+     * @return \Illuminate\Http\Response
+     **/
+    public function options(MultiAnswerQuestion $multiAnswerQuestion)
+    {
+        return $this->successResponse($multiAnswerQuestion->options);
     }
 }

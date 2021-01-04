@@ -4,10 +4,14 @@ namespace App\Http\Requests;
 
 use App\SubmittedTask;
 use App\Task;
+use App\Traits\ResponseStandardization;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SubmittedTaskScoreRequest extends FormRequest
 {
+    use ResponseStandardization;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -28,5 +32,10 @@ class SubmittedTaskScoreRequest extends FormRequest
         return [
             'score' => 'required|numeric'
         ];
+    }
+
+    function formatErrors(Validator $validator)
+    {
+        return $this->formValidatorFormat($validator);
     }
 }

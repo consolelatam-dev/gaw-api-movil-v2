@@ -2,10 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Traits\ResponseStandardization;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TaskRequest extends FormRequest
 {
+    use ResponseStandardization;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -32,5 +36,10 @@ class TaskRequest extends FormRequest
             'active_unitl' => 'date',
             'accept_delays' => 'boolean'
         ];
+    }
+
+    function formatErrors(Validator $validator)
+    {
+        return $this->formValidatorFormat($validator);
     }
 }

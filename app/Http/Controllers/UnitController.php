@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Traits\ResponseStandardization;
 use App\Traits\CustomRequestables;
 use App\Http\Requests\UnitRequest;
 use App\Unit;
 
+use const App\Traits\deleteError;
+use const App\Traits\updateError;
+
 class UnitController extends Controller
 {
     use CustomRequestables;
+    use ResponseStandardization;
 
     /**
      * Display a listing of the resource.
@@ -17,7 +22,7 @@ class UnitController extends Controller
      */
     public function index()
     {
-        return response(Unit::all());
+        return $this->successResponse(Unit::all());
     }
 
     /**
@@ -28,11 +33,9 @@ class UnitController extends Controller
      */
     public function store(UnitRequest $request)
     {
-        return response(
-            Unit::create(
-                $this->validated($request)
-            )
-        );
+        return $this->successResponse(Unit::create(
+            $this->validated($request)
+        ));
     }
 
     /**
@@ -43,7 +46,7 @@ class UnitController extends Controller
      */
     public function show(Unit $unit)
     {
-        return response($unit);
+        return $this->successResponse($unit);
     }
 
     /**
@@ -55,9 +58,11 @@ class UnitController extends Controller
      */
     public function update(UnitRequest $request, Unit $unit)
     {
-        return $unit->update($this->validated($request))
-            ? response($unit)
-            : abort(500, 'Not Updated');
+        return $this->conditionalResponse(
+            $unit->update($this->validated($request)),
+            $unit,
+            updateError
+        );
     }
 
     /**
@@ -68,9 +73,11 @@ class UnitController extends Controller
      */
     public function destroy(Unit $unit)
     {
-        return $unit->delete()
-            ? response()->json(['deleted' => true])
-            : abort(500, 'Not Destroyed');
+        return $this->conditionalResponse(
+            $unit->delete(),
+            $unit,
+            deleteError
+        );
     }
 
     /**
@@ -83,6 +90,6 @@ class UnitController extends Controller
      **/
     public function topics(Unit $unit)
     {
-        return response($unit->topics);
+        return $this->successResponse($unit->topics);
     }
 }

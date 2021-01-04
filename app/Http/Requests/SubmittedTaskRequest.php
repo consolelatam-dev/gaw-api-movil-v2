@@ -2,10 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Traits\ResponseStandardization;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SubmittedTaskRequest extends FormRequest
 {
+    use ResponseStandardization;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -33,8 +37,15 @@ class SubmittedTaskRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        $this->merge([
-            'mime' => $this->file('file')->getMimeType()
-        ]);
+        if ($this->file('file') != null) {
+            $this->merge([
+                'mime' => $this->file('file')->getMimeType()
+            ]);
+        }
+    }
+
+    function formatErrors(Validator $validator)
+    {
+        return $this->formValidatorFormat($validator);
     }
 }

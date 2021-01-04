@@ -10,8 +10,8 @@ class RouterOptions
     /** @var array $except An array with the excepted methods Ej. Index, Show, ... */
     public $except;
 
-    /** @var object $merge An object with the merged void */
-    public $merge;
+    /** @var object $append An object with the appended void */
+    public $append;
 
     public function __construct($options)
     {
@@ -19,8 +19,8 @@ class RouterOptions
             ? $options['except']
             : [];
 
-        $this->merge = isset($options['merge'])
-            ? $options['merge']
+        $this->append = isset($options['append'])
+            ? $options['append']
             : null;
     }
 }

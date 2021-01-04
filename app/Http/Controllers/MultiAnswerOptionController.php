@@ -5,21 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MultiAnswerOptionRequest;
 use App\MultiAnswerOption;
 use App\Traits\CustomRequestables;
-use Illuminate\Http\Request;
+use App\Traits\ResponseStandardization;
+
+use const App\Traits\deleteError;
+use const App\Traits\updateError;
 
 class MultiAnswerOptionController extends Controller
 {
     use CustomRequestables;
-
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        return response(MultiAnswerOption::all());
-    }
+    use ResponseStandardization;
 
     /**
      * Store a newly created resource in storage.
@@ -29,7 +23,7 @@ class MultiAnswerOptionController extends Controller
      */
     public function store(MultiAnswerOptionRequest $request)
     {
-        return response(MultiAnswerOption::create(
+        return $this->successResponse(MultiAnswerOption::create(
             $this->validated($request)
         ));
     }
@@ -42,7 +36,7 @@ class MultiAnswerOptionController extends Controller
      */
     public function show(MultiAnswerOption $multiAnswerOption)
     {
-        return response($multiAnswerOption);
+        return $this->successResponse($multiAnswerOption);
     }
 
     /**
@@ -54,9 +48,9 @@ class MultiAnswerOptionController extends Controller
      */
     public function update(MultiAnswerOptionRequest $request, MultiAnswerOption $multiAnswerOption)
     {
-        return $multiAnswerOption->update($this->validated($request))
-            ? response($multiAnswerOption)
-            : abort(500);
+        return $this->conditionalResponse($multiAnswerOption->update(
+            $this->validated($request)
+        ), $multiAnswerOption, updateError);
     }
 
     /**
@@ -67,8 +61,6 @@ class MultiAnswerOptionController extends Controller
      */
     public function destroy(MultiAnswerOption $multiAnswerOption)
     {
-        return $multiAnswerOption->delete()
-            ? response()->json(['deleted' => true])
-            : abort(500);
+        return $this->conditionalResponse($multiAnswerOption->delete(), $multiAnswerOption, deleteError);
     }
 }

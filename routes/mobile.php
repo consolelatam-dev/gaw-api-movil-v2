@@ -18,48 +18,60 @@ Route::post('login', 'AuthMobileController@login');
 Route::post('logged', 'AuthMobileController@logged');
 
 Route::group(['middleware' => 'mobile'], function () {
-    Router::apiResource($unitContext = new Context(UnitController::class), new Options([
-        'merge' => function () use ($unitContext) {
+    Router::apiResource($unitContext = new Context(UnitController::class), [
+        'append' => function () use ($unitContext) {
             $param = new Param('topics', $unitContext);
-            Route::post($param->getRoute(true), $param->getControllerFunction())->name($param->function);
+            Route::get($param->getRoute(), $param->getControllerFunction())->name($param->function);
         }
-    ]));
+    ]);
 
-    Router::apiResource($topicsContext = new Context(TopicController::class), new Options([
-        'merge' => function () use ($topicsContext) {
+    Router::apiResource($topicsContext = new Context(TopicController::class), [
+        'append' => function () use ($topicsContext) {
             $tasks = new Param('tasks', $topicsContext);
             $quizzes = new Param('quizzes', $topicsContext);
-            Route::post($tasks->getRoute(true), $tasks->getControllerFunction())->name($tasks->function);
-            Route::post($quizzes->getRoute(true), $quizzes->getControllerFunction())->name($quizzes->function);
+            Route::get($tasks->getRoute(), $tasks->getControllerFunction())->name($tasks->function);
+            Route::get($quizzes->getRoute(), $quizzes->getControllerFunction())->name($quizzes->function);
         }
-    ]));
+    ]);
 
-    Router::apiResource($tasksContext = new Context(TaskController::class), new Options([
-        'merge' => function () use ($tasksContext) {
-            $param = new Param('comments', $tasksContext);
-            Route::post($param->getRoute(true, false), $param->getControllerFunction())->name($param->function);
+    Router::apiResource($tasksContext = new Context(TaskController::class), [
+        'except' => ['index'],
+        'append' => function () use ($tasksContext) {
+            $comments = new Param('comments', $tasksContext);
+            $submitted = new Param('submitted', $tasksContext);
+            Route::get($comments->getRoute(), $comments->getControllerFunction())->name($comments->function);
+            Route::get($submitted->getRoute(), $submitted->getControllerFunction())->name($submitted->function);
         }
-    ]));
+    ]);
 
-    Router::apiResource(TaskCommentController::class, new Options([
+    Router::apiResource(TaskCommentController::class, [
         'except' => ['index', 'update'],
-    ]));
+    ]);
 
-    Router::apiResource($submittedTaskContext = new Context(SubmittedTaskController::class), new Options([
-        'except' => ['index', 'update'],
-        'merge' => function () use ($submittedTaskContext) {
+    Router::apiResource($submittedTaskContext = new Context(SubmittedTaskController::class), [
+        'except' => ['index', 'update', 'destroy'],
+        'append' => function () use ($submittedTaskContext) {
             $param = new Param('setScore', $submittedTaskContext);
-            Route::post($param->getRoute(true, false), $param->getControllerFunction())->name($param->function);
+            Route::patch($param->getRoute(), $param->getControllerFunction())->name($param->function);
         }
-    ]));
+    ]);
 
-    Router::apiResource($quizContext = new Context(QuizController::class), new Options([
-        'merge' => function () use ($quizContext) {
+    Router::apiResource($quizContext = new Context(QuizController::class), [
+        'append' => function () use ($quizContext) {
             $param = new Param('multiAnswerQuestions', $quizContext);
-            Route::post($param->getRoute(true), $param->getControllerFunction())->name($param->function);
+            Route::get($param->getRoute(true), $param->getControllerFunction())->name($param->function);
         }
-    ]));
+    ]);
 
-    Router::apiResource(MultiAnswerQuestionController::class);
-    Router::apiResource(MultiAnswerOptionController::class);
+    Router::apiResource($multiAnswerQuestionContext = new Context(MultiAnswerQuestionController::class), [
+        'except' => ['index'],
+        'append' => function () use ($multiAnswerQuestionContext) {
+            $options = new Param('options', $multiAnswerQuestionContext);
+            Route::get($options->getRoute(), $options->getControllerFunction())->name($options->function);
+        }
+    ]);
+
+    Router::apiResource(MultiAnswerOptionController::class, [
+        'except' => ['index'],
+    ]);
 });

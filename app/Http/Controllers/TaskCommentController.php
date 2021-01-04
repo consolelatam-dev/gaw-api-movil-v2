@@ -6,11 +6,15 @@ use App\Http\Requests\TaskCommentRequest;
 use App\Task;
 use App\TaskComment;
 use App\Traits\CustomRequestables;
+use App\Traits\ResponseStandardization;
 use Illuminate\Http\Request;
+
+use const App\Traits\deleteError;
 
 class TaskCommentController extends Controller
 {
     use CustomRequestables;
+    use ResponseStandardization;
 
     /**
      * Store a newly created resource in storage.
@@ -20,7 +24,7 @@ class TaskCommentController extends Controller
      */
     public function store(TaskCommentRequest $request)
     {
-        return response(TaskComment::create(
+        return $this->successResponse(TaskComment::create(
             $this->validated($request)
         ));
     }
@@ -33,7 +37,7 @@ class TaskCommentController extends Controller
      */
     public function show(TaskComment $taskComment)
     {
-        return response($taskComment);
+        return $this->successResponse($taskComment);
     }
 
     /**
@@ -44,8 +48,6 @@ class TaskCommentController extends Controller
      */
     public function destroy(TaskComment $taskComment)
     {
-        return $taskComment->delete()
-            ? response()->json(['deleted' => true])
-            : abort(500);
+        return $this->conditionalResponse($taskComment->delete(), $taskComment, deleteError);
     }
 }

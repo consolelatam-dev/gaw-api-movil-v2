@@ -2,10 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Traits\ResponseStandardization;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 class MultiAnswerQuestionRequest extends FormRequest
 {
+    use ResponseStandardization;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -29,5 +33,10 @@ class MultiAnswerQuestionRequest extends FormRequest
             'quiz_id' => 'required|numeric',
             'value' => 'required|numeric'
         ];
+    }
+
+    function formatErrors(Validator $validator)
+    {
+        return $this->formValidatorFormat($validator);
     }
 }

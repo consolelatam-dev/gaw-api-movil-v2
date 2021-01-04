@@ -2,10 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Traits\ResponseStandardization;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TaskCommentRequest extends FormRequest
 {
+    use ResponseStandardization;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -28,5 +32,10 @@ class TaskCommentRequest extends FormRequest
             'user_id' => 'numeric|required',
             'content' => 'required',
         ];
+    }
+
+    function formatErrors(Validator $validator)
+    {
+        return $this->formValidatorFormat($validator);
     }
 }

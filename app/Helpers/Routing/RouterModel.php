@@ -47,7 +47,7 @@ class RouterModel
      **/
     public function binding()
     {
-        return camel_case($this->name);
+        return '{' . camel_case($this->name) . '}';
     }
 
     /**
@@ -68,14 +68,10 @@ class RouterModel
      * Returns an url with model binding
      *
      * @param $method Method with model
-     * @param $methodFirst If the method will go before the binding
      * @return string
      **/
-    public function routeBinding($method, $methodFirst = true)
+    public function routeBinding($method)
     {
-        $bindingCharacters = '{' . $this->binding() . '}';
-        return $methodFirst
-            ? $method . '/' . $bindingCharacters
-            : $bindingCharacters . '/' . $method;
+        return $this->binding() . '/' . $method;
     }
 }

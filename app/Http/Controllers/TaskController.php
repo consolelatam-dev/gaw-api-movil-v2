@@ -5,20 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TaskRequest;
 use App\Task;
 use App\Traits\CustomRequestables;
+use App\Traits\ResponseStandardization;
+
+use const App\Traits\deleteError;
+use const App\Traits\updateError;
 
 class TaskController extends Controller
 {
     use CustomRequestables;
-
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        return response(Task::all());
-    }
+    use ResponseStandardization;
 
     /**
      * Store a newly created resource in storage.
@@ -28,12 +23,8 @@ class TaskController extends Controller
      */
     public function store(TaskRequest $request)
     {
-        return response(
-            Task::create(
-                $this->validated(
-                    $request
-                )
-            )
+        return $this->successResponse(
+            Task::create($this->validated($request))
         );
     }
 
@@ -45,7 +36,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return response($task);
+        return $this->successResponse($task);
     }
 
     /**
@@ -57,9 +48,9 @@ class TaskController extends Controller
      */
     public function update(TaskRequest $request, Task $task)
     {
-        return $task->update($this->validated($request))
-            ? response($task)
-            : abort(500, 'Not Updated');
+        return $this->conditionalResponse($task->update(
+            $this->validated($request)
+        ), $task, updateError);
     }
 
     /**
@@ -70,9 +61,7 @@ class TaskController extends Controller
      */
     public function destroy(Task $task)
     {
-        return $task->delete()
-            ? response('true')
-            : abort(500, 'Not Destroyed');
+        return $this->conditionalResponse($task->delete(), $task, deleteError);
     }
 
     /**
@@ -85,7 +74,7 @@ class TaskController extends Controller
      **/
     public function comments(Task $task)
     {
-        return response($task->comments);
+        return $this->successResponse($task->comments);
     }
 
     /**
@@ -98,6 +87,6 @@ class TaskController extends Controller
      **/
     public function submitted(Task $task)
     {
-        return response($task->submitted);
+        return $this->successResponse($task->submitted);
     }
 }

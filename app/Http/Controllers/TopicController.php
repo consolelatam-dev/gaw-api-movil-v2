@@ -5,10 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TopicRequest;
 use App\Topic;
 use App\Traits\CustomRequestables;
+use App\Traits\ResponseStandardization;
+
+use const App\Traits\deleteError;
+use const App\Traits\updateError;
 
 class TopicController extends Controller
 {
     use CustomRequestables;
+    use ResponseStandardization;
 
     /**
      * Display a listing of the resource.
@@ -17,7 +22,7 @@ class TopicController extends Controller
      */
     public function index()
     {
-        return response(Topic::all());
+        return $this->successResponse(Topic::all());
     }
 
     /**
@@ -28,10 +33,8 @@ class TopicController extends Controller
      */
     public function store(TopicRequest $request)
     {
-        return response(
-            Topic::create(
-                $this->validated($request)
-            )
+        return $this->successResponse(
+            Topic::create($this->validated($request))
         );
     }
 
@@ -43,7 +46,7 @@ class TopicController extends Controller
      */
     public function show(Topic $topic)
     {
-        return response($topic);
+        return $this->successResponse($topic);
     }
 
     /**
@@ -55,9 +58,9 @@ class TopicController extends Controller
      */
     public function update(TopicRequest $request, Topic $topic)
     {
-        return $topic->update($this->validated($request))
-            ? response($topic)
-            : abort(500, 'Not Updated');
+        return $this->conditionalResponse($topic->update(
+            $this->validated($request)
+        ), $topic, updateError);
     }
 
     /**
@@ -68,9 +71,7 @@ class TopicController extends Controller
      */
     public function destroy(Topic $topic)
     {
-        return $topic->delete()
-            ? response()->json(['deleted' => true])
-            : abort(500, 'Not Destroyed');
+        return $this->conditionalResponse($topic->delete(), $topic, deleteError);
     }
 
     /**
@@ -83,7 +84,7 @@ class TopicController extends Controller
      **/
     public function tasks(Topic $topic)
     {
-        return response($topic->tasks);
+        return $this->successResponse($topic->tasks);
     }
 
     /**
@@ -96,6 +97,6 @@ class TopicController extends Controller
      **/
     public function quizzes(Topic $topic)
     {
-        return response($topic->quizzes);
+        return $this->successResponse($topic->quizzes);
     }
 }

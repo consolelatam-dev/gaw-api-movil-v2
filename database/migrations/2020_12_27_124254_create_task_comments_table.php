@@ -19,6 +19,7 @@ class CreateTaskCommentsTable extends Migration
             $table->integer('user_id')->unsigned();
             $table->string('content');
             $table->timestamps();
+            $table->softDeletes();
 
             $table->foreign('task_id')
                 ->references('id')

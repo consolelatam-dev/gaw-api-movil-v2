@@ -5,21 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\QuizRequest;
 use App\Quiz;
 use App\Traits\CustomRequestables;
-use Illuminate\Http\Request;
+use App\Traits\ResponseStandardization;
+
+use const App\Traits\deleteError;
+use const App\Traits\updateError;
 
 class QuizController extends Controller
 {
     use CustomRequestables;
-
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        return response(Quiz::all());
-    }
+    use ResponseStandardization;
 
     /**
      * Store a newly created resource in storage.
@@ -29,7 +23,7 @@ class QuizController extends Controller
      */
     public function store(QuizRequest $request)
     {
-        return response(Quiz::create(
+        return $this->successResponse(Quiz::create(
             $this->validated($request)
         ));
     }
@@ -42,7 +36,7 @@ class QuizController extends Controller
      */
     public function show(Quiz $quiz)
     {
-        return response($quiz);
+        return $this->successResponse($quiz);
     }
 
     /**
@@ -54,9 +48,9 @@ class QuizController extends Controller
      */
     public function update(QuizRequest $request, Quiz $quiz)
     {
-        return $quiz->update($this->validated($request))
-            ? $quiz
-            : abort(500);
+        return $this->conditionalResponse($quiz->update(
+            $this->validated($request)
+        ), $quiz, updateError);
     }
 
     /**
@@ -67,9 +61,7 @@ class QuizController extends Controller
      */
     public function destroy(Quiz $quiz)
     {
-        return $quiz->delete()
-            ? response()->json(['deleted' => true])
-            : abort(500);
+        return $this->conditionalResponse($quiz->delete(), $quiz, deleteError);
     }
 
     /**
@@ -82,6 +74,6 @@ class QuizController extends Controller
      **/
     public function multiAnswerQuestions(Quiz $quiz)
     {
-        return response($quiz->multiAnswerQuestions);
+        return $this->successResponse($quiz->multiAnswerQuestions);
     }
 }

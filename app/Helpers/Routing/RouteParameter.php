@@ -37,13 +37,16 @@ class RouteParameter
      * Basic route from the function
      *
      * @param bool $binding True if the route will contain your binding model
+     * @param bool $includesMethod True if the route will contain the controller method name
      * @return string
      **/
-    public function getRoute($binding = false, $methodFirst = true)
+    public function getRoute($binding = true, $includesMethod = true)
     {
+        $method = $includesMethod ? $this->getName() : null;
+
         return $binding
-            ? $this->context->model->routeBinding($this->getName(), $methodFirst)
-            : $this->getName();
+            ? $this->context->model->routeBinding($method)
+            : $method;
     }
 
     /**

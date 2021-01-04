@@ -31,27 +31,27 @@ class RouteGenerator
         $predefinedMethods = [
             'index' => function () use ($context) {
                 $param = new RouteParameter('index', $context);
-                Route::post($param->getRoute(), $param->getControllerFunction())
+                Route::get($param->getRoute(false, false), $param->getControllerFunction())
                     ->name($param->function);
             },
             'show' => function () use ($context) {
                 $param = new RouteParameter('show', $context);
-                Route::post($param->getRoute(true), $param->getControllerFunction())
+                Route::get($param->getRoute(true, false), $param->getControllerFunction())
                     ->name($param->function);
             },
             'store' => function () use ($context) {
                 $param = new RouteParameter('store', $context);
-                Route::post($param->getRoute(), $param->getControllerFunction())
+                Route::post($param->getRoute(false, false), $param->getControllerFunction())
                     ->name($param->function);
             },
             'update' => function () use ($context) {
                 $param = new RouteParameter('update', $context);
-                Route::put($param->getRoute(true), $param->getControllerFunction())
+                Route::put($param->getRoute(true, false), $param->getControllerFunction())
                     ->name($param->function);
             },
             'destroy' => function () use ($context) {
                 $param = new RouteParameter('destroy', $context);
-                Route::delete($param->getRoute(true), $param->getControllerFunction())
+                Route::delete($param->getRoute(true, false), $param->getControllerFunction())
                     ->name($param->function);
             }
         ];
@@ -65,8 +65,8 @@ class RouteGenerator
                 in_array($key, $options->except) ?: $method();
             }
 
-            $merge = $options->merge;
-            is_null($merge) ?: $merge();
+            $append = $options->append;
+            is_null($append) ?: $append();
         });
     }
 }
