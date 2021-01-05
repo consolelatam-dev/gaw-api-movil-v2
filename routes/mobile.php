@@ -4,6 +4,7 @@ use App\Facades\RouteGeneratorFacade as Router;
 use App\Helpers\Routing\RouteParameter as Param;
 use App\Helpers\Routing\RouterContext as Context;
 use App\Http\Controllers\MultiAnswerOptionController;
+use App\Http\Controllers\MultiAnswerQuestionAnswerController;
 use App\Http\Controllers\MultiAnswerQuestionController;
 use App\Http\Controllers\OpenQuestionAnswerController;
 use App\Http\Controllers\OpenQuestionController;
@@ -79,6 +80,10 @@ Route::group(['middleware' => 'mobile'], function () {
             $options = new Param('options', $multiAnswerQuestionContext);
             Route::get($options->getRoute(), $options->getControllerFunction())->name($options->function);
         }
+    ]);
+
+    Router::apiResource(MultiAnswerQuestionAnswerController::class, [
+        'except' => ['index', 'update', 'destroy']
     ]);
 
     Router::apiResource(MultiAnswerOptionController::class, [
