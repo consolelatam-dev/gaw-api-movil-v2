@@ -2,6 +2,7 @@
 
 use App\MultiAnswerOption;
 use App\MultiAnswerQuestion;
+use App\OpenQuestion;
 use App\Quiz;
 use App\SolvedQuiz;
 use App\SubmittedTask;
@@ -138,5 +139,14 @@ $factory->define(MultiAnswerOption::class, function (Generator $faker) {
         'multi_answer_question_id' => $faker->randomElement($multiAnswerQuestionIds),
         'content' => $faker->words(4, true),
         'is_right' => $faker->boolean(25)
+    ];
+});
+
+$factory->define(OpenQuestion::class, function (Generator $faker) {
+    return [
+        'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
+        'title' => $faker->sentence(3),
+        'description' => $faker->paragraph,
+        'value' => $faker->randomElement([0.5, 1, 2])
     ];
 });

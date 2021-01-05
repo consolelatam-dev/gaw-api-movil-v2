@@ -20,5 +20,6 @@ class DatabaseSeeder extends Seeder
         $this->call(SolvedQuizzesSeeder::class);
         $this->call(MultiAnswerQuestionsSeeder::class);
         $this->call(MultiAnswerOptionsSeeder::class);
+        $this->call(OpenQuestionsSeeder::class);
     }
 }

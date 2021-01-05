@@ -17,7 +17,7 @@ class CreateMultiAnswerQuestionsTable extends Migration
             $table->increments('id');
             $table->integer('quiz_id')->unsigned();
             $table->string('title', 64);
-            $table->string('description');
+            $table->string('description')->nullable();
             $table->decimal('value');
             $table->timestamps();
             $table->softDeletes();

@@ -5,6 +5,7 @@ use App\Helpers\Routing\RouteParameter as Param;
 use App\Helpers\Routing\RouterContext as Context;
 use App\Http\Controllers\MultiAnswerOptionController;
 use App\Http\Controllers\MultiAnswerQuestionController;
+use App\Http\Controllers\OpenQuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\SolvedQuizController;
 use App\Http\Controllers\SubmittedTaskController;
@@ -81,5 +82,9 @@ Route::group(['middleware' => 'mobile'], function () {
 
     Router::apiResource(MultiAnswerOptionController::class, [
         'except' => ['index'],
+    ]);
+
+    Router::apiResource(OpenQuestionController::class, [
+        'except' => ['index']
     ]);
 });
