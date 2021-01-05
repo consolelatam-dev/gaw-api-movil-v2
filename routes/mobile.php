@@ -5,6 +5,7 @@ use App\Helpers\Routing\RouteParameter as Param;
 use App\Helpers\Routing\RouterContext as Context;
 use App\Http\Controllers\MultiAnswerOptionController;
 use App\Http\Controllers\MultiAnswerQuestionController;
+use App\Http\Controllers\OpenQuestionAnswerController;
 use App\Http\Controllers\OpenQuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\SolvedQuizController;
@@ -86,5 +87,13 @@ Route::group(['middleware' => 'mobile'], function () {
 
     Router::apiResource(OpenQuestionController::class, [
         'except' => ['index']
+    ]);
+
+    Router::apiResource($openQuestionAnswerContext = new Context(OpenQuestionAnswerController::class), [
+        'except' => ['index', 'update', 'destroy'],
+        'append' => function () use ($openQuestionAnswerContext) {
+            $param = new Param('rate', $openQuestionAnswerContext);
+            Route::patch($param->getRoute(), $param->getControllerFunction())->name($param->function);
+        }
     ]);
 });
