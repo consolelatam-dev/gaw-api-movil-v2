@@ -3,6 +3,7 @@
 use App\MultiAnswerOption;
 use App\MultiAnswerQuestion;
 use App\Quiz;
+use App\SolvedQuiz;
 use App\SubmittedTask;
 use App\Task;
 use App\TaskComment;
@@ -110,6 +111,15 @@ $factory->define(Quiz::class, function (Generator $faker) {
         'active_until' => $faker->dateTimeBetween('now', '+1 month'),
         'random_questions' => $faker->boolean,
         'show_rating' => $faker->boolean
+    ];
+});
+
+$factory->define(SolvedQuiz::class, function (Generator $faker) {
+    return [
+        'user_id' => 1,
+        'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
+        'commentary' => $faker->sentence,
+        'timming' => $faker->time(),
     ];
 });
 

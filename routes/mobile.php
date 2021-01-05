@@ -3,10 +3,10 @@
 use App\Facades\RouteGeneratorFacade as Router;
 use App\Helpers\Routing\RouteParameter as Param;
 use App\Helpers\Routing\RouterContext as Context;
-use App\Helpers\Routing\RouterOptions as Options;
 use App\Http\Controllers\MultiAnswerOptionController;
 use App\Http\Controllers\MultiAnswerQuestionController;
 use App\Http\Controllers\QuizController;
+use App\Http\Controllers\SolvedQuizController;
 use App\Http\Controllers\SubmittedTaskController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
@@ -60,6 +60,14 @@ Route::group(['middleware' => 'mobile'], function () {
         'append' => function () use ($quizContext) {
             $param = new Param('multiAnswerQuestions', $quizContext);
             Route::get($param->getRoute(true), $param->getControllerFunction())->name($param->function);
+        }
+    ]);
+
+    Router::apiResource($solvedQuizContext = new Context(SolvedQuizController::class), [
+        'except' => ['index'],
+        'append' => function () use ($solvedQuizContext) {
+            $param = new Param('setCommentary', $solvedQuizContext);
+            Route::patch($param->getRoute(), $param->getControllerFunction())->name($param->function);
         }
     ]);
 
