@@ -63,8 +63,12 @@ Route::group(['middleware' => 'mobile'], function () {
 
     Router::apiResource($quizContext = new Context(QuizController::class), [
         'append' => function () use ($quizContext) {
-            $param = new Param('multiAnswerQuestions', $quizContext);
-            Route::get($param->getRoute(true), $param->getControllerFunction())->name($param->function);
+            $multiAnswer = new Param('multiAnswerQuestions', $quizContext);
+            $open = new Param('openQuestions', $quizContext);
+            $closed = new Param('closedQuestions', $quizContext);
+            Route::get($multiAnswer->getRoute(), $multiAnswer->getControllerFunction())->name($multiAnswer->function);
+            Route::get($open->getRoute(), $open->getControllerFunction())->name($open->function);
+            Route::get($closed->getRoute(), $closed->getControllerFunction())->name($closed->function);
         }
     ]);
 

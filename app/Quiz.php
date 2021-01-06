@@ -19,4 +19,14 @@ class Quiz extends Model
     {
         return $this->hasMany(MultiAnswerQuestion::class);
     }
+
+    public function openQuestions()
+    {
+        return $this->hasMany(OpenQuestion::class);
+    }
+
+    public function closedQuestions()
+    {
+        return $this->hasMany(ClosedQuestion::class);
+    }
 }

@@ -76,4 +76,30 @@ class QuizController extends Controller
     {
         return $this->successResponse($quiz->multiAnswerQuestions);
     }
+
+    /**
+     * Open Questions List
+     *
+     * Find and return all the open questions related
+     *
+     * @param \App\Quiz $quiz Specified resource
+     * @return \Illuminate\Http\Response
+     **/
+    public function openQuestions(Quiz $quiz)
+    {
+        return $this->successResponse($quiz->openQuestions);
+    }
+
+    /**
+     * Closed Questions List
+     *
+     * Find and return all the closed questions related
+     *
+     * @param \App\Quiz $quiz Specified resource
+     * @return \Illuminate\Http\Response
+     **/
+    public function closedQuestions(Quiz $quiz)
+    {
+        return $this->successResponse($quiz->closedQuestions);
+    }
 }
