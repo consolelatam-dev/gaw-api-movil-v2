@@ -3,6 +3,7 @@
 use App\Facades\RouteGeneratorFacade as Router;
 use App\Helpers\Routing\RouteParameter as Param;
 use App\Helpers\Routing\RouterContext as Context;
+use App\Http\Controllers\ClosedQuestionAnswerController;
 use App\Http\Controllers\ClosedQuestionController;
 use App\Http\Controllers\MultiAnswerOptionController;
 use App\Http\Controllers\MultiAnswerQuestionAnswerController;
@@ -105,5 +106,9 @@ Route::group(['middleware' => 'mobile'], function () {
 
     Router::apiResource(ClosedQuestionController::class, [
         'except' => ['index']
+    ]);
+
+    Router::apiResource(ClosedQuestionAnswerController::class, [
+        'except' => ['index', 'update', 'destroy']
     ]);
 });

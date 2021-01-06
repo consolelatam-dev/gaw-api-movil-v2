@@ -1,6 +1,7 @@
 <?php
 
 use App\ClosedQuestion;
+use App\ClosedQuestionAnswer;
 use App\MultiAnswerOption;
 use App\MultiAnswerQuestion;
 use App\MultiAnswerQuestionAnswer;
@@ -182,5 +183,14 @@ $factory->define(ClosedQuestion::class, function (Generator $faker) {
         'value' => $faker->randomElement([0.5, 1]),
         'strict' => $faker->boolean,
         'correct_answer' => $faker->word
+    ];
+});
+
+$factory->define(ClosedQuestionAnswer::class, function (Generator $faker) {
+    $closedQuestion = $faker->randomElement(ClosedQuestion::all());
+    return [
+        'closed_question_id' => $closedQuestion->id,
+        'solved_quiz_id' => $faker->randomElement(SolvedQuiz::all()->pluck('id')),
+        'answer' => $faker->boolean ? $closedQuestion->correct_answer : $faker->word
     ];
 });
