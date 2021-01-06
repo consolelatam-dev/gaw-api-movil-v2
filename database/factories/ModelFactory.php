@@ -1,5 +1,6 @@
 <?php
 
+use App\ClosedQuestion;
 use App\MultiAnswerOption;
 use App\MultiAnswerQuestion;
 use App\MultiAnswerQuestionAnswer;
@@ -170,5 +171,16 @@ $factory->define(OpenQuestionAnswer::class, function (Generator $faker) {
         'answer' => $faker->sentence,
         'score' => $openQuestion->value,
         'commentary' => $faker->paragraph(2)
+    ];
+});
+
+$factory->define(ClosedQuestion::class, function (Generator $faker) {
+    return [
+        'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
+        'title' => $faker->words(3, true) . '?',
+        'description' => $faker->sentence,
+        'value' => $faker->randomElement([0.5, 1]),
+        'strict' => $faker->boolean,
+        'correct_answer' => $faker->word
     ];
 });
