@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Traits\ResponseStandardization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthMobileController extends Controller
 {
+    use ResponseStandardization;
+
     public function __construct()
     {
         $this->middleware('auth:mobile', ['except' => ['login']]);
@@ -24,12 +27,7 @@ class AuthMobileController extends Controller
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        return $this->responseWithToken($token);
-    }
-
-    public function responseWithToken($token)
-    {
-        return response()->json([
+        return $this->successResponse([
             'access_token' => $token,
             'token_type' => 'bearer',
             'expires_in' => auth('mobile')->factory()->getTTL() * 60
@@ -38,6 +36,6 @@ class AuthMobileController extends Controller
 
     public function logged()
     {
-        return Auth::guard('mobile')->user();
+        return $this->successResponse(Auth::guard('mobile')->user());
     }
 }

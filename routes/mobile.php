@@ -20,7 +20,7 @@ use App\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', 'AuthMobileController@login');
-Route::post('logged', 'AuthMobileController@logged');
+Route::get('logged', 'AuthMobileController@logged');
 
 Route::group(['middleware' => 'mobile'], function () {
     Router::apiResource($unitContext = new Context(UnitController::class), [
