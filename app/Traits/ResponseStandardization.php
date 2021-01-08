@@ -90,10 +90,20 @@ trait ResponseStandardization
      **/
     public function responseFormatter($success, $payload, $error)
     {
-        return [
+        $updatedToken = request('updated_token');
+        
+        $base = [
             'success' => $success,
-            'payload' => $payload,
-            'error' => $error
+            'payload' => $payload
         ];
+
+        if ($updatedToken != null) {
+            $base['updated_token'] = $updatedToken;
+        }
+        if ($error) {
+            $base['error'] = $error;
+        }
+
+        return $base;
     }
 }

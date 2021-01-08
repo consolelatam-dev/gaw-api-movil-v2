@@ -3,17 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Traits\ResponseStandardization;
+use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthMobileController extends Controller
 {
     use ResponseStandardization;
-
-    public function __construct()
-    {
-        $this->middleware('auth:mobile', ['except' => ['login']]);
-    }
 
     public function login(Request $request)
     {
@@ -36,6 +32,8 @@ class AuthMobileController extends Controller
 
     public function logged()
     {
-        return $this->successResponse(Auth::guard('mobile')->user());
+        $auth = Auth::guard('mobile')->user();
+
+        return $this->successResponse($auth);
     }
 }

@@ -20,9 +20,11 @@ use App\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', 'AuthMobileController@login');
-Route::get('logged', 'AuthMobileController@logged');
 
 Route::group(['middleware' => 'mobile'], function () {
+
+    Route::get('logged', 'AuthMobileController@logged');
+
     Router::apiResource($unitContext = new Context(UnitController::class), [
         'append' => function () use ($unitContext) {
             $param = new Param('topics', $unitContext);
@@ -115,4 +117,5 @@ Route::group(['middleware' => 'mobile'], function () {
     Router::apiResource(ClosedQuestionAnswerController::class, [
         'except' => ['index', 'update', 'destroy']
     ]);
+    Route::post('test', 'TestController@test');
 });
