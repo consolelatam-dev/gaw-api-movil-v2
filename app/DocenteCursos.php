@@ -35,6 +35,9 @@ class DocenteCursos extends Model
     public function ciclogrado()
     {
         return $this->belongsTo('App\CicloGrados', 'ciclo_grado_id');
+        foreach ($variable as $key => $value) {
+            # code...
+        }
     }
 
     public function docente()

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TaskRequest;
+use App\SubmittedTask;
 use App\Task;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
@@ -22,7 +23,6 @@ class TaskController extends Controller
      */
     public function index()
     {
-        
     }
 
     /**
@@ -33,9 +33,19 @@ class TaskController extends Controller
      */
     public function store(TaskRequest $request)
     {
-        return $this->successResponse(
-            Task::create($this->validated($request))
-        );
+        try {
+            $task = Task::create($this->validated($request));
+            $childs = $task->topic->unit->teacherCourse->ciclogrado->fichasActivas;
+            foreach ($childs as $file) {
+                SubmittedTask::create([
+                    'task_id' => $task->id,
+                    'user_id' => $file->estudiante->id,
+                ]);
+            }
+            return $this->successResponse($task);
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
     }
 
     /**
