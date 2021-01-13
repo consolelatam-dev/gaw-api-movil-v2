@@ -1,0 +1,5 @@
+$user = Auth::guard('mobile')->user();
+
+$user = App\User::find(15131);
+$currentFile = $user->fichas->where('estado', 1)->first();
+$teacherCourses = $currentFile->cicloGrado->docentecursos;

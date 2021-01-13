@@ -28,8 +28,6 @@ class SubmittedTaskRequest extends FormRequest
     public function rules()
     {
         return [
-            'task_id' => 'numeric|required',
-            'user_id' => 'numeric|required',
             'mime' => 'required|max:128',
             'file' => 'file|required'
         ];

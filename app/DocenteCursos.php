@@ -27,6 +27,11 @@ class DocenteCursos extends Model
         'id_hash'
     ];
 
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
     public function ciclogrado()
     {
         return $this->belongsTo('App\CicloGrados', 'ciclo_grado_id');

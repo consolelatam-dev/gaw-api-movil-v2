@@ -75,6 +75,10 @@ class FichaInscripciones extends Model
         return $this->hasOne('App\CicloGrados','id','ciclo_grado_id')->where('ciclo_id', $this->idCicloDisciplina())->with('ciclo','grado','seccion');   
     }
 
+    public function cicloGrado() {
+        return $this->belongsTo(CicloGrados::class);
+    }
+
     public function cargos()
     {
         return $this->hasMany('App\FichaInscripcionCargos','ficha_inscripcion_id','id')->where('estado', 0)->with('cargo_grado');

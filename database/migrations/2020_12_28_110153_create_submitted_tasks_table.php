@@ -17,9 +17,11 @@ class CreateSubmittedTasksTable extends Migration
             $table->increments('id');
             $table->integer('task_id')->unsigned();
             $table->integer('user_id')->unsigned();
+            $table->tinyInteger('status')->default(0)->comment('0-assigned 1-read 2-delivered 3-readMutually');
             $table->float('score')->nullable();
-            $table->string('mime', 128);
-            $table->string('path');
+            $table->string('mime', 128)->nullable();
+            $table->string('path')->nullable();
+            $table->timestamp('delivered_at')->nullable();
             $table->timestamps();
 
             $table->foreign('task_id')

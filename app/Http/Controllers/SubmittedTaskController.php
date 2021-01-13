@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SubmittedTaskRequest;
 use App\Http\Requests\SubmittedTaskScoreRequest;
+use App\Http\Requests\SubmittedTaskStatusRequest;
 use App\SubmittedTask;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
+use Carbon\Carbon;
 
 use const App\Traits\updateError;
 
@@ -16,20 +18,23 @@ class SubmittedTaskController extends Controller
     use ResponseStandardization;
 
     /**
-     * Store a newly created resource in storage.
+     * Deliver a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(SubmittedTaskRequest $request)
+    public function deliver(SubmittedTaskRequest $request, SubmittedTask $submittedTask)
     {
-        $validated = $this->validated($request, [
-            'except' => 'file',
-            'merge' => [
-                'path' => $request->file('file')->store('tasks')
-            ]
-        ]);
-        return $this->successResponse(SubmittedTask::create($validated));
+        return $this->conditionalResponse($submittedTask->update(
+            $this->validated($request, [
+                'except' => 'file',
+                'merge' => [
+                    'path' => $request->file('file')->store('tasks'),
+                    'status' => 2,
+                    'delivered_at' => Carbon::now()
+                ]
+            ])
+        ), $submittedTask, updateError);
     }
 
     /**
@@ -56,10 +61,30 @@ class SubmittedTaskController extends Controller
     {
         if ($request->score <= $submittedTask->task->value) {
             return $this->conditionalResponse($submittedTask->update(
-                $this->validated($request)
+                $this->validated($request, [
+                    'merge' => [
+                        'status' => 3
+                    ]
+                ])
             ), $submittedTask, updateError);
         } else {
             return $this->errorResponse('Score is greater than value', 400);
         }
+    }
+
+    /**
+     * Set status
+     *
+     * Set the status to the specified resource
+     *
+     * @param \Illuminate\Http\Request $request HTTP Request
+     * @param \App\SubmittedTask $submittedTask Specified Resource
+     * @return \Illuminate\Http\Response
+     **/
+    public function setStatus(SubmittedTaskStatusRequest $request, SubmittedTask $submittedTask)
+    {
+        return $this->conditionalResponse($submittedTask->update(
+            $this->validated($request)
+        ), $submittedTask, updateError);
     }
 }

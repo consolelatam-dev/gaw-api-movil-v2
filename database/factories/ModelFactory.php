@@ -2,6 +2,7 @@
 
 use App\ClosedQuestion;
 use App\ClosedQuestionAnswer;
+use App\DocenteCursos;
 use App\MultiAnswerOption;
 use App\MultiAnswerQuestion;
 use App\MultiAnswerQuestionAnswer;
@@ -46,7 +47,7 @@ $factory->define(App\User::class, function (Faker\Generator $faker) {
 
 $factory->define(Unit::class, function (Generator $faker) {
     return [
-        'teacher_course_id' => 1,
+        'teacher_course_id' => $faker->randomElement(DocenteCursos::all()->pluck('id')),
         'name' => $faker->words(2, true),
         'description' => $faker->words(3, true),
         'status' => 1,
@@ -99,9 +100,11 @@ $factory->define(SubmittedTask::class, function (Generator $faker) {
     return [
         'task_id' => $task->id,
         'user_id' => 1,
+        'status' => $faker->randomElement([2, 3]),
         'score' => $faker->numberBetween(0, $task->score),
         'mime' => $faker->mimeType,
-        'path' => $file
+        'path' => $file,
+        'delivered_at' => Carbon::now()
     ];
 });
 
