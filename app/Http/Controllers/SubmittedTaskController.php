@@ -9,6 +9,7 @@ use App\SubmittedTask;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\updateError;
 
@@ -18,7 +19,22 @@ class SubmittedTaskController extends Controller
     use ResponseStandardization;
 
     /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return $this->successResponse(
+            SubmittedTask::where('user_id', Auth::guard('mobile')->user()->id)
+                ->with('task')
+                ->get()
+        );
+    }
+
+    /**
      * Deliver a newly created resource in storage.
+     * Equivalent to Store Method
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response

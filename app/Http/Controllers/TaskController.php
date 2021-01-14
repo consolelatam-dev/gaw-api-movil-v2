@@ -7,6 +7,7 @@ use App\SubmittedTask;
 use App\Task;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
+use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
@@ -17,15 +18,6 @@ class TaskController extends Controller
     use ResponseStandardization;
 
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -33,19 +25,15 @@ class TaskController extends Controller
      */
     public function store(TaskRequest $request)
     {
-        try {
-            $task = Task::create($this->validated($request));
-            $childs = $task->topic->unit->teacherCourse->ciclogrado->fichasActivas;
-            foreach ($childs as $file) {
-                SubmittedTask::create([
-                    'task_id' => $task->id,
-                    'user_id' => $file->estudiante->id,
-                ]);
-            }
-            return $this->successResponse($task);
-        } catch (\Throwable $th) {
-            //throw $th;
+        $task = Task::create($this->validated($request));
+        $childs = $task->topic->unit->teacherCourse->ciclogrado->fichasActivas;
+        foreach ($childs as $file) {
+            SubmittedTask::create([
+                'task_id' => $task->id,
+                'user_id' => $file->estudiante->id,
+            ]);
         }
+        return $this->successResponse($task);
     }
 
     /**
@@ -94,7 +82,7 @@ class TaskController extends Controller
      **/
     public function comments(Task $task)
     {
-        return $this->successResponse($task->comments);
+        return $this->successResponse($task->comments()->with('user')->get());
     }
 
     /**

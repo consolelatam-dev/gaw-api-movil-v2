@@ -15,6 +15,7 @@ use App\Task;
 use App\TaskComment;
 use App\Topic;
 use App\Unit;
+use App\User;
 use Carbon\Carbon;
 use Faker\Generator;
 
@@ -82,7 +83,7 @@ $factory->define(Task::class, function (Generator $faker) {
 $factory->define(TaskComment::class, function (Generator $faker) {
     return [
         'task_id' => $faker->randomElement(Task::all()->pluck('id')),
-        'user_id' => 1,
+        'user_id' => $faker->randomElement(User::all()->pluck('id')),
         'content' => $faker->sentence
     ];
 });
@@ -99,7 +100,7 @@ $factory->define(SubmittedTask::class, function (Generator $faker) {
     $task = Task::find($faker->randomElement(Task::all()->pluck('id')));
     return [
         'task_id' => $task->id,
-        'user_id' => 1,
+        'user_id' => 19838,
         'status' => $faker->randomElement([2, 3]),
         'score' => $faker->numberBetween(0, $task->score),
         'mime' => $faker->mimeType,

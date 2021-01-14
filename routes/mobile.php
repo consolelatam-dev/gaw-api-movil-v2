@@ -56,7 +56,7 @@ Route::group(['middleware' => 'mobile'], function () {
     ]);
 
     Router::apiResource($submittedTaskContext = new Context(SubmittedTaskController::class), [
-        'except' => ['index', 'update', 'destroy', 'store'],
+        'except' => ['update', 'destroy', 'store'],
         'append' => function () use ($submittedTaskContext) {
             $setScore = new Param('setScore', $submittedTaskContext);
             $deliver = new Param('deliver', $submittedTaskContext);

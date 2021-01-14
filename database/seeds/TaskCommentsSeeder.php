@@ -12,6 +12,6 @@ class TaskCommentsSeeder extends Seeder
      */
     public function run()
     {
-        factory(TaskComment::class, 80)->create();
+        factory(TaskComment::class, 250)->create();
     }
 }
