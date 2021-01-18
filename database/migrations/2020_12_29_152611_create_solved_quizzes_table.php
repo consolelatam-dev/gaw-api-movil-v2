@@ -17,6 +17,7 @@ class CreateSolvedQuizzesTable extends Migration
             $table->increments('id');
             $table->integer('user_id')->unsigned();
             $table->integer('quiz_id')->unsigned();
+            $table->tinyInteger('status')->default(0)->comment('0-assigned 1-read 2-delivered 3-readMutually');
             $table->string('commentary')->nullable();
             $table->time('timming')->nullable();
             $table->timestamps();

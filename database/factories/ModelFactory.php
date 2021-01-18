@@ -128,6 +128,7 @@ $factory->define(SolvedQuiz::class, function (Generator $faker) {
     return [
         'user_id' => 1,
         'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
+        'status' => $faker->randomElement([2,3]),
         'commentary' => $faker->sentence,
         'timming' => $faker->time(),
     ];

@@ -7,7 +7,6 @@ use App\SubmittedTask;
 use App\Task;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
-use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
