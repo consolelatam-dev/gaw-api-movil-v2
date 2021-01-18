@@ -46,6 +46,7 @@ class Kernel extends HttpKernel
         'movil' => [],
 
         'mobile' => [
+            'throttle:60,1',
             'auth.mobile',
             'bindings'
         ]

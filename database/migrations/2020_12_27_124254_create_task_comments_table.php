@@ -17,6 +17,7 @@ class CreateTaskCommentsTable extends Migration
             $table->increments('id');
             $table->integer('task_id')->unsigned();
             $table->integer('user_id')->unsigned();
+            $table->tinyInteger('status')->default(0)->comment('0-non_hide 1-hide 2-censored');
             $table->string('content');
             $table->timestamps();
             $table->softDeletes();

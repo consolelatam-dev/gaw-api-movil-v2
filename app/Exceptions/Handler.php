@@ -2,12 +2,15 @@
 
 namespace App\Exceptions;
 
+use App\Traits\ResponseStandardization;
 use Exception;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 
 class Handler extends ExceptionHandler
 {
+    use ResponseStandardization;
+
     /**
      * A list of the exception types that should not be reported.
      *
@@ -44,7 +47,9 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Exception $exception)
     {
-
+        if ($request->expectsJson()) {
+            return $this->errorResponse($exception->getMessage());
+        }
         return parent::render($request, $exception);
     }
 

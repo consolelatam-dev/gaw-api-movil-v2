@@ -84,6 +84,7 @@ $factory->define(TaskComment::class, function (Generator $faker) {
     return [
         'task_id' => $faker->randomElement(Task::all()->pluck('id')),
         'user_id' => $faker->randomElement(User::all()->pluck('id')),
+        'status' => $faker->boolean(75) ? 0 : 1,
         'content' => $faker->sentence
     ];
 });

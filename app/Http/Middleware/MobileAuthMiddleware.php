@@ -28,16 +28,32 @@ class MobileAuthMiddleware
             JWTAuth::parseToken()->authenticate();
         } catch (\Exception $th) {
             if ($th instanceof TokenExpiredException) {
-                // If token is recently expired then generate an new tokens
-                $updated = JWTAuth::parseToken()->refresh();
-                $request->merge([
-                    'updated_token' => $updated
-                ]);
-                $request['token'] = $updated;
+                // If token is recently expired then try generate a new token
+                try {
+                    $updated = JWTAuth::parseToken()->refresh();
+                    $request->merge([
+                        'updated_token' => $updated
+                    ]);
+                    $request['token'] = $updated;
+                } catch (\Exception $th) {
+                    return $this->unauthorizedRequest();
+                }
             } else {
-                return $this->errorResponse('Unauthorized', 401);
+                return $this->unauthorizedRequest();
             }
         }
         return $next($request);
+    }
+
+    /**
+     * Unauthorized Request
+     *
+     * Return an error response of an unauthorized request
+     *
+     * @return \Illuminate\Http\Response
+     **/
+    public function unauthorizedRequest()
+    {
+        return $this->errorResponse('Unauthorized', 401);
     }
 }

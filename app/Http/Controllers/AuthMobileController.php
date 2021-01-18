@@ -24,6 +24,7 @@ class AuthMobileController extends Controller
         }
 
         return $this->successResponse([
+            'logged' => Auth::guard('mobile')->user(),
             'access_token' => $token,
             'token_type' => 'bearer',
             'expires_in' => auth('mobile')->factory()->getTTL() * 60
@@ -35,5 +36,11 @@ class AuthMobileController extends Controller
         $auth = Auth::guard('mobile')->user();
 
         return $this->successResponse($auth);
+    }
+
+    public function logout()
+    {
+        Auth::guard('mobile')->logout();
+        return $this->successResponse();
     }
 }

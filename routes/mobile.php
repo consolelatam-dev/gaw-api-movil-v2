@@ -24,6 +24,7 @@ Route::post('login', 'AuthMobileController@login');
 Route::group(['middleware' => 'mobile'], function () {
 
     Route::get('logged', 'AuthMobileController@logged');
+    Route::post('logout', 'AuthMobileController@logout');
 
     Router::apiResource($unitContext = new Context(UnitController::class), [
         'append' => function () use ($unitContext) {
