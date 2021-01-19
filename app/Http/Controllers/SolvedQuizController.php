@@ -7,6 +7,7 @@ use App\Http\Requests\SolvedQuizRequest;
 use App\SolvedQuiz;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
+use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
@@ -17,16 +18,28 @@ class SolvedQuizController extends Controller
     use ResponseStandardization;
 
     /**
-     * Store a newly created resource in storage.
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return $this->successResponse(
+            Auth::guard('mobile')->user()->solvedQuizzes
+        );
+    }
+
+    /**
+     * Deliver resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(SolvedQuizRequest $request)
+    public function deliver(SolvedQuizRequest $request, SolvedQuiz $solvedQuiz)
     {
-        return $this->successResponse(SolvedQuiz::create(
+        return $this->conditionalResponse($solvedQuiz->update(
             $this->validated($request)
-        ));
+        ), $solvedQuiz, updateError);
     }
 
     /**

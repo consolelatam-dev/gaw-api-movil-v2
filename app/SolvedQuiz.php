@@ -14,4 +14,9 @@ class SolvedQuiz extends Model
     {
         return $this->belongsTo(Quiz::class);
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

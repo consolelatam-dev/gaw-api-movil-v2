@@ -126,11 +126,12 @@ $factory->define(Quiz::class, function (Generator $faker) {
 
 $factory->define(SolvedQuiz::class, function (Generator $faker) {
     return [
-        'user_id' => 1,
+        'user_id' => 19838,
         'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
-        'status' => $faker->randomElement([2,3]),
+        'status' => $faker->randomElement([2, 3]),
         'commentary' => $faker->sentence,
         'timming' => $faker->time(),
+        'delivered_at' => Carbon::now(),
     ];
 });
 

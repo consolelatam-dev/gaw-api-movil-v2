@@ -80,7 +80,6 @@ Route::group(['middleware' => 'mobile'], function () {
     ]);
 
     Router::apiResource($solvedQuizContext = new Context(SolvedQuizController::class), [
-        'except' => ['index'],
         'append' => function () use ($solvedQuizContext) {
             $param = new Param('setCommentary', $solvedQuizContext);
             Route::patch($param->getRoute(), $param->getControllerFunction())->name($param->function);
