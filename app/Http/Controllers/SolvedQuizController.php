@@ -25,7 +25,7 @@ class SolvedQuizController extends Controller
     public function index()
     {
         return $this->successResponse(
-            Auth::guard('mobile')->user()->solvedQuizzes
+            Auth::guard('mobile')->user()->solvedQuizzes()->with('quiz')->get()
         );
     }
 
