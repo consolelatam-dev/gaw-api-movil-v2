@@ -43,4 +43,11 @@ class AuthMobileController extends Controller
         Auth::guard('mobile')->logout();
         return $this->successResponse();
     }
+
+    public function version()
+    {
+        return $this->successResponse([
+            'min' => "0.1.0"
+        ]);
+    }
 }

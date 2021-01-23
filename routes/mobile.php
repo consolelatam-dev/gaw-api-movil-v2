@@ -20,6 +20,7 @@ use App\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', 'AuthMobileController@login');
+Route::get('version', 'AuthMobileController@version')->name('version');
 
 Route::group(['middleware' => 'mobile'], function () {
 

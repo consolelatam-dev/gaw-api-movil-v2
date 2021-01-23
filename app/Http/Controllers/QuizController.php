@@ -43,7 +43,7 @@ class QuizController extends Controller
      */
     public function show(Quiz $quiz)
     {
-        return $this->successResponse($quiz);
+        return $this->successResponse($quiz->with('multiAnswerQuestions.options', 'openQuestions', 'closedQuestions')->where('id', $quiz->id)->get()->first());
     }
 
     /**
