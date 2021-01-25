@@ -18,7 +18,7 @@ class CreateClosedQuestionsTable extends Migration
             $table->integer('quiz_id')->unsigned();
             $table->string('title', 64);
             $table->string('description')->nullable();
-            $table->decimal('value');
+            $table->float('value');
             $table->boolean('strict');
             $table->string('correct_answer');
             $table->timestamps();

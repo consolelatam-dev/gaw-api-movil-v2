@@ -18,7 +18,7 @@ class CreateOpenQuestionAnswersTable extends Migration
             $table->integer('open_question_id')->unsigned();
             $table->integer('solved_quiz_id')->unsigned();
             $table->string('answer');
-            $table->decimal('score')->nullable();
+            $table->float('score')->nullable();
             $table->string('commentary')->nullable();
             $table->timestamps();
             $table->softDeletes();
