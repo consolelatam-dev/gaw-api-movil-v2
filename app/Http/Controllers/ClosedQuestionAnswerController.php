@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\ClosedQuestion;
 use App\ClosedQuestionAnswer;
 use App\Http\Requests\ClosedQuestionAnswerRequest;
 use App\Traits\CustomRequestables;
@@ -21,9 +22,16 @@ class ClosedQuestionAnswerController extends Controller
      */
     public function store(ClosedQuestionAnswerRequest $request)
     {
-        return $this->successResponse(ClosedQuestionAnswer::create(
-            $this->validated($request)
-        ));
+        $wasCorrect = ClosedQuestion::find($request->closed_question_id)
+            ->correct_answer == $request['answer'];
+
+        $toStore = $this->validated($request, [
+            'merge' => [
+                'was_correct' => $wasCorrect
+            ]
+        ]);
+
+        return $this->successResponse(ClosedQuestionAnswer::create($toStore));
     }
 
     /**

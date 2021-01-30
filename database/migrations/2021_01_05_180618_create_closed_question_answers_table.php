@@ -18,6 +18,7 @@ class CreateClosedQuestionAnswersTable extends Migration
             $table->integer('closed_question_id')->unsigned();
             $table->integer('solved_quiz_id')->unsigned();
             $table->string('answer');
+            $table->boolean('was_correct');
             $table->timestamps();
 
             $table->foreign('closed_question_id')

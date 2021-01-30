@@ -198,6 +198,7 @@ $factory->define(ClosedQuestionAnswer::class, function (Generator $faker) {
     return [
         'closed_question_id' => $closedQuestion->id,
         'solved_quiz_id' => $faker->randomElement(SolvedQuiz::all()->pluck('id')),
-        'answer' => $faker->boolean ? $closedQuestion->correct_answer : $faker->word
+        'answer' => $faker->boolean ? $closedQuestion->correct_answer : $faker->word,
+        'was_correct' => $faker->boolean
     ];
 });
