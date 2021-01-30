@@ -50,7 +50,15 @@ class SolvedQuizController extends Controller
      */
     public function show(SolvedQuiz $solvedQuiz)
     {
-        return $this->successResponse($solvedQuiz);
+        return $this->successResponse($solvedQuiz->with(
+            'quiz.multiAnswerQuestions.options',
+            'quiz.openQuestions',
+            'quiz.closedQuestions',
+            'openQuestionAnswers',
+            'closedQuestionAnswers',
+            'multiAnswerQuestionAnswers',
+            'multiAnswerQuestionAnswers'
+        )->where('id', $solvedQuiz->id)->get()->first());
     }
 
     /**

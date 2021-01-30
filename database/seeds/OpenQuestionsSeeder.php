@@ -12,6 +12,6 @@ class OpenQuestionsSeeder extends Seeder
      */
     public function run()
     {
-        factory(OpenQuestion::class, 100)->create();
+        factory(OpenQuestion::class, 25)->create();
     }
 }

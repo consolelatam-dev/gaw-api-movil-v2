@@ -19,4 +19,19 @@ class SolvedQuiz extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function openQuestionAnswers()
+    {
+        return $this->hasMany(OpenQuestionAnswer::class);
+    }
+
+    public function closedQuestionAnswers()
+    {
+        return $this->hasMany(ClosedQuestionAnswer::class);
+    }
+
+    public function multiAnswerQuestionAnswers()
+    {
+        return $this->hasMany(MultiAnswerQuestionAnswer::class);
+    }
 }
