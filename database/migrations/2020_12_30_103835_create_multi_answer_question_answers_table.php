@@ -18,6 +18,7 @@ class CreateMultiAnswerQuestionAnswersTable extends Migration
             $table->integer('multi_answer_question_id')->unsigned();
             $table->integer('multi_answer_option_id')->unsigned();
             $table->integer('solved_quiz_id')->unsigned();
+            $table->boolean('was_correct');
             $table->timestamps();
 
             $table->foreign('multi_answer_question_id')

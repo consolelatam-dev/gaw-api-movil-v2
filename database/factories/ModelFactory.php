@@ -158,7 +158,8 @@ $factory->define(MultiAnswerQuestionAnswer::class, function (Generator $faker) {
     return [
         'multi_answer_question_id' => $multiAnswer->id,
         'multi_answer_option_id' => $faker->randomElement($multiAnswer->options->pluck('id')),
-        'solved_quiz_id' => $multiAnswer->quiz->id
+        'solved_quiz_id' => $multiAnswer->quiz->id,
+        'was_correct' => $faker->boolean
     ];
 });
 

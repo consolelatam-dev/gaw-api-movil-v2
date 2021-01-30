@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\MultiAnswerQuestionAnswerRequest;
+use App\MultiAnswerQuestion;
 use App\MultiAnswerQuestionAnswer;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
@@ -20,8 +21,20 @@ class MultiAnswerQuestionAnswerController extends Controller
      */
     public function store(MultiAnswerQuestionAnswerRequest $request)
     {
+        $correctIdOptions = MultiAnswerQuestion::find($request['multi_answer_question_id'])
+            ->options
+            ->where('is_right', true)
+            ->pluck('id')
+            ->toArray();
+
+        $wasCorrect = in_array($request['multi_answer_option_id'], $correctIdOptions);
+
         return $this->successResponse(MultiAnswerQuestionAnswer::create(
-            $this->validated($request)
+            $this->validated($request, [
+                'merge' => [
+                    'was_correct' => $wasCorrect
+                ]
+            ])
         ));
     }
 
