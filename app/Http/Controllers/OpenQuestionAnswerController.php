@@ -24,8 +24,10 @@ class OpenQuestionAnswerController extends Controller
      */
     public function store(OpenQuestionAnswerRequest $request)
     {
+        $merge = empty($request->answer) ? ['score' => 0] : [];
+
         return $this->successResponse(OpenQuestionAnswer::create(
-            $this->validated($request)
+            $this->validated($request, ['merge' => $merge])
         ));
     }
 

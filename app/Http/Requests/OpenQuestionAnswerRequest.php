@@ -30,7 +30,7 @@ class OpenQuestionAnswerRequest extends FormRequest
         return [
             'open_question_id' => 'required|numeric',
             'solved_quiz_id' => 'required|numeric',
-            'answer' => 'required|max:255'
+            'answer' => 'nullable|max:255'
         ];
     }
 
