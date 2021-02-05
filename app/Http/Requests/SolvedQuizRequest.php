@@ -28,10 +28,7 @@ class SolvedQuizRequest extends FormRequest
     public function rules()
     {
         return [
-            'user_id' => 'required|numeric',
-            'quiz_id' => 'required|numeric',
-            'commentary' => 'nullable|max:255',
-            'timming' => 'nullable',
+            'timing' => 'required',
         ];
     }
 

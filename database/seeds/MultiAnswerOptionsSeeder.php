@@ -12,6 +12,6 @@ class MultiAnswerOptionsSeeder extends Seeder
      */
     public function run()
     {
-        factory(MultiAnswerOption::class, 400)->create();
+        factory(MultiAnswerOption::class, 100)->create();
     }
 }

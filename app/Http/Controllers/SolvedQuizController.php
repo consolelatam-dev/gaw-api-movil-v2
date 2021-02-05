@@ -7,6 +7,7 @@ use App\Http\Requests\SolvedQuizRequest;
 use App\SolvedQuiz;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
@@ -38,7 +39,12 @@ class SolvedQuizController extends Controller
     public function deliver(SolvedQuizRequest $request, SolvedQuiz $solvedQuiz)
     {
         return $this->conditionalResponse($solvedQuiz->update(
-            $this->validated($request)
+            $this->validated($request, [
+                'merge' => [
+                    'status' => 2, // Delivered
+                    'delivered_at' => Carbon::now()
+                ]
+            ])
         ), $solvedQuiz, updateError);
     }
 

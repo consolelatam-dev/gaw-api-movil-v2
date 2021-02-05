@@ -29,8 +29,8 @@ Route::group(['middleware' => 'mobile'], function () {
 
     Router::apiResource($unitContext = new Context(UnitController::class), [
         'append' => function () use ($unitContext) {
-            $param = new Param('topics', $unitContext);
-            Route::get($param->getRoute(), $param->getControllerFunction())->name($param->function);
+            $setCommentary = new Param('topics', $unitContext);
+            Route::get($setCommentary->getRoute(), $setCommentary->getControllerFunction())->name($setCommentary->function);
         }
     ]);
 
@@ -82,9 +82,12 @@ Route::group(['middleware' => 'mobile'], function () {
 
     Router::apiResource($solvedQuizContext = new Context(SolvedQuizController::class), [
         'append' => function () use ($solvedQuizContext) {
-            $param = new Param('setCommentary', $solvedQuizContext);
-            Route::patch($param->getRoute(), $param->getControllerFunction())->name($param->function);
-        }
+            $setCommentary = new Param('setCommentary', $solvedQuizContext);
+            $deliver = new Param('deliver', $solvedQuizContext);
+            Route::patch($setCommentary->getRoute(), $setCommentary->getControllerFunction())->name($setCommentary->function);
+            Route::post($deliver->getRoute(), $deliver->getControllerFunction())->name($deliver->function);
+        },
+        'except' => ['store']
     ]);
 
     Router::apiResource($multiAnswerQuestionContext = new Context(MultiAnswerQuestionController::class), [
@@ -110,8 +113,8 @@ Route::group(['middleware' => 'mobile'], function () {
     Router::apiResource($openQuestionAnswerContext = new Context(OpenQuestionAnswerController::class), [
         'except' => ['index', 'update', 'destroy'],
         'append' => function () use ($openQuestionAnswerContext) {
-            $param = new Param('rate', $openQuestionAnswerContext);
-            Route::patch($param->getRoute(), $param->getControllerFunction())->name($param->function);
+            $setCommentary = new Param('rate', $openQuestionAnswerContext);
+            Route::patch($setCommentary->getRoute(), $setCommentary->getControllerFunction())->name($setCommentary->function);
         }
     ]);
 

@@ -29,7 +29,7 @@ class MultiAnswerQuestionAnswerRequest extends FormRequest
     {
         return [
             'multi_answer_question_id' => 'required|numeric',
-            'multi_answer_option_id' => 'required|numeric',
+            'multi_answer_option_id' => 'nullable|numeric',
             'solved_quiz_id' => 'required|numeric'
         ];
     }
