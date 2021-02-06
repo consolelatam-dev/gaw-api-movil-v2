@@ -53,9 +53,9 @@ $factory->define(Unit::class, function (Generator $faker) {
         'description' => $faker->words(3, true),
         'status' => 1,
         'value' => 100,
-        'percentage' => 0.20,
+        'percentage' => $faker->boolean(25) ? 0.20 : 0.40,
         'unit_note' => 10,
-        'open' => $faker->boolean
+        'open' => $faker->boolean(25)
     ];
 });
 
