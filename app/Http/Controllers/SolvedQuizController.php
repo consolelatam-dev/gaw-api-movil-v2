@@ -25,9 +25,12 @@ class SolvedQuizController extends Controller
      */
     public function index()
     {
-        return $this->successResponse(
-            Auth::guard('mobile')->user()->solvedQuizzes()->with('quiz')->get()
-        );
+        $solvedQuizzes = Auth::guard('mobile')->user()->solvedQuizzes();
+        $activeQuizzes = $solvedQuizzes->with('quiz')->whereHas('quiz.topic.unit', function ($query) {
+            return $query->where('open', 1);
+        })->get();
+
+        return $this->successResponse($activeQuizzes);
     }
 
     /**
