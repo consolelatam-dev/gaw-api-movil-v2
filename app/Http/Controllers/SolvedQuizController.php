@@ -27,7 +27,7 @@ class SolvedQuizController extends Controller
     {
         $solvedQuizzes = Auth::guard('mobile')->user()->solvedQuizzes();
         $activeQuizzes = $solvedQuizzes->with('quiz')->whereHas('quiz.topic.unit', function ($query) {
-            return $query->where('open', 1);
+            return $query->where('open', true);
         })->get();
 
         return $this->successResponse($activeQuizzes);

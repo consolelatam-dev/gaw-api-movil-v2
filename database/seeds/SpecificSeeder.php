@@ -7,8 +7,12 @@ use App\MultiAnswerOption;
 use App\ClosedQuestion;
 use App\OpenQuestion;
 use App\SolvedQuiz;
+use App\SubmittedTask;
+use App\Task;
+use App\TaskComment;
 use App\Topic;
 use App\Unit;
+use App\User;
 
 class SpecificSeeder extends Seeder
 {
@@ -23,12 +27,12 @@ class SpecificSeeder extends Seeder
         factory(Unit::class, 4)->create()->each(function ($unit) {
 
             // Topics
-            factory(Topic::class, 3)->create([
+            factory(Topic::class, 4)->create([
                 'unit_id' => $unit->id
             ])->each(function ($topic) {
 
                 // Quizzes
-                factory(Quiz::class, 2)->create([
+                factory(Quiz::class, 3)->create([
                     'topic_id' => $topic->id
                 ])->each(function ($quiz) {
 
@@ -57,6 +61,22 @@ class SpecificSeeder extends Seeder
                             'multi_answer_question_id' => $multiAnswerQuestion->id
                         ]);
                     });
+                });
+
+                // Task
+                factory(Task::class, 3)->create([
+                    'topic_id' => $topic->id
+                ])->each(function ($task) {
+
+                    // Task Comment
+                    factory(TaskComment::class, 10)->create([
+                        'task_id' => $task->id,
+                    ]);
+
+                    factory(SubmittedTask::class)->create([
+                        'task_id' => $task->id,
+                        'status' => 0,
+                    ]);
                 });
             });
         });

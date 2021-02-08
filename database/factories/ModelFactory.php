@@ -90,23 +90,23 @@ $factory->define(TaskComment::class, function (Generator $faker) {
 });
 
 $factory->define(SubmittedTask::class, function (Generator $faker) {
-    //Get and Store an example picture
-    $url = 'https://picsum.photos/200.jpg';
-    $info = pathinfo($url);
-    $info['basename'] = $faker->word . '.jpg';
-    $contents = file_get_contents($url);
-    $file = 'storage/app/tests/' . $info['basename'];
-    file_put_contents($file, $contents);
+    // //Get and Store an example picture
+    // $url = 'https://picsum.photos/200.jpg';
+    // $info = pathinfo($url);
+    // $info['basename'] = $faker->word . '.jpg';
+    // $contents = file_get_contents($url);
+    // $file = 'storage/app/tests/' . $info['basename'];
+    // file_put_contents($file, $contents);
 
     $task = Task::find($faker->randomElement(Task::all()->pluck('id')));
     return [
         'task_id' => $task->id,
         'user_id' => 19838,
         'status' => $faker->randomElement([2, 3]),
-        'score' => $faker->numberBetween(0, $task->score),
-        'mime' => $faker->mimeType,
-        'path' => $file,
-        'delivered_at' => Carbon::now()
+        // 'score' => 0,
+        // 'mime' => null,
+        // 'path' => null,
+        // 'delivered_at' => Carbon::now()
     ];
 });
 

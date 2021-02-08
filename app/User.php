@@ -441,4 +441,9 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(SolvedQuiz::class);
     }
+
+    public function submittedTasks()
+    {
+        return $this->hasMany(SubmittedTask::class);
+    }
 }

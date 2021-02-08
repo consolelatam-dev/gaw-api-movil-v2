@@ -25,11 +25,11 @@ class SubmittedTaskController extends Controller
      */
     public function index()
     {
-        return $this->successResponse(
-            SubmittedTask::where('user_id', Auth::guard('mobile')->user()->id)
-                ->with('task')
-                ->get()
-        );
+        $submittedTasks = Auth::guard('mobile')->user()->submittedTasks();
+        $activeTasks = $submittedTasks->with('task')->whereHas('task.topic.unit', function ($query) {
+            return $query->where('open', true);
+        })->get();
+        return $this->successResponse($activeTasks);
     }
 
     /**
