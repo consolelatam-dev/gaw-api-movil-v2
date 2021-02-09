@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SolvedQuizCommentaryRequest;
 use App\Http\Requests\SolvedQuizRequest;
+use App\Http\Requests\SolvedQuizStatusRequest;
 use App\SolvedQuiz;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
@@ -77,7 +79,7 @@ class SolvedQuizController extends Controller
      * @param  \App\SolvedQuiz  $solvedQuiz
      * @return \Illuminate\Http\Response
      */
-    public function update(SolvedQuizRequest $request, SolvedQuiz $solvedQuiz)
+    public function update(SolvedQuizStatusRequest $request, SolvedQuiz $solvedQuiz)
     {
         return $this->conditionalResponse($solvedQuiz->update(
             $this->validated($request)
