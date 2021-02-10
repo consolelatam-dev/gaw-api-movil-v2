@@ -9,6 +9,9 @@ class Task extends Model
 {
     use SoftDeletes;
     protected $guarded = [];
+    protected $casts = [
+        'accept_delays' => 'boolean'
+    ];
 
     public function topic()
     {
