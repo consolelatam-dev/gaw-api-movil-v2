@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class MultiAnswerQuestionAnswer extends Model
 {
     protected $guarded = [];
+    protected $casts = [
+        'was_correct' => 'boolean'
+    ];
 
     public function multiAnswerQuestion()
     {

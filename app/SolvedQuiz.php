@@ -9,6 +9,9 @@ class SolvedQuiz extends Model
 {
     use SoftDeletes;
     protected $guarded = [];
+    protected $casts = [
+        'delivered_at' => 'string'
+    ];
 
     public function quiz()
     {

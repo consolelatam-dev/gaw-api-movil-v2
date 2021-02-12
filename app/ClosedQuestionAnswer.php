@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class ClosedQuestionAnswer extends Model
 {
     protected $guarded = [];
+    protected $casts = [
+        'was_correct' => 'boolean'
+    ];
 
     public function closedQuestion()
     {
