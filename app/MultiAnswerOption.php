@@ -9,6 +9,9 @@ class MultiAnswerOption extends Model
 {
     use SoftDeletes;
     protected $guarded = [];
+    protected $casts = [
+        'is_right' => 'boolean'
+    ];
 
     public function question()
     {

@@ -9,6 +9,10 @@ class Quiz extends Model
 {
     use SoftDeletes;
     protected $guarded = [];
+    protected $casts = [
+        'random_questions' => 'boolean',
+        'show_rating' => 'boolean'
+    ];
 
     public function topic()
     {

@@ -19,7 +19,7 @@ class CreateClosedQuestionsTable extends Migration
             $table->string('title', 64);
             $table->string('description')->nullable();
             $table->float('value');
-            $table->boolean('strict');
+            $table->boolean('strict')->default(false);
             $table->string('correct_answer');
             $table->timestamps();
             $table->softDeletes();

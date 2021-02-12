@@ -61,7 +61,13 @@ class SubmittedTaskController extends Controller
      */
     public function show(SubmittedTask $submittedTask)
     {
-        return $this->successResponse($submittedTask);
+        return $this->successResponse(
+            $submittedTask
+                ->with('task.comments.user')
+                ->where('id', $submittedTask->id)
+                ->get()
+                ->first()
+        );
     }
 
     /**

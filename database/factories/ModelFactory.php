@@ -71,8 +71,8 @@ $factory->define(Topic::class, function (Generator $faker) {
 $factory->define(Task::class, function (Generator $faker) {
     return [
         'topic_id' => 1,
-        'title' => $faker->words(3, true),
-        'description' => $faker->sentence,
+        'title' => $faker->realText(64),
+        'description' => $faker->realText(255),
         'value' => 10,
         'active_since' => $faker->dateTimeBetween('-1 month', 'now'),
         'active_unitl' => $faker->dateTimeBetween('now', '+1 month'),
@@ -85,7 +85,7 @@ $factory->define(TaskComment::class, function (Generator $faker) {
         'task_id' => $faker->randomElement(Task::all()->pluck('id')),
         'user_id' => $faker->randomElement(User::all()->pluck('id')),
         'status' => $faker->boolean(75) ? 0 : 1,
-        'content' => $faker->sentence
+        'content' => $faker->realText(64)
     ];
 });
 
@@ -113,8 +113,8 @@ $factory->define(SubmittedTask::class, function (Generator $faker) {
 $factory->define(Quiz::class, function (Generator $faker) {
     return [
         'topic_id' => $faker->randomElement(Topic::all()->pluck('id')),
-        'title' => $faker->words(3, true),
-        'description' => $faker->sentence,
+        'title' => $faker->realText(64),
+        'description' => $faker->realText(),
         'value' => $faker->randomElement([5, 10, 15]),
         'timing' => $faker->time(),
         'active_since' => $faker->dateTimeBetween('-1 month', 'now'),
@@ -137,8 +137,8 @@ $factory->define(SolvedQuiz::class, function (Generator $faker) {
 
 $factory->define(MultiAnswerQuestion::class, function (Generator $faker) {
     return [
-        'title' => $faker->sentence(4),
-        'description' => $faker->paragraph(2, false),
+        'title' => $faker->realText(25),
+        'description' => $faker->realText(100),
         'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
         'value' => $faker->randomElement([0.5, 1]),
     ];
@@ -167,7 +167,7 @@ $factory->define(OpenQuestion::class, function (Generator $faker) {
     return [
         'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
         'title' => $faker->sentence(2),
-        'description' => $faker->paragraph(2),
+        'description' => $faker->realText(50),
         'value' => $faker->randomElement([0.5, 1, 2])
     ];
 });
@@ -187,7 +187,7 @@ $factory->define(ClosedQuestion::class, function (Generator $faker) {
     return [
         'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
         'title' => $faker->words(3, true) . '?',
-        'description' => $faker->sentence,
+        'description' => $faker->realText(50),
         'value' => $faker->randomElement([0.5, 1]),
         'strict' => $faker->boolean,
         'correct_answer' => $faker->word

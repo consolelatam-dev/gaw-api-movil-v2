@@ -43,7 +43,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return $this->successResponse($task);
+        return $this->successResponse($task->with('comments')->where('id', $task->id)->get()->first());
     }
 
     /**

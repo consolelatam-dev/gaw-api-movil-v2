@@ -10,6 +10,9 @@ class ClosedQuestion extends Model
     use SoftDeletes;
 
     protected $guarded = [];
+    protected $casts = [
+        'strict' => 'boolean'
+    ];
 
     public function quiz()
     {
