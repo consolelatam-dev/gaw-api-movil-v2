@@ -33,8 +33,8 @@ class AuthMobileController extends Controller
 
     public function logged()
     {
-        $auth = Auth::guard('mobile')->user();
-
+        $token = request('token');
+        $auth = Auth::guard('mobile')->setToken($token)->user();
         return $this->successResponse($auth);
     }
 
