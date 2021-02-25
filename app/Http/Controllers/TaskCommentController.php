@@ -24,9 +24,11 @@ class TaskCommentController extends Controller
      */
     public function store(TaskCommentRequest $request)
     {
-        return $this->successResponse(TaskComment::create(
+        $stored = TaskComment::create(
             $this->validated($request)
-        ));
+        );
+
+        return $this->successResponse(TaskComment::where('id', $stored->id)->with('user')->get()->first());
     }
 
     /**
