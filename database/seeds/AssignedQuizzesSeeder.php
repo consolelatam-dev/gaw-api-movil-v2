@@ -1,9 +1,9 @@
 <?php
 
-use App\SolvedQuiz;
+use App\AssignedQuiz;
 use Illuminate\Database\Seeder;
 
-class SolvedQuizzesSeeder extends Seeder
+class AssignedQuizzesSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -12,6 +12,6 @@ class SolvedQuizzesSeeder extends Seeder
      */
     public function run()
     {
-        factory(SolvedQuiz::class, 10)->create();
+        factory(AssignedQuiz::class, 10)->create();
     }
 }

@@ -16,8 +16,8 @@ class OpenQuestionAnswer extends Model
         return $this->belongsTo(OpenQuestion::class);
     }
 
-    public function solvedQuiz()
+    public function assignedQuiz()
     {
-        return $this->belongsTo(SolvedQuiz::class);
+        return $this->belongsTo(AssignedQuiz::class);
     }
 }

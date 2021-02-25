@@ -16,7 +16,7 @@ class CreateOpenQuestionAnswersTable extends Migration
         Schema::create('open_question_answers', function (Blueprint $table) {
             $table->increments('id');
             $table->integer('open_question_id')->unsigned();
-            $table->integer('solved_quiz_id')->unsigned();
+            $table->integer('assigned_quiz_id')->unsigned();
             $table->string('answer')->nullable();
             $table->float('score')->nullable();
             $table->string('commentary')->nullable();
@@ -29,9 +29,9 @@ class CreateOpenQuestionAnswersTable extends Migration
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
 
-            $table->foreign('solved_quiz_id')
+            $table->foreign('assigned_quiz_id')
                 ->references('id')
-                ->on('solved_quizzes')
+                ->on('assigned_quizzes')
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
         });

@@ -17,7 +17,7 @@ class CreateMultiAnswerQuestionAnswersTable extends Migration
             $table->increments('id');
             $table->integer('multi_answer_question_id')->unsigned();
             $table->integer('multi_answer_option_id')->unsigned()->nullable();
-            $table->integer('solved_quiz_id')->unsigned();
+            $table->integer('assigned_quiz_id')->unsigned();
             $table->boolean('was_correct');
             $table->timestamps();
 
@@ -33,9 +33,9 @@ class CreateMultiAnswerQuestionAnswersTable extends Migration
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
 
-            $table->foreign('solved_quiz_id')
+            $table->foreign('assigned_quiz_id')
                 ->references('id')
-                ->on('solved_quizzes')
+                ->on('assigned_quizzes')
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
         });

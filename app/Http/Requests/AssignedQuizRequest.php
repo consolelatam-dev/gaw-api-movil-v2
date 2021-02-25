@@ -6,7 +6,7 @@ use App\Traits\ResponseStandardization;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
-class SolvedQuizStatusRequest extends FormRequest
+class AssignedQuizRequest extends FormRequest
 {
     use ResponseStandardization;
 
@@ -28,7 +28,7 @@ class SolvedQuizStatusRequest extends FormRequest
     public function rules()
     {
         return [
-            'status' => 'required|numeric'
+            'timing' => 'required',
         ];
     }
 

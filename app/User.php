@@ -437,9 +437,9 @@ class User extends Authenticatable implements JWTSubject
         return strtr($s, $replace);
     }
 
-    public function solvedQuizzes()
+    public function assignedQuizzes()
     {
-        return $this->hasMany(SolvedQuiz::class);
+        return $this->hasMany(AssignedQuiz::class);
     }
 
     public function assignedTasks()

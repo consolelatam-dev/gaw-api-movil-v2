@@ -2,20 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\SolvedQuizCommentaryRequest;
-use App\Http\Requests\SolvedQuizRequest;
-use App\Http\Requests\SolvedQuizStatusRequest;
-use App\SolvedQuiz;
+use App\Http\Requests\AssignedQuizCommentaryRequest;
+use App\Http\Requests\AssignedQuizRequest;
+use App\Http\Requests\AssignedQuizStatusRequest;
+use App\AssignedQuiz;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
 
-class SolvedQuizController extends Controller
+class AssignedQuizController extends Controller
 {
     use CustomRequestables;
     use ResponseStandardization;
@@ -27,8 +26,8 @@ class SolvedQuizController extends Controller
      */
     public function index()
     {
-        $solvedQuizzes = Auth::guard('mobile')->user()->solvedQuizzes();
-        $activeQuizzes = $solvedQuizzes->with('quiz')->whereHas('quiz.topic.unit', function ($query) {
+        $assignedQuizzes = Auth::guard('mobile')->user()->assignedQuizzes();
+        $activeQuizzes = $assignedQuizzes->with('quiz')->whereHas('quiz.topic.unit', function ($query) {
             return $query->where('open', true);
         })->get();
 
@@ -41,27 +40,27 @@ class SolvedQuizController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function deliver(SolvedQuizRequest $request, SolvedQuiz $solvedQuiz)
+    public function deliver(AssignedQuizRequest $request, AssignedQuiz $assignedQuiz)
     {
-        return $this->conditionalResponse($solvedQuiz->update(
+        return $this->conditionalResponse($assignedQuiz->update(
             $this->validated($request, [
                 'merge' => [
                     'status' => 2, // Delivered
                     'delivered_at' => Carbon::now()
                 ]
             ])
-        ), $solvedQuiz, updateError);
+        ), $assignedQuiz, updateError);
     }
 
     /**
      * Display the specified resource.
      *
-     * @param  \App\SolvedQuiz  $solvedQuiz
+     * @param  \App\AssignedQuiz  $assignedQuiz
      * @return \Illuminate\Http\Response
      */
-    public function show(SolvedQuiz $solvedQuiz)
+    public function show(AssignedQuiz $assignedQuiz)
     {
-        return $this->successResponse($solvedQuiz->with(
+        return $this->successResponse($assignedQuiz->with(
             'quiz.multiAnswerQuestions.options',
             'quiz.openQuestions',
             'quiz.closedQuestions',
@@ -69,47 +68,47 @@ class SolvedQuizController extends Controller
             'closedQuestionAnswers',
             'multiAnswerQuestionAnswers',
             'multiAnswerQuestionAnswers'
-        )->where('id', $solvedQuiz->id)->get()->first());
+        )->where('id', $assignedQuiz->id)->get()->first());
     }
 
     /**
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\SolvedQuiz  $solvedQuiz
+     * @param  \App\AssignedQuiz  $assignedQuiz
      * @return \Illuminate\Http\Response
      */
-    public function update(SolvedQuizStatusRequest $request, SolvedQuiz $solvedQuiz)
+    public function update(AssignedQuizStatusRequest $request, AssignedQuiz $assignedQuiz)
     {
-        return $this->conditionalResponse($solvedQuiz->update(
+        return $this->conditionalResponse($assignedQuiz->update(
             $this->validated($request)
-        ), $solvedQuiz, updateError);
+        ), $assignedQuiz, updateError);
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\SolvedQuiz  $solvedQuiz
+     * @param  \App\AssignedQuiz  $assignedQuiz
      * @return \Illuminate\Http\Response
      */
-    public function destroy(SolvedQuiz $solvedQuiz)
+    public function destroy(AssignedQuiz $assignedQuiz)
     {
-        return $this->conditionalResponse($solvedQuiz->delete(), $solvedQuiz, deleteError);
+        return $this->conditionalResponse($assignedQuiz->delete(), $assignedQuiz, deleteError);
     }
 
     /**
      * Set Commentary
      *
-     * Set the commentary for the solved quiz
+     * Set the commentary for the assigned quiz
      *
      * @param \Illuminate\Http\Request
-     * @param \App\SolvedQuiz $solvedQuiz The specified resource
+     * @param \App\AssignedQuiz $assignedQuiz The specified resource
      * @return \Illuminate\Http\Response
      **/
-    public function setCommentary(SolvedQuizCommentaryRequest $request, SolvedQuiz $solvedQuiz)
+    public function setCommentary(AssignedQuizCommentaryRequest $request, AssignedQuiz $assignedQuiz)
     {
-        return $this->conditionalResponse($solvedQuiz->update(
+        return $this->conditionalResponse($assignedQuiz->update(
             $this->validated($request)
-        ), $solvedQuiz, updateError);
+        ), $assignedQuiz, updateError);
     }
 }

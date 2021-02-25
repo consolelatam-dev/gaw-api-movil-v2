@@ -6,7 +6,7 @@ use App\MultiAnswerQuestion;
 use App\MultiAnswerOption;
 use App\ClosedQuestion;
 use App\OpenQuestion;
-use App\SolvedQuiz;
+use App\AssignedQuiz;
 use App\AssignedTask;
 use App\Task;
 use App\TaskComment;
@@ -37,7 +37,7 @@ class SpecificSeeder extends Seeder
                 ])->each(function ($quiz) {
 
                     // Solved Quizzes
-                    factory(SolvedQuiz::class)->create([
+                    factory(AssignedQuiz::class)->create([
                         'quiz_id' => $quiz->id
                     ]);
 

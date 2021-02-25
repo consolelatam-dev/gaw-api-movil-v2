@@ -16,7 +16,7 @@ class CreateClosedQuestionAnswersTable extends Migration
         Schema::create('closed_question_answers', function (Blueprint $table) {
             $table->increments('id');
             $table->integer('closed_question_id')->unsigned();
-            $table->integer('solved_quiz_id')->unsigned();
+            $table->integer('assigned_quiz_id')->unsigned();
             $table->string('answer')->nullable();
             $table->boolean('was_correct');
             $table->timestamps();
@@ -27,9 +27,9 @@ class CreateClosedQuestionAnswersTable extends Migration
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
 
-            $table->foreign('solved_quiz_id')
+            $table->foreign('assigned_quiz_id')
                 ->references('id')
-                ->on('solved_quizzes')
+                ->on('assigned_quizzes')
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
         });

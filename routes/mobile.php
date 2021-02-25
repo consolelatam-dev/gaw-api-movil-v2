@@ -11,7 +11,7 @@ use App\Http\Controllers\MultiAnswerQuestionController;
 use App\Http\Controllers\OpenQuestionAnswerController;
 use App\Http\Controllers\OpenQuestionController;
 use App\Http\Controllers\QuizController;
-use App\Http\Controllers\SolvedQuizController;
+use App\Http\Controllers\AssignedQuizController;
 use App\Http\Controllers\AssignedTaskController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
@@ -80,10 +80,10 @@ Route::group(['middleware' => 'mobile'], function () {
         }
     ]);
 
-    Router::apiResource($solvedQuizContext = new Context(SolvedQuizController::class), [
-        'append' => function () use ($solvedQuizContext) {
-            $setCommentary = new Param('setCommentary', $solvedQuizContext);
-            $deliver = new Param('deliver', $solvedQuizContext);
+    Router::apiResource($assignedQuizContext = new Context(AssignedQuizController::class), [
+        'append' => function () use ($assignedQuizContext) {
+            $setCommentary = new Param('setCommentary', $assignedQuizContext);
+            $deliver = new Param('deliver', $assignedQuizContext);
             Route::patch($setCommentary->getRoute(), $setCommentary->getControllerFunction())->name($setCommentary->function);
             Route::post($deliver->getRoute(), $deliver->getControllerFunction())->name($deliver->function);
         },

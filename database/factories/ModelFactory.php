@@ -9,7 +9,7 @@ use App\MultiAnswerQuestionAnswer;
 use App\OpenQuestion;
 use App\OpenQuestionAnswer;
 use App\Quiz;
-use App\SolvedQuiz;
+use App\AssignedQuiz;
 use App\AssignedTask;
 use App\Task;
 use App\TaskComment;
@@ -124,7 +124,7 @@ $factory->define(Quiz::class, function (Generator $faker) {
     ];
 });
 
-$factory->define(SolvedQuiz::class, function (Generator $faker) {
+$factory->define(AssignedQuiz::class, function (Generator $faker) {
     return [
         'user_id' => 19838,
         'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
@@ -158,7 +158,7 @@ $factory->define(MultiAnswerQuestionAnswer::class, function (Generator $faker) {
     return [
         'multi_answer_question_id' => $multiAnswer->id,
         'multi_answer_option_id' => $faker->randomElement($multiAnswer->options->pluck('id')),
-        'solved_quiz_id' => $multiAnswer->quiz->id,
+        'assigned_quiz_id' => $multiAnswer->quiz->id,
         'was_correct' => $faker->boolean
     ];
 });
@@ -176,7 +176,7 @@ $factory->define(OpenQuestionAnswer::class, function (Generator $faker) {
     $openQuestion = $faker->randomElement(OpenQuestion::all());
     return [
         'open_question_id' => $openQuestion->id,
-        'solved_quiz_id' => $faker->randomElement(SolvedQuiz::all()->pluck('id')),
+        'assigned_quiz_id' => $faker->randomElement(AssignedQuiz::all()->pluck('id')),
         'answer' => $faker->sentence,
         'score' => $openQuestion->value,
         'commentary' => $faker->paragraph(2)
@@ -198,7 +198,7 @@ $factory->define(ClosedQuestionAnswer::class, function (Generator $faker) {
     $closedQuestion = $faker->randomElement(ClosedQuestion::all());
     return [
         'closed_question_id' => $closedQuestion->id,
-        'solved_quiz_id' => $faker->randomElement(SolvedQuiz::all()->pluck('id')),
+        'assigned_quiz_id' => $faker->randomElement(AssignedQuiz::all()->pluck('id')),
         'answer' => $faker->boolean ? $closedQuestion->correct_answer : $faker->word,
         'was_correct' => $faker->boolean
     ];

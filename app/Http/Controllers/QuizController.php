@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\QuizRequest;
 use App\Quiz;
-use App\SolvedQuiz;
+use App\AssignedQuiz;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 
@@ -27,7 +27,7 @@ class QuizController extends Controller
         $quiz = Quiz::create($this->validated($request));
         $childs = $quiz->topic->unit->teacherCourse->ciclogrado->fichasActivas;
         foreach ($childs as $file) {
-            SolvedQuiz::create([
+            AssignedQuiz::create([
                 'user_id' => $file->estudiante->id,
                 'quiz_id' => $quiz->id
             ]);

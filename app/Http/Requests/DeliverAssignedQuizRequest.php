@@ -3,10 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Traits\ResponseStandardization;
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
-class SolvedQuizCommentaryRequest extends FormRequest
+class DeliverAssignedQuizRequest extends FormRequest
 {
     use ResponseStandardization;
 
@@ -28,7 +27,7 @@ class SolvedQuizCommentaryRequest extends FormRequest
     public function rules()
     {
         return [
-            'commentary' => 'required|max:255'
+            //
         ];
     }
 

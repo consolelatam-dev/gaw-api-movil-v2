@@ -21,8 +21,8 @@ class MultiAnswerQuestionAnswer extends Model
         return $this->belongsTo(MultiAnswerOption::class);
     }
 
-    public function solvedQuiz()
+    public function assignedQuiz()
     {
-        return $this->belongsTo(SolvedQuiz::class);
+        return $this->belongsTo(AssignedQuiz::class);
     }
 }
