@@ -4,7 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-class SubmittedTask extends Model
+class AssignedTask extends Model
 {
     protected $guarded = [];
     protected $casts = [

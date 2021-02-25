@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TaskRequest;
-use App\SubmittedTask;
+use App\AssignedTask;
 use App\Task;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
@@ -27,7 +27,7 @@ class TaskController extends Controller
         $task = Task::create($this->validated($request));
         $childs = $task->topic->unit->teacherCourse->ciclogrado->fichasActivas;
         foreach ($childs as $file) {
-            SubmittedTask::create([
+            AssignedTask::create([
                 'task_id' => $task->id,
                 'user_id' => $file->estudiante->id,
             ]);
@@ -87,13 +87,13 @@ class TaskController extends Controller
     /**
      * Display the task responses
      *
-     * Find and return all the submitted tasks responsed
+     * Find and return all the assigned tasks responsed
      *
      * @param Task $task Task for find
      * @return \Illuminate\Http\Response
      **/
-    public function submitted(Task $task)
+    public function assigned(Task $task)
     {
-        return $this->successResponse($task->submitted);
+        return $this->successResponse($task->assigned);
     }
 }

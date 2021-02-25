@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\SubmittedTaskRequest;
-use App\Http\Requests\SubmittedTaskScoreRequest;
-use App\Http\Requests\SubmittedTaskStatusRequest;
-use App\SubmittedTask;
+use App\Http\Requests\AssignedTaskRequest;
+use App\Http\Requests\AssignedTaskScoreRequest;
+use App\Http\Requests\AssignedTaskStatusRequest;
+use App\AssignedTask;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 use Carbon\Carbon;
@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\updateError;
 
-class SubmittedTaskController extends Controller
+class AssignedTaskController extends Controller
 {
     use CustomRequestables;
     use ResponseStandardization;
@@ -25,8 +25,8 @@ class SubmittedTaskController extends Controller
      */
     public function index()
     {
-        $submittedTasks = Auth::guard('mobile')->user()->submittedTasks();
-        $activeTasks = $submittedTasks->with('task')->whereHas('task.topic.unit', function ($query) {
+        $assignedTasks = Auth::guard('mobile')->user()->assignedTasks();
+        $activeTasks = $assignedTasks->with('task')->whereHas('task.topic.unit', function ($query) {
             return $query->where('open', true);
         })->get();
         return $this->successResponse($activeTasks);
@@ -39,9 +39,9 @@ class SubmittedTaskController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function deliver(SubmittedTaskRequest $request, SubmittedTask $submittedTask)
+    public function deliver(AssignedTaskRequest $request, AssignedTask $assignedTask)
     {
-        return $this->conditionalResponse($submittedTask->update(
+        return $this->conditionalResponse($assignedTask->update(
             $this->validated($request, [
                 'except' => 'file',
                 'merge' => [
@@ -50,45 +50,45 @@ class SubmittedTaskController extends Controller
                     'delivered_at' => Carbon::now()
                 ]
             ])
-        ), $submittedTask, updateError);
+        ), $assignedTask, updateError);
     }
 
     /**
      * Display the specified resource.
      *
-     * @param  \App\SubmittedTask  $submittedTask
+     * @param  \App\AssignedTask  $assignedTask
      * @return \Illuminate\Http\Response
      */
-    public function show(SubmittedTask $submittedTask)
+    public function show(AssignedTask $assignedTask)
     {
         return $this->successResponse(
-            $submittedTask
+            $assignedTask
                 ->with('task.comments.user')
-                ->where('id', $submittedTask->id)
+                ->where('id', $assignedTask->id)
                 ->get()
                 ->first()
         );
     }
 
     /**
-     * Score the specified submitted task
+     * Score the specified assigned task
      *
-     * Find and update the score of an submitted task
+     * Find and update the score of an assigned task
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param SubmittedTask $submittedTask The specified resource
+     * @param AssignedTask $assignedTask The specified resource
      * @return \Illuminate\Http\Response
      **/
-    public function setScore(SubmittedTaskScoreRequest $request, SubmittedTask $submittedTask)
+    public function setScore(AssignedTaskScoreRequest $request, AssignedTask $assignedTask)
     {
-        if ($request->score <= $submittedTask->task->value) {
-            return $this->conditionalResponse($submittedTask->update(
+        if ($request->score <= $assignedTask->task->value) {
+            return $this->conditionalResponse($assignedTask->update(
                 $this->validated($request, [
                     'merge' => [
                         'status' => 3
                     ]
                 ])
-            ), $submittedTask, updateError);
+            ), $assignedTask, updateError);
         } else {
             return $this->errorResponse('Score is greater than value', 400);
         }
@@ -100,13 +100,13 @@ class SubmittedTaskController extends Controller
      * Set the status to the specified resource
      *
      * @param \Illuminate\Http\Request $request HTTP Request
-     * @param \App\SubmittedTask $submittedTask Specified Resource
+     * @param \App\AssignedTask $assignedTask Specified Resource
      * @return \Illuminate\Http\Response
      **/
-    public function setStatus(SubmittedTaskStatusRequest $request, SubmittedTask $submittedTask)
+    public function setStatus(AssignedTaskStatusRequest $request, AssignedTask $assignedTask)
     {
-        return $this->conditionalResponse($submittedTask->update(
+        return $this->conditionalResponse($assignedTask->update(
             $this->validated($request)
-        ), $submittedTask, updateError);
+        ), $assignedTask, updateError);
     }
 }

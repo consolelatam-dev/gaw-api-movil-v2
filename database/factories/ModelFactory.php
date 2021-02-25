@@ -10,7 +10,7 @@ use App\OpenQuestion;
 use App\OpenQuestionAnswer;
 use App\Quiz;
 use App\SolvedQuiz;
-use App\SubmittedTask;
+use App\AssignedTask;
 use App\Task;
 use App\TaskComment;
 use App\Topic;
@@ -89,7 +89,7 @@ $factory->define(TaskComment::class, function (Generator $faker) {
     ];
 });
 
-$factory->define(SubmittedTask::class, function (Generator $faker) {
+$factory->define(AssignedTask::class, function (Generator $faker) {
     // //Get and Store an example picture
     // $url = 'https://picsum.photos/200.jpg';
     // $info = pathinfo($url);

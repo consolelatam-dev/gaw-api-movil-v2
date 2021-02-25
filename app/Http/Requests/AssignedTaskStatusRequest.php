@@ -2,13 +2,11 @@
 
 namespace App\Http\Requests;
 
-use App\SubmittedTask;
-use App\Task;
 use App\Traits\ResponseStandardization;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
-class SubmittedTaskScoreRequest extends FormRequest
+class AssignedTaskStatusRequest extends FormRequest
 {
     use ResponseStandardization;
 
@@ -30,7 +28,7 @@ class SubmittedTaskScoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'score' => 'required|numeric'
+            'status' => 'numeric|required|between:0,3'
         ];
     }
 

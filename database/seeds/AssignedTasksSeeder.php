@@ -1,9 +1,9 @@
 <?php
 
-use App\SubmittedTask;
+use App\AssignedTask;
 use Illuminate\Database\Seeder;
 
-class SubmittedTasksSeeder extends Seeder
+class AssignedTasksSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -12,6 +12,6 @@ class SubmittedTasksSeeder extends Seeder
      */
     public function run()
     {
-        factory(SubmittedTask::class, 5)->create();
+        factory(AssignedTask::class, 5)->create();
     }
 }

@@ -12,7 +12,7 @@ use App\Http\Controllers\OpenQuestionAnswerController;
 use App\Http\Controllers\OpenQuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\SolvedQuizController;
-use App\Http\Controllers\SubmittedTaskController;
+use App\Http\Controllers\AssignedTaskController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TopicController;
@@ -47,9 +47,9 @@ Route::group(['middleware' => 'mobile'], function () {
         'except' => ['index'],
         'append' => function () use ($tasksContext) {
             $comments = new Param('comments', $tasksContext);
-            $submitted = new Param('submitted', $tasksContext);
+            $assigned = new Param('assigned', $tasksContext);
             Route::get($comments->getRoute(), $comments->getControllerFunction())->name($comments->function);
-            Route::get($submitted->getRoute(), $submitted->getControllerFunction())->name($submitted->function);
+            Route::get($assigned->getRoute(), $assigned->getControllerFunction())->name($assigned->function);
         }
     ]);
 
@@ -57,12 +57,12 @@ Route::group(['middleware' => 'mobile'], function () {
         'except' => ['index', 'update'],
     ]);
 
-    Router::apiResource($submittedTaskContext = new Context(SubmittedTaskController::class), [
+    Router::apiResource($assignedTaskContext = new Context(AssignedTaskController::class), [
         'except' => ['update', 'destroy', 'store'],
-        'append' => function () use ($submittedTaskContext) {
-            $setScore = new Param('setScore', $submittedTaskContext);
-            $deliver = new Param('deliver', $submittedTaskContext);
-            $setStatus = new Param('setStatus', $submittedTaskContext);
+        'append' => function () use ($assignedTaskContext) {
+            $setScore = new Param('setScore', $assignedTaskContext);
+            $deliver = new Param('deliver', $assignedTaskContext);
+            $setStatus = new Param('setStatus', $assignedTaskContext);
             Route::patch($setScore->getRoute(), $setScore->getControllerFunction())->name($setScore->function);
             Route::post($deliver->getRoute(), $deliver->getControllerFunction())->name($deliver->function);
             Route::patch($setStatus->getRoute(), $setStatus->getControllerFunction())->name($setStatus->function);

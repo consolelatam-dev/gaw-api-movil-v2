@@ -7,7 +7,7 @@ use App\MultiAnswerOption;
 use App\ClosedQuestion;
 use App\OpenQuestion;
 use App\SolvedQuiz;
-use App\SubmittedTask;
+use App\AssignedTask;
 use App\Task;
 use App\TaskComment;
 use App\Topic;
@@ -73,7 +73,7 @@ class SpecificSeeder extends Seeder
                         'task_id' => $task->id,
                     ]);
 
-                    factory(SubmittedTask::class)->create([
+                    factory(AssignedTask::class)->create([
                         'task_id' => $task->id,
                         'status' => 0,
                     ]);

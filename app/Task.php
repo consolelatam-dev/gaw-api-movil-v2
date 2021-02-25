@@ -15,16 +15,16 @@ class Task extends Model
 
     public function topic()
     {
-        return $this->belongsTo('App\Topic');
+        return $this->belongsTo(Topic::class);
     }
 
     public function comments()
     {
-        return $this->hasMany('App\TaskComment');
+        return $this->hasMany(TaskComment::class);
     }
 
-    public function submitted()
+    public function assigned()
     {
-        return $this->hasMany(SubmittedTask::class);
+        return $this->hasMany(AssignedTask::class);
     }
 }

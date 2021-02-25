@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class CreateSubmittedTasksTable extends Migration
+class CreateAssignedTasksTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateSubmittedTasksTable extends Migration
      */
     public function up()
     {
-        Schema::create('submitted_tasks', function (Blueprint $table) {
+        Schema::create('assigned_tasks', function (Blueprint $table) {
             $table->increments('id');
             $table->integer('task_id')->unsigned();
             $table->integer('user_id')->unsigned();
@@ -39,6 +39,6 @@ class CreateSubmittedTasksTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('submitted_tasks');
+        Schema::dropIfExists('assigned_tasks');
     }
 }

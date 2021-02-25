@@ -6,7 +6,7 @@ use App\Traits\ResponseStandardization;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
-class SubmittedTaskStatusRequest extends FormRequest
+class AssignedTaskRequest extends FormRequest
 {
     use ResponseStandardization;
 
@@ -28,8 +28,18 @@ class SubmittedTaskStatusRequest extends FormRequest
     public function rules()
     {
         return [
-            'status' => 'numeric|required|between:0,3'
+            'mime' => 'required|max:128',
+            'file' => 'file|required'
         ];
+    }
+
+    protected function prepareForValidation()
+    {
+        if ($this->file('file') != null) {
+            $this->merge([
+                'mime' => $this->file('file')->getMimeType()
+            ]);
+        }
     }
 
     function formatErrors(Validator $validator)

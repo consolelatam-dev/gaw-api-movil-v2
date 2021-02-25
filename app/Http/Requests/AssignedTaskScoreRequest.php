@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\AssignedTask;
+use App\Task;
 use App\Traits\ResponseStandardization;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
-class SubmittedTaskRequest extends FormRequest
+class AssignedTaskScoreRequest extends FormRequest
 {
     use ResponseStandardization;
 
@@ -28,18 +30,8 @@ class SubmittedTaskRequest extends FormRequest
     public function rules()
     {
         return [
-            'mime' => 'required|max:128',
-            'file' => 'file|required'
+            'score' => 'required|numeric'
         ];
-    }
-
-    protected function prepareForValidation()
-    {
-        if ($this->file('file') != null) {
-            $this->merge([
-                'mime' => $this->file('file')->getMimeType()
-            ]);
-        }
     }
 
     function formatErrors(Validator $validator)
