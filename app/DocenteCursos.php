@@ -27,9 +27,9 @@ class DocenteCursos extends Model
         'id_hash'
     ];
 
-    public function unit()
+    public function courseUnit()
     {
-        return $this->belongsTo(Unit::class);
+        return $this->belongsTo(CourseUnit::class);
     }
 
     public function ciclogrado()

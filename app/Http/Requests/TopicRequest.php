@@ -28,7 +28,7 @@ class TopicRequest extends FormRequest
     public function rules()
     {
         return [
-            'unit_id' => 'required',
+            'course_unit_id' => 'required',
             'title' => 'required|max:128',
             'description' => 'max:255',
             'credits' => 'nullable',

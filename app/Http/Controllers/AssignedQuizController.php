@@ -27,7 +27,7 @@ class AssignedQuizController extends Controller
     public function index()
     {
         $assignedQuizzes = Auth::guard('mobile')->user()->assignedQuizzes();
-        $activeQuizzes = $assignedQuizzes->with('quiz')->whereHas('quiz.topic.unit', function ($query) {
+        $activeQuizzes = $assignedQuizzes->with('quiz')->whereHas('quiz.topic.courseUnit', function ($query) {
             return $query->where('open', true);
         })->get();
 

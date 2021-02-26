@@ -26,7 +26,7 @@ class AssignedTaskController extends Controller
     public function index()
     {
         $assignedTasks = Auth::guard('mobile')->user()->assignedTasks();
-        $activeTasks = $assignedTasks->with('task')->whereHas('task.topic.unit', function ($query) {
+        $activeTasks = $assignedTasks->with('task')->whereHas('task.topic.courseUnit', function ($query) {
             return $query->where('open', true);
         })->get();
         return $this->successResponse($activeTasks);

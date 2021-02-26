@@ -10,9 +10,9 @@ class Topic extends Model
     use SoftDeletes;
     protected $guarded = [];
 
-    public function unit()
+    public function courseUnit()
     {
-        return $this->belongsTo(Unit::class);
+        return $this->belongsTo(CourseUnit::class);
     }
 
     public function tasks()

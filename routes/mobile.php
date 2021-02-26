@@ -16,7 +16,7 @@ use App\Http\Controllers\AssignedTaskController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TopicController;
-use App\Http\Controllers\UnitController;
+use App\Http\Controllers\CourseUnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', 'AuthMobileController@login');
@@ -27,7 +27,7 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::get('logged', 'AuthMobileController@logged');
     Route::post('logout', 'AuthMobileController@logout');
 
-    Router::apiResource($unitContext = new Context(UnitController::class), [
+    Router::apiResource($unitContext = new Context(CourseUnitController::class), [
         'append' => function () use ($unitContext) {
             $setCommentary = new Param('topics', $unitContext);
             Route::get($setCommentary->getRoute(), $setCommentary->getControllerFunction())->name($setCommentary->function);

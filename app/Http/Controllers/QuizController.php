@@ -25,7 +25,7 @@ class QuizController extends Controller
     public function store(QuizRequest $request)
     {
         $quiz = Quiz::create($this->validated($request));
-        $childs = $quiz->topic->unit->teacherCourse->ciclogrado->fichasActivas;
+        $childs = $quiz->topic->courseUnit->teacherCourse->ciclogrado->fichasActivas;
         foreach ($childs as $file) {
             AssignedQuiz::create([
                 'user_id' => $file->estudiante->id,

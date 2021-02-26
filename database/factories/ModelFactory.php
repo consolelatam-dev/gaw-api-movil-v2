@@ -14,8 +14,7 @@ use App\AssignedTask;
 use App\Task;
 use App\TaskComment;
 use App\Topic;
-use App\Unit;
-use App\User;
+use App\CourseUnit;
 use Carbon\Carbon;
 use Faker\Generator;
 
@@ -46,22 +45,22 @@ $factory->define(App\User::class, function (Faker\Generator $faker) {
     ];
 });
 
-$factory->define(Unit::class, function (Generator $faker) {
+$factory->define(CourseUnit::class, function (Generator $faker) {
     return [
-        'teacher_course_id' => $faker->randomElement(DocenteCursos::all()->pluck('id')),
+        // 'teacher_course_id' => $faker->randomElement(DocenteCursos::all()->pluck('id')),
         'name' => $faker->words(2, true),
         'description' => $faker->words(3, true),
         'status' => 1,
         'value' => 100,
         'percentage' => $faker->boolean(25) ? 0.20 : 0.40,
-        'unit_note' => 10,
-        'open' => $faker->boolean(25)
+        'course_unit_note' => 10,
+        'open' => $faker->boolean(75)
     ];
 });
 
 $factory->define(Topic::class, function (Generator $faker) {
     return [
-        'unit_id' => $faker->randomElement(Unit::all()->pluck('id')),
+        // 'course_unit_id' => $faker->randomElement(CourseUnit::all()->pluck('id')),
         'title' => $faker->words(3, true),
         'description' => $faker->words(3, true),
         'credits' => $faker->numberBetween(0, 100)
@@ -82,8 +81,8 @@ $factory->define(Task::class, function (Generator $faker) {
 
 $factory->define(TaskComment::class, function (Generator $faker) {
     return [
-        'task_id' => $faker->randomElement(Task::all()->pluck('id')),
-        'user_id' => $faker->randomElement(User::all()->pluck('id')),
+        // 'task_id' => $faker->randomElement(Task::all()->pluck('id')),
+        // 'user_id' => $faker->randomElement(User::all()->pluck('id')),
         'status' => $faker->boolean(75) ? 0 : 1,
         'content' => $faker->realText(64)
     ];
@@ -112,7 +111,7 @@ $factory->define(AssignedTask::class, function (Generator $faker) {
 
 $factory->define(Quiz::class, function (Generator $faker) {
     return [
-        'topic_id' => $faker->randomElement(Topic::all()->pluck('id')),
+        // 'topic_id' => $faker->randomElement(Topic::all()->pluck('id')),
         'title' => $faker->realText(64),
         'description' => $faker->realText(),
         'value' => $faker->randomElement([5, 10, 15]),
@@ -127,7 +126,7 @@ $factory->define(Quiz::class, function (Generator $faker) {
 $factory->define(AssignedQuiz::class, function (Generator $faker) {
     return [
         'user_id' => 19838,
-        'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
+        // 'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
         'status' => 0, // Assigned
         // 'commentary' => $faker->sentence,
         // 'timing' => $faker->time(),
@@ -139,15 +138,15 @@ $factory->define(MultiAnswerQuestion::class, function (Generator $faker) {
     return [
         'title' => $faker->realText(25),
         'description' => $faker->realText(100),
-        'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
+        // 'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
         'value' => $faker->randomElement([0.5, 1]),
     ];
 });
 
 $factory->define(MultiAnswerOption::class, function (Generator $faker) {
-    $multiAnswerQuestionIds = MultiAnswerQuestion::all()->pluck('id');
+    // $multiAnswerQuestionIds = MultiAnswerQuestion::all()->pluck('id');
     return [
-        'multi_answer_question_id' => $faker->randomElement($multiAnswerQuestionIds),
+        // 'multi_answer_question_id' => $faker->randomElement($multiAnswerQuestionIds),
         'content' => $faker->words(4, true),
         'is_right' => $faker->boolean(25)
     ];
@@ -165,7 +164,7 @@ $factory->define(MultiAnswerQuestionAnswer::class, function (Generator $faker) {
 
 $factory->define(OpenQuestion::class, function (Generator $faker) {
     return [
-        'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
+        // 'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
         'title' => $faker->sentence(2),
         'description' => $faker->realText(50),
         'value' => $faker->randomElement([0.5, 1, 2])
@@ -185,7 +184,7 @@ $factory->define(OpenQuestionAnswer::class, function (Generator $faker) {
 
 $factory->define(ClosedQuestion::class, function (Generator $faker) {
     return [
-        'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
+        // 'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
         'title' => $faker->words(3, true) . '?',
         'description' => $faker->realText(50),
         'value' => $faker->randomElement([0.5, 1]),

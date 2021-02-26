@@ -6,7 +6,7 @@ use App\Traits\ResponseStandardization;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 
-class UnitRequest extends FormRequest
+class CourseUnitRequest extends FormRequest
 {
     use ResponseStandardization;
 
@@ -34,7 +34,7 @@ class UnitRequest extends FormRequest
             'status' => 'nullable|numeric',
             'value' => 'required|numeric',
             'percentage' => 'required|numeric',
-            'unit_note' => 'required',
+            'course_unit_note' => 'required',
             'open' => 'boolean'
         ];
     }

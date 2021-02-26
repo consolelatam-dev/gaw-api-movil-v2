@@ -1,9 +1,9 @@
 <?php
 
-use App\Unit;
+use App\CourseUnit;
 use Illuminate\Database\Seeder;
 
-class UnitsSeeder extends Seeder
+class CourseUnitsSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -12,6 +12,6 @@ class UnitsSeeder extends Seeder
      */
     public function run()
     {
-        factory(Unit::class, 10)->create();
+        factory(CourseUnit::class, 10)->create();
     }
 }

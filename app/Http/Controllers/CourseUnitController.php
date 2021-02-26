@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Traits\ResponseStandardization;
 use App\Traits\CustomRequestables;
-use App\Http\Requests\UnitRequest;
-use App\Unit;
+use App\Http\Requests\CourseUnitRequest;
+use App\CourseUnit;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
 
-class UnitController extends Controller
+class CourseUnitController extends Controller
 {
     use CustomRequestables;
     use ResponseStandardization;
@@ -22,7 +22,11 @@ class UnitController extends Controller
      */
     public function index()
     {
-        return $this->successResponse(Unit::all());
+        return $this->successResponse(CourseUnit::where('open', true)->with(
+            'topics',
+            'teacherCourse.curso',
+            'teacherCourse.docente'
+        )->get());
     }
 
     /**
@@ -31,9 +35,9 @@ class UnitController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(UnitRequest $request)
+    public function store(CourseUnitRequest $request)
     {
-        return $this->successResponse(Unit::create(
+        return $this->successResponse(CourseUnit::create(
             $this->validated($request)
         ));
     }
@@ -41,26 +45,26 @@ class UnitController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Unit  $unit
+     * @param  \App\CourseUnit  $courseUnit
      * @return \Illuminate\Http\Response
      */
-    public function show(Unit $unit)
+    public function show(CourseUnit $courseUnit)
     {
-        return $this->successResponse($unit);
+        return $this->successResponse($courseUnit);
     }
 
     /**
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  Unit  $unit
+     * @param  CourseUnit  $courseUnit
      * @return \Illuminate\Http\Response
      */
-    public function update(UnitRequest $request, Unit $unit)
+    public function update(CourseUnitRequest $request, CourseUnit $courseUnit)
     {
         return $this->conditionalResponse(
-            $unit->update($this->validated($request)),
-            $unit,
+            $courseUnit->update($this->validated($request)),
+            $courseUnit,
             updateError
         );
     }
@@ -68,14 +72,14 @@ class UnitController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  Unit  $unit
+     * @param  CourseUnit  $courseUnit
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Unit $unit)
+    public function destroy(CourseUnit $courseUnit)
     {
         return $this->conditionalResponse(
-            $unit->delete(),
-            $unit,
+            $courseUnit->delete(),
+            $courseUnit,
             deleteError
         );
     }
@@ -83,13 +87,13 @@ class UnitController extends Controller
     /**
      * Topics related
      *
-     * Find and return all the topics related to this unit
+     * Find and return all the topics related to this courseUnit
      *
-     * @param \App\Unit $unit
+     * @param \App\CourseUnit $courseUnit
      * @return \Illuminate\Http\Response
      **/
-    public function topics(Unit $unit)
+    public function topics(CourseUnit $courseUnit)
     {
-        return $this->successResponse($unit->topics);
+        return $this->successResponse($courseUnit->topics);
     }
 }

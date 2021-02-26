@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class CreateUnitsTable extends Migration
+class CreateCourseUnitsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateUnitsTable extends Migration
      */
     public function up()
     {
-        Schema::create('units', function (Blueprint $table) {
+        Schema::create('course_units', function (Blueprint $table) {
             $table->increments('id');
             $table->integer('teacher_course_id');
             $table->string('name', 64);
@@ -21,7 +21,7 @@ class CreateUnitsTable extends Migration
             $table->tinyInteger('status')->default(2);
             $table->integer('value');
             $table->float('percentage');
-            $table->tinyInteger('unit_note');
+            $table->tinyInteger('course_unit_note');
             $table->tinyInteger('open');
             $table->timestamps();
             $table->softDeletes();
@@ -35,6 +35,6 @@ class CreateUnitsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('units');
+        Schema::dropIfExists('course_units');
     }
 }

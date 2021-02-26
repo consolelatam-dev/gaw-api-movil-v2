@@ -25,7 +25,7 @@ class TaskController extends Controller
     public function store(TaskRequest $request)
     {
         $task = Task::create($this->validated($request));
-        $childs = $task->topic->unit->teacherCourse->ciclogrado->fichasActivas;
+        $childs = $task->topic->courseUnit->teacherCourse->ciclogrado->fichasActivas;
         foreach ($childs as $file) {
             AssignedTask::create([
                 'task_id' => $task->id,

@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call(SpecificSeeder::class);
-        // $this->call(UnitsSeeder::class);
+        // $this->call(CourseUnitsSeeder::class);
         // $this->call(TopicsSeeder::class);
         // $this->call(TasksSeeder::class);
         // $this->call(TaskCommentsSeeder::class);
