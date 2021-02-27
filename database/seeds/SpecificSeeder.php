@@ -25,19 +25,16 @@ class SpecificSeeder extends Seeder
      */
     public function run()
     {
-        $faker = Factory::create();
-        $users = User::all()->pluck('id');
-        $teacherCourses = DocenteCursos::all()->pluck('id');
-        
+        $users = User::all()->pluck('id')->toArray();
+        $teacherCourses = DocenteCursos::all()->pluck('id')->toArray();
+
         // CourseUnits
-        factory(CourseUnit::class, 12)->create([
-            'teacher_course_id' => $faker->randomElement($teacherCourses),
-        ])->each(function ($courseUnit) use ($faker, $users) {
+        factory(CourseUnit::class, 12)->create()->each(function ($courseUnit) use ($users) {
 
             // Topics
             factory(Topic::class, 4)->create([
                 'course_unit_id' => $courseUnit->id
-            ])->each(function ($topic) use ($faker, $users) {
+            ])->each(function ($topic) use ($users) {
 
                 // Quizzes
                 factory(Quiz::class, 3)->create([
@@ -74,12 +71,12 @@ class SpecificSeeder extends Seeder
                 // Task
                 factory(Task::class, 3)->create([
                     'topic_id' => $topic->id
-                ])->each(function ($task) use ($faker, $users) {
+                ])->each(function ($task) use ($users) {
 
                     // Task Comment
                     factory(TaskComment::class, 10)->create([
                         'task_id' => $task->id,
-                        'user_id' => $faker->randomElement($users)
+                        'user_id' => Factory::create()->randomElement($users)
                     ]);
 
                     factory(AssignedTask::class)->create([
