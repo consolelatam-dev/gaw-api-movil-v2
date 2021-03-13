@@ -6,10 +6,12 @@ use App\Http\Requests\AssignedTaskRequest;
 use App\Http\Requests\AssignedTaskScoreRequest;
 use App\Http\Requests\AssignedTaskStatusRequest;
 use App\AssignedTask;
+use App\CourseUnit;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 use const App\Traits\updateError;
 
@@ -25,11 +27,12 @@ class AssignedTaskController extends Controller
      */
     public function index()
     {
-        $assignedTasks = Auth::guard('mobile')->user()->assignedTasks();
-        $activeTasks = $assignedTasks->with('task')->whereHas('task.topic.courseUnit', function ($query) {
+        $auth = Auth::guard('mobile')->user();
+        $assigned = $auth->assignedTasks()->whereHas('task.topic.courseUnit', function ($query) {
             return $query->where('open', true);
-        })->get();
-        return $this->successResponse($activeTasks);
+        })->with('task.topic.courseUnit')->get();
+
+        return $this->successResponse($assigned);
     }
 
     /**
@@ -61,12 +64,23 @@ class AssignedTaskController extends Controller
      */
     public function show(AssignedTask $assignedTask)
     {
-        return $this->successResponse(
-            $assignedTask
-                ->with('task.comments.user')
-                ->where('id', $assignedTask->id)
-                ->get()
-                ->first()
+        return $this->successResponse(AssignedTask::with('task.comments.user')->find($assignedTask->id));
+    }
+
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  AssignedTask  $assignedTask
+     * @return \Illuminate\Http\Response
+     */
+    public function update(AssignedTaskStatusRequest $request, AssignedTask $assignedTask)
+    {
+        return $this->conditionalResponse(
+            $assignedTask->update($this->validated($request)),
+            $assignedTask,
+            updateError
         );
     }
 
@@ -92,21 +106,5 @@ class AssignedTaskController extends Controller
         } else {
             return $this->errorResponse('Score is greater than value', 400);
         }
-    }
-
-    /**
-     * Set status
-     *
-     * Set the status to the specified resource
-     *
-     * @param \Illuminate\Http\Request $request HTTP Request
-     * @param \App\AssignedTask $assignedTask Specified Resource
-     * @return \Illuminate\Http\Response
-     **/
-    public function setStatus(AssignedTaskStatusRequest $request, AssignedTask $assignedTask)
-    {
-        return $this->conditionalResponse($assignedTask->update(
-            $this->validated($request)
-        ), $assignedTask, updateError);
     }
 }

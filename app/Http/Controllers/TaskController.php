@@ -17,6 +17,18 @@ class TaskController extends Controller
     use ResponseStandardization;
 
     /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return $this->successResponse(Task::with(
+            'assigned'
+        )->get());
+    }
+
+    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -43,7 +55,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return $this->successResponse($task->with('comments')->where('id', $task->id)->get()->first());
+        return $this->successResponse($task->with('assigned', 'comments.user')->find($task->id));
     }
 
     /**

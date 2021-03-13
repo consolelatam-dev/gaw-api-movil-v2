@@ -47,7 +47,7 @@ $factory->define(App\User::class, function (Faker\Generator $faker) {
 
 $factory->define(CourseUnit::class, function (Generator $faker) {
     return [
-        'teacher_course_id' => $faker->randomElement(DocenteCursos::all()->pluck('id')),
+        'teacher_course_id' => $faker->randomElement(DocenteCursos::where('ciclo_grado_id', 204)->where('created_at', '>=', '2021-01-01')->pluck('id')),
         'name' => $faker->words(2, true),
         'description' => $faker->words(3, true),
         'status' => 1,
@@ -74,7 +74,7 @@ $factory->define(Task::class, function (Generator $faker) {
         'description' => $faker->realText(255),
         'value' => 10,
         'active_since' => $faker->dateTimeBetween('-1 month', 'now'),
-        'active_unitl' => $faker->dateTimeBetween('now', '+1 month'),
+        'active_until' => $faker->dateTimeBetween('now', '+1 month'),
         'accept_delays' => $faker->boolean
     ];
 });
@@ -100,7 +100,7 @@ $factory->define(AssignedTask::class, function (Generator $faker) {
     $task = Task::find($faker->randomElement(Task::all()->pluck('id')));
     return [
         'task_id' => $task->id,
-        'user_id' => 19838,
+        'user_id' => 853,
         'status' => $faker->randomElement([2, 3]),
         // 'score' => 0,
         // 'mime' => null,
@@ -125,7 +125,7 @@ $factory->define(Quiz::class, function (Generator $faker) {
 
 $factory->define(AssignedQuiz::class, function (Generator $faker) {
     return [
-        'user_id' => 19838,
+        'user_id' => 853,
         // 'quiz_id' => $faker->randomElement(Quiz::all()->pluck('id')),
         'status' => 0, // Assigned
         // 'commentary' => $faker->sentence,

@@ -48,13 +48,13 @@ class Handler extends ExceptionHandler
     public function render($request, Exception $exception)
     {
         if ($request->expectsJson()) {
-            return $this->errorResponse($exception->getMessage());
+            return $this->errorResponse(env('APP_DEBUG', false) ? $exception->getMessage() : 'An error is ocurred');
         }
         return parent::render($request, $exception);
     }
 
-    
-        /*if ($exception->getStatusCode() === 403) {
+
+    /*if ($exception->getStatusCode() === 403) {
             return response()->view('errors.403',[],403);
         }*/
 

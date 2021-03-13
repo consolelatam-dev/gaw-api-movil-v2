@@ -17,6 +17,18 @@ class QuizController extends Controller
     use ResponseStandardization;
 
     /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return $this->successResponse(Quiz::with(
+            'assigned'
+        )->get());
+    }
+
+    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request

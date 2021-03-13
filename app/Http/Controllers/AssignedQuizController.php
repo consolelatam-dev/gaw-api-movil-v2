@@ -6,6 +6,7 @@ use App\Http\Requests\AssignedQuizCommentaryRequest;
 use App\Http\Requests\AssignedQuizRequest;
 use App\Http\Requests\AssignedQuizStatusRequest;
 use App\AssignedQuiz;
+use App\CourseUnit;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 use Carbon\Carbon;
@@ -19,6 +20,15 @@ class AssignedQuizController extends Controller
     use CustomRequestables;
     use ResponseStandardization;
 
+    public $relations = [
+        'openQuestionAnswers',
+        'closedQuestionAnswers',
+        'multiAnswerQuestionAnswers',
+        'quiz.openQuestions',
+        'quiz.closedQuestions',
+        'quiz.multiAnswerQuestions.options'
+    ];
+
     /**
      * Display a listing of the resource.
      *
@@ -26,12 +36,11 @@ class AssignedQuizController extends Controller
      */
     public function index()
     {
-        $assignedQuizzes = Auth::guard('mobile')->user()->assignedQuizzes();
-        $activeQuizzes = $assignedQuizzes->with('quiz')->whereHas('quiz.topic.courseUnit', function ($query) {
+        $auth = Auth::guard('mobile')->user();
+        $query = $auth->assignedQuizzes()->whereHas('quiz.topic.courseUnit', function ($query) {
             return $query->where('open', true);
-        })->get();
-
-        return $this->successResponse($activeQuizzes);
+        })->with('quiz.topic.courseUnit')->get();
+        return $this->successResponse($query);
     }
 
     /**
@@ -49,7 +58,7 @@ class AssignedQuizController extends Controller
                     'delivered_at' => Carbon::now()
                 ]
             ])
-        ), $assignedQuiz, updateError);
+        ), AssignedQuiz::with($this->relations)->find($assignedQuiz->id), updateError);
     }
 
     /**
@@ -60,15 +69,9 @@ class AssignedQuizController extends Controller
      */
     public function show(AssignedQuiz $assignedQuiz)
     {
-        return $this->successResponse($assignedQuiz->with(
-            'quiz.multiAnswerQuestions.options',
-            'quiz.openQuestions',
-            'quiz.closedQuestions',
-            'openQuestionAnswers',
-            'closedQuestionAnswers',
-            'multiAnswerQuestionAnswers',
-            'multiAnswerQuestionAnswers'
-        )->where('id', $assignedQuiz->id)->get()->first());
+        return $this->successResponse(
+            AssignedQuiz::with($this->relations)->find($assignedQuiz->id)
+        );
     }
 
     /**
@@ -82,7 +85,7 @@ class AssignedQuizController extends Controller
     {
         return $this->conditionalResponse($assignedQuiz->update(
             $this->validated($request)
-        ), $assignedQuiz, updateError);
+        ), AssignedQuiz::with($this->relations)->find($assignedQuiz->id), updateError);
     }
 
     /**

@@ -13,7 +13,6 @@ class CourseUnit extends Model
         'open' => 'boolean',
     ];
 
-
     public function teacherCourse()
     {
         return $this->belongsTo(DocenteCursos::class);

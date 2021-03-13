@@ -58,7 +58,7 @@ class CicloGrados extends Model
 
     public function docentecursos()
     {
-        return $this->hasMany('App\DocenteCursos', 'ciclo_grado_id', 'id')->with('docente', 'curso', 'courseUnit');
+        return $this->hasMany('App\DocenteCursos', 'ciclo_grado_id', 'id')->with('docente', 'curso');
     }
 
     public function docentecursospordocente()

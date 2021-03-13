@@ -22,7 +22,7 @@ class CreateTasksTable extends Migration
             $table->string('description')->nullable();
             $table->float('value');
             $table->timestamp('active_since')->useCurrent();
-            $table->timestamp('active_unitl')->useCurrent();
+            $table->timestamp('active_until')->useCurrent();
             $table->boolean('accept_delays');
             $table->timestamps();
             $table->softDeletes();

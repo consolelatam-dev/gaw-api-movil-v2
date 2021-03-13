@@ -6,6 +6,8 @@ use App\Traits\ResponseStandardization;
 use App\Traits\CustomRequestables;
 use App\Http\Requests\CourseUnitRequest;
 use App\CourseUnit;
+use Exception;
+use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
@@ -22,11 +24,34 @@ class CourseUnitController extends Controller
      */
     public function index()
     {
-        return $this->successResponse(CourseUnit::where('open', true)->with(
-            'topics',
-            'teacherCourse.curso',
-            'teacherCourse.docente'
-        )->get());
+        $auth = Auth::guard('mobile')->setToken(request('token'))->user();
+
+        switch ($auth->role) {
+            case 3:
+                $units = CourseUnit::whereHas('teacherCourse.docente', function ($query) use ($auth) {
+                    return $query->where('id', $auth->id);
+                })->with('teacherCourse.curso')->get();
+                break;
+            case 5:
+                $units = CourseUnit::where('open', true)
+                    ->whereHas('topics.tasks.assigned', function ($query) use ($auth) {
+                        return $query->where('user_id', $auth->id);
+                    })->whereHas('topics.quizzes.assigned', function ($query) use ($auth) {
+                        return $query->where('user_id', $auth->id);
+                    })->with(
+                        'topics.tasks.assigned',
+                        'topics.quizzes.assigned',
+                        'teacherCourse.ciclogrado',
+                        'teacherCourse.docente'
+                    )->get();
+
+                break;
+            default:
+                throw new Exception('The role strategy is unimplemented');
+                break;
+        }
+
+        return $this->successResponse($units);
     }
 
     /**
@@ -50,7 +75,11 @@ class CourseUnitController extends Controller
      */
     public function show(CourseUnit $courseUnit)
     {
-        return $this->successResponse($courseUnit);
+        return $this->successResponse(CourseUnit::with(
+            'topics',
+            'topics.tasks.assigned',
+            'topics.quizzes'
+        )->find($courseUnit->id));
     }
 
     /**

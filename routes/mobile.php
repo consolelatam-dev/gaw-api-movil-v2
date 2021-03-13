@@ -44,7 +44,6 @@ Route::group(['middleware' => 'mobile'], function () {
     ]);
 
     Router::apiResource($tasksContext = new Context(TaskController::class), [
-        'except' => ['index'],
         'append' => function () use ($tasksContext) {
             $comments = new Param('comments', $tasksContext);
             $assigned = new Param('assigned', $tasksContext);
@@ -58,14 +57,12 @@ Route::group(['middleware' => 'mobile'], function () {
     ]);
 
     Router::apiResource($assignedTaskContext = new Context(AssignedTaskController::class), [
-        'except' => ['update', 'destroy', 'store'],
+        'except' => ['destroy', 'store'],
         'append' => function () use ($assignedTaskContext) {
             $setScore = new Param('setScore', $assignedTaskContext);
             $deliver = new Param('deliver', $assignedTaskContext);
-            $setStatus = new Param('setStatus', $assignedTaskContext);
             Route::patch($setScore->getRoute(), $setScore->getControllerFunction())->name($setScore->function);
             Route::post($deliver->getRoute(), $deliver->getControllerFunction())->name($deliver->function);
-            Route::patch($setStatus->getRoute(), $setStatus->getControllerFunction())->name($setStatus->function);
         }
     ]);
 

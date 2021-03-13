@@ -33,7 +33,7 @@ class TaskRequest extends FormRequest
             'description' => 'max:255',
             'value' => 'numeric',
             'active_since' => 'date|nullable',
-            'active_unitl' => 'date',
+            'active_until' => 'date',
             'accept_delays' => 'boolean'
         ];
     }

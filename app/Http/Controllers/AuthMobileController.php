@@ -35,7 +35,7 @@ class AuthMobileController extends Controller
     {
         $token = request('token');
         $auth = Auth::guard('mobile')->setToken($token)->user();
-        return $this->successResponse($auth);
+        return $this->successResponse(User::with('docenteCursos.courseUnits')->find($auth->id));
     }
 
     public function logout()
