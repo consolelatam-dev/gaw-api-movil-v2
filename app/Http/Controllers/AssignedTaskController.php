@@ -107,4 +107,9 @@ class AssignedTaskController extends Controller
             return $this->errorResponse('Score is greater than value', 400);
         }
     }
+
+    public function download(AssignedTask $assignedTask)
+    {
+        return response()->file(storage_path('app\\' . $assignedTask->path));
+    }
 }

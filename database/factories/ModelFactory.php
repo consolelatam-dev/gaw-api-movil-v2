@@ -47,7 +47,7 @@ $factory->define(App\User::class, function (Faker\Generator $faker) {
 
 $factory->define(CourseUnit::class, function (Generator $faker) {
     return [
-        'teacher_course_id' => $faker->randomElement(DocenteCursos::where('ciclo_grado_id', 204)->where('created_at', '>=', '2021-01-01')->pluck('id')),
+        'teacher_course_id' => $faker->randomElement(DocenteCursos::whereBetween('id', [2944, 2954])->pluck('id')),
         'name' => $faker->words(2, true),
         'description' => $faker->words(3, true),
         'status' => 1,

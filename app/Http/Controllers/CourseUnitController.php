@@ -25,31 +25,12 @@ class CourseUnitController extends Controller
     public function index()
     {
         $auth = Auth::guard('mobile')->setToken(request('token'))->user();
-
-        switch ($auth->role) {
-            case 3:
-                $units = CourseUnit::whereHas('teacherCourse.docente', function ($query) use ($auth) {
-                    return $query->where('id', $auth->id);
-                })->with('teacherCourse.curso')->get();
-                break;
-            case 5:
-                $units = CourseUnit::where('open', true)
-                    ->whereHas('topics.tasks.assigned', function ($query) use ($auth) {
-                        return $query->where('user_id', $auth->id);
-                    })->whereHas('topics.quizzes.assigned', function ($query) use ($auth) {
-                        return $query->where('user_id', $auth->id);
-                    })->with(
-                        'topics.tasks.assigned',
-                        'topics.quizzes.assigned',
-                        'teacherCourse.ciclogrado',
-                        'teacherCourse.docente'
-                    )->get();
-
-                break;
-            default:
-                throw new Exception('The role strategy is unimplemented');
-                break;
-        }
+        $units = CourseUnit::whereHas('teacherCourse.docente', function ($query) use ($auth) {
+            return $query->where('id', $auth->id);
+        })->with(
+            'teacherCourse.curso',
+            'teacherCourse.cicloGrado'
+        )->get();
 
         return $this->successResponse($units);
     }
@@ -76,6 +57,7 @@ class CourseUnitController extends Controller
     public function show(CourseUnit $courseUnit)
     {
         return $this->successResponse(CourseUnit::with(
+            'teacherCourse.curso',
             'topics',
             'topics.tasks.assigned',
             'topics.quizzes'

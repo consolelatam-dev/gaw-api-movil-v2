@@ -61,8 +61,10 @@ Route::group(['middleware' => 'mobile'], function () {
         'append' => function () use ($assignedTaskContext) {
             $setScore = new Param('setScore', $assignedTaskContext);
             $deliver = new Param('deliver', $assignedTaskContext);
+            $download = new Param('download', $assignedTaskContext);
             Route::patch($setScore->getRoute(), $setScore->getControllerFunction())->name($setScore->function);
             Route::post($deliver->getRoute(), $deliver->getControllerFunction())->name($deliver->function);
+            Route::get($download->getRoute(), $download->getControllerFunction())->name($download->function);
         }
     ]);
 

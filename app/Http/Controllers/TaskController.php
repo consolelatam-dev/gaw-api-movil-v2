@@ -7,6 +7,7 @@ use App\AssignedTask;
 use App\Task;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
+use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
@@ -23,9 +24,13 @@ class TaskController extends Controller
      */
     public function index()
     {
-        return $this->successResponse(Task::with(
-            'assigned'
-        )->get());
+        $auth = Auth::guard('mobile')->setToken(request('token'))->user();
+
+        $tasks = Task::whereHas('topic.courseUnit.teacherCourse.docente', function($query) use ($auth) {
+            return $query->where('id', $auth->id);
+        })->get();
+
+        return $this->successResponse($tasks);
     }
 
     /**
@@ -55,7 +60,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return $this->successResponse($task->with('assigned', 'comments.user')->find($task->id));
+        return $this->successResponse(Task::with('assigned.task', 'comments.user')->find($task->id));
     }
 
     /**
