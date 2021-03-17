@@ -106,4 +106,11 @@ trait ResponseStandardization
 
         return $base;
     }
+
+    public function fileResponse($path)
+    {
+        return response()->file($path, [
+            'updated-token' => request('updated_token')
+        ]);
+    }
 }

@@ -28,7 +28,8 @@ class AssignedTaskStatusRequest extends FormRequest
     public function rules()
     {
         return [
-            'status' => 'numeric|required|between:0,3'
+            'status' => 'numeric|required|between:0,3',
+            'score' => 'nullable|numeric'
         ];
     }
 

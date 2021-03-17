@@ -60,7 +60,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return $this->successResponse(Task::with('assigned.task', 'comments.user')->find($task->id));
+        return $this->successResponse(Task::with('assigned.task', 'assigned.user', 'comments.user')->find($task->id));
     }
 
     /**

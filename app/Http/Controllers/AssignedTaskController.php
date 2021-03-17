@@ -3,15 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AssignedTaskRequest;
-use App\Http\Requests\AssignedTaskScoreRequest;
-use App\Http\Requests\AssignedTaskStatusRequest;
 use App\AssignedTask;
-use App\CourseUnit;
+use App\Http\Requests\AssignedTaskUpdateRequest;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
 
 use const App\Traits\updateError;
 
@@ -75,7 +72,7 @@ class AssignedTaskController extends Controller
      * @param  AssignedTask  $assignedTask
      * @return \Illuminate\Http\Response
      */
-    public function update(AssignedTaskStatusRequest $request, AssignedTask $assignedTask)
+    public function update(AssignedTaskUpdateRequest $request, AssignedTask $assignedTask)
     {
         return $this->conditionalResponse(
             $assignedTask->update($this->validated($request)),
@@ -84,32 +81,8 @@ class AssignedTaskController extends Controller
         );
     }
 
-    /**
-     * Score the specified assigned task
-     *
-     * Find and update the score of an assigned task
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param AssignedTask $assignedTask The specified resource
-     * @return \Illuminate\Http\Response
-     **/
-    public function setScore(AssignedTaskScoreRequest $request, AssignedTask $assignedTask)
-    {
-        if ($request->score <= $assignedTask->task->value) {
-            return $this->conditionalResponse($assignedTask->update(
-                $this->validated($request, [
-                    'merge' => [
-                        'status' => 3
-                    ]
-                ])
-            ), $assignedTask, updateError);
-        } else {
-            return $this->errorResponse('Score is greater than value', 400);
-        }
-    }
-
     public function download(AssignedTask $assignedTask)
     {
-        return response()->file(storage_path('app\\' . $assignedTask->path));
+        return $this->fileResponse(storage_path('app\\' . $assignedTask->path));
     }
 }
