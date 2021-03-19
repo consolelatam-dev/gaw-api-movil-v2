@@ -21,7 +21,7 @@ class CourseUnitController extends Controller
     public function parents()
     {
         $auth = Auth::guard('mobile')->setToken(request('token'))->user();
-        $teacherCourses = DocenteCursos::whereHas('docente', function($query) use ($auth) {
+        $teacherCourses = DocenteCursos::whereHas('docente', function ($query) use ($auth) {
             return $query->where('id', $auth->id);
         })->with('cicloGrado', 'curso')->get();
 
@@ -74,9 +74,8 @@ class CourseUnitController extends Controller
     {
         return $this->successResponse(CourseUnit::with(
             'teacherCourse.curso',
-            'topics',
-            'topics.tasks.assigned',
-            'topics.quizzes'
+            'teacherCourse.cicloGrado',
+            'topics'
         )->find($courseUnit->id));
     }
 
