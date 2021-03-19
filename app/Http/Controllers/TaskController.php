@@ -26,9 +26,9 @@ class TaskController extends Controller
     {
         $auth = Auth::guard('mobile')->setToken(request('token'))->user();
 
-        $tasks = Task::whereHas('topic.courseUnit.teacherCourse.docente', function($query) use ($auth) {
+        $tasks = Task::whereHas('topic.courseUnit.teacherCourse.docente', function ($query) use ($auth) {
             return $query->where('id', $auth->id);
-        })->get();
+        })->orderBy('created_at', 'desc')->get();
 
         return $this->successResponse($tasks);
     }
@@ -60,7 +60,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return $this->successResponse(Task::with('assigned.task', 'assigned.user', 'comments.user')->find($task->id));
+        return $this->successResponse(Task::with('assigned.task', 'assigned.user', 'comments.user', 'topic')->find($task->id));
     }
 
     /**

@@ -29,11 +29,11 @@ class TaskRequest extends FormRequest
     {
         return [
             'topic_id' => 'required',
-            'title' => 'max:64',
-            'description' => 'max:255',
-            'value' => 'numeric',
+            'title' => 'max:64|required',
+            'description' => 'max:255|nullable|string',
+            'value' => 'numeric|required',
             'active_since' => 'date|nullable',
-            'active_until' => 'date',
+            'active_until' => 'date|required',
             'accept_delays' => 'boolean'
         ];
     }

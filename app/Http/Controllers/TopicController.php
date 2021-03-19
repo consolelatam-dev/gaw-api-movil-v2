@@ -6,6 +6,7 @@ use App\Http\Requests\TopicRequest;
 use App\Topic;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
+use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
@@ -22,7 +23,14 @@ class TopicController extends Controller
      */
     public function index()
     {
-        return $this->successResponse(Topic::all());
+        $auth = Auth::guard('mobile')->setToken(request('token'))->user();
+        $topics = Topic::whereHas('courseUnit.teacherCourse.docente', function ($query) use ($auth) {
+            return $query->where('id', $auth->id);
+        })->with(
+            'courseUnit.teacherCourse.cicloGrado'
+        )->get();
+
+        return $this->successResponse($topics);
     }
 
     /**

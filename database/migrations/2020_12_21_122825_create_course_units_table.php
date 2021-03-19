@@ -18,11 +18,10 @@ class CreateCourseUnitsTable extends Migration
             $table->integer('teacher_course_id');
             $table->string('name', 64);
             $table->string('description')->nullable();
-            $table->tinyInteger('status')->default(2);
             $table->integer('value');
             $table->float('percentage');
-            $table->tinyInteger('course_unit_note');
-            $table->tinyInteger('open');
+            // $table->tinyInteger('course_unit_note');
+            $table->boolean('open');
             $table->timestamps();
             $table->softDeletes();
         });

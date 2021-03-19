@@ -50,10 +50,10 @@ $factory->define(CourseUnit::class, function (Generator $faker) {
         'teacher_course_id' => $faker->randomElement(DocenteCursos::whereBetween('id', [2944, 2954])->pluck('id')),
         'name' => $faker->words(2, true),
         'description' => $faker->words(3, true),
-        'status' => 1,
+        // 'status' => 1,
         'value' => 100,
         'percentage' => $faker->boolean(25) ? 0.20 : 0.40,
-        'course_unit_note' => 10,
+        // 'course_unit_note' => 10,
         'open' => $faker->boolean(75)
     ];
 });

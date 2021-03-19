@@ -31,10 +31,9 @@ class CourseUnitRequest extends FormRequest
             'teacher_course_id' => 'required',
             'name' => 'max:64',
             'description' => 'max:255',
-            'status' => 'nullable|numeric',
             'value' => 'required|numeric',
             'percentage' => 'required|numeric',
-            'course_unit_note' => 'required',
+            // 'course_unit_note' => 'required',
             'open' => 'boolean'
         ];
     }
