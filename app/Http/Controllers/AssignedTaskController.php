@@ -83,6 +83,6 @@ class AssignedTaskController extends Controller
 
     public function download(AssignedTask $assignedTask)
     {
-        return $this->fileResponse(storage_path('app\\' . $assignedTask->path));
+        return $this->fileResponse(storage_path('app/' . $assignedTask->path));
     }
 }
