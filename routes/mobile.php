@@ -27,13 +27,13 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::get('logged', 'AuthMobileController@logged');
     Route::post('logout', 'AuthMobileController@logout');
 
+    Route::get('course-units/grade-cycle-index', 'CourseUnitController@gradeCycleIndex');
     Route::get('course-units/parents', 'CourseUnitController@parents');
-    Router::apiResource($unitContext = new Context(CourseUnitController::class), [
-        'append' => function () use ($unitContext) {
-            $setCommentary = new Param('topics', $unitContext);
-            $indexParents = new Param('parents', $unitContext);
+    Route::get('course-units/show-grade-cycle/{gradeCycle}', 'CourseUnitController@showGradeCycle');
+    Router::apiResource($courseUnitsContext = new Context(CourseUnitController::class), [
+        'append' => function () use ($courseUnitsContext) {
+            $setCommentary = new Param('topics', $courseUnitsContext);
             Route::get($setCommentary->getRoute(), $setCommentary->getControllerFunction())->name($setCommentary->function);
-            Route::get($indexParents->getRoute(false), $indexParents->getControllerFunction())->name($indexParents->function);
         }
     ]);
 

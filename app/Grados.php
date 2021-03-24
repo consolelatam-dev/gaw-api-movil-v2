@@ -72,4 +72,9 @@ class Grados extends Model
     public function acceptedYoung(){
         return $this->acepta_menores;
     }
+
+    public function cicloGrado()
+    {
+        return $this->hasMany(CicloGrados::class, 'grado_id');
+    }
 }

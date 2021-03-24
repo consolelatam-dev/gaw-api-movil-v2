@@ -204,4 +204,9 @@ class CicloGrados extends Model
     public function getIdHashAttribute(){
         return Hashids::encode($this->attributes['id']);
     }
+
+    public function teacherCourses()
+    {
+        return $this->hasMany(DocenteCursos::class, 'ciclo_grado_id');
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Task;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -11,6 +12,10 @@ use Symfony\Component\HttpFoundation\Request;
  */
 trait CustomRequestables
 {
+    function getMobileAuth()
+    {
+       return Auth::guard('mobile')->setToken(request('token'))->user();
+    }
 
     /**
      * Return the fields validated

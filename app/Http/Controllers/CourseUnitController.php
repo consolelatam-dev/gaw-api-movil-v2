@@ -7,7 +7,10 @@ use App\Traits\CustomRequestables;
 use App\Http\Requests\CourseUnitRequest;
 use App\CourseUnit;
 use App\DocenteCursos;
-use Exception;
+use App\Ciclos as Cycle;
+use App\CicloGrados as GradeCycle;
+use App\DocenteCursos as TeacherCourse;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
@@ -17,6 +20,29 @@ class CourseUnitController extends Controller
 {
     use CustomRequestables;
     use ResponseStandardization;
+
+    public function gradeCycleIndex()
+    {
+        $auth = $this->getMobileAuth()->id;
+        $currentCycle = Cycle::where('ciclo', Carbon::now()->format('Y'))->first();
+        $cycleGrades = GradeCycle::where('ciclo_id', $currentCycle->id)
+            ->whereHas('docenteCursos', function ($query) use ($auth) {
+                return $query->where('user_id', $auth);
+            })->with('grado')->get();
+
+        return $this->successResponse($cycleGrades);
+    }
+
+    public function showGradeCycle(GradeCycle $gradeCycle)
+    {
+        $auth = $this->getMobileAuth()->id;
+
+        $gradeCycle = GradeCycle::whereHas('teacherCourses', function ($query) use ($auth) {
+            return $query->where('user_id', $auth);
+        })->with('teacherCourses.curso', 'teacherCourses.courseUnits')->find($gradeCycle->id);
+
+        return $this->successResponse($gradeCycle);
+    }
 
     public function parents()
     {
@@ -75,7 +101,8 @@ class CourseUnitController extends Controller
         return $this->successResponse(CourseUnit::with(
             'teacherCourse.curso',
             'teacherCourse.cicloGrado',
-            'topics'
+            'topics.tasks',
+            'topics.quizzes'
         )->find($courseUnit->id));
     }
 

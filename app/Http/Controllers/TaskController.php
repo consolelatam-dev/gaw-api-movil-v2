@@ -74,7 +74,7 @@ class TaskController extends Controller
     {
         return $this->conditionalResponse($task->update(
             $this->validated($request)
-        ), $task, updateError);
+        ), Task::with('topic')->find($task->id), updateError);
     }
 
     /**
