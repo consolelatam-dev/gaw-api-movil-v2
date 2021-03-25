@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TaskRequest;
 use App\AssignedTask;
 use App\Task;
+use App\User;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Request;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
@@ -28,7 +30,7 @@ class TaskController extends Controller
 
         $tasks = Task::whereHas('topic.courseUnit.teacherCourse.docente', function ($query) use ($auth) {
             return $query->where('id', $auth->id);
-        })->orderBy('created_at', 'desc')->get();
+        })->with('topic.courseUnit')->orderBy('created_at', 'desc')->get();
 
         return $this->successResponse($tasks);
     }
@@ -44,12 +46,17 @@ class TaskController extends Controller
         $task = Task::create($this->validated($request));
         $childs = $task->topic->courseUnit->teacherCourse->ciclogrado->fichasActivas;
         foreach ($childs as $file) {
-            AssignedTask::create([
-                'task_id' => $task->id,
-                'user_id' => $file->estudiante->id,
-            ]);
+            $this->createAssign($task->id, $file->estudiante->id);
         }
+
         return $this->successResponse($task);
+    }
+
+    public function assign(Task $task, User $user)
+    {
+        return $this->successResponse(
+            $this->createAssign($task->id, $user->id)
+        );
     }
 
     /**
@@ -60,7 +67,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return $this->successResponse(Task::with('assigned.task', 'assigned.user', 'comments.user', 'topic')->find($task->id));
+        return $this->successResponse(Task::with('assigned.task', 'assigned.user', 'comments.user', 'topic.courseUnit')->find($task->id));
     }
 
     /**
@@ -112,5 +119,13 @@ class TaskController extends Controller
     public function assigned(Task $task)
     {
         return $this->successResponse($task->assigned);
+    }
+
+    private function createAssign($taskId, $userId)
+    {
+        return AssignedTask::create([
+            'task_id' => $taskId,
+            'user_id' => $userId
+        ]);
     }
 }

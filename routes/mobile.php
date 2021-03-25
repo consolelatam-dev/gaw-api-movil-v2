@@ -30,6 +30,7 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::get('course-units/grade-cycle-index', 'CourseUnitController@gradeCycleIndex');
     Route::get('course-units/parents', 'CourseUnitController@parents');
     Route::get('course-units/show-grade-cycle/{gradeCycle}', 'CourseUnitController@showGradeCycle');
+    Route::get('course-units/students/{courseUnit}', 'CourseUnitController@students');
     Router::apiResource($courseUnitsContext = new Context(CourseUnitController::class), [
         'append' => function () use ($courseUnitsContext) {
             $setCommentary = new Param('topics', $courseUnitsContext);
@@ -46,6 +47,7 @@ Route::group(['middleware' => 'mobile'], function () {
         }
     ]);
 
+    Route::post('tasks/assign/{task}/{user}', 'TaskController@assign');
     Router::apiResource($tasksContext = new Context(TaskController::class), [
         'append' => function () use ($tasksContext) {
             $comments = new Param('comments', $tasksContext);

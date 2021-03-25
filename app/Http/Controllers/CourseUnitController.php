@@ -98,12 +98,28 @@ class CourseUnitController extends Controller
      */
     public function show(CourseUnit $courseUnit)
     {
-        return $this->successResponse(CourseUnit::with(
+        $courseUnits = CourseUnit::with([
             'teacherCourse.curso',
             'teacherCourse.cicloGrado',
             'topics.tasks',
             'topics.quizzes'
-        )->find($courseUnit->id));
+        ])->find($courseUnit->id);
+
+        return $this->successResponse($courseUnits);
+    }
+
+    /**
+     * Show the specified resource with detailed student relations
+     */
+    public function students(CourseUnit $courseUnit)
+    {
+        $courseUnits = CourseUnit::with([
+            'teacherCourse.cicloGrado.fichasActivas.estudiante' => function ($query) {
+                return $query->select('id', 'first_name', 'last_name', 'direccion');
+            }
+        ])->find($courseUnit->id);
+
+        return $this->successResponse($courseUnits);
     }
 
     /**

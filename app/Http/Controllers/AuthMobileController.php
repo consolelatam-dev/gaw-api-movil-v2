@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\CicloGrados;
+use App\Ciclos;
 use App\Traits\ResponseStandardization;
 use App\User;
 use Illuminate\Http\Request;
@@ -23,8 +25,10 @@ class AuthMobileController extends Controller
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
+        $authenticated = Auth::guard('mobile')->user();
+
         return $this->successResponse([
-            'logged' => Auth::guard('mobile')->user(),
+            'logged' => User::with('docenteCursos.courseUnits', 'inscriptions.cicloGrado')->find($authenticated->id),
             'access_token' => $token,
             'token_type' => 'bearer',
             'expires_in' => auth('mobile')->factory()->getTTL() * 60
@@ -35,7 +39,7 @@ class AuthMobileController extends Controller
     {
         $token = request('token');
         $auth = Auth::guard('mobile')->setToken($token)->user();
-        return $this->successResponse(User::with('docenteCursos.courseUnits')->find($auth->id));
+        return $this->successResponse(User::with('docenteCursos.courseUnits', 'inscriptions.cicloGrado')->find($auth->id));
     }
 
     public function logout()
