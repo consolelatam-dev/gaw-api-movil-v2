@@ -30,7 +30,7 @@ class OpenQuestionRequest extends FormRequest
         return [
             'quiz_id' => 'required|numeric',
             'title' => 'required|max:64',
-            'description' => 'max:255|nullable',
+            'description' => 'nullable|max:255',
             'value' => 'required|numeric'
         ];
     }

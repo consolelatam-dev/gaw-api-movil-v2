@@ -30,7 +30,7 @@ class QuizRequest extends FormRequest
         return [
             'topic_id' => 'required',
             'title' => 'required|max:64',
-            'description' => 'nullable',
+            'description' => 'nullable|max:255',
             'value' => 'required|numeric',
             'timing' => 'nullable',
             'active_since' => 'required|date',

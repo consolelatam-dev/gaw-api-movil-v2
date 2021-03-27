@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\MultiAnswerQuestionRequest;
+use App\MultiAnswerOption;
 use App\MultiAnswerQuestion;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
@@ -24,9 +25,22 @@ class MultiAnswerQuestionController extends Controller
      */
     public function store(MultiAnswerQuestionRequest $request)
     {
-        return $this->successResponse(MultiAnswerQuestion::create(
+        $created = MultiAnswerQuestion::create(
             $this->validated($request)
-        ));
+        );
+
+        $options = $request->options;
+        if ($options == null) {
+            $options = [];
+        }
+
+        $modelOptions = [];
+        foreach ($options as $option) {
+            $modelOptions[] = new MultiAnswerOption($option);
+        }
+
+        $created->options()->saveMany($modelOptions);
+        return $this->successResponse(MultiAnswerQuestion::with('options')->find($created->id));
     }
 
     /**

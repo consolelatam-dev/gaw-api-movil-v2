@@ -9,7 +9,6 @@ use App\User;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Request;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
@@ -30,7 +29,7 @@ class TaskController extends Controller
 
         $tasks = Task::whereHas('topic.courseUnit.teacherCourse.docente', function ($query) use ($auth) {
             return $query->where('id', $auth->id);
-        })->with('topic.courseUnit')->orderBy('created_at', 'desc')->get();
+        })->orderBy('created_at', 'desc')->get();
 
         return $this->successResponse($tasks);
     }
@@ -67,7 +66,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return $this->successResponse(Task::with('assigned.task', 'assigned.user', 'comments.user', 'topic.courseUnit')->find($task->id));
+        return $this->successResponse(Task::with('assigned.task', 'assigned.user', 'comments.user', 'topic.courseUnit.topics')->find($task->id));
     }
 
     /**

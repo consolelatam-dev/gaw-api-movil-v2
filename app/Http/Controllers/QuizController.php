@@ -7,6 +7,7 @@ use App\Quiz;
 use App\AssignedQuiz;
 use App\Traits\CustomRequestables;
 use App\Traits\ResponseStandardization;
+use Illuminate\Support\Facades\Auth;
 
 use const App\Traits\deleteError;
 use const App\Traits\updateError;
@@ -23,9 +24,12 @@ class QuizController extends Controller
      */
     public function index()
     {
-        return $this->successResponse(Quiz::with(
-            'assigned'
-        )->get());
+        $auth = Auth::guard('mobile')->setToken(request('token'))->user();
+        $quizzes = Quiz::whereHas('topic.courseUnit.teacherCourse.docente', function ($query) use ($auth) {
+            return $query->where('id', $auth->id);
+        })->orderBy('created_at', 'desc')->get();
+
+        return $this->successResponse($quizzes);
     }
 
     /**
@@ -58,7 +62,9 @@ class QuizController extends Controller
         return $this->successResponse($quiz->with(
             'multiAnswerQuestions.options',
             'openQuestions',
-            'closedQuestions'
+            'closedQuestions',
+            'topic.courseUnit.topics',
+            'topic.courseUnit.teacherCourse.curso'
         )->where('id', $quiz->id)->get()->first());
     }
 
