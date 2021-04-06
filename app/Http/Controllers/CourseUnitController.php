@@ -35,11 +35,12 @@ class CourseUnitController extends Controller
 
     public function showGradeCycle(GradeCycle $gradeCycle)
     {
-        $auth = $this->getMobileAuth()->id;
-
-        $gradeCycle = GradeCycle::whereHas('teacherCourses', function ($query) use ($auth) {
-            return $query->where('user_id', $auth);
-        })->with('teacherCourses.curso', 'teacherCourses.courseUnits')->find($gradeCycle->id);
+        $auth = $this->getMobileAuth();
+        $gradeCycle = GradeCycle::with([
+            'teacherCourses' => function($query) use ($auth) {
+                return $query->where('user_id', $auth->id)->with('curso', 'courseUnits');
+            },
+        ])->find($gradeCycle->id);
 
         return $this->successResponse($gradeCycle);
     }
