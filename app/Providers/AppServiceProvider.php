@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Providers;
+
+use Illuminate\Support\Facades\Response;
 use Validator;
 use Illuminate\Support\ServiceProvider;
 
@@ -13,9 +15,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        Validator::extend('alpha_spaces', function($attribute, $value)
-        {
+        Validator::extend('alpha_spaces', function ($attribute, $value) {
             return preg_match('/^[\pL\s]+$/u', $value);
+        });
+
+        Response::macro('success', function ($payload, $message = null) {
+            return Response::make([
+                'success' => true,
+                'payload' => $payload,
+                'error' => $message,
+                'updated_token' => request('updated_token')
+            ]);
+        });
+
+        Response::macro('error', function($message, $code = 500) {
+            return Response::make([
+                'success' => false,
+                'payload' => null,
+                'error' => $message,
+                'updated_token' => request('updated_token')
+            ], $code);
         });
     }
 
