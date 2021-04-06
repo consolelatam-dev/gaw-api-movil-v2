@@ -6,10 +6,8 @@ use App\Traits\ResponseStandardization;
 use App\Traits\CustomRequestables;
 use App\Http\Requests\CourseUnitRequest;
 use App\CourseUnit;
-use App\DocenteCursos;
 use App\Ciclos as Cycle;
 use App\CicloGrados as GradeCycle;
-use App\DocenteCursos as TeacherCourse;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -21,6 +19,9 @@ class CourseUnitController extends Controller
     use CustomRequestables;
     use ResponseStandardization;
 
+    /**
+     * Index the grade cycles of the authenticated user
+     */
     public function gradeCycleIndex()
     {
         $auth = $this->getMobileAuth()->id;
@@ -33,26 +34,19 @@ class CourseUnitController extends Controller
         return $this->successResponse($cycleGrades);
     }
 
+    /**
+     * Show the specified grade cycle with the courses assigned
+     */
     public function showGradeCycle(GradeCycle $gradeCycle)
     {
         $auth = $this->getMobileAuth();
         $gradeCycle = GradeCycle::with([
-            'teacherCourses' => function($query) use ($auth) {
+            'teacherCourses' => function ($query) use ($auth) {
                 return $query->where('user_id', $auth->id)->with('curso', 'courseUnits');
             },
         ])->find($gradeCycle->id);
 
         return $this->successResponse($gradeCycle);
-    }
-
-    public function parents()
-    {
-        $auth = Auth::guard('mobile')->setToken(request('token'))->user();
-        $teacherCourses = DocenteCursos::whereHas('docente', function ($query) use ($auth) {
-            return $query->where('id', $auth->id);
-        })->with('cicloGrado', 'curso')->get();
-
-        return $this->successResponse($teacherCourses);
     }
 
     /**

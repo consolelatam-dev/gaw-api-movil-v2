@@ -31,7 +31,6 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::get('assignables/show', 'AssignableController@show');
     
     Route::get('course-units/grade-cycle-index', 'CourseUnitController@gradeCycleIndex');
-    Route::get('course-units/parents', 'CourseUnitController@parents');
     Route::get('course-units/show-grade-cycle/{gradeCycle}', 'CourseUnitController@showGradeCycle');
     Route::get('course-units/students/{courseUnit}', 'CourseUnitController@students');
     Router::apiResource($courseUnitsContext = new Context(CourseUnitController::class), [
