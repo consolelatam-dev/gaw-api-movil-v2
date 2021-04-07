@@ -28,18 +28,6 @@ class MultiAnswerQuestionController extends Controller
         $created = MultiAnswerQuestion::create(
             $this->validated($request)
         );
-
-        $options = $request->options;
-        if ($options == null) {
-            $options = [];
-        }
-
-        $modelOptions = [];
-        foreach ($options as $option) {
-            $modelOptions[] = new MultiAnswerOption($option);
-        }
-
-        $created->options()->saveMany($modelOptions);
         return $this->successResponse(MultiAnswerQuestion::with('options')->find($created->id));
     }
 
@@ -51,7 +39,7 @@ class MultiAnswerQuestionController extends Controller
      */
     public function show(MultiAnswerQuestion $multiAnswerQuestion)
     {
-        return $this->successResponse($multiAnswerQuestion);
+        return $this->successResponse($multiAnswerQuestion->with('options')->find($multiAnswerQuestion->id));
     }
 
     /**
