@@ -43,6 +43,18 @@ class OpenQuestionAnswerController extends Controller
     }
 
     /**
+     * Update the specified resource
+     */
+    public function update(OpenQuestionAnswerRequest $request, OpenQuestionAnswer $openQuestionAnswer)
+    {
+        if ($openQuestionAnswer->update($this->validated($request))) {
+            return response()->success($openQuestionAnswer);
+        } else {
+            return response()->error(updateError);
+        }
+    }
+
+    /**
      * Rate Quiz
      *
      * Set the value of delegated parameters of the answer

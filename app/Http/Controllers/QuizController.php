@@ -61,7 +61,7 @@ class QuizController extends Controller
     {
         return $this->successResponse($quiz->with(
             'multiAnswerQuestions.options',
-            'openQuestions',
+            'openQuestions.answers',
             'closedQuestions',
             'topic.courseUnit.topics',
             'topic.courseUnit.teacherCourse.curso'

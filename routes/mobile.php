@@ -117,7 +117,7 @@ Route::group(['middleware' => 'mobile'], function () {
     ]);
 
     Router::apiResource($openQuestionAnswerContext = new Context(OpenQuestionAnswerController::class), [
-        'except' => ['index', 'update', 'destroy'],
+        'except' => ['index', 'destroy'],
         'append' => function () use ($openQuestionAnswerContext) {
             $setCommentary = new Param('rate', $openQuestionAnswerContext);
             Route::patch($setCommentary->getRoute(), $setCommentary->getControllerFunction())->name($setCommentary->function);

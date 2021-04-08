@@ -15,4 +15,9 @@ class OpenQuestion extends Model
     {
         return $this->belongsTo(Quiz::class);
     }
+
+    public function answers()
+    {
+        return $this->hasMany(OpenQuestionAnswer::class);
+    }
 }
