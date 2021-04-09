@@ -13,6 +13,17 @@ class AssignedQuiz extends Model
         'delivered_at' => 'string'
     ];
 
+    protected $appends = [
+        'score'
+    ];
+
+    public function getScoreAttribute()
+    {
+        $openAnswers = $this->openQuestionAnswers()->sum('score');
+        $multiChoiceAnswers = $this->multiAnswerQuestionAnswers->sum('score');
+        return $openAnswers + $multiChoiceAnswers;
+    }
+
     public function quiz()
     {
         return $this->belongsTo(Quiz::class);

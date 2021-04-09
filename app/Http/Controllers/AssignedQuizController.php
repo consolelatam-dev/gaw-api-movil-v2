@@ -70,7 +70,14 @@ class AssignedQuizController extends Controller
     public function show(AssignedQuiz $assignedQuiz)
     {
         return $this->successResponse(
-            AssignedQuiz::with($this->relations)->find($assignedQuiz->id)
+            AssignedQuiz::with(
+                'openQuestionAnswers.openQuestion',
+                'closedQuestionAnswers',
+                'multiAnswerQuestionAnswers',
+                'quiz.openQuestions',
+                'quiz.closedQuestions',
+                'quiz.multiAnswerQuestions.options'
+            )->find($assignedQuiz->id)
         );
     }
 

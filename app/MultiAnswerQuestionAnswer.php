@@ -10,6 +10,18 @@ class MultiAnswerQuestionAnswer extends Model
     protected $casts = [
         'was_correct' => 'boolean'
     ];
+    protected $appends = [
+        'score'
+    ];
+
+    public function getScoreAttribute()
+    {
+        if ($this->was_correct) {
+            return $this->multiAnswerQuestion->value;
+        } else {
+            return 0;
+        }
+    }
 
     public function multiAnswerQuestion()
     {

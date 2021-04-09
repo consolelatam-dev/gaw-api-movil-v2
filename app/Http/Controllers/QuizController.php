@@ -65,7 +65,9 @@ class QuizController extends Controller
             'closedQuestions',
             'topic.courseUnit.topics',
             'topic.courseUnit.teacherCourse.curso'
-        )->where('id', $quiz->id)->get()->first());
+        )->with(['assigned.user' => function($query) {
+            return $query->select('id', 'first_name', 'last_name', 'direccion');
+        }])->where('id', $quiz->id)->get()->first());
     }
 
     /**

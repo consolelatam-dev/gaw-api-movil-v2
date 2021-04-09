@@ -31,7 +31,8 @@ class OpenQuestionAnswerRequest extends FormRequest
             'open_question_id' => 'required|numeric',
             'assigned_quiz_id' => 'required|numeric',
             'answer' => 'nullable|max:255',
-            'score' => 'nullable|numeric'
+            'score' => 'nullable|numeric',
+            'commentary' => 'nullable'
         ];
     }
 
