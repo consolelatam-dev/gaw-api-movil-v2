@@ -91,7 +91,7 @@
                              </ul>
                         </div>
                         <div class="col-sm-6 col-md-6 col-lg-6">
-                            <p style="float:right;""> Firma y Sello</p>
+                            <p style="float:right;"> Firma y Sello</p>
                         </div>
                   </div>
             </div>

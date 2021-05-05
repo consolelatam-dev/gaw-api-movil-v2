@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/dragula.min.css')}}">
 <link rel="stylesheet" href="{{ asset('assets/css/vis.min.css')}}">
 <link rel="stylesheet" href="{{ asset('assets/js/plugins/magnific-popup/magnific-popup.min.css')}}">
+<link rel="stylesheet" href="{{ asset('assets/css/custom-style.css')}}">
 <!-- OneUI CSS framework -->
 
 

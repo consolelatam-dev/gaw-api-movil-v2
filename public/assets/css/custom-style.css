@@ -1,0 +1,60 @@
+.imprimir-boleta-nota{
+    position: relative;
+    width: 40cm;  
+    height: 29.7cm; 
+    margin: 0 auto; 
+    color: #001028;
+    background: #FFFFFF; 
+    font-family: Arial, sans-serif; 
+    font-size: 12px; 
+    font-family: Arial;
+}
+
+ .imprimir-boleta-nota .header {
+    padding: 10px 0;
+    margin-bottom: 30px;
+ }
+ .imprimir-boleta-nota .footer {
+      color: #5D6975;
+      width: 80%;
+      height: 130px;
+      position: absolute;
+      bottom: 0;
+      padding: 10px 0;
+  }
+
+ .imprimir-boleta-nota .logo{
+      float:  right;
+      text-align: right;
+      margin-bottom: 10px;
+  }
+  .imprimir-boleta-nota .logo img {
+      width: 90px;
+  }
+  .imprimir-boleta-nota .tablenota{
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  .imprimir-boleta-nota .tablenota td{
+    border: black 1px solid;
+  }      
+
+  .imprimir-boleta-nota .tablenota th{
+    border: black 1px solid;
+  }      
+  .imprimir-boleta-nota .tablahead td{
+    padding: 5px;   
+  }
+  .imprimir-boleta-nota .tablahead th{
+    padding: 5px;   
+  }
+  .imprimir-boleta-nota .colorprimario{
+    background: #46c37b;
+  }
+  .imprimir-boleta-nota .colorsecundario{
+    background: #f3b760;
+  }
+  .imprimir-boleta-nota section{
+    display: block;
+    padding: 30px; 
+  }
