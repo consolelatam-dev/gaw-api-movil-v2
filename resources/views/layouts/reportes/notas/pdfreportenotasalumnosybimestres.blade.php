@@ -45,6 +45,7 @@
       font-family: Arial, sans-serif;
       font-size: 12px;
       font-family: Arial;
+      font-weight: bold;
     }
 
     #logo {

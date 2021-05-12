@@ -19,7 +19,7 @@
                         </div>
                         <h1 class="text-center" style="font-family: serif;">{{Session::get('datosestablecimiento')['establecimiento']}}</h1>
                       </div>
-                      <div id="main">
+                      <div id="main"  style="font-weight: bold;">
                           <br><br><br>
                         <h2 class="text-center">Boleta de calificaciones </h2>
                         <section>
