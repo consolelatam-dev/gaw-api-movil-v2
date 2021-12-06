@@ -57,6 +57,8 @@ class ReceiptEstrategia implements Estrategia
                 "url" => "http://www.liceosiglo21.com",
                 "mail" => "info@liceosiglo21.com",
                 "phone" => "7870-5377",
+                "legal_name" => "",
+                "vat" => "",
                 "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución. Excento de IVA Art. 8 Decreto No. 27-92 del Congreso de la República."
             ]; */
 
