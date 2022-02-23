@@ -540,7 +540,10 @@ class CicloGradosController extends Controller
     {
         try {
             
-            $ciclo = ($request->idciclo == 0) ? 0 : Hashids::decode($request->idciclo)[0];
+           
+            $ciclo = ($request->idciclo == "0") ? 0 : Hashids::decode($request->idciclo)[0];
+
+            
             $nivel = $request->nivelaplica;
 
 
