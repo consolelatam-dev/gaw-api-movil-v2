@@ -4,6 +4,11 @@ if (!(session()->has('usardecimalesenreportes'))) {
     Session::put('encabezadosenreportes', array('ver_encabezado' => 0));
 }
 
+if (!(session()->has('imprimirticket'))) {
+    Session::put('imprimirticket', array('imprimeticket' => 0));
+}
+
+
 ?>
 
 <aside id="side-overlay">
