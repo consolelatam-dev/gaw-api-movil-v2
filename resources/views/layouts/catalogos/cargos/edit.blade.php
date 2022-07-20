@@ -297,7 +297,7 @@
             $("#form-edit-cargo #mes_pago_edit").on('change', function(){
                 $('#dia_vencimiento_pago_edit').html("");
                 let days = everyDayOfMonth( $(this).val() );
-                let optDay = '<option>Seleccione el día de vencimiento</option>';
+                let optDay = '<option value=1>Seleccione el día de vencimiento</option>';
                 days.forEach(function(v,i){
                     optDay += '<option value='+v+'>'+v+'</option>';
                 });
