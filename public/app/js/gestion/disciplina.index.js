@@ -509,9 +509,6 @@ $(document).ready(function(){
 			datosfaltadarseguimiento = {}
 			sessionStorage.removeItem("datosdefaltadarseguimiento");
 			FaltasPendientes();
-			
-			window.location.reload();
-
 		})
 
 		$('#sancionesresueltas-table,#sancionesanuladas-table').on('click','.btn-verboleta',function(){
