@@ -40,7 +40,7 @@
 							<td>{{$estudiante['nombre']}}</td>
 							@foreach($estudiante['notas'] as $nota)
 								<?php
-		                          $nota = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota'],2) : round($nota['nota']));
+		                          $nota = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($nota['nota'],2) : round($nota['nota']));
 		                          $sumatorianotas += $nota;
 			                     ?>
 								<td style="background-color : {{ ($nota) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$nota}}</td>				
@@ -48,7 +48,7 @@
 							 <?php 
 		                      $promedio = $sumatorianotas/$totalcursosxgrado;
 
-		                      $promedio = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($promedio,2) : round($promedio));
+		                      $promedio = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($promedio,2) : round($promedio));
 
 		                     ?>
 							<td style="background-color : {{ ($promedio) <= 60 ? "#d26a5c" : "#46c37b" }}">{{$promedio}}</td>	

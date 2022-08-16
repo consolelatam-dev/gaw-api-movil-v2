@@ -25,16 +25,16 @@
             <!-- Invoice Info -->
             <div class="h1 text-center push-30-t push-30 hidden-print">RECIBO</div>
             <hr class="hidden-print">
-            @if(Session('encabezadosenreportes')['ver_encabezado'] == 1)
+            @if(Session('PARAMETROS')['ENCABEZADO_REPORTES'] === "TRUE")
                 <div class="row items-push-2x">
                     <!-- Company Info -->
                     <div class="col-xs-6 col-sm-4 col-lg-3">
-                        <p class="h2 font-w400 push-5">{{ Session::get('datosestablecimiento')['establecimiento']}}</p>
+                        <p class="h2 font-w400 push-5">{{ Session::get('PARAMETROS')['ESTABLECIMIENTO']}}</p>
                         <address>
-                            <i class="fa fa-map-marker"></i> {{ Session::get('datosestablecimiento')['direccion']}}<br>
-                            <i class="si si-link"></i> <a href="http://{{ Session::get('datosestablecimiento')['pagina']}}" target="_blank">{{ Session::get('datosestablecimiento')['pagina']}}</a> <br>
-                            <i class="si si-envelope"></i> <a href="mailto:{{ Session::get('datosestablecimiento')['correo']}}">{{ Session::get('datosestablecimiento')['correo']}}</a> <br>
-                            <i class="si si-call-end"></i> <a href="tel:{{Session::get('datosestablecimiento')['telefono']}}">{{Session::get('datosestablecimiento')['telefono']}}</a>
+                            <i class="fa fa-map-marker"></i> {{ Session::get('PARAMETROS')['DIRECCION']}}<br>
+                            <i class="si si-link"></i> <a href="http://{{ Session::get('PARAMETROS')['PAGINA']}}" target="_blank">{{ Session::get('PARAMETROS')['PAGINA']}}</a> <br>
+                            <i class="si si-envelope"></i> <a href="mailto:{{ Session::get('PARAMETROS')['CORREO']}}">{{ Session::get('PARAMETROS')['CORREO']}}</a> <br>
+                            <i class="si si-call-end"></i> <a href="tel:{{Session::get('PARAMETROS')['TELEFONO']}}">{{Session::get('PARAMETROS')['TELEFONO']}}</a>
                         </address>
                     </div>
                     <!-- END Company Info -->

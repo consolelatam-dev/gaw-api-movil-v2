@@ -1,8 +1,8 @@
 <?php
-$colorprimario   = Session::get('datosestablecimiento')['configuracionboletanota']['colorprimario'];
-$colorsecundario = Session::get('datosestablecimiento')['configuracionboletanota']['colorsecundario'];
-$colornotaperdio = Session::get('datosestablecimiento')['configuracionboletanota']['colornotaperdio'];
-$colornotagano   = Session::get('datosestablecimiento')['configuracionboletanota']['colornotagano'];
+$colorprimario   = Session::get('PARAMETROS')['CONFIGURACION_BOLETA_NOTA']['colorprimario'];
+$colorsecundario = Session::get('PARAMETROS')['CONFIGURACION_BOLETA_NOTA']['colorsecundario'];
+$colornotaperdio = Session::get('PARAMETROS')['CONFIGURACION_BOLETA_NOTA']['colornotaperdio'];
+$colornotagano   = Session::get('PARAMETROS')['CONFIGURACION_BOLETA_NOTA']['colornotagano'];
 ?>
 <style type="text/css">
 	@media print {

@@ -986,6 +986,7 @@ class UserController extends Controller
                     'foto'                      => $registro->path_profile,
                     'parents'                   => $parents,
                     'historialfichasestudiante' => $array_historialEstudiante,
+                    'parametros'                => Session('PARAMETROS')
                 );
 
                 $this->records    = $array_datosEstudiante;

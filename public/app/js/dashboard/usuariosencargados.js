@@ -135,7 +135,7 @@ $(document).ready(function() {
         var cantidadnofinalizadonotas = 0;
         var nivelgrado = datos.grado_nivel;
         var cantidadingresonotas = parseInt(datos.cantidad_ingreso_notas);
-        var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
+        var es_decimal = parseInt(datos.redondear_notas);
         printhead += '<tr>';
         printhead += '<th class="text-center">No.</th>';
         printhead += '<th class="text-center">Curso</th>';

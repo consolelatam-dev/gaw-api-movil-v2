@@ -226,11 +226,11 @@
             @foreach($estudiante['notas'] as $nota)
             <?php  
                       
-                      $nota1 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota1'],2) : round($nota['nota1']));
-                      $nota2 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota2'],2) : round($nota['nota2']));
-                      $nota3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota3'],2) : round($nota['nota3']));
-                      $nota4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['nota4'],2) : round($nota['nota4']));
-                      $recuperacion = (Session('usardecimalesenreportes')['es_decimal'] == 1 ? round($nota['recuperacion'],2) : round($nota['recuperacion']));
+                      $nota1 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($nota['nota1'],2) : round($nota['nota1']));
+                      $nota2 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($nota['nota2'],2) : round($nota['nota2']));
+                      $nota3 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($nota['nota3'],2) : round($nota['nota3']));
+                      $nota4 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($nota['nota4'],2) : round($nota['nota4']));
+                      $recuperacion = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($nota['recuperacion'],2) : round($nota['recuperacion']));
 
                       switch ($cantidadingresonotas) {
                         case 1:
@@ -247,7 +247,7 @@
                         break;
                       }
 
-                      if(Session('usardecimalesenreportes')['es_decimal'] == 0){
+                      if(Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "FALSE"){
                          $promedio =  round($promedio);
                       }else{
                         $promedio =  round($promedio,2);
@@ -284,10 +284,10 @@
             </tr>
             @endforeach
             <?php
-                    $prom1 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  round(($sumatorianota1/$cantidadcursos),2) : round(($sumatorianota1/$cantidadcursos)));
-                    $prom2 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  round(($sumatorianota2/$cantidadcursos),2) : round(($sumatorianota2/$cantidadcursos)));
-                    $prom3 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  round(($sumatorianota3/$cantidadcursos),2) : round(($sumatorianota3/$cantidadcursos)));
-                    $prom4 = (Session('usardecimalesenreportes')['es_decimal'] == 1 ?  round(($sumatorianota4/$cantidadcursos),2) : round(($sumatorianota4/$cantidadcursos)));
+                    $prom1 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ?  round(($sumatorianota1/$cantidadcursos),2) : round(($sumatorianota1/$cantidadcursos)));
+                    $prom2 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ?  round(($sumatorianota2/$cantidadcursos),2) : round(($sumatorianota2/$cantidadcursos)));
+                    $prom3 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ?  round(($sumatorianota3/$cantidadcursos),2) : round(($sumatorianota3/$cantidadcursos)));
+                    $prom4 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ?  round(($sumatorianota4/$cantidadcursos),2) : round(($sumatorianota4/$cantidadcursos)));
 
                     if($cantidadingresonotas >= 3){
                       $promediocuadrodehonor = ($prom1+$prom2+$prom3)/3;
@@ -295,7 +295,7 @@
                       $promediocuadrodehonor = ($prom1+$prom2)/2;
                     }
 
-                    if(Session('usardecimalesenreportes')['es_decimal'] == 0){
+                    if(Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "FALSE"){
                       $promediocuadrodehonor = round($promediocuadrodehonor);
                     }else{
                       $promediocuadrodehonor = round($promediocuadrodehonor,2);

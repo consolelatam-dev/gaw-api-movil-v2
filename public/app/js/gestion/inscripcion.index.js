@@ -36,6 +36,8 @@ $(document).ready(function() {
     editandoencargado = false;
     processingData = false;
 
+    es_decimal = 0;
+
     $.getJSON("crud/ciclos", function(result) {
         $('#id_ciclo').html("");
         if (result.result) {
@@ -230,6 +232,7 @@ $(document).ready(function() {
         $(informacionalumno + "id").val(resultado.id);
         $(informacionalumno + "btn-asocc-parent").val(resultado.id);
 
+        es_decimal = datos.parametros.DECIMALES_REPORTE_NOTAS == "TRUE" ? 1 : 0;
         if(datos.parents.length > 0){
             var tr_parents = '';
             var count = 0;
@@ -306,7 +309,7 @@ $(document).ready(function() {
         return totalnota / cantidadcursos;
     }
     $('#Tabla-historial-inscripciones tbody').on('click', '.botonvercursosperdidos', function() {
-        var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
+        
         $('#minimo_cursos_perder_grado').text("");
         $('#cantidad_cursos_perdio_estudiante').text("");
         $('#Tabla-ver-cursos-perdidos tbody').html("");
@@ -929,11 +932,11 @@ $(document).ready(function() {
 
     function AgregarInformacionInscripcionYHistorialRecibosXFicha(datos) {
         uuidFicha = datos.uuid;
-        var datosestablecimiento = JSON.parse(localStorage.getItem("datosestablecimiento"));
-        var colorprimario = datosestablecimiento.configuracionboletanota.colorprimario;
-        var colorsecundario = datosestablecimiento.configuracionboletanota.colorsecundario;
-        var colornotaperdio = datosestablecimiento.configuracionboletanota.colornotaperdio;
-        var colornotagano = datosestablecimiento.configuracionboletanota.colornotagano;
+        var datosestablecimiento = datos.parametros;
+        var colorprimario = datosestablecimiento.CONFIGURACION_BOLETA_NOTA.colorprimario;
+        var colorsecundario = datosestablecimiento.CONFIGURACION_BOLETA_NOTA.colorsecundario;
+        var colornotaperdio = datosestablecimiento.CONFIGURACION_BOLETA_NOTA.colornotaperdio;
+        var colornotagano = datosestablecimiento.CONFIGURACION_BOLETA_NOTA.colornotagano;
         var content = '#content-historialestudiante';
         $(content + ' #boleta-inscripcion-estudiante-nombre').text("");
         $(content + ' #boleta-inscripcion-estudiante-direccion').text("");
@@ -1057,22 +1060,22 @@ $(document).ready(function() {
                                     listarecibosficha += '<div class="block-content block-content-narrow" id="content-receipts-number' + value.no_recibo + '" style="position:static">';
                                         listarecibosficha += '<div class="row">';
                                             listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5" >';
-                                                listarecibosficha += '<strong><p>' + datosestablecimiento.establecimiento + '</p></strong>';
+                                                listarecibosficha += '<strong><p>' + datosestablecimiento.ESTABLECIMIENTO + '</p></strong>';
                                                 listarecibosficha += '<address>';
                                                     listarecibosficha += '<i class="fa fa-map-marker"></i>';
-                                                    listarecibosficha += " " + datosestablecimiento.direccion;
+                                                    listarecibosficha += " " + datosestablecimiento.DIRECCION;
                                                     listarecibosficha += '<br>';
                                                     listarecibosficha += '<i class="si si-link"></i>';
-                                                    listarecibosficha += ' <a href="http://'+datosestablecimiento.pagina+'" target="_blank">' + datosestablecimiento.pagina + '</a><br>';
+                                                    listarecibosficha += ' <a href="http://'+datosestablecimiento.PAGINA+'" target="_blank">' + datosestablecimiento.PAGINA + '</a><br>';
                                                     listarecibosficha += '<i class="si si-envelope"></i>';
-                                                    listarecibosficha += ' <a href="mailto:'+datosestablecimiento.correo+'">' + datosestablecimiento.correo + '</a><br>';
+                                                    listarecibosficha += ' <a href="mailto:'+datosestablecimiento.CORREO+'">' + datosestablecimiento.CORREO + '</a><br>';
                                                     listarecibosficha += '<i class="si si-call-end"></i>'; 
-                                                    listarecibosficha += ' <a href="tel:'+ datosestablecimiento.telefono +'">'+datosestablecimiento.telefono + '</a>';
+                                                    listarecibosficha += ' <a href="tel:'+ datosestablecimiento.TELEFONO +'">'+datosestablecimiento.TELEFONO + '</a>';
                                                 listarecibosficha += '</address>';
                                             listarecibosficha += '</div>';
                                             listarecibosficha += '<div class="col-xs-3 col-sm-3 col-lg-3">';
                                                 listarecibosficha += '<div class="logo">';
-                                                    listarecibosficha += '<img src="' + datosestablecimiento.logo + '" class="col-sm-12">';
+                                                    listarecibosficha += '<img src="' + datosestablecimiento.LOGO + '" class="col-sm-12">';
                                                 listarecibosficha += '</div>';
                                             listarecibosficha += '</div>';
                                             listarecibosficha += '<div class="col-xs-4 col-sm-4 col-lg-4 text-right">';
@@ -1162,7 +1165,7 @@ $(document).ready(function() {
         }
         if (!$.isEmptyObject(datos.nota)) {
             $('#contenido-promediocuadrodehonor').text("");
-            var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
+            es_decimal = datos.parametros.DECIMALES_REPORTE_NOTAS == "TRUE" ? 1 : 0;
             var promediocuadrodehonor = 0;
             $('#estudiante-boleta-nota-nombre').text(datos.nota.fichanombre);
             $('#estudiante-boleta-nota-grado').text(datos.nota.gradonombre);

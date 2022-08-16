@@ -15,9 +15,9 @@
                 <div class="block-content block-content-narrow" id="report-card-student">
                       <div id="header">
                         <div id="logo" style="float: right;">
-                          <img src="{{Session::get('datosestablecimiento')['logo']}}" width="75px">
+                          <img src="{{Session::get('PARAMETROS')['LOGO']}}" width="75px">
                         </div>
-                        <h1 class="text-center" style="font-family: serif;">{{Session::get('datosestablecimiento')['establecimiento']}}</h1>
+                        <h1 class="text-center" style="font-family: serif;">{{Session::get('PARAMETROS')['ESTABLECIMIENTO']}}</h1>
                       </div>
                       <div id="main"  style="font-weight: bold;">
                           <br><br><br>

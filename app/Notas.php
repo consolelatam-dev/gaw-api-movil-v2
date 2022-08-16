@@ -139,7 +139,7 @@ class Notas extends Model
     }
     
     public static function decimales(){
-        return (Session()->has('usardecimalesenreportes') && Session()->get('usardecimalesenreportes')['es_decimal'] != null && Session('usardecimalesenreportes')['es_decimal'] == 1 );
+        return (Session()->has('PARAMETROS') && Session()->get('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] != null && Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] == 1 );
     }
 
     public static function canAdmin(){

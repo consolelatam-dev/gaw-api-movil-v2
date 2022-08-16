@@ -173,7 +173,7 @@
 		});				
 		/*  esto dibuja el html con las boletas en la parte de abajo, en estas boletas aun no tienen el logo :(*/		    
 			var innerNota = "";
-			var es_decimal = JSON.parse(localStorage.getItem("usardecimalesenreportes")).es_decimal;
+			var es_decimal = parseInt(notascursogrado.redondear_notas);
 		
 				$.each(notascursogrado.data,function(indest,valest){
 					

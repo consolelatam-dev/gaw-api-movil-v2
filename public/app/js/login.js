@@ -153,8 +153,7 @@ $(document).ready(function () {
                 function (result) {
                     if (result.result) {
                         $.notify({ icon: "fa fa-check", message: result.message }, { type: "success" });
-                        var jsondatos = { email: result.records.email, url: document.location.origin + "/gaw/public" };
-                        ObtenerDatosAplicacion(jsondatos);
+                        loadConfiguration();
                     }
                     else {
                         $.notify({ icon: "fa fa-times", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
@@ -178,6 +177,15 @@ $(document).ready(function () {
             }
         });
     });
+
+    function loadConfiguration() {
+        $.post("ws/web/parametros", function (result) {
+            if (result.result) {
+                window.location.href = GLOBAL_URL;
+            }
+        })
+
+    }
 
     $("#btn-solicitar-password").on('click', function (e) {
         e.preventDefault();

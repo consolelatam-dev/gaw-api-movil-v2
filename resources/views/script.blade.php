@@ -64,88 +64,44 @@
         App.initHelpers('slick');
         App.initHelpers('notify');
         App.initHelpers(['datepicker', 'colorpicker', 'select2', 'masked-inputs']);
-        var jsonstorage =  JSON.parse(localStorage.getItem("datosestablecimiento"));
-
-        if(!localStorage.getItem("usardecimalesenreportes")){
-             $.post("ws/web/obtenersesionusardecimales",{es_decimal : 0},function(result){
-                    if(result.result){
-
-                        if(localStorage.getItem("usardecimalesenreportes")){
-                            localStorage.removeItem("usardecimalesenreportes");
-                        }
-                        localStorage.setItem("usardecimalesenreportes",  JSON.stringify({es_decimal:result.records.es_decimal}));
-                        window.location.reload();
-                    }else{
-                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
-                    }
-               })
-        }
+        
         $('.botonescambiarsesiondecimales').on('click',function(){
             if($(this).is(":checked")){
-               $.post("ws/web/obtenersesionusardecimales",{es_decimal : 1},function(result){
+               $.post("ws/web/parametros-update",{parametro: "DECIMALES_REPORTE_NOTAS", valor: "TRUE"},function(result){
                     if(result.result){
                         $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
-                        if(localStorage.getItem("usardecimalesenreportes")){
-                            localStorage.removeItem("usardecimalesenreportes");
-                        }
-                        localStorage.setItem("usardecimalesenreportes",  JSON.stringify({es_decimal:result.records.es_decimal}));
                         window.location.reload();
                     }else{
                          $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
                     }
-               })
+               });
             }else{
-                 $.post("ws/web/obtenersesionusardecimales",{es_decimal : 0},function(result){
+                 $.post("ws/web/parametros-update",{parametro: "DECIMALES_REPORTE_NOTAS", valor: "FALSE"},function(result){
                     if(result.result){
-
-                        if(localStorage.getItem("usardecimalesenreportes")){
-                            localStorage.removeItem("usardecimalesenreportes");
-                        }
-                        localStorage.setItem("usardecimalesenreportes",  JSON.stringify({es_decimal:result.records.es_decimal}));
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         window.location.reload();
                     }else{
                          $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
                     }
-               })
+               });
             }
         });
 
-
-    if(!localStorage.getItem("encabezadosenreportes")){
-        $.post("ws/web/obtenersesionencabezadosreportes",{ver_encabezado : 0},function(result){
-            if(result.result){
-                if(localStorage.getItem("encabezadosenreportes")){
-                    localStorage.removeItem("encabezadosenreportes");
-                }
-                localStorage.setItem("encabezadosenreportes",JSON.stringify({ver_encabezado:result.records.ver_encabezado}));
-            }else{
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
-            }
-        })
-    }
 
         $('.cambiarestadodelencabezado').on('click',function(){
             if($(this).is(":checked")){
-               $.post("ws/web/obtenersesionencabezadosreportes",{ver_encabezado : 1},function(result){
+               $.post("ws/web/parametros-update",{parametro: "ENCABEZADO_REPORTES", valor: "TRUE"},function(result){
                     if(result.result){
                         $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
-                        if(localStorage.getItem("encabezadosenreportes")){
-                            localStorage.removeItem("encabezadosenreportes");
-                        }
-                        localStorage.setItem("encabezadosenreportes",  JSON.stringify({ver_encabezado:result.records.ver_encabezado}));
                         window.location.reload();
                     }else{
                          $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
                     }
                })
             }else{
-                 $.post("ws/web/obtenersesionencabezadosreportes",{ver_encabezado : 0},function(result){
+                 $.post("ws/web/parametros-update",{parametro: "ENCABEZADO_REPORTES", valor: "FALSE"},function(result){
                     if(result.result){
-
-                        if(localStorage.getItem("encabezadosenreportes")){
-                            localStorage.removeItem("encabezadosenreportes");
-                        }
-                        localStorage.setItem("encabezadosenreportes",  JSON.stringify({ver_encabezado:result.records.ver_encabezado}));
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         window.location.reload();
                     }else{
                          $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
@@ -154,41 +110,21 @@
             }
         });
 
-       if(!localStorage.getItem("imprimirticket")){
-        $.post("ws/web/obtenersesionimpresiontickets",{imprimeticket : 1},function(result){
-            if(result.result){
-                if(localStorage.getItem("imprimirticket")){
-                    localStorage.removeItem("imprimirticket");
-                }
-                localStorage.setItem("imprimirticket",JSON.stringify({imprimeticket:result.records.imprimeticket}));
-            }else{
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
-            }
-        })
-    }
 
     $('.cambiarimpresion').on('click',function(){
             if($(this).is(":checked")){
-               $.post("ws/web/obtenersesionimpresiontickets",{imprimeticket : 1},function(result){
+               $.post("ws/web/parametros-update",{parametro: "IMPRIMIR_RECIBO", valor: "TRUE"},function(result){
                     if(result.result){
                         $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
-                        if(localStorage.getItem("imprimirticket")){
-                            localStorage.removeItem("imprimirticket");
-                        }
-                        localStorage.setItem("imprimirticket",  JSON.stringify({imprimeticket:result.records.imprimeticket}));
                         window.location.reload();
                     }else{
                          $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
                     }
                })
             }else{
-                 $.post("ws/web/obtenersesionimpresiontickets",{imprimeticket : 0},function(result){
+                 $.post("ws/web/parametros-update",{parametro: "IMPRIMIR_RECIBO", valor: "FALSE"},function(result){
                     if(result.result){
-
-                        if(localStorage.getItem("imprimirticket")){
-                            localStorage.removeItem("imprimirticket");
-                        }
-                        localStorage.setItem("imprimirticket",  JSON.stringify({imprimeticket:result.records.imprimeticket}));
+                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         window.location.reload();
                     }else{
                          $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});

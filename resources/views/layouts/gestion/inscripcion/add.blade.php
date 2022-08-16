@@ -110,10 +110,10 @@
                             </label>
                         </div>
                         <div class="form-group">
-                            <h1><span class="text-danger"> Ciclo  {{ session()->get('ciclo')->ciclo }}</span></h1>
+                            <h1><span class="text-danger"> Ciclo  {{ session()->get('PARAMETROS')['CICLO'] }}</span></h1>
                         </div>
                         <div class="row" style="margin-bottom: 5px;">
-                            <button class="btn btn-success btn-sm" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ..." title="Inscribir estudiante"><i class="fa fa-check"></i> Inscripción {{ session()->get('ciclo')->ciclo }} </button>
+                            <button class="btn btn-success btn-sm" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ..." title="Inscribir estudiante"><i class="fa fa-check"></i> Inscripción {{ session()->get('PARAMETROS')['CICLO'] }} </button>
                         </div>
                   </form>
                   <div class="row">

@@ -1055,7 +1055,9 @@ class FichaInscripcionesController extends Controller
                     'informacionfichaygrado' => $datos, 
                     'historialrecibos' => $pagosyrecibosrealizados, 
                     'nota' => $informacionestudianteynota,
-                    'bitacora' => $bitacora);
+                    'bitacora' => $bitacora,
+                    'parametros' => Session('PARAMETROS')
+                );
 
             $this->message    = "Datos consultados exitosamente !";
             $this->result     = true;

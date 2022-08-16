@@ -85,7 +85,7 @@ class RecibosController extends Controller
             
             if($recibo)
             {
-                $printTicket = session()->get('imprimirticket')['imprimeticket'];
+                $printTicket = session()->get('PARAMETROS')['IMPRIMIR_RECIBO'];
                 
                 $printtransacciones = PrintTransacciones::create([
                     'cod_transaccion' => $recibo->id,

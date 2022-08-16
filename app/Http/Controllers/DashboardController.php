@@ -315,7 +315,8 @@ class DashboardController extends Controller
                     'notas' => $notas,
                     'cargos' => $cargosestudiante->sortBy('mes_pago')->values()->all(),
                     'asistencias' => $asistencias,
-                    'faltas'=> $faltas
+                    'faltas'=> $faltas,
+                    'redondear_notas' => Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? 1 : 0
                 );
             }
         }

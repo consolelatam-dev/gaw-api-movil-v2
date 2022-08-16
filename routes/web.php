@@ -1,12 +1,10 @@
 <?php
-if(version_compare(PHP_VERSION, '7.2.0', '>=')) {
-	error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED);
+if (version_compare(PHP_VERSION, '7.2.0', '>=')) {
+    error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED);
 }
 
-use Illuminate\Support\Facades\Mail;
 use App\Mail\WelcomeEmail as Welcome;
-
-
+use Illuminate\Support\Facades\Mail;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,363 +15,340 @@ use App\Mail\WelcomeEmail as Welcome;
 | by your application. Just tell Laravel the URIs it should respond
 | to using a Closure or controller method. Build something great!
 |
-*/
+ */
 
-Route::get('/', function () 
-{
-	if(Auth::check()){
-		return view('index');
-	}
-	else{
-		return view('login');
-	}
-
-});	
-
-Route::group(['prefix' => 'api/config'], function(){
-	Route::post('login','UserController@loginAdmin');
-	Route::get('logout','UserController@logoutAdmin');
-	Route::post('solicitarpassword','UserController@solicitarPassword');
-	Route::post('solicitudcredenciales','SolicitudCredencialesController@CrearSolicitud');
-	Route::get('consultarprocesosolicitudxemail','SolicitudCredencialesController@consultarProcesoSolicitud');
-	Route::put('editarsolicitud/{idsolicitud}','SolicitudCredencialesController@editarSolicitud');
-	Route::post('asignarpasswordausuariosolicitocredencial','SolicitudCredencialesController@asignarPasswordAUsuarioSolicito');
-});
-
-
-Route::group(['middleware' => 'auth'], function(){
-
-	Route::group(['prefix' => 'paginate'], function(){
-		
-		Route::group(['middleware' => ['admin']],function(){
-			Route::get('secretarias','UserController@getSecretarias');
-			Route::get('admin', 'UserController@getAdmin');
-			Route::get('getcajas','CajasController@getCajas');
-			Route::get('getadminysecretariassincaja','UserController@getAdminYSecretariasSinCajas');
-		});
-		Route::group(['middleware' => ['usuariosregistradores']],function(){
-			Route::get('ciclos','AsignacionMasivaController@getCiclos');
-
-			Route::get('getsesionescaja/{id}','CajasController@getSesion');		
-			Route::get('estudiantes','UserController@getEstudiantes');
-			Route::get('listadodeinscripcion','UserController@getEstudiantesInscripcion');
-			Route::get('encargados','UserController@getEncargados');
-			Route::get('encargadoInscripcion','UserController@getEncargadosInscripcion');
-			Route::get('profesores','UserController@getProfesores');
-			Route::get('secciones','SeccionesController@getSecciones');
-			Route::get('grados','GradosController@getGrados');
-			Route::get('departamentos','DepartamentosController@getDepartamentos');
-			Route::get('municipios','MunicipiosController@getMunicipios');
-			Route::get('cargos','CargosController@getCargos');
-			Route::get('cursos','CursosController@getCursos');
-			Route::get('inscripciones','FichaInscripcionesController@getFichaInscripciones');
-			Route::get('getgradosxciclo/{id}','CicloGradosController@getGradosXCiclo');
-			Route::get('getcargosxgradoxciclo','CicloGradoCargosController@getCargosxGradoxCiclo'); 
-			Route::get('getdocentecursos/{id}','DocenteCursosController@getDocenteCursos');	
-			Route::get('gettipofaltas','TipoFaltasController@getTipoFaltas');
-
-			Route::get('getsolicitudescredencial','SolicitudCredencialesController@getSolicitudes');		
-		});
-		Route::get('getfrases','FrasesController@getFrases');
-		Route::get('getfaltas', 'FaltasController@getFaltas');
-		
-	});
-
-	Route::group(['prefix' => 'reporte'], function(){
-
-		  Route::group(['middleware' => ['usuariosregistradores']] ,function(){
-				
-			Route::get('cobros-report','ReportesCobrosController@cobrosReport');
-			Route::get('cobros-export-excel','ReportesCobrosController@cobrosExportExcel');
-			Route::get('cobros-export-pdf','ReportesCobrosController@cobrosExportPdf');
-			Route::get('reporteinscripciones','ReportesInscripcionesController@reportesDataTable');
-			Route::get('reporteexcelinscripciones','ReportesInscripcionesController@reporteexcelinscripciones');
-			Route::get('reportepdfinscripciones','ReportesInscripcionesController@reportepdfinscripciones');
-			Route::get('reporteasistencias','ReportesAsistenciasController@reportesDataTable');
-			Route::get('reporteexcelasistencias','ReportesAsistenciasController@reporteexcelasistencias');
-			Route::get('reportepdfasistencias','ReportesAsistenciasController@reportepdfasistencias');
-			Route::get('reporteconsolidadonotas','ReporteConsolidadosController@ConsolidadosNotas');
-			Route::get('reporteexcelconsolidadonotas','ReporteConsolidadosController@reporteexcelconsolidados');
-			Route::get('reportepdfconsolidados','ReporteConsolidadosController@reportepdfconsolidados');
-
-			Route::get('reporteconsolidadocargos','ReporteConsolidadosPagosController@consultaConsolidado');
-			Route::get('reporteexcelconsolidadocargos','ReporteConsolidadosPagosController@reporteExcel');
-			
-
-			
-			Route::get('reportenotasalumnosxbimestres','ReporteNotasController@ConsultaNotasAlumnosYBimestres');
-			Route::get('reportepdfnotasalumnosxbimestres','ReporteNotasController@ReportePDFNotasAlumnosYBimestres');
-		  });	
-	});
-
-	Route::group(['prefix' => 'graficas'],function(){
-		Route::group(['middleware' => ['usuariosregistradores']],function(){
-			Route::get('graficacuadrodehonor','GraficasCuadroDeHonorController@ConsultarProbableCuadroDeHonor');
-		});
-	});
-
-	Route::group(['prefix' => 'message'],function(){
-		Route::get('consultaralumnosinsolventespormes','CobrosMensajeriaController@ConsultarAlumnosDeudoresPorMesPago');
-		Route::post('enviarsmscobranzaencargados','CobrosMensajeriaController@EnviarMensajesAEncargados');
-		//Route::post("sendsmsinsolventes",'ApiMessagesController@smsCobranza');
-	});
-
-	Route::group(['prefix' => 'ws/web'], function(){
-		Route::group(['middleware' => ['admin']],function(){
-			Route::get('estadocaja','CajasController@estadoCaja');
-			Route::post('restaurarclavecaja/{id}','CajasController@restaurarClave');
-			Route::post('activardesactivarcaja/{id}','CajasController@activarDesativarCaja');
-			Route::post('cierrecajas','CajasController@cierreCajas');
-			Route::get('cajeros','CajasController@cajeros');
-		});
-		
-		Route::group(['middleware' => ['usuariosregistradores']],function(){		
-			Route::post('registrarusuariosistema', 'UserController@storeUserSystem');
-			Route::post('registrarestudiante', 'UserController@storeUserStudent');
-			Route::post('registroencargado', 'UserController@storeUserParent');
-			Route::get('usuariosporrol/{rol}','UserController@usuariosXrol');
-			Route::get('filtroinscripcionestudiante', 'UserController@filtroInscripcionEstudiante');
-			Route::get('datosestudiante/{id}', 'UserController@datosEstudiante');
-			Route::get('student/{id}','UserController@studentWithParents');
-			Route::get('consultarusuariosqueinscribieron','UserController@ConsultarUsuariosQueInscribieron');
-			Route::get('consultarestudiantesquetienenfichas','UserController@ConsultarEstudiantesQueTienenFichas');
-			Route::get('consultarinformacionusuariocompleto/{id}','UserController@consultarInformacionUsuarioCompleto');
-			Route::post('editar_usuario/{id}','UserController@actualizarInformacionPorusuarios');
-
-			Route::post('asignacionmasiva', 'AsignacionMasivaController@nuevoCiclo');
-			Route::post('activarmensualidades', 'AsignacionMasivaController@activarCambiarMontoMensualidades');
-			Route::post('asignarcargosgrados', 'AsignacionMasivaController@asignarCargosGrados');
-			Route::get('showciclos/{id}','AsignacionMasivaController@showCiclos');
-			Route::post('abrircaja','CajaSesionesController@abrirCaja');
-			Route::get('hibernarsesioncaja','CajaSesionesController@hibernarSesionCaja');
-			Route::get('paginatesesionesxcajero','CajaSesionesController@paginateSesionesPorCajero');
-
-			Route::post('cerrarcaja/{id}','CajasController@cerrarCaja');
-			Route::post('cambiarclave','CajasController@cambiarClave');
-			Route::get('obtenerinformacioncajausuario','CajasController@ObtenerInformacionCajaDeUsuario');
-
-			Route::post('inscribirestudiante','FichaInscripcionesController@inscribirEstudiante');
-			Route::post('new-student-and-inscription','FichaInscripcionesController@newStudentAndInscription');
-			Route::post('editarinscripcion','FichaInscripcionesController@EditarInscripcionEstudiante');
-			Route::get('fichaestudiante/{id}','FichaInscripcionesController@fichaEstudiante');
-			Route::get('getinscripcionyhistorialrecibos/{id}','FichaInscripcionesController@getInscripcionYHistorialRecibos');
-			Route::get('students-ciclo-grado/{id}','FichaInscripcionesController@studentsByCicloGrado');
-
-			Route::get('obtenersesionciclo/{id}', 'CiclosController@obtenerSesionCiclo'); 
-			Route::get('obtenersesionciclocargosxgrado/{id}','CiclosController@obtenerSesionCiclocargosxgrado');
-			Route::post('cambiarciclosesion/{id}','CiclosController@cambiarCicloSesion');
-			Route::get('obtenersesioncargosxgrado','CicloGradosController@obtenerSesionCargosxgrado');
-			Route::get('consultartodoslosgradosdeunciclo/{id}','CicloGradosController@ConsultarTodosLosGradosdeunCiclo');
-			Route::get('grados', 'CicloGradosController@grados');
-			Route::get('grados-by-ciclo-nivel','CicloGradosController@gradosByCicloAndNivel');
-			Route::get('cargosficha/{id}','FichaInscripcionCargosController@cargosFicha');
-			Route::post('cargosfichaeditar/{id}','FichaInscripcionCargosController@cargosFichaEditar');
-			Route::get('eliminarcargoxfichaestudiante/{id}','FichaInscripcionCargosController@EliminarCargosXfichaEstudiante');
-			Route::get('getcargosxfichaestudiante/{id}','FichaInscripcionCargosController@getCargosXfichaEstudiante');
-
-			Route::get('consultararreglocursosparaasignacioncursosagradosxgrado/{id}','DocenteCursosController@ConsultarArregloCursosParaAsignacioncursosagradosXGrado');
-			Route::post('cambiarestadocurso/{id}','DocenteCursosController@CambiarEstadoCursos');
-			Route::post('asignardocenteacuso/{idcurso}','DocenteCursosController@AsignarDocenteACurso');
-			Route::get('cargosnopromo','CargosController@cargosNoPromo');
-			Route::get('cargospornivelgrado/{nivel}','CargosController@CargosPorNivelGrado');
-			Route::get('obtenersesiondocentecursos/{id}','CursosController@obtenerSesionDocenteCursos');
-			Route::post('crearcobro','RecibosController@CrearCobro');
-			Route::get('obtenercicloactivoencargosxgradoxciclo','CicloGradoCargosController@ObtenerCicloActivoEnCargosXGradoXCiclo');
-			Route::get('consultargradosxciclo/{id}','CicloGradosController@consultarGradosxCiclo');
-			Route::get('consultarcargosxcicloygrado','CicloGradoCargosController@ConsultarCargosXCicloYGrado');
-			Route::post('cambiarmontosxciclogrado','CicloGradoCargosController@CambiarMontosXCicloGrado');
-			Route::get('consultarcargosxgrado/{id}','CicloGradoCargosController@ConsultarCargosXGrado');
-
-			Route::get('consultarrecibosxfichaestudiante/{id}','RecibosController@RecibosXFicha');
-			Route::get('anularrecibo/{id}','RecibosController@AnularRecibo');
-			Route::get('consultarrecibosxsesioncaja/{id}','RecibosController@ConsultarRecibosXSesionCaja');
-
-			Route::get('buscarestudiantessolventes','SolvenciasController@ConsultarAlumnosSolventesActual');
-			Route::post('imprimirrecibosxsesion','RecibosController@imprimirRecibosXSesion');
-
-
-			Route::get('buscarcoincidenciasdeusuariosporcredenciales/{id}','SolicitudCredencialesController@BuscarCoincidenciasEnUsuarios');
-			Route::get('buscarestudiantesxfiltrosparasolicitarcredenciales','SolicitudCredencialesController@buscarEstudiantesXFiltros');
-
-			Route::post('resolversolicitudcredencial','SolicitudCredencialesController@resolverSolicitud');
-			
-			Route::get('parent/{id}','UserController@parentWithStudents');
-			Route::post('parents-from-student','UserController@assocStudentFromParents');
-			Route::post('student/{student}/parent/{parent}/delete','UserController@deleteParentFromStudent');
-			Route::get('ficha-inscripcion/{id}/document-word','FichaInscripcionOficialController@getFichaTemplateWord');
-		});
-
-		Route::group(['middleware' => ['notas']], function(){
-			Route::post('asignarnotas','NotasController@AsignarNotas');
-			Route::post('finalizaringresonotasbimestres','NotasController@FinalizarIngresoBimestres');
-			Route::get('students-reproach-course/{idDocenteCurso}','RecuperacionesController@studentsReproachCourse');
-			Route::post('asignar-notas-recuperaciones','RecuperacionesController@asignarNotasRecuperaciones');
-			Route::get('courses-reproach-student/{enrollment}','RecuperacionesController@coursesReproachByStudent');
-			Route::get('teacher-coures-ciclo-grado/{id}','CicloGradosController@docenteCursosByCicloGrado');
-		});
-
-		Route::group(['middleware' => ['docente']],function(){
-			
-			
-			Route::get('formatoexcelnotas/{id}','NotasController@FormatoExcelNotas');	
-					
-			Route::get('finalizarrecuperacion/{id}','RecuperacionesController@FinalizarRecuperacionXId');
-		});
-
-		
-		
-		Route::get('buscarestudiante','FichaInscripcionesController@BuscarFichasPorCiclosGrado');
-
-		Route::get('consultarnotasxcurso/{id}','NotasController@ConsultarNotasXCurso');
-		
-		Route::post('cambiarciclosesiondisciplina/{id}','CiclosController@cambiarCicloSesionDisciplina');
-		Route::post('resolverfalta/{id}','FaltasController@ResolverFalta');
-		
-
-		Route::get('fichasinscripcionesporciclodisciplina','FichaInscripcionesController@getFichasinscripcionesXCicloDisciplina');
-
-		Route::post('obtenersesionusardecimales','ConfiguracionSistemaController@obtenerSesionUsarDecimales');
-		Route::post('obtenersesionencabezadosreportes','ConfiguracionSistemaController@obtenerSesionImprimirEncabezadosRecibosPago');
-		Route::post('obtenersesiondatosestablecimiento','ConfiguracionSistemaController@obtenerSesionDatosEstablecimiento');
-		Route::post('obtenersesionimpresiontickets','ConfiguracionSistemaController@obtenerSesionImpresionTickets');
-
-		Route::get('consultarpaginateciclosgradosxciclo/{id}','CicloGradosController@ConsultarPaginateCicloGradosXciclo');
-		Route::get('ciclosactivos','CiclosController@ObtenerCiclosActivos');
-		Route::post('cambiarpassword','UserController@cambiarPassword');
-		Route::post('editarperfil','UserController@EditarDatosUsuario');
-		Route::get('dashboard','DashboardController@dashboard');
-
-
-		//solvencia 
-
-		Route::post('cambiarciclosesionsolvencia/{id}','CiclosController@cambarCicloSesionSolvencia');
-
-		//grados activos
-		Route::get('grados-activos/{ciclo}','CicloGradosController@gradosActivos');
-			
-		
-
-	});
-
-
-
-
-
-
-	Route::group(['prefix' => 'crud'], function(){
-		Route::group(['middleware' => ['usuariosregistradores']],function(){		
-			Route::resource('asistencias', 'AsistenciasController');
-			Route::resource('secciones', 'SeccionesController');
-			Route::resource('cajas', 'CajasController');
-			Route::resource('cargos', 'CargosController');
-			Route::resource('cursos', 'CursosController');
-			Route::resource('departamentos', 'DepartamentosController');
-			Route::resource('grados', 'GradosController');
-			Route::resource('municipios', 'MunicipiosController');
-			Route::resource('paises', 'PaisesController');
-			Route::resource('users', 'UserController');
-			Route::resource('fichainscripciones','FichaInscripcionesController');
-			Route::resource('gradosxciclo','CicloGradosController');
-			Route::resource('docentecursos','DocenteCursosController');
-			Route::resource('cargosxgradoxciclo','CicloGradoCargosController');
-			Route::resource('cajasesiones','CajaSesionesController');
-			Route::resource('tipofalta','TipoFaltasController');
-			Route::resource('recibos','RecibosController');
-
-			Route::resource('solicitudcredenciales','SolicitudCredencialesController');
-		});
-			Route::resource('faltas','FaltasController');
-			Route::resource('ciclos','CiclosController');
-			Route::resource('frases','FrasesController');
-	});
-
-	Route::group(['prefix' => 'layouts'], function(){
-		Route::group(['middleware' => ['admin']],function(){		
-			Route::get("admin", function(){ return view("layouts.usuarios.admin.index"); });
-			Route::get('cajas',function(){ return view('layouts.catalogos.cajas.index');});
-			Route::get("secretarias",function(){return view('layouts.usuarios.secretarias.index');});
-		});
-		Route::group(['middleware' => ['usuariosregistradores']],function(){
-			Route::get('ciclos',function(){return view('layouts.ciclos.index');});
-					
-			Route::get("inscripcion", function(){ return view("layouts.gestion.inscripcion.index"); });
-			Route::get("caja",function(){ return view("layouts.gestion.caja.index");});
-			Route::get('solvencia',function(){return view('layouts.gestion.solvencia.index');});
-			Route::get('cobrossms',function(){ return view('layouts.gestion.cobrosmensajeria.index');});
-			Route::get('solicitudescredencial',function(){ return view('layouts.gestion.solicitudescredencial.index');});
-
-			
-			Route::get('cuadrodehonor',function(){return view('layouts.graficas.cuadrodehonor.index');});
-
-			Route::get("estudiantes",function(){return view('layouts.usuarios.estudiantes.index');});
-			Route::get("profesores",function(){return view('layouts.usuarios.profesores.index');});	
-			Route::get("encargados",function(){return  view('layouts.encargados.index');});
-			Route::get('secciones',function(){ return view('layouts.catalogos.secciones.index');});
-			Route::get('cargos',function(){ return view('layouts.catalogos.cargos.index');});
-			Route::get('grados',function(){ return view('layouts.catalogos.grados.index');});
-			Route::get('cursos',function(){return view('layouts.catalogos.cursos.index');});
-			Route::get('departamentos',function(){return view('layouts.catalogos.departamentos.index');});
-			Route::get('municipios',function(){return view('layouts.catalogos.municipios.index');});
-			Route::get('gradosxciclo',function(){ return view('layouts.catalogos.gradosxciclo.index');}); 
-			Route::get('cargosxgrado',function(){ return view('layouts.catalogos.cargosxgrado.index');}); 
-			Route::get('docentecursos',function(){ return view('layouts.catalogos.docentecursos.index');});
-
-			Route::get('cobros',function(){ return view('layouts.reportes.cobros');});
-			Route::get('asistencias',function(){ return view('layouts.reportes.asistencias.index');});
-			Route::get('inscripciones',function(){ return view('layouts.reportes.inscripciones.index');});
-			Route::get('notas',function(){ return view('layouts.reportes.notas.index');});
-			Route::get('tipofaltas', function(){ return view('layouts.catalogos.tipofaltas.index');});
-			Route::get('reporteconsolidadopago',function(){
-				return view('layouts.reportes.consolidado_pago.index');
-			});
-
-		});
-		Route::get('frases', function() { return view('layouts.gestion.frases.index');
-		});
-		Route::get('disciplina', function(){ return view('layouts.gestion.disciplina.index');});
-		Route::get("dashboard", function(){
-			 	$role = Auth::user()->role;
-				if($role == 1 || $role == 2){
-			 		return view("layouts.dashboard.usuariosregistradores");
-				}else if($role == 3){
-					return view('layouts.dashboard.usuariosdocentes');
-				}else if($role == 5){
-					return view('layouts.dashboard.usuariosestudiantes');
-				}
-				else if($role == 6){
-					return view('layouts.dashboard.usuariosencargados');
-				}
-		});	
-		Route::get('gestiongrados',function(){ return view('layouts.catalogos.gestiongrados.index'); });
-
-		//E-LEARNING
-
-		Route::group(['prefix' => 'e_learning'],function(){
-			Route::get('dashboard' , function(){
-				$role = Auth::user()->role;
-				if($role == 3){
-					return view('layouts.e_learning.dashboard.usuariosdocentes');
-				}else if($role == 5){
-					return view('layouts.e_learning.dashboard.usuariosestudiantesyencargados');
-				}
-				else if($role == 6){
-					return view('layouts.e_learning.dashboard.usuariosestudiantesyencargados');
-				}
-			});
-		});
-	});
-
+Route::get('/', function () {
+    if (Auth::check() && Session()->has('PARAMETROS')) {
+        return view('index');
+    } else {
+        return view('login');
+    }
 
 });
 
-
-
-Route::get('welcome', function(){
-	Mail::to('genaro@example.com', 'Genaro Lapoyeu')
-		->send(new Welcome('Genaro'));			
+Route::group(['prefix' => 'api/config'], function () {
+    Route::post('login', 'UserController@loginAdmin');
+    Route::get('logout', 'UserController@logoutAdmin');
+    Route::post('solicitarpassword', 'UserController@solicitarPassword');
+    Route::post('solicitudcredenciales', 'SolicitudCredencialesController@CrearSolicitud');
+    Route::get('consultarprocesosolicitudxemail', 'SolicitudCredencialesController@consultarProcesoSolicitud');
+    Route::put('editarsolicitud/{idsolicitud}', 'SolicitudCredencialesController@editarSolicitud');
+    Route::post('asignarpasswordausuariosolicitocredencial', 'SolicitudCredencialesController@asignarPasswordAUsuarioSolicito');
 });
 
+Route::group(['middleware' => 'auth'], function () {
 
+    Route::group(['prefix' => 'paginate'], function () {
+
+        Route::group(['middleware' => ['admin']], function () {
+            Route::get('secretarias', 'UserController@getSecretarias');
+            Route::get('admin', 'UserController@getAdmin');
+            Route::get('getcajas', 'CajasController@getCajas');
+            Route::get('getadminysecretariassincaja', 'UserController@getAdminYSecretariasSinCajas');
+        });
+        Route::group(['middleware' => ['usuariosregistradores']], function () {
+            Route::get('ciclos', 'AsignacionMasivaController@getCiclos');
+
+            Route::get('getsesionescaja/{id}', 'CajasController@getSesion');
+            Route::get('estudiantes', 'UserController@getEstudiantes');
+            Route::get('listadodeinscripcion', 'UserController@getEstudiantesInscripcion');
+            Route::get('encargados', 'UserController@getEncargados');
+            Route::get('encargadoInscripcion', 'UserController@getEncargadosInscripcion');
+            Route::get('profesores', 'UserController@getProfesores');
+            Route::get('secciones', 'SeccionesController@getSecciones');
+            Route::get('grados', 'GradosController@getGrados');
+            Route::get('departamentos', 'DepartamentosController@getDepartamentos');
+            Route::get('municipios', 'MunicipiosController@getMunicipios');
+            Route::get('cargos', 'CargosController@getCargos');
+            Route::get('cursos', 'CursosController@getCursos');
+            Route::get('inscripciones', 'FichaInscripcionesController@getFichaInscripciones');
+            Route::get('getgradosxciclo/{id}', 'CicloGradosController@getGradosXCiclo');
+            Route::get('getcargosxgradoxciclo', 'CicloGradoCargosController@getCargosxGradoxCiclo');
+            Route::get('getdocentecursos/{id}', 'DocenteCursosController@getDocenteCursos');
+            Route::get('gettipofaltas', 'TipoFaltasController@getTipoFaltas');
+
+            Route::get('getsolicitudescredencial', 'SolicitudCredencialesController@getSolicitudes');
+        });
+        Route::get('getfrases', 'FrasesController@getFrases');
+        Route::get('getfaltas', 'FaltasController@getFaltas');
+
+    });
+
+    Route::group(['prefix' => 'reporte'], function () {
+
+        Route::group(['middleware' => ['usuariosregistradores']], function () {
+
+            Route::get('cobros-report', 'ReportesCobrosController@cobrosReport');
+            Route::get('cobros-export-excel', 'ReportesCobrosController@cobrosExportExcel');
+            Route::get('cobros-export-pdf', 'ReportesCobrosController@cobrosExportPdf');
+            Route::get('reporteinscripciones', 'ReportesInscripcionesController@reportesDataTable');
+            Route::get('reporteexcelinscripciones', 'ReportesInscripcionesController@reporteexcelinscripciones');
+            Route::get('reportepdfinscripciones', 'ReportesInscripcionesController@reportepdfinscripciones');
+            Route::get('reporteasistencias', 'ReportesAsistenciasController@reportesDataTable');
+            Route::get('reporteexcelasistencias', 'ReportesAsistenciasController@reporteexcelasistencias');
+            Route::get('reportepdfasistencias', 'ReportesAsistenciasController@reportepdfasistencias');
+            Route::get('reporteconsolidadonotas', 'ReporteConsolidadosController@ConsolidadosNotas');
+            Route::get('reporteexcelconsolidadonotas', 'ReporteConsolidadosController@reporteexcelconsolidados');
+            Route::get('reportepdfconsolidados', 'ReporteConsolidadosController@reportepdfconsolidados');
+
+            Route::get('reporteconsolidadocargos', 'ReporteConsolidadosPagosController@consultaConsolidado');
+            Route::get('reporteexcelconsolidadocargos', 'ReporteConsolidadosPagosController@reporteExcel');
+
+            Route::get('reportenotasalumnosxbimestres', 'ReporteNotasController@ConsultaNotasAlumnosYBimestres');
+            Route::get('reportepdfnotasalumnosxbimestres', 'ReporteNotasController@ReportePDFNotasAlumnosYBimestres');
+        });
+    });
+
+    Route::group(['prefix' => 'graficas'], function () {
+        Route::group(['middleware' => ['usuariosregistradores']], function () {
+            Route::get('graficacuadrodehonor', 'GraficasCuadroDeHonorController@ConsultarProbableCuadroDeHonor');
+        });
+    });
+
+    Route::group(['prefix' => 'message'], function () {
+        Route::get('consultaralumnosinsolventespormes', 'CobrosMensajeriaController@ConsultarAlumnosDeudoresPorMesPago');
+        Route::post('enviarsmscobranzaencargados', 'CobrosMensajeriaController@EnviarMensajesAEncargados');
+        //Route::post("sendsmsinsolventes",'ApiMessagesController@smsCobranza');
+    });
+
+    Route::group(['prefix' => 'ws/web'], function () {
+        Route::group(['middleware' => ['admin']], function () {
+            Route::get('estadocaja', 'CajasController@estadoCaja');
+            Route::post('restaurarclavecaja/{id}', 'CajasController@restaurarClave');
+            Route::post('activardesactivarcaja/{id}', 'CajasController@activarDesativarCaja');
+            Route::post('cierrecajas', 'CajasController@cierreCajas');
+            Route::get('cajeros', 'CajasController@cajeros');
+        });
+
+        Route::group(['middleware' => ['usuariosregistradores']], function () {
+            Route::post('registrarusuariosistema', 'UserController@storeUserSystem');
+            Route::post('registrarestudiante', 'UserController@storeUserStudent');
+            Route::post('registroencargado', 'UserController@storeUserParent');
+            Route::get('usuariosporrol/{rol}', 'UserController@usuariosXrol');
+            Route::get('filtroinscripcionestudiante', 'UserController@filtroInscripcionEstudiante');
+            Route::get('datosestudiante/{id}', 'UserController@datosEstudiante');
+            Route::get('student/{id}', 'UserController@studentWithParents');
+            Route::get('consultarusuariosqueinscribieron', 'UserController@ConsultarUsuariosQueInscribieron');
+            Route::get('consultarestudiantesquetienenfichas', 'UserController@ConsultarEstudiantesQueTienenFichas');
+            Route::get('consultarinformacionusuariocompleto/{id}', 'UserController@consultarInformacionUsuarioCompleto');
+            Route::post('editar_usuario/{id}', 'UserController@actualizarInformacionPorusuarios');
+
+            Route::post('asignacionmasiva', 'AsignacionMasivaController@nuevoCiclo');
+            Route::post('activarmensualidades', 'AsignacionMasivaController@activarCambiarMontoMensualidades');
+            Route::post('asignarcargosgrados', 'AsignacionMasivaController@asignarCargosGrados');
+            Route::get('showciclos/{id}', 'AsignacionMasivaController@showCiclos');
+            Route::post('abrircaja', 'CajaSesionesController@abrirCaja');
+            Route::get('hibernarsesioncaja', 'CajaSesionesController@hibernarSesionCaja');
+            Route::get('paginatesesionesxcajero', 'CajaSesionesController@paginateSesionesPorCajero');
+
+            Route::post('cerrarcaja/{id}', 'CajasController@cerrarCaja');
+            Route::post('cambiarclave', 'CajasController@cambiarClave');
+            Route::get('obtenerinformacioncajausuario', 'CajasController@ObtenerInformacionCajaDeUsuario');
+
+            Route::post('inscribirestudiante', 'FichaInscripcionesController@inscribirEstudiante');
+            Route::post('new-student-and-inscription', 'FichaInscripcionesController@newStudentAndInscription');
+            Route::post('editarinscripcion', 'FichaInscripcionesController@EditarInscripcionEstudiante');
+            Route::get('fichaestudiante/{id}', 'FichaInscripcionesController@fichaEstudiante');
+            Route::get('getinscripcionyhistorialrecibos/{id}', 'FichaInscripcionesController@getInscripcionYHistorialRecibos');
+            Route::get('students-ciclo-grado/{id}', 'FichaInscripcionesController@studentsByCicloGrado');
+
+            Route::get('obtenersesionciclo/{id}', 'CiclosController@obtenerSesionCiclo');
+            Route::get('obtenersesionciclocargosxgrado/{id}', 'CiclosController@obtenerSesionCiclocargosxgrado');
+            Route::post('cambiarciclosesion/{id}', 'CiclosController@cambiarCicloSesion');
+            Route::get('obtenersesioncargosxgrado', 'CicloGradosController@obtenerSesionCargosxgrado');
+            Route::get('consultartodoslosgradosdeunciclo/{id}', 'CicloGradosController@ConsultarTodosLosGradosdeunCiclo');
+            Route::get('grados', 'CicloGradosController@grados');
+            Route::get('grados-by-ciclo-nivel', 'CicloGradosController@gradosByCicloAndNivel');
+            Route::get('cargosficha/{id}', 'FichaInscripcionCargosController@cargosFicha');
+            Route::post('cargosfichaeditar/{id}', 'FichaInscripcionCargosController@cargosFichaEditar');
+            Route::get('eliminarcargoxfichaestudiante/{id}', 'FichaInscripcionCargosController@EliminarCargosXfichaEstudiante');
+            Route::get('getcargosxfichaestudiante/{id}', 'FichaInscripcionCargosController@getCargosXfichaEstudiante');
+
+            Route::get('consultararreglocursosparaasignacioncursosagradosxgrado/{id}', 'DocenteCursosController@ConsultarArregloCursosParaAsignacioncursosagradosXGrado');
+            Route::post('cambiarestadocurso/{id}', 'DocenteCursosController@CambiarEstadoCursos');
+            Route::post('asignardocenteacuso/{idcurso}', 'DocenteCursosController@AsignarDocenteACurso');
+            Route::get('cargosnopromo', 'CargosController@cargosNoPromo');
+            Route::get('cargospornivelgrado/{nivel}', 'CargosController@CargosPorNivelGrado');
+            Route::get('obtenersesiondocentecursos/{id}', 'CursosController@obtenerSesionDocenteCursos');
+            Route::post('crearcobro', 'RecibosController@CrearCobro');
+            Route::get('obtenercicloactivoencargosxgradoxciclo', 'CicloGradoCargosController@ObtenerCicloActivoEnCargosXGradoXCiclo');
+            Route::get('consultargradosxciclo/{id}', 'CicloGradosController@consultarGradosxCiclo');
+            Route::get('consultarcargosxcicloygrado', 'CicloGradoCargosController@ConsultarCargosXCicloYGrado');
+            Route::post('cambiarmontosxciclogrado', 'CicloGradoCargosController@CambiarMontosXCicloGrado');
+            Route::get('consultarcargosxgrado/{id}', 'CicloGradoCargosController@ConsultarCargosXGrado');
+
+            Route::get('consultarrecibosxfichaestudiante/{id}', 'RecibosController@RecibosXFicha');
+            Route::get('anularrecibo/{id}', 'RecibosController@AnularRecibo');
+            Route::get('consultarrecibosxsesioncaja/{id}', 'RecibosController@ConsultarRecibosXSesionCaja');
+
+            Route::get('buscarestudiantessolventes', 'SolvenciasController@ConsultarAlumnosSolventesActual');
+            Route::post('imprimirrecibosxsesion', 'RecibosController@imprimirRecibosXSesion');
+
+            Route::get('buscarcoincidenciasdeusuariosporcredenciales/{id}', 'SolicitudCredencialesController@BuscarCoincidenciasEnUsuarios');
+            Route::get('buscarestudiantesxfiltrosparasolicitarcredenciales', 'SolicitudCredencialesController@buscarEstudiantesXFiltros');
+
+            Route::post('resolversolicitudcredencial', 'SolicitudCredencialesController@resolverSolicitud');
+
+            Route::get('parent/{id}', 'UserController@parentWithStudents');
+            Route::post('parents-from-student', 'UserController@assocStudentFromParents');
+            Route::post('student/{student}/parent/{parent}/delete', 'UserController@deleteParentFromStudent');
+            Route::get('ficha-inscripcion/{id}/document-word', 'FichaInscripcionOficialController@getFichaTemplateWord');
+        });
+
+        Route::group(['middleware' => ['notas']], function () {
+            Route::post('asignarnotas', 'NotasController@AsignarNotas');
+            Route::post('finalizaringresonotasbimestres', 'NotasController@FinalizarIngresoBimestres');
+            Route::get('students-reproach-course/{idDocenteCurso}', 'RecuperacionesController@studentsReproachCourse');
+            Route::post('asignar-notas-recuperaciones', 'RecuperacionesController@asignarNotasRecuperaciones');
+            Route::get('courses-reproach-student/{enrollment}', 'RecuperacionesController@coursesReproachByStudent');
+            Route::get('teacher-coures-ciclo-grado/{id}', 'CicloGradosController@docenteCursosByCicloGrado');
+        });
+
+        Route::group(['middleware' => ['docente']], function () {
+
+            Route::get('formatoexcelnotas/{id}', 'NotasController@FormatoExcelNotas');
+
+            Route::get('finalizarrecuperacion/{id}', 'RecuperacionesController@FinalizarRecuperacionXId');
+        });
+
+        Route::get('buscarestudiante', 'FichaInscripcionesController@BuscarFichasPorCiclosGrado');
+
+        Route::get('consultarnotasxcurso/{id}', 'NotasController@ConsultarNotasXCurso');
+
+        Route::post('cambiarciclosesiondisciplina/{id}', 'CiclosController@cambiarCicloSesionDisciplina');
+        Route::post('resolverfalta/{id}', 'FaltasController@ResolverFalta');
+
+        Route::get('fichasinscripcionesporciclodisciplina', 'FichaInscripcionesController@getFichasinscripcionesXCicloDisciplina');
+        
+        Route::post('obtenersesiondatosestablecimiento', 'ConfiguracionSistemaController@obtenerSesionDatosEstablecimiento');
+        
+
+        Route::get('consultarpaginateciclosgradosxciclo/{id}', 'CicloGradosController@ConsultarPaginateCicloGradosXciclo');
+        Route::get('ciclosactivos', 'CiclosController@ObtenerCiclosActivos');
+        Route::post('cambiarpassword', 'UserController@cambiarPassword');
+        Route::post('editarperfil', 'UserController@EditarDatosUsuario');
+        Route::get('dashboard', 'DashboardController@dashboard');
+
+        //solvencia
+
+        Route::post('cambiarciclosesionsolvencia/{id}', 'CiclosController@cambarCicloSesionSolvencia');
+
+        //grados activos
+        Route::get('grados-activos/{ciclo}', 'CicloGradosController@gradosActivos');
+
+        // Parametros
+        Route::post('parametros-ajustes', 'ParametrosController@ajustes');
+		Route::post('parametros', 'ParametrosController@get');
+		Route::post('parametros-update', 'ParametrosController@update');
+
+    });
+
+    Route::group(['prefix' => 'crud'], function () {
+        Route::group(['middleware' => ['usuariosregistradores']], function () {
+            Route::resource('asistencias', 'AsistenciasController');
+            Route::resource('secciones', 'SeccionesController');
+            Route::resource('cajas', 'CajasController');
+            Route::resource('cargos', 'CargosController');
+            Route::resource('cursos', 'CursosController');
+            Route::resource('departamentos', 'DepartamentosController');
+            Route::resource('grados', 'GradosController');
+            Route::resource('municipios', 'MunicipiosController');
+            Route::resource('paises', 'PaisesController');
+            Route::resource('users', 'UserController');
+            Route::resource('fichainscripciones', 'FichaInscripcionesController');
+            Route::resource('gradosxciclo', 'CicloGradosController');
+            Route::resource('docentecursos', 'DocenteCursosController');
+            Route::resource('cargosxgradoxciclo', 'CicloGradoCargosController');
+            Route::resource('cajasesiones', 'CajaSesionesController');
+            Route::resource('tipofalta', 'TipoFaltasController');
+            Route::resource('recibos', 'RecibosController');
+
+            Route::resource('solicitudcredenciales', 'SolicitudCredencialesController');
+        });
+        Route::resource('faltas', 'FaltasController');
+        Route::resource('ciclos', 'CiclosController');
+        Route::resource('frases', 'FrasesController');
+    });
+
+    Route::group(['prefix' => 'layouts'], function () {
+        Route::group(['middleware' => ['admin']], function () {
+            Route::get("admin", function () {return view("layouts.usuarios.admin.index");});
+            Route::get('cajas', function () {return view('layouts.catalogos.cajas.index');});
+            Route::get("secretarias", function () {return view('layouts.usuarios.secretarias.index');});
+        });
+        Route::group(['middleware' => ['usuariosregistradores']], function () {
+            Route::get('ciclos', function () {return view('layouts.ciclos.index');});
+
+            Route::get("inscripcion", function () {return view("layouts.gestion.inscripcion.index");});
+            Route::get("caja", function () {return view("layouts.gestion.caja.index");});
+            Route::get('solvencia', function () {return view('layouts.gestion.solvencia.index');});
+            Route::get('cobrossms', function () {return view('layouts.gestion.cobrosmensajeria.index');});
+            Route::get('solicitudescredencial', function () {return view('layouts.gestion.solicitudescredencial.index');});
+
+            Route::get('cuadrodehonor', function () {return view('layouts.graficas.cuadrodehonor.index');});
+
+            Route::get("estudiantes", function () {return view('layouts.usuarios.estudiantes.index');});
+            Route::get("profesores", function () {return view('layouts.usuarios.profesores.index');});
+            Route::get("encargados", function () {return view('layouts.encargados.index');});
+            Route::get('secciones', function () {return view('layouts.catalogos.secciones.index');});
+            Route::get('cargos', function () {return view('layouts.catalogos.cargos.index');});
+            Route::get('grados', function () {return view('layouts.catalogos.grados.index');});
+            Route::get('cursos', function () {return view('layouts.catalogos.cursos.index');});
+            Route::get('departamentos', function () {return view('layouts.catalogos.departamentos.index');});
+            Route::get('municipios', function () {return view('layouts.catalogos.municipios.index');});
+            Route::get('gradosxciclo', function () {return view('layouts.catalogos.gradosxciclo.index');});
+            Route::get('cargosxgrado', function () {return view('layouts.catalogos.cargosxgrado.index');});
+            Route::get('docentecursos', function () {return view('layouts.catalogos.docentecursos.index');});
+
+            Route::get('cobros', function () {return view('layouts.reportes.cobros');});
+            Route::get('asistencias', function () {return view('layouts.reportes.asistencias.index');});
+            Route::get('inscripciones', function () {return view('layouts.reportes.inscripciones.index');});
+            Route::get('notas', function () {return view('layouts.reportes.notas.index');});
+            Route::get('tipofaltas', function () {return view('layouts.catalogos.tipofaltas.index');});
+            Route::get('reporteconsolidadopago', function () {
+                return view('layouts.reportes.consolidado_pago.index');
+            });
+
+        });
+        Route::get('frases', function () {return view('layouts.gestion.frases.index');
+        });
+        Route::get('disciplina', function () {return view('layouts.gestion.disciplina.index');});
+        Route::get("dashboard", function () {
+            $role = Auth::user()->role;
+            if ($role == 1 || $role == 2) {
+                return view("layouts.dashboard.usuariosregistradores");
+            } else if ($role == 3) {
+                return view('layouts.dashboard.usuariosdocentes');
+            } else if ($role == 5) {
+                return view('layouts.dashboard.usuariosestudiantes');
+            } else if ($role == 6) {
+                return view('layouts.dashboard.usuariosencargados');
+            }
+        });
+        Route::get('gestiongrados', function () {return view('layouts.catalogos.gestiongrados.index');});
+
+        //E-LEARNING
+
+        Route::group(['prefix' => 'e_learning'], function () {
+            Route::get('dashboard', function () {
+                $role = Auth::user()->role;
+                if ($role == 3) {
+                    return view('layouts.e_learning.dashboard.usuariosdocentes');
+                } else if ($role == 5) {
+                    return view('layouts.e_learning.dashboard.usuariosestudiantesyencargados');
+                } else if ($role == 6) {
+                    return view('layouts.e_learning.dashboard.usuariosestudiantesyencargados');
+                }
+            });
+        });
+    });
+
+});
+
+Route::get('welcome', function () {
+    Mail::to('genaro@example.com', 'Genaro Lapoyeu')
+        ->send(new Welcome('Genaro'));
+});
 
 Route::get('{view}', function ($view) {
     if (view()->exists($view)) {
@@ -384,7 +359,3 @@ Route::get('{view}', function ($view) {
     //return app()->abort(404, 'Page not found!, llamaremos al policia');
     //return view('login');
 });
-
-
-
-
