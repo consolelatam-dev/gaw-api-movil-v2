@@ -4,7 +4,7 @@ namespace App\Estrategias\Printable;
 
 use App\PrintTransacciones;
 use Hashids;
-
+use App\Parametros;
 class ReceiptEstrategia implements Estrategia
 {
     private $result = false;
@@ -51,15 +51,17 @@ class ReceiptEstrategia implements Estrategia
                 "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución.Entidad excenta del IVA según Res. AD 99-024068 del 26-04-99"
             ]; */
 
+            $parametros = Parametros::getAll();
+
             $company = [
-                "name" => "LICEO DE COMPUTACION SIGLO 21",
-                "address" => "1ra. Calle 1-04 Zona 1 San Antonio Suchitepéquez",
-                "url" => "http://www.liceosiglo21.com",
-                "mail" => "info@liceosiglo21.com",
-                "phone" => "7870-5377",
-                "legal_name" => "",
-                "vat" => "",
-                "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución. Excento de IVA Art. 8 Decreto No. 27-92 del Congreso de la República."
+                "name" => $parametros['ESTABLECIMIENTO'],
+                "address" => $parametros['DIRECCION'],
+                "url" => $parametros['PAGINA'],
+                "mail" => $parametros['CORREO'],
+                "phone" => $parametros['TELEFONO'],
+                "legal_name" => $parametros['NOMBRE_COMERCIAL'],
+                "vat" => $parametros['NIT_EMISOR'],
+                "tax_description" => $parametros['PIE']
             ];
 
             
@@ -90,6 +92,13 @@ class ReceiptEstrategia implements Estrategia
                 array_push($items, $line);
             }
 
+            $fel = [
+                "uuid" => $query->recibo->uuid,
+                "serie" => $query->recibo->serie,
+                "numero" => $query->recibo->numero,
+                "url_document" => $parametros['CERTIFICADOR.INFILE.URL.DOCUMENTO'].$query->recibo->uuid
+            ];
+
             $receipt = [
                 "uuid" => Hashids::encode($query->recibo->id),
                 "description" => $query->recibo->document->descripcion,
@@ -98,7 +107,8 @@ class ReceiptEstrategia implements Estrategia
                 "student" => $student,
                 "created_by" => $query->recibo->cajasesion->caja->cajero->short_name ?: '',
                 "created_at" =>  $query->recibo->created_format,
-                "items" => $items
+                "items" => $items,
+                "fel" => $fel
             ];
 
             $data = [

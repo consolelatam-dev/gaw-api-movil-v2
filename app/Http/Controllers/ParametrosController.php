@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ParametroUpdateRequest;
 use App\Parametros;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
+
 
 class ParametrosController extends Controller
 {
@@ -18,21 +18,7 @@ class ParametrosController extends Controller
     {
         try
         {
-            $parametros = new Collection();
-            $registros = Parametros::all()
-                ->each(function (Parametros $parametro) use ($parametros) {
-                    // TODO: Modificar tabla y agregar tipo de dato para poder parsear al tipo de dato correspondiente
-                    if ($parametro->parametro == "CONFIGURACION_BOLETA_NOTA") {
-                        $json = json_decode($parametro->valor, true);
-                        $parametros[$parametro->parametro] = $json;
-                    } else {
-                        $parametros[$parametro->parametro] = $parametro->valor;
-                    }
-
-                    /*$parametros->push([
-            $parametro->parametro => $parametro->valor,
-            ]);*/
-                });
+            $parametros = Parametros::getAll();
 
             if ($request->session()->has('PARAMETROS')) {
                 $request->session()->forget('PARAMETROS');

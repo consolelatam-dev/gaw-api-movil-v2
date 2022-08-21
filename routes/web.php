@@ -241,6 +241,10 @@ Route::group(['middleware' => 'auth'], function () {
 		Route::post('parametros', 'ParametrosController@get');
 		Route::post('parametros-update', 'ParametrosController@update');
 
+        // TEST
+        Route::get('test-fel','TestController@testFel');
+
+
     });
 
     Route::group(['prefix' => 'crud'], function () {

@@ -23,7 +23,12 @@ class Recibos extends Model
     	'caja_sesion_id',
     	'no_recibo',
         'vuelto',
-        'estado'
+        'estado',
+        'uuid',
+        'serie',
+        'numero',
+        'xml_certificado',
+        'xml_enviado'
     ];
 
     protected $appends = [
@@ -31,6 +36,7 @@ class Recibos extends Model
         'payer',
         'receiver',
         'total_receipt',
+        'total_receipt_sin_mora',
         'grado'
     ];
 
@@ -92,6 +98,18 @@ class Recibos extends Model
         return $total;
     }
 
+    public function getTotalReceiptSinMoraAttribute(){
+        $total = 0;
+        if( is_null( $this->detallerecibo ) ){
+            return $total;
+        }
+
+        foreach($this->detallerecibo as $detalle){
+            $total += $detalle->sub_total_sin_mora;
+        }
+        return $total;
+    }
+
     public function getGradoAttribute(){
         if( is_null( $this->ficha )){
             if( is_null( $this->ficha->gradoa )){
@@ -107,8 +125,8 @@ class Recibos extends Model
 
 
     public static function getDocumentNumber($document){
-        if( count( Recibos::where('id_documento', $document)->get() ) > 0 ){
-            return intval( Recibos::where('id_documento',$document)->get()->last()->no_recibo ) + 1;
+        if( count( Recibos::whereIdDocumento($document)->take(1)->get() ) > 0 ){
+            return intval( Recibos::whereIdDocumento($document)->latest()->first()->no_recibo ) + 1;
         }
         return 1;
     }

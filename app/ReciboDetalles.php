@@ -25,7 +25,8 @@ class ReciboDetalles extends Model
 
     protected $appends = [
         'description',
-        'sub_total'
+        'sub_total',
+        'sub_total_sin_mora'
     ];
     
 
@@ -59,6 +60,10 @@ class ReciboDetalles extends Model
 
     public function getSubTotalAttribute(){
         return ( ($this->monto * $this->cantidad) + $this->monto_mora);
+    }
+
+    public function getSubTotalSinMoraAttribute(){
+        return $this->monto * $this->cantidad;
     }
 
     //Mutators
