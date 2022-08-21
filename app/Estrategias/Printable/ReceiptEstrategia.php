@@ -92,7 +92,11 @@ class ReceiptEstrategia implements Estrategia
                 array_push($items, $line);
             }
 
+            $emisorFel = $parametros['EMISOR_FEL'] === "TRUE" ? true : false;
+            
+
             $fel = [
+                "emisor_fel" => $emisorFel,
                 "uuid" => $query->recibo->uuid,
                 "serie" => $query->recibo->serie,
                 "numero" => $query->recibo->numero,
