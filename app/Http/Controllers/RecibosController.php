@@ -90,7 +90,7 @@ class RecibosController extends Controller
     private function certificar($recibo, $idDocument)
     {
         
-        $printTicket = session()->get('PARAMETROS')['IMPRIMIR_RECIBO'];
+        $printTicket = session()->get('PARAMETROS')['IMPRIMIR_RECIBO'] == "TRUE" ? true : false;
         $estadoImpresion = $printTicket ? 1 : 3;
         
         if (session()->get('PARAMETROS')['EMISOR_FEL'] === "TRUE") {
