@@ -15,7 +15,8 @@ $(document).ready(function(){
         if (result.result) {
             canalsocket = result.records.PIE_PAGINA;
         }
-    })
+    });
+    
     (function(){
     
 
