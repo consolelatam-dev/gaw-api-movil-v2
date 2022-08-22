@@ -8,7 +8,14 @@ $(document).ready(function(){
     paginatornumeroseleccionado = 1;
 
     var socket = io.connect("http://159.203.135.21:8081/cierredecaja");
-    var canalsocket = JSON.parse(localStorage.getItem("datosestablecimiento")).piepagina;
+    var canalsocket;// = JSON.parse(localStorage.getItem("datosestablecimiento")).piepagina;
+
+
+    $.post("ws/web/parametros", function (result) {
+        if (result.result) {
+            canalsocket = result.records.PIE_PAGINA;
+        }
+    })
     (function(){
     
 
