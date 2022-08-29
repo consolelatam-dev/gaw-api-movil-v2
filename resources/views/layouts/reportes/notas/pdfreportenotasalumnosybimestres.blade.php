@@ -1,15 +1,15 @@
 <?php 
-  $colorprimario = Session::get('datosestablecimiento')['configuracionboletanota']['colorprimario'];
-  $colorsecundario = Session::get('datosestablecimiento')['configuracionboletanota']['colorsecundario'];
-  $colornotaperdio = Session::get('datosestablecimiento')['configuracionboletanota']['colornotaperdio'];
-  $colornotagano = Session::get('datosestablecimiento')['configuracionboletanota']['colornotagano'];
+  $colorprimario = Session::get('PARAMETROS')['CONFIGURACION_BOLETA_NOTA']['colorprimario'];
+  $colorsecundario = Session::get('PARAMETROS')['CONFIGURACION_BOLETA_NOTA']['colorsecundario'];
+  $colornotaperdio = Session::get('PARAMETROS')['CONFIGURACION_BOLETA_NOTA']['colornotaperdio'];
+  $colornotagano = Session::get('PARAMETROS')['CONFIGURACION_BOLETA_NOTA']['colornotagano'];
  ?>
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="utf-8">
-  <title>Reporte consolidado notas {{ Session::get('datosestablecimiento')['piepagina']}} </title>
+  <title>{{ Session::get('PARAMETROS')['PIE_PAGINA']}} - BOLETA DE NOTAS </title>
 
 
   <style type="text/css">
@@ -123,7 +123,7 @@
   <?php $promediocuadrodehonor = 0; ?>
   <header>
     <div id="logo">
-      <img src="{{Session::get('datosestablecimiento')['logo']}}">
+      <img src="{{Session::get('PARAMETROS')['LOGO']}}">
     </div>
     <div id="leftnum">
       <table>
@@ -143,9 +143,9 @@
       <img src="{{$estudiante['foto']}}">
     </div>
     <div class="textcenter">
-      <h2 style="font-family: serif;">{{Session::get('datosestablecimiento')['establecimiento']}}</h2>
-      <h3 style="font-family: serif;">{{Session::get('datosestablecimiento')['direccion']}}</h3>
-      <h3 style="font-family: serif;">{{Session::get('datosestablecimiento')['telefono']}}</h3>
+      <h2 style="font-family: serif;">{{Session::get('PARAMETROS')['ESTABLECIMIENTO']}}</h2>
+      <h3 style="font-family: serif;">{{Session::get('PARAMETROS')['DIRECCION']}}</h3>
+      <h3 style="font-family: serif;">{{Session::get('PARAMETROS')['TELEFONO']}}</h3>
     </div>
   </header>
   <main>
