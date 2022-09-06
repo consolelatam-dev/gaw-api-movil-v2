@@ -14,4 +14,9 @@ class ReciboFelImpl implements FelInterface
         $xml = ReciboFel::xml($recibos);
         return ServiceFel::procesoUnificado($xml, $recibos->no_recibo);
     }
+
+    public function toCancelSign(Recibos $recibos, $motivoAnulacion){
+        $xml = ReciboFel::xmlNull($recibos, $motivoAnulacion);
+        return ServiceFel::procesoUnificado($xml, $recibos->no_recibo);
+    }
 }

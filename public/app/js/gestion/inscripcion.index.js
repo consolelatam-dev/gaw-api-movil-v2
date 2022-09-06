@@ -2266,7 +2266,7 @@ $(document).ready(function() {
         if (!anulacionreciboenproceso) {
             anulacionreciboenproceso = true;
             $('#boton-confirar-anular-recibo').button("loading");
-            $.get("ws/web/anularrecibo/" + id, function(result) {
+            $.post("ws/web/anularrecibo",{ id: id, motivo: "Recibo anulado" }, function(result) {
                 if (result.result) {
                     $.notify({
                         icon: "fa fa-times",

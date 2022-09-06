@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Recibos;
+use Log;
+use App\Impl\ReciboFelImpl;
+
+class FelController extends Controller
+{
+    
+    private $message = '';
+    private $result = false;
+    private $records = array();
+    private $statusCode = 200;
+
+    public function certificar($id)
+    {
+
+        try
+        {
+            \DB::beginTransaction();
+
+            $recibo = Recibos::find($id);
+
+            if (session()->get('PARAMETROS')['EMISOR_FEL'] === "TRUE") {
+                $fel = new ReciboFelImpl();
+                $responseFel = $fel->toSign($recibo);
+                Log::info($responseFel);
+                if (!$responseFel['resultado']) {
+                    throw new \Exception("No fue posible certificar el recibo en la SAT.".$responseFel['mensaje']);
+                } else {
+                    $reciboCertificado = $recibo->update([
+                        'uuid' => $responseFel['records']['uuid'],
+                        'serie' => $responseFel['records']['serie'],
+                        'numero' => $responseFel['records']['numero'],
+                        'xml_certificado' => $responseFel['records']['xml_certificado'],
+                        'xml_enviado' => $responseFel['records']['xml_enviado'],
+                    ]);
+
+                    if (!$reciboCertificado) {
+                        throw new \Exception("No fue posible actualizar la certificacion del recibo.");
+                    }
+                    \DB::commit();
+                    $this->result = true;
+                    $this->message = "El recibo fue certificado: ".$responseFel['mensaje'];
+                    $this->statusCode = 200;
+                    $this->records =$responseFel['records'];
+                }
+            }else{
+                throw new \Exception("No esta afiliado a facturacion electronica, comuniquese con su administrador.");
+            }
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result = false;
+            $this->statusCode = 200;
+        } finally {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+}

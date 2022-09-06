@@ -17,9 +17,6 @@ use Carbon\Carbon;
 use Hashids;
 use Illuminate\Http\Request;
 use Log;
-use Auth;
-use App\User;
-use App\Cajas;
 
 class RecibosController extends Controller
 {
@@ -40,7 +37,6 @@ class RecibosController extends Controller
                 $this->statusCode = 200;
             } else {
 
-                
                 $this->recibo($request->all());
 
                 $this->records = $this->reciboGenerado;
@@ -64,21 +60,20 @@ class RecibosController extends Controller
 
     private function recibo($request)
     {
-        
+
         return \DB::transaction(function () use ($request) {
             $id_ficha = Hashids::decode($request['id_ficha'])[0];
 
             $idDocument = intval($request['id_documento']);
-            
+
             $recibo = Recibos::create([
                 'ficha_inscripcion_id' => $id_ficha,
                 'id_documento' => $idDocument,
                 'caja_sesion_id' => session()->get('cajero')->caja->sesion->id,
                 'no_recibo' => Recibos::getDocumentNumber($idDocument),
-                'vuelto' => $request['vuelto']
+                'vuelto' => $request['vuelto'],
             ]);
-            
-            
+
             if ($recibo) {
                 $this->detalle($recibo, $request);
             } else {
@@ -89,18 +84,20 @@ class RecibosController extends Controller
 
     private function certificar($recibo, $idDocument)
     {
-        
+
         $printTicket = session()->get('PARAMETROS')['IMPRIMIR_RECIBO'] == "TRUE" ? true : false;
         $estadoImpresion = $printTicket ? 1 : 3;
-        
+
         if (session()->get('PARAMETROS')['EMISOR_FEL'] === "TRUE") {
             $fel = new ReciboFelImpl();
             $responseFel = $fel->toSign($recibo);
-            
+
+            Log::info($responseFel);
+
             if (!$responseFel['resultado']) {
                 $estadoImpresion = 3;
+                throw new \Exception("No fue posible certificar el recibo en la SAT.".$responseFel['mensaje']);
             } else {
-                Log::info("FEL-UUID[".$responseFel['records']['uuid']."]");
                 $reciboCertificado = $recibo->update([
                     'uuid' => $responseFel['records']['uuid'],
                     'serie' => $responseFel['records']['serie'],
@@ -108,6 +105,10 @@ class RecibosController extends Controller
                     'xml_certificado' => $responseFel['records']['xml_certificado'],
                     'xml_enviado' => $responseFel['records']['xml_enviado'],
                 ]);
+
+                if (!$reciboCertificado) {
+                    throw new \Exception("No fue posible actualizar la certificacion del recibo.");
+                }
             }
         }
 
@@ -118,6 +119,10 @@ class RecibosController extends Controller
             'fecha_ejecucion' => Carbon::now()->format('Y-m-d'),
             'estado' => $estadoImpresion,
         ]);
+
+        if (!$printtransacciones) {
+            throw new \Exception("No fue posible agregar a la cola de impresion.");
+        }
 
     }
 
@@ -545,10 +550,17 @@ class RecibosController extends Controller
                     'sumatoriasubtotal' => $moneda->formatCurrency($sumatoriasubtotal, 'GTQ'),
                     'vuelto' => $moneda->formatCurrency($vuelto, 'GTQ'),
                     'total' => $moneda->formatCurrency(($vuelto - $sumatoriasubtotal), 'GTQ'),
+                    'created_format' => $recibo->created_format,
+                    'payer' => $recibo->payer,
+                    'receiver' => $recibo->receiver,
+                    'certificate' => $recibo->certificate,
+                    'uuid' => $recibo->uuid,
+                    'serie' => $recibo->serie,
+                    'numero' => $recibo->numero,
                     'detalles' => (count($detalle) > 0 ? $detalle : array()),
                 );
                 $this->result = true;
-                $this->message = "Los se consultaron correctamente";
+                $this->message = "Los datos se consultaron correctamente";
                 $this->statusCode = 200;
                 $this->records = $arrayrec;
             } else {
@@ -584,6 +596,11 @@ class RecibosController extends Controller
                         'estudiante' => $value->estudiante->solo_estudiante->nombre_completo,
                         'grado' => $value->estudiante->ciclogrado_reporte->gradocompleto,
                         'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $value->created_at)->toDateTimeString(),
+                        'fel' => $value->fel,
+                        'certificate' => $value->certificate,
+                        'uuid' => $value->uuid,
+                        'anulado' => $value->estado == 0,
+                        'idrecibo' => $value->id,
                     ));
                 }
             }
@@ -645,13 +662,37 @@ class RecibosController extends Controller
         }
     }
 
-    public function AnularRecibo($id)
+    public function AnularRecibo(Request $request)
     {
 
         try
         {
             \DB::beginTransaction();
-            $recibo = Recibos::with('cajasesion', 'detalle', 'estudiante')->find($id);
+
+            $recibo = Recibos::with('cajasesion', 'detalle', 'estudiante')->find($request->id);
+
+            if (session()->get('PARAMETROS')['EMISOR_FEL'] === "TRUE") {
+                
+                $fel = new ReciboFelImpl();
+                $responseFel = $fel->toCancelSign($recibo, $request->motivo);
+                
+                Log::info($responseFel);
+                
+                if (!$responseFel['resultado']) {
+                    throw new \Exception("No fue posible anular el recibo en la SAT. ".$responseFel['mensaje']);
+                } else {
+                    $reciboAnulado = $recibo->update([
+                        'motivo_anulacion' => $request->motivo,
+                        'xml_anulacion' => $responseFel['records']['xml_enviado'],
+                        'fecha_anulacion' => Carbon::now()
+                    ]);
+
+                    if (!$reciboAnulado) {
+                        throw new \Exception("No fue posible actualizar la anulacion del recibo.");
+                    }
+                }
+            }
+
             if (count($recibo) > 0) {
                 if (count($recibo->detalle) > 0) {
                     $arrayeditados = array();

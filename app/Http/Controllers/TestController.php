@@ -24,4 +24,10 @@ class TestController extends Controller
         return response()->json($fel->toSign($recibo), 200);
 
     }
+
+    public function testAnulacion(Request $request){
+        $fel = new ReciboFelImpl();
+        $recibo = Recibos::find(23938);
+        return response()->json($fel->toCancelSign($recibo, $request->motivo_anulacion), 200);
+    }
 }

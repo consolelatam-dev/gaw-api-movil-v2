@@ -161,6 +161,9 @@
                                                       <th>Estudiante</th>
                                                       <th>Grado</th>
                                                       <th>Fecha</th>
+                                                      @if(Session('PARAMETROS')['EMISOR_FEL'] === "TRUE")
+                                                      <th>FEL</th>
+                                                      @endif
                                                       <th>
                                                         <input type="checkbox" name=""  id="checkseleccionartodoslosrecibos">
                                                       </th>

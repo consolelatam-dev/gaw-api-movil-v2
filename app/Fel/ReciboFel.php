@@ -2,11 +2,10 @@
 
 namespace App\Fel;
 
-
+use App\Fel\CommonUtilsFel;
 use App\Fel\ReceptorFel;
 use App\Recibos;
 use Carbon\Carbon;
-use App\Fel\CommonUtilsFel;
 
 class ReciboFel
 {
@@ -28,7 +27,7 @@ class ReciboFel
         $departamentoReceptor = ReceptorFel::departamentoReceptor($estudiante->municipio->departamento->nombre);
         $paisReceptor = ReceptorFel::paisReceptor($estudiante->municipio->departamento->pais->descripcion);
 
-        $grado = $recibos->ficha->gradoa->grado->nombre ." ".$recibos->ficha->gradoa->seccion->letra;
+        $grado = $recibos->ficha->gradoa->grado->nombre . " " . $recibos->ficha->gradoa->seccion->letra;
         $ciclo = $recibos->ficha->gradoa->ciclo->ciclo;
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>
@@ -56,10 +55,10 @@ class ReciboFel
                 </dte:DireccionReceptor>
               </dte:Receptor>
               <dte:Frases>
-              '. CommonUtilsFel::dteFrases() .'
+              ' . CommonUtilsFel::dteFrases() . '
               </dte:Frases>
               <dte:Items>
-              '. CommonUtilsFel::dteItems($recibos) .'
+              ' . CommonUtilsFel::dteItems($recibos) . '
               </dte:Items>
               <dte:Totales>
                 <dte:GranTotal>' . round($recibos['total_receipt_sin_mora'], 5) . '</dte:GranTotal>
@@ -67,15 +66,41 @@ class ReciboFel
             </dte:DatosEmision>
           </dte:DTE>
           <dte:Adenda>
-            <Carnet>'.$estudiante->carnet.'</Carnet>
-            <Estudiante>'.$estudiante->nombre_completo.'</Estudiante>
-            <Grado>'.$grado.'</Grado>
-            <Ciclo>'.$ciclo.'</Ciclo>
+            <Carnet>' . $estudiante->carnet . '</Carnet>
+            <Estudiante>' . $estudiante->nombre_completo . '</Estudiante>
+            <Grado>' . $grado . '</Grado>
+            <Ciclo>' . $ciclo . '</Ciclo>
           </dte:Adenda>
         </dte:SAT>
       </dte:GTDocumento>';
-      return $xml;
+        return $xml;
     }
 
-    
+    public static function xmlNull(Recibos $recibos, $motivoAnulacion)
+    {
+
+        // TEST $created_at = Carbon::createFromFormat('Y-m-d H:i:s', Carbon::now());
+        $created_at = Carbon::createFromFormat('Y-m-d H:i:s', $recibos->created_at);
+        $fechaEmison = $created_at->format('Y-m-d');
+        $horaEmision = $created_at->format('H:i:s');
+
+        $fechaHoraAnulacion = Carbon::createFromFormat('Y-m-d H:i:s', Carbon::now());
+        $fechaAnulacion = $fechaHoraAnulacion->format('Y-m-d');
+        $horaAnulacion = $fechaHoraAnulacion->format('H:i:s');
+
+        $estudiante = $recibos->ficha->estudiante;
+        $nitReceptor = ReceptorFel::nitReceptor($estudiante->nit);
+        $motivo = ReceptorFel::motivoAnulacion($motivoAnulacion);
+        
+        $xml = '<dte:GTAnulacionDocumento xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:dte="http://www.sat.gob.gt/dte/fel/0.1.0" xmlns:n1="http://www.altova.com/samplexml/other-namespace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="0.1" xsi:schemaLocation="http://www.sat.gob.gt/dte/fel/0.1.0">
+          <dte:SAT>
+            <dte:AnulacionDTE ID="DatosCertificados">
+              <dte:DatosGenerales FechaEmisionDocumentoAnular="' . $fechaEmison . 'T' . $horaEmision . '-06:00" FechaHoraAnulacion="' . $fechaAnulacion . 'T' . $horaAnulacion . '-06:00" ID="DatosAnulacion" IDReceptor="' . $nitReceptor . '" MotivoAnulacion="' . $motivo . '" NITEmisor="' . session()->get('PARAMETROS')['NIT_EMISOR'] . '" NumeroDocumentoAAnular="' . $recibos->uuid . '"></dte:DatosGenerales>
+            </dte:AnulacionDTE>
+          </dte:SAT>
+        </dte:GTAnulacionDocumento>';
+
+        return $xml;
+    }
+
 }

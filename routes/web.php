@@ -178,7 +178,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('consultarcargosxgrado/{id}', 'CicloGradoCargosController@ConsultarCargosXGrado');
 
             Route::get('consultarrecibosxfichaestudiante/{id}', 'RecibosController@RecibosXFicha');
-            Route::get('anularrecibo/{id}', 'RecibosController@AnularRecibo');
+            Route::post('anularrecibo', 'RecibosController@AnularRecibo');
             Route::get('consultarrecibosxsesioncaja/{id}', 'RecibosController@ConsultarRecibosXSesionCaja');
 
             Route::get('buscarestudiantessolventes', 'SolvenciasController@ConsultarAlumnosSolventesActual');
@@ -219,9 +219,8 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('resolverfalta/{id}', 'FaltasController@ResolverFalta');
 
         Route::get('fichasinscripcionesporciclodisciplina', 'FichaInscripcionesController@getFichasinscripcionesXCicloDisciplina');
-        
+
         Route::post('obtenersesiondatosestablecimiento', 'ConfiguracionSistemaController@obtenerSesionDatosEstablecimiento');
-        
 
         Route::get('consultarpaginateciclosgradosxciclo/{id}', 'CicloGradosController@ConsultarPaginateCicloGradosXciclo');
         Route::get('ciclosactivos', 'CiclosController@ObtenerCiclosActivos');
@@ -238,12 +237,15 @@ Route::group(['middleware' => 'auth'], function () {
 
         // Parametros
         Route::post('parametros-ajustes', 'ParametrosController@ajustes');
-		Route::post('parametros', 'ParametrosController@get');
-		Route::post('parametros-update', 'ParametrosController@update');
+        Route::post('parametros', 'ParametrosController@get');
+        Route::post('parametros-update', 'ParametrosController@update');
+
+        //FEL
+        Route::post('certificar-recibo/{id}', 'FelController@certificar');
 
         // TEST
-        Route::get('test-fel','TestController@testFel');
-
+        Route::get('test-fel', 'TestController@testFel');
+        Route::get('test-fel-anulacion', 'TestController@testAnulacion');
 
     });
 

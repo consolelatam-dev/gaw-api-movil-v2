@@ -89,7 +89,7 @@ class ReceptorFel
         if ($pais == '' || $pais == null) {
             return session()->get('PARAMETROS')['RECEPTOR.PAIS'];
         }
-        
+
         return 'GT';
     }
 
@@ -103,5 +103,14 @@ class ReceptorFel
             return $reemplazo;
         }
         return $nit;
+    }
+
+    public static function motivoAnulacion($motivo)
+    {
+        if ($motivo == '' || $motivo == null) {
+            return session()->get('PARAMETROS')['ANULACION.MOTIVO'];
+        }
+
+        return $motivo;
     }
 }
