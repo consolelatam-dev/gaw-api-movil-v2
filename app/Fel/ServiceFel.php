@@ -12,6 +12,8 @@ class ServiceFel
         try {
             $url = "https://certificador.feel.com.gt/fel/procesounificado/transaccion/v2/xml";
             $headers = self::getHeaders($identificador);
+
+            Log::info("HEADERS ". print_r($headers, true));
             
             $ch = curl_init();
             curl_setopt($ch, CURLOPT_URL, $url);
@@ -23,7 +25,7 @@ class ServiceFel
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             //Execute the POST request and send our XML.
             $respuesta = json_decode(curl_exec($ch),true);
-            
+            Log::info("RESPUESTA PROCESO UNIFICADO ". print_r($respuesta, true));
             curl_close($ch);
             if($respuesta['resultado']){
                 $resultado = true;
