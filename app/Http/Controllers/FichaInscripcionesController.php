@@ -969,6 +969,11 @@ class FichaInscripcionesController extends Controller
                     'sumatoriasubtotal'   => $moneda->formatCurrency($sumatoriasubtotal, 'GTQ'),
                     'vuelto'              => $moneda->formatCurrency($vuelto, 'GTQ'),
                     'total'               => $moneda->formatCurrency(($vuelto - $sumatoriasubtotal), 'GTQ'),
+                    'certificate'         => $value->certificate,
+                    'uuid'                => $value->uuid,
+                    'serie'               => $value->serie,
+                    'numero'              => $value->numero,
+                    'link_fel'            => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.URL.DOCUMENTO'].$value->uuid,
                     'detalles'            => (count($detalle) > 0 ? $detalle : array()),
                 );
 

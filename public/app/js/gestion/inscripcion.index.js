@@ -1136,6 +1136,18 @@ $(document).ready(function() {
                                         listarecibosficha += '</div>';
                                         listarecibosficha += '<br>';
                                         listarecibosficha += '<div style="position:static">';
+                                            if(datosestablecimiento.EMISOR_FEL === "TRUE" && value.certificate){
+                                                listarecibosficha += '<div class="row">';
+                                                    listarecibosficha += '<div class="col-sm-12 col-md-12 col-lg-12">';
+                                                        listarecibosficha += '<ul class="list-unstyled" style="float:left;">';
+                                                            listarecibosficha += '<li>UUID: <span class="text-muted">' + value.uuid + '</span></li>';
+                                                            listarecibosficha += '<li>SERIE: <span class="text-muted">' + value.serie + '</span></li>';
+                                                            listarecibosficha += '<li>NÚMERO: <span class="text-muted">' + value.numero + '</span></li>';
+                                                            listarecibosficha += '<li><span class="text-muted"><a href="'+value.link_fel+'" target="_blank">'+value.link_fel+'</a></span></li>';
+                                                        listarecibosficha += '</ul>';
+                                                    listarecibosficha += '</div>';
+                                                listarecibosficha += '</div>';
+                                            }
                                             listarecibosficha += '<div class="row">';
                                                 listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
                                                     listarecibosficha += '<ul class="list-unstyled" style="float:left;">';
@@ -2028,6 +2040,7 @@ $(document).ready(function() {
     });
     /** fin botones accion**/
     function MostrarBoletaPago(datos) {
+        
         $('#content-boletapago #estudiante-nombre').text("");
         $('#content-boletapago #estudiante-direccion').text("");
         $('#content-boletapago #estudiante-telefono').html("");
@@ -2037,6 +2050,12 @@ $(document).ready(function() {
         $('#content-boletapago #tabla-cargos-boletapago tbody').html("");
         $('#content-boletapago #usuario-nombre-cajero').text("");
         $('#content-boletapago #recibo-fecha').text("");
+
+        $('#content-boletapago #fel-uuid').text("");
+        $('#content-boletapago #fel-serie').text("");
+        $('#content-boletapago #fel-numero').text("");
+        $('#content-boletapago #fel-link').text("");
+
         $('#content-boletapago #recibo-numero').html("#"+datos.no_recibo);
         $('#content-boletapago #estudiante-nombre').text(datos.estudiante);
         $('#content-boletapago #estudiante-direccion').text(datos.direccion);
@@ -2045,6 +2064,13 @@ $(document).ready(function() {
         $('#content-boletapago #estudiante-grado').text(datos.grado);
         $('#content-boletapago #usuario-nombre-cajero').text(datos.atendido_por);
         $('#content-boletapago #recibo-fecha').text(datos.fecha_hora);
+
+        $('#content-boletapago #fel-uuid').text(datos.uuid);
+        $('#content-boletapago #fel-serie').text(datos.serie);
+        $('#content-boletapago #fel-numero').text(datos.numero);
+        var felLink = '<a href="'+datos.link_fel+'" target="_blank">'+datos.link_fel+'</a>';
+        $('#content-boletapago #fel-link').html(felLink);
+
         var detcargo = '';
         var totalcargo = datos.detalle.cargos.length;
         detcargo += '<table id="tabla-cargos-boletapago">';

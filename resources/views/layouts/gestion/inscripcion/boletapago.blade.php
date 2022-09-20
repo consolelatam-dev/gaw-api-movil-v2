@@ -1,7 +1,7 @@
 <style type="text/css">
     @media print {
         a[href]:after {
-          {{--  content: none !important;  --}}
+          content: none !important;
           display: none;
           visibility: hidden;
         }
@@ -28,8 +28,8 @@
             @if(Session('PARAMETROS')['ENCABEZADO_REPORTES'] === "TRUE")
                 <div class="row items-push-2x">
                     <!-- Company Info -->
-                    <div class="col-xs-6 col-sm-4 col-lg-3">
-                        <p class="h2 font-w400 push-5">{{ Session::get('PARAMETROS')['ESTABLECIMIENTO']}}</p>
+                    <div class="col-xs-5 col-sm-5 col-lg-5">
+                        <strong><p>{{ Session::get('PARAMETROS')['ESTABLECIMIENTO']}}</p></strong>
                         <address>
                             <i class="fa fa-map-marker"></i> {{ Session::get('PARAMETROS')['DIRECCION']}}<br>
                             <i class="si si-link"></i> <a href="http://{{ Session::get('PARAMETROS')['PAGINA']}}" target="_blank">{{ Session::get('PARAMETROS')['PAGINA']}}</a> <br>
@@ -38,9 +38,14 @@
                         </address>
                     </div>
                     <!-- END Company Info -->
+                    <div class="col-xs-3 col-sm-3 col-lg-3">
+                        <div class="logo">
+                            <img src="{{ Session::get('PARAMETROS')['LOGO']}}" class="col-sm-6 ">
+                        </div>
+                    </div>
                     <!-- Client Info -->
-                    <div class="col-xs-6 col-sm-4 col-sm-offset-4 col-lg-3 col-lg-offset-6 text-right">
-                        <p class="h2 font-w400 push-5" id="estudiante-nombre"></p>
+                    <div class="col-xs-4 col-sm-4 col-lg-4 text-right">
+                        <strong><p id="estudiante-nombre"></p></strong>
                         <address>
                             <span id="estudiante-carnet"></span><br>
                             <span  id="estudiante-grado"></span><br>
@@ -78,7 +83,19 @@
             </div>
             <!-- END Table -->
             <!-- Invoice Box Info -->
-            <div style="position:static;">    
+            <div style="position:static;">   
+                @if(Session('PARAMETROS')['EMISOR_FEL'] === "TRUE") 
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12 col-lg-12">
+                            <ul class="list-unstyled" style="float:left;">
+                                <li>UUID: <span id="fel-uuid" class="text-muted"></span></li>
+                                <li>SERIE: <span id="fel-serie" class="text-muted"></span></li>
+                                <li>NÚMERO: <span id="fel-numero" class="text-muted"></span></li>
+                                <li><span id="fel-link" class="text-muted"></span></li>
+                            </ul>
+                        </div>
+                    </div>
+                @endif
                 <div class="row">
                     <div class="col-sm-6 col-md-6 col-lg-6">
                         <ul class="list-unstyled" style="float:left;">

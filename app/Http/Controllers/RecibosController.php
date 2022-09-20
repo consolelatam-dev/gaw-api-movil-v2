@@ -181,8 +181,8 @@ class RecibosController extends Controller
             }
 
             if ($detalle) {
-                $this->actualizarSesion($recibo);
                 $this->certificar($recibo, intval($request['id_documento']));
+                $this->actualizarSesion($recibo);
             } else {
                 throw new \Exception("Error, creando el item.");
 
@@ -503,6 +503,11 @@ class RecibosController extends Controller
             'vuelto' => $moneda->formatCurrency($reciboDetalle->vuelto, 'GTQ'),
             'total' => $moneda->formatCurrency(($reciboDetalle->vuelto - $this->total), 'GTQ'),
             'fecha_hora' => $fechaHora,
+            'certificate'         => $recibo->certificate,
+            'uuid'                => $recibo->uuid,
+            'serie'               => $recibo->serie,
+            'numero'              => $recibo->numero,
+            'link_fel'            => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.URL.DOCUMENTO'].$recibo->uuid,
             'detalle' => $detalle,
         ];
 
