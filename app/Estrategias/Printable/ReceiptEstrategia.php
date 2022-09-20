@@ -97,6 +97,7 @@ class ReceiptEstrategia implements Estrategia
 
             $fel = [
                 "emisor_fel" => $emisorFel,
+                "certificate" => $query->recibo->certificate,
                 "uuid" => $query->recibo->uuid,
                 "serie" => $query->recibo->serie,
                 "numero" => $query->recibo->numero,
