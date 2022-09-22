@@ -101,7 +101,13 @@ class ReceiptEstrategia implements Estrategia
                 "uuid" => $query->recibo->uuid,
                 "serie" => $query->recibo->serie,
                 "numero" => $query->recibo->numero,
-                "url_document" => $parametros['CERTIFICADOR.INFILE.URL.DOCUMENTO'].$query->recibo->uuid
+                "url_document" => $parametros['CERTIFICADOR.INFILE.URL.DOCUMENTO'].$query->recibo->uuid,
+                "nombre_comercial" => $parametros['NOMBRE_COMERCIAL'],
+                "nombre_emisor" => $parametros['NOMBRE_EMISOR'],
+                "direccion_comercial" => $parametros['DIRECCION'].', '.$parametros['MUNICIPIO'].', '.$parametros['DEPARTAMENTO'],
+                "certificador" => $parametros['CERTIFICADOR.INFILE.NOMBRE'],
+                "nit_certificador" => $parametros['CERTIFICADOR.INFILE.NIT']
+
             ];
 
             $receipt = [
