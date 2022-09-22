@@ -508,6 +508,11 @@ class RecibosController extends Controller
             'serie'               => $recibo->serie,
             'numero'              => $recibo->numero,
             'link_fel'            => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.URL.DOCUMENTO'].$recibo->uuid,
+            'nombre_comercial'    => session()->get('PARAMETROS')['NOMBRE_COMERCIAL'],
+            'nombre_emisor'       => session()->get('PARAMETROS')['NOMBRE_COMERCIAL'],
+            'direccion_comercial' => session()->get('PARAMETROS')['DIRECCION'].', '.session()->get('PARAMETROS')['MUNICIPIO'].', '.session()->get('PARAMETROS')['DEPARTAMENTO'],
+            'certificador'        => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.NOMBRE'],
+            'nit_certificador'    => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.NIT'],
             'detalle' => $detalle,
         ];
 

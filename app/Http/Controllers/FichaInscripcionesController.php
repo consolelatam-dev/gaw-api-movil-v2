@@ -974,6 +974,11 @@ class FichaInscripcionesController extends Controller
                     'serie'               => $value->serie,
                     'numero'              => $value->numero,
                     'link_fel'            => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.URL.DOCUMENTO'].$value->uuid,
+                    'nombre_comercial'    => session()->get('PARAMETROS')['NOMBRE_COMERCIAL'],
+                    'nombre_emisor'       => session()->get('PARAMETROS')['NOMBRE_COMERCIAL'],
+                    'direccion_comercial' => session()->get('PARAMETROS')['DIRECCION'].', '.session()->get('PARAMETROS')['MUNICIPIO'].', '.session()->get('PARAMETROS')['DEPARTAMENTO'],
+                    'certificador'        => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.NOMBRE'],
+                    'nit_certificador'    => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.NIT'],
                     'detalles'            => (count($detalle) > 0 ? $detalle : array()),
                 );
 

@@ -1060,10 +1060,12 @@ $(document).ready(function() {
                                     listarecibosficha += '<div class="block-content block-content-narrow" id="content-receipts-number' + value.no_recibo + '" style="position:static">';
                                         listarecibosficha += '<div class="row">';
                                             listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5" >';
-                                                listarecibosficha += '<strong><p>' + datosestablecimiento.ESTABLECIMIENTO + '</p></strong>';
+                                                listarecibosficha += '<strong><p>' + datosestablecimiento.ESTABLECIMIENTO + '<br> ' + datosestablecimiento.NOMBRE_EMISOR + '</p></strong>';
                                                 listarecibosficha += '<address>';
                                                     listarecibosficha += '<i class="fa fa-map-marker"></i>';
-                                                    listarecibosficha += " " + datosestablecimiento.DIRECCION;
+                                                    listarecibosficha += " " + value.direccion_comercial;
+                                                    listarecibosficha += '<br>';
+                                                    listarecibosficha += "NIT: " + datosestablecimiento.NIT_EMISOR;
                                                     listarecibosficha += '<br>';
                                                     listarecibosficha += '<i class="si si-link"></i>';
                                                     listarecibosficha += ' <a href="http://'+datosestablecimiento.PAGINA+'" target="_blank">' + datosestablecimiento.PAGINA + '</a><br>';
@@ -1140,9 +1142,11 @@ $(document).ready(function() {
                                                 listarecibosficha += '<div class="row">';
                                                     listarecibosficha += '<div class="col-sm-12 col-md-12 col-lg-12">';
                                                         listarecibosficha += '<ul class="list-unstyled" style="float:left;">';
-                                                            listarecibosficha += '<li>UUID: <span class="text-muted">' + value.uuid + '</span></li>';
                                                             listarecibosficha += '<li>SERIE: <span class="text-muted">' + value.serie + '</span></li>';
                                                             listarecibosficha += '<li>NÚMERO: <span class="text-muted">' + value.numero + '</span></li>';
+                                                            listarecibosficha += '<li>NÚMERO DE AUTORIZACIÓN: <span class="text-muted">' + value.uuid + '</span></li>';
+                                                            listarecibosficha += '<li>CERTIFICADOR: <span class="text-muted">' + value.certificador + '</span></li>';
+                                                            listarecibosficha += '<li>NIT DEL CERTIFICADOR: <span class="text-muted">' + value.nit_certificador + '</span></li>';
                                                             listarecibosficha += '<li><span class="text-muted"><a href="'+value.link_fel+'" target="_blank">'+value.link_fel+'</a></span></li>';
                                                         listarecibosficha += '</ul>';
                                                     listarecibosficha += '</div>';
@@ -1151,8 +1155,8 @@ $(document).ready(function() {
                                             listarecibosficha += '<div class="row">';
                                                 listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
                                                     listarecibosficha += '<ul class="list-unstyled" style="float:left;">';
-                                                        listarecibosficha += '<li>Emisor: <span class="text-muted">' + value.cajero + '</span></li>';
-                                                        listarecibosficha += '<li><span class="text-muted">' + value.fecha + '</span></li>';
+                                                        listarecibosficha += '<li>FECHA DE EMISIÓN: <span class="text-muted">' + value.fecha + '</span></li>';
+                                                        listarecibosficha += '<li><span class="text-muted">' + value.cajero + '</span></li>';
                                                     listarecibosficha += '</ul>';
                                                 listarecibosficha += '</div>';
                                                 listarecibosficha += '<div class="col-sm-6 col-md-6 col-lg-6">';
@@ -2055,6 +2059,8 @@ $(document).ready(function() {
         $('#content-boletapago #fel-serie').text("");
         $('#content-boletapago #fel-numero').text("");
         $('#content-boletapago #fel-link').text("");
+        $('#content-boletapago #fel-certificador').text("");
+        $('#content-boletapago #fel-certificador-nit').text("");
 
         $('#content-boletapago #recibo-numero').html("#"+datos.no_recibo);
         $('#content-boletapago #estudiante-nombre').text(datos.estudiante);
@@ -2070,6 +2076,9 @@ $(document).ready(function() {
         $('#content-boletapago #fel-numero').text(datos.numero);
         var felLink = '<a href="'+datos.link_fel+'" target="_blank">'+datos.link_fel+'</a>';
         $('#content-boletapago #fel-link').html(felLink);
+
+        $('#content-boletapago #fel-certificador').text(datos.certificador);
+        $('#content-boletapago #fel-certificador-nit').text(datos.nit_certificador);
 
         var detcargo = '';
         var totalcargo = datos.detalle.cargos.length;

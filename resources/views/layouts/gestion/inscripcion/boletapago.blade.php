@@ -29,9 +29,9 @@
                 <div class="row items-push-2x">
                     <!-- Company Info -->
                     <div class="col-xs-5 col-sm-5 col-lg-5">
-                        <strong><p>{{ Session::get('PARAMETROS')['ESTABLECIMIENTO']}}</p></strong>
+                        <strong><p>{{ Session::get('PARAMETROS')['ESTABLECIMIENTO']}} <br>{{ Session::get('PARAMETROS')['NOMBRE_EMISOR']}} </p></strong>
                         <address>
-                            <i class="fa fa-map-marker"></i> {{ Session::get('PARAMETROS')['DIRECCION']}}<br>
+                            <i class="fa fa-map-marker"></i> {{ Session::get('PARAMETROS')['DIRECCION']}}, {{ Session::get('PARAMETROS')['MUNICIPIO']}}, {{ Session::get('PARAMETROS')['DEPARTAMENTO']}}<br>NIT: {{ Session::get('PARAMETROS')['NIT_EMISOR']}}<br>
                             <i class="si si-link"></i> <a href="http://{{ Session::get('PARAMETROS')['PAGINA']}}" target="_blank">{{ Session::get('PARAMETROS')['PAGINA']}}</a> <br>
                             <i class="si si-envelope"></i> <a href="mailto:{{ Session::get('PARAMETROS')['CORREO']}}">{{ Session::get('PARAMETROS')['CORREO']}}</a> <br>
                             <i class="si si-call-end"></i> <a href="tel:{{Session::get('PARAMETROS')['TELEFONO']}}">{{Session::get('PARAMETROS')['TELEFONO']}}</a>
@@ -88,9 +88,11 @@
                     <div class="row">
                         <div class="col-sm-12 col-md-12 col-lg-12">
                             <ul class="list-unstyled" style="float:left;">
-                                <li>UUID: <span id="fel-uuid" class="text-muted"></span></li>
                                 <li>SERIE: <span id="fel-serie" class="text-muted"></span></li>
                                 <li>NÚMERO: <span id="fel-numero" class="text-muted"></span></li>
+                                <li>NÚMERO DE AUTORIZACIÓN: <span id="fel-uuid" class="text-muted"></span></li>
+                                <li>CERTIFICADOR: <span id="fel-certificador" class="text-muted"></span></li>
+                                <li>NIT DEL CERTIFICADOR: <span id="fel-certificador-nit" class="text-muted"></span></li>
                                 <li><span id="fel-link" class="text-muted"></span></li>
                             </ul>
                         </div>
@@ -99,8 +101,8 @@
                 <div class="row">
                     <div class="col-sm-6 col-md-6 col-lg-6">
                         <ul class="list-unstyled" style="float:left;">
-                            <li>Usuario: <span id="usuario-nombre-cajero" class="text-muted"></span></li>
-                            <li><span id="recibo-fecha" class="text-muted"></span></li>
+                            <li>FECHA DE EMISIÓN: <span id="recibo-fecha" class="text-muted"></span></li>
+                            <li><span id="usuario-nombre-cajero" class="text-muted"></span></li>
                         </ul>
                     </div>
                     <div class="col-sm-6 col-md-6 col-lg-6">
