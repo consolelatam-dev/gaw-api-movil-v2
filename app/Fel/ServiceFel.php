@@ -57,9 +57,9 @@ class ServiceFel
     private static function getHeaders($identificador){
         return array(
             'Content-Type:application/xml',
-            'UsuarioAPI:'. session()->get('PARAMETROS')['NIT_EMISOR'],
+            'UsuarioAPI:'. session()->get('PARAMETROS')['CERTIFICADOR.INFILE.USUARIO_API'],
             'LlaveAPI:'. session()->get('PARAMETROS')['CERTIFICADOR.INFILE.LLAVE_WS'],
-            'UsuarioFirma:'. session()->get('PARAMETROS')['NIT_EMISOR'],
+            'UsuarioFirma:'. session()->get('PARAMETROS')['CERTIFICADOR.INFILE.USUARIO_FIRMA'],
             'LlaveFirma:'. session()->get('PARAMETROS')['CERTIFICADOR.INFILE.TOKEN_SIGNER'],
             'Identificador:'. $identificador
         );
