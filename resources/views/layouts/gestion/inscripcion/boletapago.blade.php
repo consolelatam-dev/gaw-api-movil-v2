@@ -84,20 +84,20 @@
             <!-- END Table -->
             <!-- Invoice Box Info -->
             <div style="position:static;">   
-                @if(Session('PARAMETROS')['EMISOR_FEL'] === "TRUE") 
-                    <div class="row">
-                        <div class="col-sm-12 col-md-12 col-lg-12">
-                            <ul class="list-unstyled" style="float:left;">
-                                <li>SERIE: <span id="fel-serie" class="text-muted"></span></li>
-                                <li>NÚMERO: <span id="fel-numero" class="text-muted"></span></li>
-                                <li>NÚMERO DE AUTORIZACIÓN: <span id="fel-uuid" class="text-muted"></span></li>
-                                <li>CERTIFICADOR: <span id="fel-certificador" class="text-muted"></span></li>
-                                <li>NIT DEL CERTIFICADOR: <span id="fel-certificador-nit" class="text-muted"></span></li>
-                                <li><span id="fel-link" class="text-muted"></span></li>
-                            </ul>
-                        </div>
+                
+                <div class="row" id="fel-certificacion" hidden>
+                    <div class="col-sm-12 col-md-12 col-lg-12">
+                        <ul class="list-unstyled" style="float:left;">
+                            <li>SERIE: <span id="fel-serie" class="text-muted"></span></li>
+                            <li>NÚMERO: <span id="fel-numero" class="text-muted"></span></li>
+                            <li>NÚMERO DE AUTORIZACIÓN: <span id="fel-uuid" class="text-muted"></span></li>
+                            <li>CERTIFICADOR: <span id="fel-certificador" class="text-muted"></span></li>
+                            <li>NIT DEL CERTIFICADOR: <span id="fel-certificador-nit" class="text-muted"></span></li>
+                            <li><span id="fel-link" class="text-muted"></span></li>
+                        </ul>
                     </div>
-                @endif
+                </div>
+                
                 <div class="row">
                     <div class="col-sm-6 col-md-6 col-lg-6">
                         <ul class="list-unstyled" style="float:left;">
@@ -107,6 +107,13 @@
                     </div>
                     <div class="col-sm-6 col-md-6 col-lg-6">
                         <p style="float:right;"> Firma y Sello</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 col-lg-12 col-md-12">
+                        <hr style="border-top:1px #black solid;">
+                        <ul class="list-unstyled" id="list-frases">
+                        </ul>
                     </div>
                 </div>
             </div>

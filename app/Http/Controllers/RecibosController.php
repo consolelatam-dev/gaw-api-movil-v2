@@ -17,6 +17,7 @@ use Carbon\Carbon;
 use Hashids;
 use Illuminate\Http\Request;
 use Log;
+use App\FelFrases;
 
 class RecibosController extends Controller
 {
@@ -96,7 +97,7 @@ class RecibosController extends Controller
 
             if (!$responseFel['resultado']) {
                 $estadoImpresion = 3;
-                throw new \Exception("No fue posible certificar el recibo en la SAT.".$responseFel['mensaje']);
+                throw new \Exception("No fue posible certificar el recibo en la SAT." . $responseFel['mensaje']);
             } else {
                 $reciboCertificado = $recibo->update([
                     'uuid' => $responseFel['records']['uuid'],
@@ -489,6 +490,15 @@ class RecibosController extends Controller
             //'cargos_varios' => $cargosVarios
         ];
 
+        $felFrases = FelFrases::all();
+        $frases = array();
+        foreach ($felFrases as $key => $value) {
+            $frase = [
+                "frase" => $value->detalle()->descripcion,
+            ];
+            array_push($frases, $frase);
+        }
+
         $datos = [
             'carnet' => $ficha->estudiante->carnet,
             'estudiante' => $estudiante,
@@ -503,16 +513,18 @@ class RecibosController extends Controller
             'vuelto' => $moneda->formatCurrency($reciboDetalle->vuelto, 'GTQ'),
             'total' => $moneda->formatCurrency(($reciboDetalle->vuelto - $this->total), 'GTQ'),
             'fecha_hora' => $fechaHora,
-            'certificate'         => $recibo->certificate,
-            'uuid'                => $recibo->uuid,
-            'serie'               => $recibo->serie,
-            'numero'              => $recibo->numero,
-            'link_fel'            => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.URL.DOCUMENTO'].$recibo->uuid,
-            'nombre_comercial'    => session()->get('PARAMETROS')['NOMBRE_COMERCIAL'],
-            'nombre_emisor'       => session()->get('PARAMETROS')['NOMBRE_COMERCIAL'],
-            'direccion_comercial' => session()->get('PARAMETROS')['DIRECCION'].', '.session()->get('PARAMETROS')['MUNICIPIO'].', '.session()->get('PARAMETROS')['DEPARTAMENTO'],
-            'certificador'        => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.NOMBRE'],
-            'nit_certificador'    => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.NIT'],
+            'certificate' => $recibo->certificate,
+            'uuid' => $recibo->uuid,
+            'serie' => $recibo->serie,
+            'numero' => $recibo->numero,
+            'emisor_fel' => session()->get('PARAMETROS')['EMISOR_FEL'] == 'TRUE',
+            'link_fel' => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.URL.DOCUMENTO'] . $recibo->uuid,
+            'nombre_comercial' => session()->get('PARAMETROS')['NOMBRE_COMERCIAL'],
+            'nombre_emisor' => session()->get('PARAMETROS')['NOMBRE_COMERCIAL'],
+            'direccion_comercial' => session()->get('PARAMETROS')['DIRECCION'] . ', ' . session()->get('PARAMETROS')['MUNICIPIO'] . ', ' . session()->get('PARAMETROS')['DEPARTAMENTO'],
+            'certificador' => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.NOMBRE'],
+            'nit_certificador' => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.NIT'],
+            'frases' => $frases,
             'detalle' => $detalle,
         ];
 
@@ -682,19 +694,19 @@ class RecibosController extends Controller
             $recibo = Recibos::with('cajasesion', 'detalle', 'estudiante')->find($request->id);
 
             if (session()->get('PARAMETROS')['EMISOR_FEL'] === "TRUE") {
-                
+
                 $fel = new ReciboFelImpl();
                 $responseFel = $fel->toCancelSign($recibo, $request->motivo);
-                
+
                 Log::info($responseFel);
-                
+
                 if (!$responseFel['resultado']) {
-                    throw new \Exception("No fue posible anular el recibo en la SAT. ".$responseFel['mensaje']);
+                    throw new \Exception("No fue posible anular el recibo en la SAT. " . $responseFel['mensaje']);
                 } else {
                     $reciboAnulado = $recibo->update([
                         'motivo_anulacion' => $request->motivo,
                         'xml_anulacion' => $responseFel['records']['xml_enviado'],
-                        'fecha_anulacion' => Carbon::now()
+                        'fecha_anulacion' => Carbon::now(),
                     ]);
 
                     if (!$reciboAnulado) {

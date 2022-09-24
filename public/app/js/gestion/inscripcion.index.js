@@ -1138,7 +1138,7 @@ $(document).ready(function() {
                                         listarecibosficha += '</div>';
                                         listarecibosficha += '<br>';
                                         listarecibosficha += '<div style="position:static">';
-                                            if(datosestablecimiento.EMISOR_FEL === "TRUE" && value.certificate){
+                                            if(value.emisor_fel && value.certificate){
                                                 listarecibosficha += '<div class="row">';
                                                     listarecibosficha += '<div class="col-sm-12 col-md-12 col-lg-12">';
                                                         listarecibosficha += '<ul class="list-unstyled" style="float:left;">';
@@ -1166,7 +1166,15 @@ $(document).ready(function() {
                                             listarecibosficha += '<div class="row">';
                                                 listarecibosficha += '<div class="col-sm-12 col-lg-12 col-md-12">';
                                                     listarecibosficha += '<hr style="border-top:1px #black solid;">';
-                                                    listarecibosficha += '<p class="text-center" style="font-size:70%;">NOTA: Después de extenderse este recibo no se acepta ninguna devolución Exento de IVA Art. 8, Decreto No. 27-92 del Congreso de la República.</p>';
+                                                    if(value.emisor_fel && value.certificate){
+                                                        listarecibosficha += '<ul class="list-unstyled">';
+                                                        $.each(value.frases, function(indet, frase) {
+                                                            listarecibosficha += '<li><p class="text-center" style="font-size:70%;">'+frase.frase+'</p></li>';
+                                                        });
+                                                        listarecibosficha += '</ul>';
+                                                    } else {
+                                                        listarecibosficha += '<p class="text-center" style="font-size:70%;">NOTA: Después de extenderse este recibo no se acepta ninguna devolución Exento de IVA Art. 8, Decreto No. 27-92 del Congreso de la República.</p>';
+                                                    }                                                  
                                                 listarecibosficha += '</div>';
                                             listarecibosficha += '</div>';
                                         listarecibosficha += '</div>';
@@ -2044,7 +2052,7 @@ $(document).ready(function() {
     });
     /** fin botones accion**/
     function MostrarBoletaPago(datos) {
-        
+        console.log(datos);
         $('#content-boletapago #estudiante-nombre').text("");
         $('#content-boletapago #estudiante-direccion').text("");
         $('#content-boletapago #estudiante-telefono').html("");
@@ -2071,6 +2079,9 @@ $(document).ready(function() {
         $('#content-boletapago #usuario-nombre-cajero').text(datos.atendido_por);
         $('#content-boletapago #recibo-fecha').text(datos.fecha_hora);
 
+        if(datos.emisor_fel && datos.certificate){
+            $('#fel-certificacion').show();
+        }
         $('#content-boletapago #fel-uuid').text(datos.uuid);
         $('#content-boletapago #fel-serie').text(datos.serie);
         $('#content-boletapago #fel-numero').text(datos.numero);
@@ -2120,6 +2131,18 @@ $(document).ready(function() {
         detcargo += '</table>';
         /**/
         $('#content-boletapago #ContenidoTablasDePago').html(detcargo);
+        var contentFrases = '';
+        if(datos.emisor_fel && datos.certificate){
+            $.each(datos.frases, function(index, frase) {
+                contentFrases += '<li><p class="text-center" style="font-size:70%;">'+frase.frase+'</p></li>';
+            });
+        } else {
+            contentFrases += '<li><p class="text-center" style="font-size:70%;">NOTA: Después de extenderse este recibo no se acepta ninguna devolución Exento de IVA Art. 8, Decreto No. 27-92 del Congreso de la República.</p></li>';
+        }
+
+        
+        $('#content-boletapago #list-frases').html(contentFrases);
+
         AgregarContenidoASessionStorage("#content-boletapago", JSON.stringify(datos));
     }
     $('#Boton-terminar-pago').on('click', TerminarProcesoPago);
