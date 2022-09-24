@@ -5,6 +5,7 @@ namespace App\Estrategias\Printable;
 use App\PrintTransacciones;
 use Hashids;
 use App\Parametros;
+use App\FelFrases;
 class ReceiptEstrategia implements Estrategia
 {
     private $result = false;
@@ -94,7 +95,14 @@ class ReceiptEstrategia implements Estrategia
 
             $emisorFel = $parametros['EMISOR_FEL'] === "TRUE" ? true : false;
             
-
+            $felFrases = FelFrases::all();
+            $frases = array();
+            foreach ($felFrases as $key => $value) {                
+                $frase = [
+                    "frase" => $value->detalle()->descripcion
+                ];
+                array_push($frases, $frase);
+            }
             $fel = [
                 "emisor_fel" => $emisorFel,
                 "certificate" => $query->recibo->certificate,
@@ -106,8 +114,8 @@ class ReceiptEstrategia implements Estrategia
                 "nombre_emisor" => $parametros['NOMBRE_EMISOR'],
                 "direccion_comercial" => $parametros['DIRECCION'].', '.$parametros['MUNICIPIO'].', '.$parametros['DEPARTAMENTO'],
                 "certificador" => $parametros['CERTIFICADOR.INFILE.NOMBRE'],
-                "nit_certificador" => $parametros['CERTIFICADOR.INFILE.NIT']
-
+                "nit_certificador" => $parametros['CERTIFICADOR.INFILE.NIT'],
+                "frases" => $frases
             ];
 
             $receipt = [

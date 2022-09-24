@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\FelCodigoEscenario;
 
 class FelFrases extends Model
 {
@@ -19,4 +20,8 @@ class FelFrases extends Model
     	'numero_resolucion',
         'fecha_resolucion'
     ];
+
+    public function detalle(){
+        return FelCodigoEscenario::detalle($this->codigo_escenario, $this->tipo_frase);
+    }
 }

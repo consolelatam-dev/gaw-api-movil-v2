@@ -16,6 +16,11 @@ class FelCodigoEscenario extends Model
     protected $fillable = [
         'codigo',
         'codigo_tipo_frase',
-        'descripcion'
+        'descripcion',
     ];
+
+    public static function detalle($codigoEscenario, $codigoTipoFrase)
+    {
+        return self::whereCodigo($codigoEscenario)->whereCodigoTipoFrase($codigoTipoFrase)->first();
+    }
 }
