@@ -14,6 +14,7 @@ class ServiceFel
             $headers = self::getHeaders($identificador);
 
             Log::info("HEADERS ". print_r($headers, true));
+            Log::info("XML ". $xml);
             
             $ch = curl_init();
             curl_setopt($ch, CURLOPT_URL, $url);
