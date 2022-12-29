@@ -156,7 +156,7 @@ $(document).ready(function () {
                         loadConfiguration();
                     }
                     else {
-                        $.notify({ icon: "fa fa-times", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
+                        $.notify({ icon: "fa fa-times", message: result.message }, { type: "warning", z_index: 10000, delay: 5000 });
                     }
                     $('#boton-inciar-sesion').button("reset");
                 },

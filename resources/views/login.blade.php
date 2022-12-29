@@ -173,7 +173,7 @@
     <!-- Page JS Code -->
     <script src="{{ asset('app/js/scriptsglobales.js?version=1') }}"></script>
     <script src="{{ asset('app/js/generic.js?version=1')}}"></script>
-    <script src="{{ asset('app/js/login.js?version=3') }}"></script>
+    <script src="{{ asset('app/js/login.js?version=5') }}"></script>
     <script type="text/javascript">
         $(function(){
                 App.initHelpers('notify');
