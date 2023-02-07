@@ -325,12 +325,12 @@ $(document).ready(function() {
         $('#Tabla-ver-cursos-perdidos tbody').html(innerHtmlTB);
         $('#modal-ver-cursosperdidos').modal("show");
     });
-    $('#form-add-inscripcion').on('submit', function(e) {
+    $('#form-confirm-inscripcion').on('submit', function(e) {
         e.preventDefault();
         if (!inscripcionenproceso) {
             inscripcionenproceso = true;
-            var boton = $('#form-add-inscripcion #boton-inscribir').button("loading");
-            genericAjax($(this).attr("method"), $(this).attr("action"), $(this).serialize(), function(result) {
+            var boton = $('#form-confirm-inscripcion #boton-inscribir').button("loading");
+            genericAjax($("#form-add-inscripcion").attr("method"), $("#form-add-inscripcion").attr("action"), $("#form-add-inscripcion").serialize(), function(result) {
                 if (result.result) {
                     $.notify({
                         icon: "fa fa-check",
@@ -342,6 +342,7 @@ $(document).ready(function() {
                     });
                     $('#form-add-inscripcion #ciclo_grado_id').val("").trigger("change");
                     $('#form-add-inscripcion #carnet').val("");
+                    $("#modal-confirm-inscripcion").modal("hide");
                     AgregarBoletaDeInscripciones(result.records);
                 } else {
                     $.notify({

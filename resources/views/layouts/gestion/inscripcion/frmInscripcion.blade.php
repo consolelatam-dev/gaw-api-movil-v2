@@ -18,11 +18,6 @@
                     </label>
                 </div>
             </div>
-            <div class="form-group">
-                <div class="col-xs-12">
-                    <h1><span class="text-danger"> Ciclo  {{ session()->get('ciclo')->ciclo }}</span></h1>
-                </div>
-            </div>
         </div>
         <div class="col-xs-12 col-sm-12 col-lg-6 col-md-6">
             {{--  <div class="form-group">
@@ -35,6 +30,15 @@
             </div>  --}}
         </div>
     </form>
+</div>
+<div class="row">
+    <div class="col-xs-12 col-sm-12 col-lg-12 col-md-12">
+        <div class="form-group pull-right">
+            <div class="col-xs-12">
+                <h1 style="font-size: xxx-large;"><span class="text-danger"> Ciclo  {{ session()->get('ciclo')->ciclo }}</span></h1>
+            </div>
+        </div>
+    </div>
 </div>
 <script type="text/javascript">
     App.initHelpers(['datepicker','tags-inputs']);

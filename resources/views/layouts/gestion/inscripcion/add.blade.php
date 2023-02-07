@@ -95,7 +95,6 @@
                 </div>
                 <div class="block-content">
                   <form class="form" name="form-add-inscripcion" id="form-add-inscripcion" method="POST" action="{{ url('ws/web/inscribirestudiante') }}">
-                          {{ csrf_field() }}
                         <input type="hidden" id="form-add-inscripcion-id" name="estudiante_id">
                         <div class="form-group">
                                 <div class="form-material success-material">
@@ -110,10 +109,12 @@
                             </label>
                         </div>
                         <div class="form-group">
-                            <h1><span class="text-danger"> Ciclo  {{ session()->get('PARAMETROS')['CICLO'] }}</span></h1>
+                            <h1><span class="text-danger"> Ciclo  {{ session()->get('ciclo')->ciclo }}</span></h1>
                         </div>
                         <div class="row" style="margin-bottom: 5px;">
-                            <button class="btn btn-success btn-sm" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ..." title="Inscribir estudiante"><i class="fa fa-check"></i> Inscripción {{ session()->get('PARAMETROS')['CICLO'] }} </button>
+                            <!--<button class="btn btn-success btn-sm" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ..." title="Inscribir estudiante"><i class="fa fa-check"></i> Inscripción {{ session()->get('ciclo')->ciclo }} </button>-->
+
+                            <a class="btn btn-success btn-sm" href="#modal-confirm-inscripcion" data-toggle="modal"  data-loading-text="Inscribiendo al estudiante ..." title="Inscribir estudiante"><i class="fa fa-check"></i> Inscripción {{ session()->get('ciclo')->ciclo }} </a>
                         </div>
                   </form>
                   <div class="row">
@@ -137,6 +138,33 @@
                   </div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-confirm-inscripcion" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form class="form" name="form-confirm-inscripcion" id="form-confirm-inscripcion" ">
+                <div class="block block-themed block-transparent remove-margin-b">
+                    <div class="block-header bg-success">
+                        <ul class="block-options">
+                            <li>
+                                <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
+                            </li>
+                        </ul>
+                        <h3 class="block-title text-center">Inscripcion del estudiante</h3>
+                    </div>
+                    <div class="block-content">
+                            {{ csrf_field() }}
+                        <h1><p class="text-info text-center">¿Inscribir en el ciclo {{ session()->get('ciclo')->ciclo }}?</p></h1>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
+                    <button class="btn btn-success btn-sm" type="submit" id="boton-inscribir" data-loading-text="Inscribiendo al estudiante ..." title="Inscribir estudiante"><i class="fa fa-check"></i> Inscripción {{ session()->get('ciclo')->ciclo }} </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
