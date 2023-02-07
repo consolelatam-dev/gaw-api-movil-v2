@@ -45,13 +45,13 @@ class Handler extends ExceptionHandler
      * @param  \Exception  $exception
      * @return \Illuminate\Http\Response
      */
-    public function render($request, Exception $exception)
+    /*public function render($request, Exception $exception)
     {
         if ($request->expectsJson()) {
             return $this->errorResponse(env('APP_DEBUG', true) ? $exception->getMessage() : 'An error is ocurred');
         }
         return parent::render($request, $exception);
-    }
+    }*/
 
 
     /*if ($exception->getStatusCode() === 403) {
