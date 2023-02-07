@@ -1,13 +1,32 @@
 $(document).ready(function(){
 	//alert("FSC");
 
+	ConsultarCiclosActivos();
+	function ConsultarCiclosActivos()
+	{
+		$('#idciclogrado').html("");
+		$.getJSON("crud/ciclos",function(result){
+			if(result.result)
+			{
+				$(result.records)
+				{
+					var opt = '';
+					$.each(result.records,function(i,v){
+						opt += '<option value='+v.id+'>'+v.ciclo+'</option>';
+					});
+					$('#idciclogrado').html(opt);
+				}
+			}
+		})
+	}
+
 	//input-buscar-estudiante
 	$('#input-buscar-estudiante').focus();
 	$('#form-busqueda-estudiante').on('submit',function(e){
 		e.preventDefault();
 		$('#tabla-alumnos-solvencia tbody').html("");
 		$.get("ws/web/buscarestudiantessolventes",{
-			idciclogrado : 1,
+			idciclogrado : $('#idciclogrado').val(),
 			nombreestudiante : $('#input-buscar-estudiante').val(),
 			messolvencia : $('#messolvencia').val()
 		},function(result){

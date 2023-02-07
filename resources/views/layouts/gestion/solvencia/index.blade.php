@@ -34,7 +34,7 @@
     <div class="row items-push">
         <div class="col-sm-7">
             <h1 class="page-heading">
-                Gestión <small>Solvencia</small> <span class="badge badge-success ciclo_seleccionado">{{ session()->get('ciclo')->ciclo }}</span>
+                Gestión <small>Solvencia</small> <!--<span class="badge badge-success ciclo_seleccionado">{{ session()->get('ciclo')->ciclo }}</span>-->
             </h1>
         </div>
         <div class="col-sm-5 text-right hidden-xs">
@@ -53,7 +53,7 @@
                     <button type="button" onclick="App.blocks('#inscripcion-block', 'fullscreen_toggle');" data-toggle="block-option" data-action="fullscreen_toggle"><i class="si si-size-fullscreen"></i></button>
                 </li>
             </ul>
-            <h3 class="block-title">Solvencia  <span class="badge badge-success ciclo_seleccionado">{{ session()->get('ciclo')->ciclo }}</span></h3>
+            <h3 class="block-title">Solvencia <!-- <span class="badge badge-success ciclo_seleccionado">{{ session()->get('ciclo')->ciclo }}</span>--></h3>
         </div>
         <div class="block-content">
 
@@ -84,7 +84,17 @@
                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-8">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                              <div class="col-md-12">
+                               <div class="input-group-lg has-success">
+                                    <select class="form-control col-lg-12 col-sm-12 col-md-12" name="idciclogrado" id="idciclogrado" style="width:100%">
+                                    </select>
+                                </div>
+                               </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
                             <div class="form-group">
                                     <div class="input-group input-group-lg has-success">
                                         <input class="form-control" type="text"  placeholder="Buscar estudiante" id="input-buscar-estudiante">
