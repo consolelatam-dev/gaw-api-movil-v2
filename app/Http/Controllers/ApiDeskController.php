@@ -21,6 +21,7 @@ use Carbon\Carbon;
 use Hashids;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Log;
 
 class ApiDeskController extends Controller
 {
@@ -57,9 +58,10 @@ class ApiDeskController extends Controller
             //$file = file_get_contents($request->asistencias);
 
             //$asistencias = json_decode($file, true);
-
+            //Log::info("ASISTENCIAS: ". print_r($asistencias, true));
+            Log::info("ASISTENCIAS: ".$request->asistencias);
             $asistencias = json_decode($request->asistencias, true);
-
+            
             
             $saved = array();
 
@@ -77,10 +79,13 @@ class ApiDeskController extends Controller
                     if($ficha){
                         $asistencia                       = new Asistencias();
                         $asistencia->ficha_inscripcion_id = $ficha->id;
-                        $asistencia->estado               = 1; //$check['tipo'] ?: 1;
+                        $asistencia->estado               = (!empty($check['tipo']) ? $check['tipo'] : 1); //$check['tipo'] ?: 1;
                         $asistencia->fechahora            = Carbon::createFromFormat('d/m/Y H:i:s', $check['fechahora'])->toDateTimeString();
                         $asistencia->save();
+                        Log::info("ASISTENCIA GUARDADA DEL ESTUDIANTE CON CARNET[".$check['carnet']."]");
                         array_push($saved, $asistencia);
+                    } else {
+                        Log::info("NO SE REGISTRO LA ASISTENCIA DEL ESTUDIANTE CON CARNET[".$check['carnet']."]");
                     }
                 }
 
@@ -90,6 +95,7 @@ class ApiDeskController extends Controller
                     $asistencia->estado     = 1; //$check['tipo'] ?: 1;
                     $asistencia->fechahora  = Carbon::createFromFormat('d/m/Y H:i:s', $check['fechahora'])->toDateTimeString();
                     $asistencia->save();
+                    Log::info("ASISTENCIA GUARDADA DEL PERSONAL CON CARNET[".$check['carnet']."]");
                     array_push($saved, $asistencia);
                 }
             }
