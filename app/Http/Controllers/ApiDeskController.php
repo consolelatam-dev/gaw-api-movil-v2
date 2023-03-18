@@ -66,7 +66,8 @@ class ApiDeskController extends Controller
             $saved = array();
 
             foreach ($asistencias as $check){
-                $userCheck = User::where('carnet',$check['carnet'])->first();   
+                $carnet = trim($check['carnet']);
+                $userCheck = User::where('carnet', $carnet)->first();   
                 
                 if($userCheck && $userCheck->isStudent()){
                     $ciclo_id  = $this->cicloActual()->id;
