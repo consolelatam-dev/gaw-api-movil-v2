@@ -46,6 +46,7 @@ class ServiceFel
         } catch(\Exception $e){
             $resultado = false;
             $mensaje = "Ocurrio un error en solicitud remota , COMUNICARSE CON ADMINISTRACION DE SISTEMAS ".$e->getMessage();
+            Log::error("Error en infile ".$mensaje);
         } finally {
             return array(
                 'resultado' => $resultado,
