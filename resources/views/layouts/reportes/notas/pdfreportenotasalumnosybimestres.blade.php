@@ -196,7 +196,9 @@
               @if(Session('PARAMETROS')['NOTAS_PROMEDIO'] === "TRUE")
               <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>
               @endif
+              @if(Session('PARAMETROS')['NOTAS_RECUPERACION'] === "TRUE")
                <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Recuperación</th> 
+              @endif
             </tr>
             <tr>
               @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 ||
@@ -283,8 +285,10 @@
               </td>
               @endif
 
+              @if(Session('PARAMETROS')['NOTAS_RECUPERACION'] === "TRUE")
               <td style="color : {{ ($recuperacion) < 60 ? "$colornotaperdio" : "$colornotagano" }}">{{$recuperacion}}
               </td>
+              @endif
             </tr>
             @endforeach
             <?php
