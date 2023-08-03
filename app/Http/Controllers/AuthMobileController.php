@@ -27,6 +27,10 @@ class AuthMobileController extends Controller
 
         $authenticated = Auth::guard('mobile')->user();
 
+        $authenticated->remember_token = $token;
+        $authenticated->save();
+
+
         return $this->successResponse([
             'logged' => User::with('docenteCursos.courseUnits', 'inscriptions.cicloGrado')->find($authenticated->id),
             'access_token' => $token,
@@ -39,11 +43,17 @@ class AuthMobileController extends Controller
     {
         $token = request('token');
         $auth = Auth::guard('mobile')->setToken($token)->user();
+        if($auth->remember_token != $token){
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
         return $this->successResponse(User::with('docenteCursos.courseUnits', 'inscriptions.cicloGrado')->find($auth->id));
     }
 
     public function logout()
     {
+        $user = Auth::user();
+        $user->remember_token = null;
+        $user->save();
         Auth::guard('mobile')->logout();
         return $this->successResponse();
     }
