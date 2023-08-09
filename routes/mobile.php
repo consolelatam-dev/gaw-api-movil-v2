@@ -135,5 +135,6 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('test', 'TestController@test');
     
     // chat
-    Route::get('user-chat', 'UserChatController@loggedInUserChat');
+    Route::get('user-chat/{id}', 'UserChatController@loggedInUserChat');
+    Route::get('user-contacts', 'UserChatController@getUserChatContacts');
 });
