@@ -88,8 +88,58 @@ class UserChatController extends Controller
         }
     }
 
-    public function getUserChatContacts($id) {
+    public function chatUserContactList() {
         try {
+            $studentContacts = DB::table('users')
+            ->select(
+                'users.id',
+                'users.first_name',
+                'users.last_name',
+                'users.role',
+                'ciclo_grados.id as ciclo_grado_id',
+                'ciclo_grados.ciclo_id',
+                'ciclo_grados.grado_id',
+                'ciclo_grados.seccion_id',
+                'ciclos.ciclo'
+            )
+            ->join('ficha_inscripciones', 'ficha_inscripciones.estudiante_id', '=', 'users.id')
+            ->join('ciclo_grados', 'ciclo_grados.id', '=', 'ficha_inscripciones.ciclo_grado_id')
+            ->join('ciclos', 'ciclos.id', '=', 'ciclo_grados.id')
+            ->where([
+                ['ciclo_grados.ciclo_id', '=', '6'],
+                ['ciclo_grados.grado_id', '=', '7'],
+                ['ciclo_grados.seccion_id', '=', '1']
+            ]);
+
+            $teacherContacts = DB::table('users')
+            ->select(
+                'users.id',
+                'users.first_name',
+                'users.last_name',
+                'users.role',
+                'ciclo_grados.id as ciclo_grado_id',
+                'ciclo_grados.ciclo_id',
+                'ciclo_grados.grado_id',
+                'ciclo_grados.seccion_id',
+                'ciclos.ciclo'
+            )
+            ->join('ficha_inscripciones', 'ficha_inscripciones.estudiante_id', '=', 'users.id')
+            ->join('ciclo_grados', 'ciclo_grados.id', '=', 'ficha_inscripciones.ciclo_grado_id')
+            ->join('ciclos', 'ciclos.id', '=', 'ciclo_grados.id')
+            ->where([
+                ['ciclo_grados.ciclo_id', '=', '6'],
+                ['ciclo_grados.grado_id', '=', '7'],
+                ['ciclo_grados.seccion_id', '=', '1']
+            ]);
+
+            if (!$userContactsList) {
+                throw new Exception('Error al obtener el listado de contactos');
+            }
+
+            $this->result = true;
+            $this->message = 'listado de contactos';
+            $this->records = $userContactsList;
+            $this->statusCode = 200;
             
         } catch (\Throwable $th) {
             $this->result = false;
