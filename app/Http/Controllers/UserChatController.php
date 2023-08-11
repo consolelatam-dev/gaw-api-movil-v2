@@ -47,7 +47,7 @@ class UserChatController extends Controller
     public function getUserChatInformation($user)
     {
         if ($user->isStudent()) {
-            return DB::table('users')
+            $result = DB::table('users')
                 ->select(
                     'users.id',
                     'users.first_name',
@@ -67,10 +67,15 @@ class UserChatController extends Controller
                 ->whereRaw('ciclos.ciclo = YEAR(NOW())')
                 ->where('users.id', $user->id)
                 ->get();
+            
+            $plucked = $result->pluck('curso_id');
+            $unique = $result->unique('id');
+            $unique[0]->curso_id = $plucked;
+            return $unique[0];
         }
 
         if ($user->isTeacher()) {
-            return DB::table('users')
+            $result = DB::table('users')
                 ->select(
                     'users.id',
                     'users.first_name',
@@ -88,6 +93,36 @@ class UserChatController extends Controller
                 ->whereRaw('ciclos.ciclo = YEAR(NOW())')
                 ->where('users.id', $user->id)
                 ->get();
+
+            $uniqueId = $result->pluck('id')->unique();
+            $uniqueFirstName = $result->pluck('first_name')->unique();
+            $uniqueLastName = $result->pluck('last_name')->unique();
+            $uniqueRole = $result->pluck('role')->unique();
+            $uniqueCicloId = $result->pluck('ciclo_id')->unique();
+            $uniqueGradoId = $result->pluck('grado_id')->unique();
+            $uniqueSeccionId = $result->pluck('seccion_id')->unique();
+            $uniqueCursoId = $result->pluck('curso_id')->unique();
+            
+            $uniqueId = $uniqueId->count() > 1 ? $uniqueId : $uniqueId[0];
+            $uniqueFirstName = $uniqueFirstName->count() > 1 ? $uniqueFirstName : $uniqueFirstName[0];
+            $uniqueLastName = $uniqueLastName->count() > 1 ? $uniqueLastName : $uniqueLastName[0];
+            $uniqueRole = $uniqueRole->count() > 1 ? $uniqueRole : $uniqueRole[0];
+            $uniqueCicloId = $uniqueCicloId->count() > 1 ? $uniqueCicloId : $uniqueCicloId[0];
+            $uniqueGradoId = $uniqueGradoId->count() > 1 ? $uniqueGradoId : $uniqueGradoId[0];
+            $uniqueSeccionId = $uniqueSeccionId->count() > 1 ? $uniqueSeccionId : $uniqueSeccionId[0];
+            $uniqueCursoId = $uniqueCursoId->count() > 1 ? $uniqueCursoId : $uniqueCursoId[0];
+
+            $uniqueRegister = $result->unique('id')[0];
+            $uniqueRegister->id = $uniqueId;
+            $uniqueRegister->first_name = $uniqueFirstName;
+            $uniqueRegister->last_name = $uniqueLastName;
+            $uniqueRegister->role = $uniqueRole;
+            $uniqueRegister->ciclo_id = $uniqueCicloId;
+            $uniqueRegister->grado_id = $uniqueGradoId;
+            $uniqueRegister->ciclo_id = $uniqueSeccionId;
+            $uniqueRegister->curso_id = $uniqueCursoId;
+
+            return $uniqueRegister;
         }
     }
 
