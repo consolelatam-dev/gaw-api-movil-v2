@@ -31,7 +31,7 @@ class UserChatController extends Controller
         } catch (\Throwable $th) {
             $this->result = false;
             $this->message = env('APP_DEBUG')
-                ? $e->getMessage()
+                ? $th->getMessage()
                 : 'Por el momento no es posible acceder al sistema.';
             $this->statusCode = 400;
         } finally {
@@ -67,11 +67,35 @@ class UserChatController extends Controller
                 ->whereRaw('ciclos.ciclo = YEAR(NOW())')
                 ->where('users.id', $user->id)
                 ->get();
-            
-            $plucked = $result->pluck('curso_id');
-            $unique = $result->unique('id');
-            $unique[0]->curso_id = $plucked;
-            return $unique[0];
+                $uniqueId = $result->pluck('id')->unique();
+                $uniqueFirstName = $result->pluck('first_name')->unique();
+                $uniqueLastName = $result->pluck('last_name')->unique();
+                $uniqueRole = $result->pluck('role')->unique();
+                $uniqueCicloId = $result->pluck('ciclo_id')->unique();
+                $uniqueGradoId = $result->pluck('grado_id')->unique()->flatten();
+                $uniqueSeccionId = $result->pluck('seccion_id')->unique();
+                $uniqueCursoId = $result->pluck('curso_id')->unique();
+                
+                $uniqueId = $uniqueId->count() > 1 ? $uniqueId : $uniqueId[0];
+                $uniqueFirstName = $uniqueFirstName->count() > 1 ? $uniqueFirstName : $uniqueFirstName[0];
+                $uniqueLastName = $uniqueLastName->count() > 1 ? $uniqueLastName : $uniqueLastName[0];
+                $uniqueRole = $uniqueRole->count() > 1 ? $uniqueRole : $uniqueRole[0];
+                $uniqueCicloId = $uniqueCicloId->count() > 1 ? $uniqueCicloId : [$uniqueCicloId[0]];
+                $uniqueGradoId = $uniqueGradoId->count() > 1 ? $uniqueGradoId : [$uniqueGradoId[0]];
+                $uniqueSeccionId = $uniqueSeccionId->count() > 1 ? $uniqueSeccionId : [$uniqueSeccionId[0]];
+                $uniqueCursoId = $uniqueCursoId->count() > 1 ? $uniqueCursoId : [$uniqueCursoId[0]];
+    
+                $uniqueRegister = $result->unique('id')[0];
+                $uniqueRegister->id = $uniqueId;
+                $uniqueRegister->first_name = $uniqueFirstName;
+                $uniqueRegister->last_name = $uniqueLastName;
+                $uniqueRegister->role = $uniqueRole;
+                $uniqueRegister->ciclo_id = $uniqueCicloId;
+                $uniqueRegister->grado_id = $uniqueGradoId;
+                $uniqueRegister->seccion_id = $uniqueSeccionId;
+                $uniqueRegister->curso_id = $uniqueCursoId;
+    
+                return $uniqueRegister;
         }
 
         if ($user->isTeacher()) {
@@ -99,7 +123,7 @@ class UserChatController extends Controller
             $uniqueLastName = $result->pluck('last_name')->unique();
             $uniqueRole = $result->pluck('role')->unique();
             $uniqueCicloId = $result->pluck('ciclo_id')->unique();
-            $uniqueGradoId = $result->pluck('grado_id')->unique();
+            $uniqueGradoId = $result->pluck('grado_id')->unique()->flatten();
             $uniqueSeccionId = $result->pluck('seccion_id')->unique();
             $uniqueCursoId = $result->pluck('curso_id')->unique();
             
@@ -107,10 +131,10 @@ class UserChatController extends Controller
             $uniqueFirstName = $uniqueFirstName->count() > 1 ? $uniqueFirstName : $uniqueFirstName[0];
             $uniqueLastName = $uniqueLastName->count() > 1 ? $uniqueLastName : $uniqueLastName[0];
             $uniqueRole = $uniqueRole->count() > 1 ? $uniqueRole : $uniqueRole[0];
-            $uniqueCicloId = $uniqueCicloId->count() > 1 ? $uniqueCicloId : $uniqueCicloId[0];
-            $uniqueGradoId = $uniqueGradoId->count() > 1 ? $uniqueGradoId : $uniqueGradoId[0];
-            $uniqueSeccionId = $uniqueSeccionId->count() > 1 ? $uniqueSeccionId : $uniqueSeccionId[0];
-            $uniqueCursoId = $uniqueCursoId->count() > 1 ? $uniqueCursoId : $uniqueCursoId[0];
+            $uniqueCicloId = $uniqueCicloId->count() > 1 ? $uniqueCicloId : [$uniqueCicloId[0]];
+            $uniqueGradoId = $uniqueGradoId->count() > 1 ? $uniqueGradoId : [$uniqueGradoId[0]];
+            $uniqueSeccionId = $uniqueSeccionId->count() > 1 ? $uniqueSeccionId : [$uniqueSeccionId[0]];
+            $uniqueCursoId = $uniqueCursoId->count() > 1 ? $uniqueCursoId : [$uniqueCursoId[0]];
 
             $uniqueRegister = $result->unique('id')[0];
             $uniqueRegister->id = $uniqueId;
@@ -119,7 +143,7 @@ class UserChatController extends Controller
             $uniqueRegister->role = $uniqueRole;
             $uniqueRegister->ciclo_id = $uniqueCicloId;
             $uniqueRegister->grado_id = $uniqueGradoId;
-            $uniqueRegister->ciclo_id = $uniqueSeccionId;
+            $uniqueRegister->seccion_id = $uniqueSeccionId;
             $uniqueRegister->curso_id = $uniqueCursoId;
 
             return $uniqueRegister;
@@ -133,11 +157,12 @@ class UserChatController extends Controller
                     'users.id',
                     'users.first_name',
                     'users.last_name',
+                    'users.role',
                     'ciclos.ciclo',
                     'ciclo_grados.ciclo_id',
                     'ciclo_grados.grado_id',
                     'ciclo_grados.seccion_id',
-                    'cursos.nombre'
+                    'cursos.nombre as curso'
                 )
                 ->join('ficha_inscripciones', 'ficha_inscripciones.estudiante_id', '=', 'users.id')
                 ->join('notas', 'notas.ficha_inscripcion_id', '=', 'ficha_inscripciones.id')
@@ -157,11 +182,12 @@ class UserChatController extends Controller
                     'users.id',
                     'users.first_name',
                     'users.last_name',
+                    'users.role',
                     'ciclos.ciclo',
                     'ciclo_grados.ciclo_id',
                     'ciclo_grados.grado_id',
                     'ciclo_grados.seccion_id',
-                    'cursos.nombre'
+                    'cursos.nombre as curso'
                 )
                 ->join('docente_cursos', 'docente_cursos.user_id', '=', 'users.id')
                 ->join('ciclo_grados', 'ciclo_grados.id', '=', 'docente_cursos.ciclo_grado_id')
@@ -188,7 +214,7 @@ class UserChatController extends Controller
         } catch (\Throwable $th) {
             $this->result = false;
             $this->message = env('APP_DEBUG')
-                ? $e->getMessage()
+                ? $th->getMessage()
                 : 'Por el momento no es posible acceder al sistema.';
             $this->statusCode = 400;
         } finally {
