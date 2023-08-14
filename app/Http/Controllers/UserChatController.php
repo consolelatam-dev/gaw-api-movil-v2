@@ -94,7 +94,7 @@ class UserChatController extends Controller
                 $uniqueRegister->grado_id = $uniqueGradoId;
                 $uniqueRegister->seccion_id = $uniqueSeccionId;
                 $uniqueRegister->curso_id = $uniqueCursoId;
-    
+
                 return $uniqueRegister;
         }
 
@@ -170,12 +170,11 @@ class UserChatController extends Controller
                 ->join('cursos', 'cursos.id', '=', 'docente_cursos.curso_id')
                 ->join('ciclo_grados', 'ciclo_grados.id', '=', 'ficha_inscripciones.ciclo_grado_id')
                 ->join('ciclos', 'ciclos.id', '=', 'ciclo_grados.ciclo_id')
-                ->where([
-                    ['ciclo_grados.ciclo_id', '=', $request->cicloId],
-                    ['ciclo_grados.grado_id', '=', $request->gradoId],
-                    ['ciclo_grados.seccion_id', '=', $request->seccionId],
-                    ['cursos.id', '=', $request->cursoId]
-                ]);
+                ->whereIn('ciclo_grados.ciclo_id', $request->cicloId)
+                ->whereIn('ciclo_grados.grado_id', $request->gradoId)
+                ->whereIn('ciclo_grados.seccion_id', $request->seccionId)
+                ->whereIn('cursos.id', $request->cursoId)
+                ->where('users.id', '!=', $request->id);
 
             $userContactsList = DB::table('users')
                 ->select(
@@ -193,12 +192,11 @@ class UserChatController extends Controller
                 ->join('ciclo_grados', 'ciclo_grados.id', '=', 'docente_cursos.ciclo_grado_id')
                 ->join('ciclos', 'ciclos.id', '=', 'ciclo_grados.ciclo_id')
                 ->join('cursos', 'cursos.id', '=', 'docente_cursos.curso_id')
-                ->where([
-                    ['ciclo_grados.ciclo_id', '=', $request->cicloId],
-                    ['ciclo_grados.grado_id', '=', $request->gradoId],
-                    ['ciclo_grados.seccion_id', '=', $request->seccionId],
-                    ['cursos.id', '=', $request->cursoId]
-                ])
+                ->whereIn('ciclo_grados.ciclo_id', $request->cicloId)
+                ->whereIn('ciclo_grados.grado_id', $request->gradoId)
+                ->whereIn('ciclo_grados.seccion_id', $request->seccionId)
+                ->whereIn('cursos.id', $request->cursoId)
+                ->where('users.id', '!=', $request->id)
                 ->union($studentContacts)
                 ->get();
 
