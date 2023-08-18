@@ -47,25 +47,25 @@ class UserChatController extends Controller
     public function getUserChatInformation($user)
     {
         if ($user->isStudent()) {
-            $result = DB::table('users')
+            $result = DB::table('users as u')
                 ->select(
-                    'users.id',
-                    'users.first_name',
-                    'users.last_name',
-                    'users.role',
-                    'ciclo_grados.ciclo_id',
-                    'ciclo_grados.grado_id',
-                    'ciclo_grados.seccion_id',
-                    'cursos.id as curso_id'
+                    'u.id',
+                    'u.first_name',
+                    'u.last_name',
+                    'u.role',
+                    'cg.ciclo_id',
+                    'cg.grado_id',
+                    'cg.seccion_id',
+                    'c.id as curso_id'
                 )
-                ->join('ficha_inscripciones', 'ficha_inscripciones.estudiante_id', '=', 'users.id')
-                ->join('notas', 'notas.ficha_inscripcion_id', '=', 'ficha_inscripciones.id')
-                ->join('docente_cursos', 'docente_cursos.id', '=', 'notas.docente_curso_id')
-                ->join('cursos', 'cursos.id', '=', 'docente_cursos.curso_id')
-                ->join('ciclo_grados', 'ciclo_grados.id', '=', 'ficha_inscripciones.ciclo_grado_id')
-                ->join('ciclos', 'ciclos.id', '=', 'ciclo_grados.ciclo_id')
-                ->whereRaw('ciclos.ciclo = YEAR(NOW())')
-                ->where('users.id', $user->id)
+                ->join('ficha_inscripciones as fi', 'fi.estudiante_id', '=', 'u.id')
+                ->join('notas as n', 'n.ficha_inscripcion_id', '=', 'fi.id')
+                ->join('docente_cursos as dc', 'dc.id', '=', 'n.docente_curso_id')
+                ->join('cursos as c', 'c.id', '=', 'dc.curso_id')
+                ->join('ciclo_grados as cg', 'cg.id', '=', 'fi.ciclo_grado_id')
+                ->join('ciclos as c2', 'c2.id', '=', 'cg.ciclo_id')
+                ->whereRaw('c2.ciclo = YEAR(NOW())')
+                ->where('u.id', $user->id)
                 ->get();
                 $uniqueId = $result->pluck('id')->unique();
                 $uniqueFirstName = $result->pluck('first_name')->unique();
@@ -99,23 +99,23 @@ class UserChatController extends Controller
         }
 
         if ($user->isTeacher()) {
-            $result = DB::table('users')
+            $result = DB::table('users as u')
                 ->select(
-                    'users.id',
-                    'users.first_name',
-                    'users.last_name',
-                    'users.role',
-                    'ciclo_grados.ciclo_id',
-                    'ciclo_grados.grado_id',
-                    'ciclo_grados.seccion_id',
-                    'cursos.id as curso_id'
+                    'u.id',
+                    'u.first_name',
+                    'u.last_name',
+                    'u.role',
+                    'cg.ciclo_id',
+                    'cg.grado_id',
+                    'cg.seccion_id',
+                    'c.id as curso_id'
                 )
-                ->join('docente_cursos', 'docente_cursos.user_id', '=', 'users.id')
-                ->join('cursos', 'cursos.id', '=', 'docente_cursos.curso_id')
-                ->join('ciclo_grados', 'ciclo_grados.id', '=', 'docente_cursos.ciclo_grado_id')
-                ->join('ciclos', 'ciclos.id', '=', 'ciclo_grados.ciclo_id')
-                ->whereRaw('ciclos.ciclo = YEAR(NOW())')
-                ->where('users.id', $user->id)
+                ->join('docente_cursos as dc', 'dc.user_id', '=', 'u.id')
+                ->join('cursos as c', 'c.id', '=', 'dc.curso_id')
+                ->join('ciclos_grados as cg', 'cg.id', '=', 'dc.ciclo_grado_id')
+                ->join('ciclos as c2', 'c2.id', '=', 'cg.ciclo_id')
+                ->whereRaw('c2.ciclo = YEAR(NOW())')
+                ->where('u.id', $user->id)
                 ->get();
 
             $uniqueId = $result->pluck('id')->unique();
@@ -152,52 +152,50 @@ class UserChatController extends Controller
 
     public function chatUserContactList(Request $request) {
         try {
-            $studentContacts = DB::table('users')
+            // Obtiene los estudiantes que comparten ciclo, grado, seccion y c
+            $fistQuery = DB::table('users as u')
                 ->select(
-                    'users.id',
-                    'users.first_name',
-                    'users.last_name',
-                    'users.role',
-                    'ciclos.ciclo',
-                    'ciclo_grados.ciclo_id',
-                    'ciclo_grados.grado_id',
-                    'ciclo_grados.seccion_id',
-                    'cursos.nombre as curso'
+                    'u.id',
+                    'u.first_name',
+                    'u.last_name',
+                    'u.role',
+                    'g.nombre as grade',
+                    's.letra as section'
                 )
-                ->join('ficha_inscripciones', 'ficha_inscripciones.estudiante_id', '=', 'users.id')
-                ->join('notas', 'notas.ficha_inscripcion_id', '=', 'ficha_inscripciones.id')
-                ->join('docente_cursos', 'docente_cursos.id', '=', 'notas.docente_curso_id')
-                ->join('cursos', 'cursos.id', '=', 'docente_cursos.curso_id')
-                ->join('ciclo_grados', 'ciclo_grados.id', '=', 'ficha_inscripciones.ciclo_grado_id')
-                ->join('ciclos', 'ciclos.id', '=', 'ciclo_grados.ciclo_id')
-                ->whereIn('ciclo_grados.ciclo_id', $request->cicloId)
-                ->whereIn('ciclo_grados.grado_id', $request->gradoId)
-                ->whereIn('ciclo_grados.seccion_id', $request->seccionId)
-                ->whereIn('cursos.id', $request->cursoId)
-                ->where('users.id', '!=', $request->id);
+                ->join('ficha_inscripciones as fi', 'fi.estudiante_id', '=', 'u.id')
+                ->join('notas as n', 'n.ficha_inscripcion_id', '=', 'fi.id')
+                ->join('docente_cursos as dc', 'dc.id', '=', 'n.docente_curso_id')
+                ->join('cursos as c', 'c.id', '=', 'dc.curso_id')
+                ->join('ciclo_grados as cg', 'cg.id', '=', 'fi.ciclo_grado_id')
+                ->join('grados as g', 'g.id', '=', 'cg.grado_id')
+                ->join('secciones as s', 's.id', '=', 'cg.seccion_id')
+                ->where('cg.ciclo_id', $request->cicloId)
+                ->whereIn('cg.grado_id', $request->gradoId)
+                ->whereIn('cg.seccion_id', $request->seccionId)
+                ->whereIn('c.id', $request->cursoId)
+                ->where('u.id', '!=', $request->id);
 
-            $userContactsList = DB::table('users')
+            // Obtiene los catedraticos que comparten ciclo, grado, seccion y cursos y concatena a los estudiantes
+            $userContactsList = DB::table('users as u')
                 ->select(
-                    'users.id',
-                    'users.first_name',
-                    'users.last_name',
-                    'users.role',
-                    'ciclos.ciclo',
-                    'ciclo_grados.ciclo_id',
-                    'ciclo_grados.grado_id',
-                    'ciclo_grados.seccion_id',
-                    'cursos.nombre as curso'
+                    'u.id',
+                    'u.first_name',
+                    'u.last_name',
+                    'u.role',
+                    'g.nombre as grade',
+                    's.letra as section'
                 )
-                ->join('docente_cursos', 'docente_cursos.user_id', '=', 'users.id')
-                ->join('ciclo_grados', 'ciclo_grados.id', '=', 'docente_cursos.ciclo_grado_id')
-                ->join('ciclos', 'ciclos.id', '=', 'ciclo_grados.ciclo_id')
-                ->join('cursos', 'cursos.id', '=', 'docente_cursos.curso_id')
-                ->whereIn('ciclo_grados.ciclo_id', $request->cicloId)
-                ->whereIn('ciclo_grados.grado_id', $request->gradoId)
-                ->whereIn('ciclo_grados.seccion_id', $request->seccionId)
-                ->whereIn('cursos.id', $request->cursoId)
-                ->where('users.id', '!=', $request->id)
-                ->union($studentContacts)
+                ->join('docente_cursos as dc', 'dc.user_id', '=', 'u.id')
+                ->join('cursos as c', 'c.id', '=', 'dc.curso_id')
+                ->join('ciclo_grados as cg', 'cg.id', '=', 'dc.ciclo_grado_id')
+                ->join('grados as g', 'g.id', '=', 'cg.grado_id')
+                ->join('secciones as s', 's.id', '=', 'cg.seccion_id')
+                ->where('cg.ciclo_id', $request->cicloId)
+                ->whereIn('cg.grado_id', $request->gradoId)
+                ->whereIn('cg.seccion_id', $request->seccionId)
+                ->whereIn('c.id', $request->cursoId)
+                ->where('u.id', '!=', $request->id)
+                ->union($fistQuery)
                 ->get();
 
             if (!$userContactsList) {
