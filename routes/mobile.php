@@ -17,7 +17,6 @@ use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\CourseUnitController;
-use App\Http\Controllers\UserChatController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', 'AuthMobileController@login');
@@ -135,6 +134,6 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('test', 'TestController@test');
     
     // chat
-    Route::get('user-chat/{id}', 'UserChatController@loggedInUserChat');
-    Route::post('user-contacts', 'UserChatController@chatUserContactList');
+    Route::get('user-chat/{id}', 'Chat\UserChatController@loggedInUserChat');
+    Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
 });
