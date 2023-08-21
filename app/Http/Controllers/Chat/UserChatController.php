@@ -111,7 +111,7 @@ class UserChatController extends Controller
                 )
                 ->join('docente_cursos as dc', 'dc.user_id', '=', 'u.id')
                 ->join('cursos as c', 'c.id', '=', 'dc.curso_id')
-                ->join('ciclos_grados as cg', 'cg.id', '=', 'dc.ciclo_grado_id')
+                ->join('ciclo_grados as cg', 'cg.id', '=', 'dc.ciclo_grado_id')
                 ->join('ciclos as c2', 'c2.id', '=', 'cg.ciclo_id')
                 ->whereRaw('c2.ciclo = YEAR(NOW())')
                 ->where('u.id', $user->id)
