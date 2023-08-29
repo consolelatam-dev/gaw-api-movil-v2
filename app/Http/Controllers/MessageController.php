@@ -120,14 +120,17 @@ class MessageController extends Controller
         try {
             $firstId = $request->from;
             $secondId = $request->to;
+            $limit = 30;
+            $offset = $limit * $request->offset;
             $last30 = DB::table('messages as m')
                 ->select('*')
                 ->whereRaw('m.from = ? and m.to = ?', [$firstId, $secondId])
                 ->orWhereRaw('m.from = ? and m.to = ?', [$secondId, $firstId])
                 ->orderBy('m.created_at', 'desc')
-                ->limit(30)
+                ->offset($offset)
+                ->limit($limit)
                 ->get();
-            
+
             if (count($last30) <= 0) {
                 throw new \Exception("Ha ocurrido un error!");
             } else {
