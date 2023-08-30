@@ -122,7 +122,7 @@ class MessageController extends Controller
             $secondId = $request->to;
             $limit = 30;
             $offset = $limit * $request->offset;
-            $last30 = DB::table('messages as m')
+            $messages = DB::table('messages as m')
                 ->select('*')
                 ->whereRaw('m.from = ? and m.to = ?', [$firstId, $secondId])
                 ->orWhereRaw('m.from = ? and m.to = ?', [$secondId, $firstId])
@@ -131,12 +131,15 @@ class MessageController extends Controller
                 ->limit($limit)
                 ->get();
 
-            if (count($last30) <= 0) {
-                throw new \Exception("Ha ocurrido un error!");
+            if (count($messages) <= 0) {
+                $this->result  = false;
+                $this->message = 'fin mensajes';
+                $this->records = [];
+                $this->statusCode = 200;
             } else {
-                $this->records = $last30;
-                $this->message = 'Ultimos 30 mensajes';
                 $this->result  = true;
+                $this->message = 'mensajes';
+                $this->records = $messages;
                 $this->statusCode = 200;
             }
         } catch (\Exception $e) {
