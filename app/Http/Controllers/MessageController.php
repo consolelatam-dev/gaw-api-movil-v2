@@ -120,15 +120,24 @@ class MessageController extends Controller
         try {
             $firstId = $request->from;
             $secondId = $request->to;
-            $limit = 30;
-            $offset = $limit * $request->offset;
+
+            $page = $request->page;
+            $perPage = 30;
+            $offset = ($page - 1) * $perPage;
+            $totalRecords = DB::table('messages as m')
+                ->select(DB::raw('count(*) as totalRecords'))
+                ->whereRaw('m.from = ? and m.to = ?', [$firstId, $secondId])
+                ->orWhereRaw('m.from = ? and m.to = ?', [$secondId, $firstId])
+                ->get()[0]->totalRecords;
+            $pages = ceil($totalRecords / $perPage);
+
             $messages = DB::table('messages as m')
                 ->select('*')
                 ->whereRaw('m.from = ? and m.to = ?', [$firstId, $secondId])
                 ->orWhereRaw('m.from = ? and m.to = ?', [$secondId, $firstId])
                 ->orderBy('m.created_at', 'desc')
                 ->offset($offset)
-                ->limit($limit)
+                ->limit($perPage)
                 ->get();
 
             if (count($messages) <= 0) {
@@ -136,6 +145,8 @@ class MessageController extends Controller
                 $this->message = 'fin mensajes';
                 $this->records = [];
                 $this->statusCode = 200;
+                $page = 0;
+                $pages = 0;
             } else {
                 $this->result  = true;
                 $this->message = 'mensajes';
@@ -151,6 +162,8 @@ class MessageController extends Controller
                 'result'  => $this->result,
                 'message' => $this->message,
                 'records' => $this->records,
+                'page'    => $page,
+                'pages'   => $pages
             ];
             return response()->json($response, $this->statusCode);
         }
