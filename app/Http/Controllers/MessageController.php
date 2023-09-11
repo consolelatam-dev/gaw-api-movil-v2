@@ -118,52 +118,54 @@ class MessageController extends Controller
 
     public function messagesBetweenTwoUsers(Request $request) {
         try {
+            $query = null;
+            $limit = 30;
             $firstId = $request->from;
             $secondId = $request->to;
+            $cursor = $request->cursor;
 
-            $page = $request->page;
-            $perPage = 30;
-            $offset = ($page - 1) * $perPage;
-            $totalRecords = DB::table('messages as m')
-                ->select(DB::raw('count(*) as totalRecords'))
-                ->whereRaw('m.from = ? and m.to = ?', [$firstId, $secondId])
-                ->orWhereRaw('m.from = ? and m.to = ?', [$secondId, $firstId])
-                ->get()[0]->totalRecords;
-            $pages = ceil($totalRecords / $perPage);
-
-            $messages = DB::table('messages as m')
-                ->select('*')
-                ->whereRaw('m.from = ? and m.to = ?', [$firstId, $secondId])
-                ->orWhereRaw('m.from = ? and m.to = ?', [$secondId, $firstId])
-                ->orderBy('m.created_at', 'desc')
-                ->offset($offset)
-                ->limit($perPage)
-                ->get();
-
-            if (count($messages) <= 0) {
-                $this->result  = false;
-                $this->message = 'fin mensajes';
-                $this->records = [];
-                $this->statusCode = 200;
-                $page = 0;
-                $pages = 0;
+            if ($cursor > 0) {
+                $query = DB::table('messages as m')
+                    ->select('*')
+                    ->where(function($query) use($firstId, $secondId) {
+                        $query->whereRaw('m.from = ? and m.to = ?', [$firstId, $secondId])
+                            ->orWhereRaw('m.from = ? and m.to = ?', [$secondId, $firstId]);
+                    })
+                    ->where('m.id', '<', $cursor)
+                    ->orderBy('m.created_at', 'desc')
+                    ->limit($limit)
+                    ->get();
             } else {
+                $query = DB::table('messages as m')
+                    ->select('*')
+                    ->whereRaw('m.from = ? and m.to = ?', [$firstId, $secondId])
+                    ->orWhereRaw('m.from = ? and m.to = ?', [$secondId, $firstId])
+                    ->orderBy('m.created_at', 'desc')
+                    ->limit($limit)
+                    ->get();
+            }
+
+            if ($query->count() > 0) {
                 $this->result  = true;
-                $this->message = 'mensajes';
-                $this->records = $messages;
+                $this->message = 'success';
+                $this->records = $query;
                 $this->statusCode = 200;
+            } else {
+                $this->result  = false;
+                $this->message = 'failure';
+                $this->records = null;
+                $this->statusCode = 400;
             }
         } catch (\Exception $e) {
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ha ocurrido un error!';
             $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'failure';
+            $this->records    = null;
             $this->statusCode = 500;
         } finally {
             $response = [
                 'result'  => $this->result,
                 'message' => $this->message,
                 'records' => $this->records,
-                'page'    => $page,
-                'pages'   => $pages
             ];
             return response()->json($response, $this->statusCode);
         }
