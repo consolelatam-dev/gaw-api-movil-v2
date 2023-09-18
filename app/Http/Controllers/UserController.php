@@ -674,9 +674,12 @@ class UserController extends Controller
             })
             ->addColumn('action', function ($admin) {
                 $uuid     = Hashids::encode($admin->id);
+                $email    = $admin->email;
                 $editar   = '<a class="btn btn-info push-5-r push-10 btn-editar"  data-idregistro="' . $uuid . '"><i class="fa fa-pencil"></i></a>';
                 $eliminar = '<a class="btn btn-danger push-5-r push-10 btn-eliminar" href="#modal-eliminar" data-toggle="modal" data-idregistro="' . $uuid . '"><i class="fa fa-times"></i></a>';
-                return $editar . " " . $eliminar;
+                $cambiarContrasena = '<a class="btn btn-warning push-5-r push-10 btn-cambiar-contrasena" data-toggle="modal" data-useremail="' . $email . '"><i class="si si-key"></i></a>';
+
+                return $editar . " " . $cambiarContrasena . " " . $eliminar;
             });
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
@@ -1255,7 +1258,7 @@ class UserController extends Controller
                 'result'  => $this->result,
                 'message' => $this->message,
                 'records' => $this->records,
-            ];
+                            ];
             return response()->json($response, $this->statusCode);
         }
     }

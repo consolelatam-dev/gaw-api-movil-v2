@@ -238,4 +238,44 @@ $(document).ready(function() {
         }
         e.preventDefault();
     }
+
+    $('#estudiantes-table').on('click', 'a.btn-cambiar-contrasena', function(e) {
+        userEmail = $(this).data('useremail');
+        $("#modal-cambiar-contrasena").modal("show");
+        $("#email_recuperacion").val(userEmail);
+        e.preventDefault();
+    });
+
+    $("#btn-cambiar-contrasena").on('click', function (e) {
+        e.preventDefault();
+        $.ajax({
+            type: "POST",
+            url: "api/config/solicitarpassword",
+            dataType: "json",
+            data: $("#form-cambiar-contrasena").serialize(),
+            success:
+                function (result) {
+                    if (result.result) {
+                        $("#form-cambiar-contrasena")[0].reset();
+                        $.notify({ icon: "fa fa-check", message: result.message }, { type: "success", z_index: 10000, delay: 5000 });
+                    }
+                    else {
+                        $.notify({ icon: "fa fa-times", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
+                    }
+                },
+            error:
+                function (err) {
+                    console.error(err);
+                },
+            statusCode:
+            {
+                422: function (xhr) {
+                    var errors = $.parseJSON(xhr.responseText);
+                    $.each(errors, function (key, value) {
+                        $.notify({ icon: "fa fa-times", message: value }, { type: "danger", z_index: 10000, delay: 5000 });
+                    });
+                }
+            }
+        });
+    });
 });
