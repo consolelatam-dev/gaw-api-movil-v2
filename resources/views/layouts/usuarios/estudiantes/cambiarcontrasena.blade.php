@@ -12,20 +12,8 @@
                 </div>
                 <div class="block-content block-content-full block-content-narrow">
                     <h1 class="h2 font-w600 push-30-t push-5"> GAW </h1>
-                    <p>Ingrese su correo electronico para generar su contraseña.</p>
-                    <form class="form-horizontal push-30-t push-50" novalidate="novalidate"
-                        id="form-cambiar-contrasena">
-                        {{ csrf_field() }}
-                        <div class="form-group">
-                            <div class="col-xs-12">
-                                <div class="form-material form-material-primary ">
-                                    <input class="form-control" type="email" id="email_recuperacion"
-                                        name="email_recuperacion" placeholder="Ingrese su correo electronico">
-                                    <label for="email_recuperacion">Correo electronico</label>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
+                    <p id="main-text"></p>
+                    <div id="email_recuperacion" style="font-weight: bold;"></div>
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
@@ -36,4 +24,3 @@
         </div>
     </div>
 </div>
-

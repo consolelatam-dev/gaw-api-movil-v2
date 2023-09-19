@@ -242,30 +242,45 @@ $(document).ready(function() {
     $('#estudiantes-table').on('click', 'a.btn-cambiar-contrasena', function(e) {
         userEmail = $(this).data('useremail');
         $("#modal-cambiar-contrasena").modal("show");
-        $("#email_recuperacion").val(userEmail);
+        
+        if (userEmail.length === 0) {
+            $("#btn-cambiar-contrasena").attr('disabled', 'disabled');
+            $("#main-text").text("No se puede generar la contraseña, es necesario un correo");
+            $("#email_recuperacion").text("");
+        } else {
+            $("#btn-cambiar-contrasena").removeAttr('disabled');
+            $("#main-text").text("La nueva contraseña se enviará al siguiente correo.");
+            $("#email_recuperacion").text(userEmail);
+        }
         e.preventDefault();
     });
 
     $("#btn-cambiar-contrasena").on('click', function (e) {
         e.preventDefault();
+        $("#btn-cambiar-contrasena").attr('disabled', 'disabled');
+
         $.ajax({
             type: "POST",
             url: "api/config/solicitarpassword",
             dataType: "json",
-            data: $("#form-cambiar-contrasena").serialize(),
+            data: {'email_recuperacion': $("#email_recuperacion").text()},
             success:
                 function (result) {
                     if (result.result) {
-                        $("#form-cambiar-contrasena")[0].reset();
+                        $("#email_recuperacion").text("");
                         $.notify({ icon: "fa fa-check", message: result.message }, { type: "success", z_index: 10000, delay: 5000 });
                     }
                     else {
                         $.notify({ icon: "fa fa-times", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
                     }
+                    $("#modal-cambiar-contrasena").modal("hide");
+                    $("btn-cambiar-contrasena").removeAttr('disabled');
                 },
             error:
                 function (err) {
                     console.error(err);
+                    $("#modal-cambiar-contrasena").modal("hide");
+                    $("btn-cambiar-contrasena").removeAttr('disabled');
                 },
             statusCode:
             {
