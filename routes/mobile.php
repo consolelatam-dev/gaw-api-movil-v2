@@ -138,4 +138,5 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
     Route::post('new-message', 'MessageController@store');
     Route::post('messages', 'MessageController@messagesBetweenTwoUsers');
+    Route::post('change-password', 'Chat\UserChatController@changePassword');
 });

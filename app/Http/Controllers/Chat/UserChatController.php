@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Chat;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Auth;
 use App\Http\Controllers\Controller;
 use App\User;
 
@@ -17,17 +18,21 @@ class UserChatController extends Controller
     public function loggedInUserChat($id)
     {
         try {
-            $user = User::find($id);
-            $loggedInUser = $this->getUserChatInformation($user);
+            if(is_numeric($id) && $id == (int)$id) {
+                $user = User::find($id);
+                $loggedInUser = $this->getUserChatInformation($user);
+            } else {
+                throw new \Exception("Parametros incorrectos");
+            }
 
             if(!$loggedInUser){
-                throw new Exception("No existe el usuario");
+                throw new \Exception("No existe el user");
             }
             $this->result = true;
-            $this->message = 'usuario conectado';
+            $this->message = 'user conectado';
             $this->records = $loggedInUser;
             $this->statusCode = 200;
-        } catch (\Throwable $th) {
+        } catch (\Exception $th) {
             $this->result = false;
             $this->message = env('APP_DEBUG')
                 ? $th->getMessage()
@@ -217,6 +222,41 @@ class UserChatController extends Controller
                 'result' => $this->result,
                 'message' => $this->message,
                 'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function changePassword(Request $request) {
+        try {
+            if (Auth::attempt(['email' => $request->email, 'password' => $request->oldPassword])) {
+                $user = User::find(Auth::user()->id);
+
+                $user->password = \Hash::make($request->newPassword);
+                $storedUser = $user->save();
+
+                if(!$storedUser) {
+                    throw new \Exception('Ha ocurrido un error');
+                }
+
+                $user->remember_token = null;
+                $user->save();
+
+                $this->statusCode = 200;
+                $this->message    = 'Se edito correctamente el password';
+                $this->result     = true;
+            } else {
+                throw new \Exception("Password actual incorrecto.");
+            }
+        } catch (\Exception $e) {
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->result     = false;
+            $this->statusCode = 200;
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
             ];
             return response()->json($response, $this->statusCode);
         }
