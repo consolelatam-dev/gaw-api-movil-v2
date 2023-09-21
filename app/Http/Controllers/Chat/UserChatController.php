@@ -245,6 +245,7 @@ class UserChatController extends Controller
                 $this->statusCode = 200;
                 $this->message    = 'Se edito correctamente el password';
                 $this->result     = true;
+                $this->records    = [];
             } else {
                 throw new \Exception("Password actual incorrecto.");
             }
@@ -252,6 +253,7 @@ class UserChatController extends Controller
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
             $this->statusCode = 200;
+            $this->records    = [];
         } finally {
             $response = [
                 'result'  => $this->result,
