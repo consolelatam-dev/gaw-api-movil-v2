@@ -226,41 +226,4 @@ class UserChatController extends Controller
             return response()->json($response, $this->statusCode);
         }
     }
-
-    public function changePassword(Request $request) {
-        try {
-            if (Auth::attempt(['email' => $request->email, 'password' => $request->oldPassword])) {
-                $user = User::find(Auth::user()->id);
-
-                $user->password = \Hash::make($request->newPassword);
-                $storedUser = $user->save();
-
-                if(!$storedUser) {
-                    throw new \Exception('Ha ocurrido un error');
-                }
-
-                $user->remember_token = null;
-                $user->save();
-
-                $this->statusCode = 200;
-                $this->message    = 'Se edito correctamente el password';
-                $this->result     = true;
-                $this->records    = [];
-            } else {
-                throw new \Exception("Password actual incorrecto.");
-            }
-        } catch (\Exception $e) {
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-            $this->result     = false;
-            $this->statusCode = 200;
-            $this->records    = [];
-        } finally {
-            $response = [
-                'result'  => $this->result,
-                'message' => $this->message,
-                'records' => $this->records,
-            ];
-            return response()->json($response, $this->statusCode);
-        }
-    }
 }

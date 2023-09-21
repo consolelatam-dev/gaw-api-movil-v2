@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('login', 'AuthMobileController@login');
 Route::get('version', 'AuthMobileController@version')->name('version');
+Route::post('change-password', 'AuthMobileController@changePassword');
 
 Route::group(['middleware' => 'mobile'], function () {
 
@@ -138,5 +139,4 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
     Route::post('new-message', 'MessageController@store');
     Route::post('messages', 'MessageController@messagesBetweenTwoUsers');
-    Route::post('change-password', 'Chat\UserChatController@changePassword');
 });
