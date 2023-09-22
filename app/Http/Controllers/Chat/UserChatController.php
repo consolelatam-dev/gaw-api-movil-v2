@@ -241,7 +241,7 @@ class UserChatController extends Controller
             $updatedUser = $user->save();
 
             if (!$updatedUser) {
-                throw new \Exception('Error al actualizar el estado del usuario');
+                throw new \Exception('Ha ocurrido un error al actualizar el estado del usuario');
             }
 
             $this->result = true;
