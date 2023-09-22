@@ -163,6 +163,7 @@ class UserChatController extends Controller
                     'u.first_name',
                     'u.last_name',
                     'u.role',
+                    'u.online',
                     'g.nombre as grade',
                     's.letra as section'
                 )
@@ -186,6 +187,7 @@ class UserChatController extends Controller
                     'u.first_name',
                     'u.last_name',
                     'u.role',
+                    'u.online',
                     'g.nombre as grade',
                     's.letra as section'
                 )
@@ -203,7 +205,7 @@ class UserChatController extends Controller
                 ->get();
 
             if (!$userContactsList) {
-                throw new Exception('Error al obtener el listado de contactos');
+                throw new \Exception('Error al obtener el listado de contactos');
             }
 
             $this->result = true;
@@ -211,11 +213,47 @@ class UserChatController extends Controller
             $this->records = $userContactsList;
             $this->statusCode = 200;
             
-        } catch (\Throwable $th) {
+        } catch (\Exception $th) {
             $this->result = false;
             $this->message = env('APP_DEBUG')
                 ? $th->getMessage()
                 : 'Por el momento no es posible acceder al sistema.';
+            $this->statusCode = 400;
+        } finally {
+            $response = [
+                'result' => $this->result,
+                'message' => $this->message,
+                'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function userChatStatus(Request $request) {
+        try {
+            $this->validate($request, [
+                'id' => 'required|int',
+                'online' => 'required|Boolean'
+            ]);
+
+            $user = User::find($request->id);
+            $user->online = $request->online;
+            $updatedUser = $user->save();
+
+            if (!$updatedUser) {
+                throw new \Exception('Error al actualizar el estado del usuario');
+            }
+
+            $this->result = true;
+            $this->message = 'Estado del usuario actualizado';
+            $this->records = ['id' => $user->id, 'online' => $user->online];
+            $this->statusCode = 200;
+            
+        } catch (\Exception $th) {
+            $this->result = false;
+            $this->message = env('APP_DEBUG')
+                ? $th->getMessage()
+                : 'Ha ocurrido un error.';
             $this->statusCode = 400;
         } finally {
             $response = [
