@@ -34,6 +34,6 @@ class SolicitarPassword extends Mailable
     public function build()
     {
         return $this->view('emails.solicitarpassword')
-            ->subject('Password generado en GAW');
+            ->subject('Nueva contraseña generada para su cuenta');
     }
 }
