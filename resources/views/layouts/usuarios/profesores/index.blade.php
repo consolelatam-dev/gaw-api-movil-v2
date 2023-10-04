@@ -51,6 +51,7 @@
 @include('layouts.usuarios.profesores.add')
 @include('layouts.usuarios.profesores.edit')
 @include('layouts.usuarios.profesores.delete')
+@include('layouts.usuarios.profesores.cambiarcontrasena')
 
 <script src="{{ asset('app/js/profesores/index.js') }}"></script>
 <script src="{{ asset('assets/js/pages/base_tables_datatables.js') }}"></script>
