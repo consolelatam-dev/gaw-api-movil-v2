@@ -84,20 +84,52 @@ class UserChatController extends Controller
                 $uniqueFirstName = $uniqueFirstName->count() > 1 ? $uniqueFirstName : $uniqueFirstName[0];
                 $uniqueLastName = $uniqueLastName->count() > 1 ? $uniqueLastName : $uniqueLastName[0];
                 $uniqueRole = $uniqueRole->count() > 1 ? $uniqueRole : $uniqueRole[0];
-                $uniqueCicloId = $uniqueCicloId->count() > 1 ? $uniqueCicloId : [$uniqueCicloId[0]];
-                $uniqueGradoId = $uniqueGradoId->count() > 1 ? $uniqueGradoId : [$uniqueGradoId[0]];
-                $uniqueSeccionId = $uniqueSeccionId->count() > 1 ? $uniqueSeccionId : [$uniqueSeccionId[0]];
-                $uniqueCursoId = $uniqueCursoId->count() > 1 ? $uniqueCursoId : [$uniqueCursoId[0]];
+
+                $ciclos = [];
+                if ($uniqueCicloId->count() > 1) {
+                    foreach ($uniqueCicloId as $key => $value) {
+                        $ciclos[] = $value;
+                    }
+                } else {
+                    $ciclos[] = $uniqueCicloId[0];
+                }
+    
+                $grados = [];
+                if ($uniqueGradoId->count() > 1) {
+                    foreach ($uniqueGradoId as $key => $value) {
+                        $grados[] = $value;
+                    }
+                } else {
+                    $grados[] = $uniqueGradoId[0];
+                }
+    
+                $secciones = [];
+                if ($uniqueSeccionId->count() > 1) {
+                    foreach ($uniqueSeccionId as $key => $value) {
+                        $secciones[] = $value;
+                    }
+                } else {
+                    $secciones[] = $uniqueSeccionId[0];
+                }
+    
+                $cursos = [];
+                if ($uniqueCursoId->count() > 1) {
+                    foreach ($uniqueCursoId as $key => $value) {
+                        $cursos[] = $value;
+                    }
+                } else {
+                    $cursos[] = $uniqueCursoId[0];
+                }
     
                 $uniqueRegister = $result->unique('id')[0];
                 $uniqueRegister->id = $uniqueId;
                 $uniqueRegister->first_name = $uniqueFirstName;
                 $uniqueRegister->last_name = $uniqueLastName;
                 $uniqueRegister->role = $uniqueRole;
-                $uniqueRegister->ciclo_id = $uniqueCicloId;
-                $uniqueRegister->grado_id = $uniqueGradoId;
-                $uniqueRegister->seccion_id = $uniqueSeccionId;
-                $uniqueRegister->curso_id = $uniqueCursoId;
+                $uniqueRegister->ciclo_id = $ciclos;
+                $uniqueRegister->grado_id = $grados;
+                $uniqueRegister->seccion_id = $secciones;
+                $uniqueRegister->curso_id = $cursos;
 
                 return $uniqueRegister;
         }
@@ -135,20 +167,52 @@ class UserChatController extends Controller
             $uniqueFirstName = $uniqueFirstName->count() > 1 ? $uniqueFirstName : $uniqueFirstName[0];
             $uniqueLastName = $uniqueLastName->count() > 1 ? $uniqueLastName : $uniqueLastName[0];
             $uniqueRole = $uniqueRole->count() > 1 ? $uniqueRole : $uniqueRole[0];
-            $uniqueCicloId = $uniqueCicloId->count() > 1 ? $uniqueCicloId : [$uniqueCicloId[0]];
-            $uniqueGradoId = $uniqueGradoId->count() > 1 ? $uniqueGradoId : [$uniqueGradoId[0]];
-            $uniqueSeccionId = $uniqueSeccionId->count() > 1 ? $uniqueSeccionId : [$uniqueSeccionId[0]];
-            $uniqueCursoId = $uniqueCursoId->count() > 1 ? $uniqueCursoId : [$uniqueCursoId[0]];
+
+            $ciclos = [];
+            if ($uniqueCicloId->count() > 1) {
+                foreach ($uniqueCicloId as $key => $value) {
+                    $ciclos[] = $value;
+                }
+            } else {
+                $ciclos[] = $uniqueCicloId[0];
+            }
+
+            $grados = [];
+            if ($uniqueGradoId->count() > 1) {
+                foreach ($uniqueGradoId as $key => $value) {
+                    $grados[] = $value;
+                }
+            } else {
+                $grados[] = $uniqueGradoId[0];
+            }
+
+            $secciones = [];
+            if ($uniqueSeccionId->count() > 1) {
+                foreach ($uniqueSeccionId as $key => $value) {
+                    $secciones[] = $value;
+                }
+            } else {
+                $secciones[] = $uniqueSeccionId[0];
+            }
+
+            $cursos = [];
+            if ($uniqueCursoId->count() > 1) {
+                foreach ($uniqueCursoId as $key => $value) {
+                    $cursos[] = $value;
+                }
+            } else {
+                $cursos[] = $uniqueCursoId[0];
+            }
 
             $uniqueRegister = $result->unique('id')[0];
             $uniqueRegister->id = $uniqueId;
             $uniqueRegister->first_name = $uniqueFirstName;
             $uniqueRegister->last_name = $uniqueLastName;
             $uniqueRegister->role = $uniqueRole;
-            $uniqueRegister->ciclo_id = $uniqueCicloId;
-            $uniqueRegister->grado_id = $uniqueGradoId;
-            $uniqueRegister->seccion_id = $uniqueSeccionId;
-            $uniqueRegister->curso_id = $uniqueCursoId;
+            $uniqueRegister->ciclo_id = $ciclos;
+            $uniqueRegister->grado_id = $grados;
+            $uniqueRegister->seccion_id = $secciones;
+            $uniqueRegister->curso_id = $cursos;
 
             return $uniqueRegister;
         }
