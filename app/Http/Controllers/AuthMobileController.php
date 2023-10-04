@@ -27,6 +27,10 @@ class AuthMobileController extends Controller
 
         $authenticated = Auth::guard('mobile')->user();
 
+        if (!$authenticated->isTeacher() && !$authenticated->isStudent()) {
+            return response()->json(['error' => 'Invalid role'], 401);
+        }
+
         $authenticated->remember_token = $token;
         $authenticated->save();
 
