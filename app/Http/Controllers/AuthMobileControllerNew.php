@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use stdClass;
+use App\User;
 
 class AuthMobileControllerNew extends Controller {
     private $statusCode;
@@ -42,8 +44,18 @@ class AuthMobileControllerNew extends Controller {
             $user->remember_token = $token;
             $user->save();
 
+            $degrees = null;
+
+            if($user->isStudent()) {
+                $degrees = $this->studentData($user);
+                $degrees = $user->fichas();
+            } else if($user->isTeacher()) {
+                $degrees = $this->teacherData($user);
+            }
+
             $payload = new stdClass();
             $payload->user      = $user;
+            $payload->degrees   = $degrees;
             $payload->token     = $token;
             $payload->expiresIn = auth('mobile')->factory()->getTTL() * 60;
             $payload->state     = !$user->isStudent() ? null : "estado";
@@ -133,11 +145,32 @@ class AuthMobileControllerNew extends Controller {
 
     public function renew() {
         try {
-            
+            $newToken = auth('mobile')->refresh();
+            $user = Auth::user();
+            $user->remember_token = $newToken;
+            $user->save();
+
+            $bodyResponse            = new stdClass();
+            $bodyResponse->token     = $newToken;
+            $bodyResponse->tokenType = 'bearer';
+            $bodyResponse->expiresIn = auth('mobile')->factory()->getTTL() * 60;
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Token';
+            $this->records    = $bodyResponse;
         } catch (\Exception $e) {
-
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
         } finally {
-
+            $response = [
+                'result'  => $this->result, 
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
         }
     }
 
@@ -188,5 +221,70 @@ class AuthMobileControllerNew extends Controller {
             ];
             return response()->json($response, $this->statusCode);
         }
+    }
+
+    public function teacherData($user) {
+        $currentYear = date('Y');
+
+        $query = DB::table('users as u')
+            ->select(
+                'g.id as gradoId',
+                'g.nivel as gradoNivel',
+                'g.nombre as gradoNombre',
+                's.id as seccionId',
+                's.letra as seccionLetra',
+                'cu.id as cursoId',
+                'cu.nombre as cursoNombre',
+                'cu2.id as unidadCursoId',
+                'cu2.name as unidadCursoNombre',
+                'cu2.description as unidadCursoDescripcion',
+                'cu2.value as unidadCursoValor',
+                'cu2.open as unidadCursoEstado'
+            )
+            ->join('docente_cursos as dc', 'dc.user_id', '=', 'u.id')
+            ->join('ciclo_grados as cg', 'cg.id', '=', 'dc.ciclo_grado_id')
+            ->join('ciclos as c', 'c.id', '=', 'cg.ciclo_id')
+            ->join('grados as g', 'g.id', '=', 'cg.grado_id')
+            ->join('secciones as s', 's.id', '=', 'cg.seccion_id')
+            ->join('cursos as cu', 'cu.id', '=', 'dc.curso_id')
+            ->join('course_units as cu2', 'cu2.teacher_course_id', '=', 'dc.id')
+            ->where('u.id', $user->id)
+            ->where('c.ciclo', $currentYear)
+            ->get();
+
+        dd($query);
+    }
+
+    public function studentData($user) {
+        $currentYear = date('Y');
+
+        $query = DB::table('users as u')
+            ->select(
+                'g.id as gradoId',
+                'g.nivel as gradoNivel',
+                'g.nombre as gradoNombre',
+                's.id as seccionId',
+                's.letra as seccionLetra',
+                'cu.id as cursoId',
+                'cu.nombre as cursoNombre',
+                'cu2.id as unidadCursoId',
+                'cu2.name as unidadCursoNombre',
+                'cu2.description as unidadCursoDescripcion',
+                'cu2.value as unidadCursoValor',
+                'cu2.open as unidadCursoEstado'
+            )
+            ->join('ficha_inscripciones as fi', 'fi.estudiante_id', '=', 'u.id')
+            ->join('ciclo_grados as cg', 'cg.id', '=', 'fi.ciclo_grado_id')
+            ->join('ciclos as c', 'c.id', '=', 'cg.ciclo_id')
+            ->join('grados as g', 'g.id', '=', 'cg.grado_id')
+            ->join('secciones as s', 's.id', '=', 'cg.seccion_id')
+            ->join('docente_cursos as dc', 'dc.ciclo_grado_id', '=', 'cg.id')
+            ->join('cursos as cu', 'cu.id', '=', 'dc.curso_id')
+            ->join('course_units as cu2', 'cu2.teacher_course_id', '=', 'dc.id')
+            ->where('u.id', $user->id)
+            ->where('c.ciclo', $currentYear)
+            ->get();
+
+        dd($query);
     }
 }
