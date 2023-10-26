@@ -22,13 +22,21 @@ class AuthMobileControllerNew extends Controller {
             $token = Auth::guard('mobile')->attempt($credentials);
 
             if(!$token) {
-                throw new \Exception('Las credenciales no son válidas.');
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Las credenciales no son válidas';
+                $this->records    = new stdClass();
+                return;
             }
 
             $user = Auth::guard('mobile')->user();
 
             if(!$user->isTeacher() && !$user->isStudent()) {
-                throw new \Exception('Rol inválido');
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Rol inválido';
+                $this->records    = new stdClass();
+                return;
             }
 
             $user->remember_token = $token;
@@ -47,7 +55,7 @@ class AuthMobileControllerNew extends Controller {
         } catch (\Exception $e) {
             $this->statusCode = 400;
             $this->result     = false;
-            $this->message    = $e->getMessage();
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
             $this->records    = new stdClass();
         } finally {
             $response = [
@@ -73,7 +81,7 @@ class AuthMobileControllerNew extends Controller {
         } catch (\Exception $e) {
             $this->statusCode = 400;
             $this->result     = false;
-            $this->message    = $e->getMessage();
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
             $this->records    = new stdClass();
         } finally {
             $response = [
@@ -91,7 +99,11 @@ class AuthMobileControllerNew extends Controller {
             $user  = Auth::guard('mobile')->setToken($token)->user();
 
             if($user->remember_token != $token) {
-                throw new \Exception('No autorizado');
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'No autorizado';
+                $this->records    = new stdClass();
+                return;
             }
 
             $payload = new stdClass();
@@ -107,7 +119,7 @@ class AuthMobileControllerNew extends Controller {
         } catch (\Exception $e) {
             $this->statusCode = 400;
             $this->result     = false;
-            $this->message    = $e->getMessage();
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
             $this->records    = new stdClass();
         } finally {
             $response = [
@@ -119,42 +131,54 @@ class AuthMobileControllerNew extends Controller {
         }
     }
 
-    public function renew(Request $request) {
-        $user = auth()->user();
-        $user->token()->revoke();
-        $token = $user->createToken('remember_token')->accessToken;
+    public function renew() {
+        try {
+            
+        } catch (\Exception $e) {
 
-        dd($token);
+        } finally {
 
-        // return response()->json(['access_token' => $token]);
+        }
     }
 
     public function changePassword(Request $request) {
         try {
-            if (Auth::attempt(['email' => $request->email, 'password' => $request->oldPassword])) {
-                $user = User::find(Auth::user()->id);
+            $authenticated = Auth::attempt([
+                'email' => $request->email,
+                'password' => $request->oldPassword
+            ]);
 
-                $user->password = \Hash::make($request->newPassword);
-                $storedUser = $user->save();
-
-                if(!$storedUser) {
-                    throw new \Exception('Ha ocurrido un error');
-                }
-
-                $user->remember_token = null;
-                $user->save();
-
-                $this->statusCode = 200;
-                $this->result     = true;
-                $this->message    = 'Se edito correctamente el password';
+            if(!$authenticated) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parámetros incorrectos';
                 $this->records    = [];
-            } else {
-                throw new \Exception("Password actual incorrecto.");
+                return;
             }
-        } catch (\Exception $e) {
+
+            $user = User::find(Auth::user()->id);
+            $user->password = \Hash::make($request->newPassword);
+            $storedUser = $user->save();
+
+            if(!$storedUser) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error, comuníquese con soporte técnico';
+                $this->records    = [];
+                return;
+            }
+
+            $user->remember_token = null;
+            $user->save();
+
             $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Contraseña actualizada';
+            $this->records    = [];
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
             $this->result     = false;
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
             $this->records    = [];
         } finally {
             $response = [
