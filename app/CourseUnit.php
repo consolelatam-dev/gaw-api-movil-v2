@@ -9,6 +9,9 @@ class CourseUnit extends Model
 {
     use SoftDeletes;
     protected $guarded = [];
+    protected $fillable = [
+        'teacher_course_id'
+    ];
     protected $casts = [
         'open' => 'boolean',
     ];
@@ -20,6 +23,6 @@ class CourseUnit extends Model
 
     public function topics()
     {
-        return $this->hasMany(Topic::class);
+        return $this->hasMany(Topic::class)->with('tasks','quizzes');
     }
 }

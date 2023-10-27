@@ -39,7 +39,7 @@ class Notas extends Model
     ];
 
     public function docentecurso(){
-        return $this->hasOne('App\DocenteCursos','id','docente_curso_id')->with('docente','curso');
+        return $this->hasOne('App\DocenteCursos','id','docente_curso_id')->with('docente','curso','unidades');
     }
 
     public function fichaestudiante(){

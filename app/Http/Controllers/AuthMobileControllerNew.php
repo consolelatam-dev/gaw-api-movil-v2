@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\DocenteCursos;
+use App\FichaInscripciones;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 use App\User;
+use Illuminate\Support\Collection;
 
 class AuthMobileControllerNew extends Controller {
     private $statusCode;
@@ -45,12 +48,13 @@ class AuthMobileControllerNew extends Controller {
             $user->save();
 
             $degrees = null;
+            
 
             if($user->isStudent()) {
-                $degrees = $this->studentData($user);
-                $degrees = $user->fichas();
+                $degrees = $this->studentData($user, 1);
             } else if($user->isTeacher()) {
                 $degrees = $this->teacherData($user);
+                // $degrees = $user->docenteCursos;
             }
 
             $payload = new stdClass();
@@ -78,6 +82,8 @@ class AuthMobileControllerNew extends Controller {
             return response()->json($response, $this->statusCode);
         }
     }
+
+    
 
     public function logout() {
         try {
@@ -252,10 +258,10 @@ class AuthMobileControllerNew extends Controller {
             ->where('c.ciclo', $currentYear)
             ->get();
 
-        dd($query);
+        return $query;
     }
 
-    public function studentData($user) {
+    public function studentData($user, $cicloId) {
         $currentYear = date('Y');
 
         $query = DB::table('users as u')
@@ -285,6 +291,60 @@ class AuthMobileControllerNew extends Controller {
             ->where('c.ciclo', $currentYear)
             ->get();
 
-        dd($query);
+            $cicloId = 2023;
+            
+            $cursos = new Collection();
+            $fichas = FichaInscripciones::whereestudianteId($user->id)
+                ->whereHas('cicloGrado', function($query) use ($cicloId){
+                    $query->whereHas('ciclo', function($query2) use ($cicloId){
+                        $query2->whereCiclo($cicloId);
+                    });
+                })
+            ->whereEstado(1)
+            ->with('cicloGrado')
+            ->with('notas')
+            ->take(1)->get();
+
+            $grados = array();
+            $ficha = $fichas[0];
+
+
+            $cursos = array();
+            $unidades = array();
+
+            foreach($ficha->notas as $nota){
+                foreach($nota->docentecurso->unidades as $unidad) {
+                    $item = [
+                        "id" => $unidad->id,
+                        "id_curso" => $unidad->teacher_course_id,
+                        "nombre" => $unidad->name,
+                        "descripcion" => $unidad->description,
+                        "valor" => $unidad->value,
+                        "porcentaje" => $unidad->percentage,
+                        "estado" => $unidad->open
+                    ];
+    
+                    array_push($unidades, $item);
+                }
+
+                $item = [
+                    "id" => $nota->docentecurso->curso_id,
+                    "nombre" => $nota->docentecurso->curso->nombre,
+                    "unidades" => $unidades
+                ];
+                array_push($cursos, $item);
+            }
+
+            $grado = [
+                "id" => $ficha->ciclo_grado->grado_id,
+                "level" => $ficha->ciclo_grado->grado->nivel,
+                "name" => $ficha->ciclo_grado->grado->nombre,
+                "cursos" => $cursos
+            ];
+
+            array_push($grados, $grado);
+            
+            //dd($ficha);
+            return $grados;
     }
 }
