@@ -2,99 +2,227 @@
 
 namespace App\Http\Controllers;
 
-use App\CicloGrados;
-use App\Ciclos;
-use App\Traits\ResponseStandardization;
-use App\User;
+use App\DocenteCursos;
+use App\FichaInscripciones;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use stdClass;
+use App\User;
 
-class AuthMobileController extends Controller
-{
-    use ResponseStandardization;
+class AuthMobileControllerNew extends Controller {
+    private $statusCode;
+    private $result;
+    private $message;
+    private $records;
 
-    public function login(Request $request)
-    {
-        $credentials = [
-            'email' => $request['email'],
-            'password' => $request['password']
-        ];
+    public function login(Request $request) {
+        try {
+            $credentials = [
+                'email'    => $request['email'],
+                'password' => $request['password'],
+            ];
 
-        // Continue with here
-        if (!$token = Auth::guard('mobile')->attempt($credentials)) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+            $token = Auth::guard('mobile')->attempt($credentials);
+
+            if(!$token) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Las credenciales no son válidas';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $usuario = Auth::guard('mobile')->user();
+
+            if(!$usuario->isTeacher() && !$usuario->isStudent()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Rol inválido';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $usuario->remember_token = $token;
+            $usuario->save();
+
+            $grados = null;
+
+            if($usuario->isStudent()) {
+                $grados = $this->studentData($usuario);
+            } else if($usuario->isTeacher()) {
+                $grados = $this->teacherData($usuario);
+            }
+
+            $payload = new stdClass();
+            $payload->usuario  = $usuario;
+            $payload->grados   = $grados;
+            $payload->token     = $token;
+            $payload->expiresIn = auth('mobile')->factory()->getTTL() * 60;
+            $payload->state     = !$usuario->isStudent() ? null : "estado";
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'login';
+            $this->records    = $payload;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
         }
-
-        $authenticated = Auth::guard('mobile')->user();
-
-        if (!$authenticated->isTeacher() && !$authenticated->isStudent()) {
-            return response()->json(['error' => 'Invalid role'], 401);
-        }
-
-        $authenticated->remember_token = $token;
-        $authenticated->save();
-
-
-        return $this->successResponse([
-            'logged' => User::with('docenteCursos.courseUnits', 'inscriptions.cicloGrado')->find($authenticated->id),
-            'access_token' => $token,
-            'token_type' => 'bearer',
-            'expires_in' => auth('mobile')->factory()->getTTL() * 60
-        ]);
     }
 
-    public function logged()
-    {
-        $token = request('token');
-        $auth = Auth::guard('mobile')->setToken($token)->user();
-        if($auth->remember_token != $token){
-            return response()->json(['error' => 'Unauthorized'], 401);
+    
+
+    public function logout() {
+        try {
+            $user = Auth::user();
+            $user->remember_token = null;
+            $user->save();
+            Auth::guard('mobile')->logout();
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'logout';
+            $this->records    = new stdClass();
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
         }
-        return $this->successResponse(User::with('docenteCursos.courseUnits', 'inscriptions.cicloGrado')->find($auth->id));
     }
 
-    public function logout()
-    {
-        $user = Auth::user();
-        $user->remember_token = null;
-        $user->save();
-        Auth::guard('mobile')->logout();
-        return $this->successResponse();
+    public function logged(Request $request) {
+        try {
+            $token = $request->bearerToken();
+            $user  = Auth::guard('mobile')->setToken($token)->user();
+
+            if($user->remember_token != $token) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'No autorizado';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $grados = null;
+
+            if($user->isStudent()) {
+                $grados = $this->studentData($user);
+            } else if($user->isTeacher()) {
+                $grados = $this->teacherData($user);
+            }
+
+            $payload = new stdClass();
+            $payload->user      = $user;
+            $payload->grados    = $grados;
+            $payload->token     = $token;
+            $payload->expiresIn = auth('mobile')->factory()->getTTL() * 60;
+            $payload->state     = !$user->isStudent() ? null : "estado";
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'logged';
+            $this->records    = $payload;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
-    public function version()
-    {
-        return $this->successResponse([
-            'min' => "0.1.0"
-        ]);
+    public function renew() {
+        try {
+            $newToken = auth('mobile')->refresh();
+            $user = Auth::user();
+            $user->remember_token = $newToken;
+            $user->save();
+
+            $bodyResponse            = new stdClass();
+            $bodyResponse->token     = $newToken;
+            $bodyResponse->tokenType = 'bearer';
+            $bodyResponse->expiresIn = auth('mobile')->factory()->getTTL() * 60;
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Token';
+            $this->records    = $bodyResponse;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
+            $response = [
+                'result'  => $this->result, 
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
     public function changePassword(Request $request) {
         try {
-            if (Auth::attempt(['email' => $request->email, 'password' => $request->oldPassword])) {
-                $user = User::find(Auth::user()->id);
+            $authenticated = Auth::attempt([
+                'email' => $request->email,
+                'password' => $request->oldPassword
+            ]);
 
-                $user->password = \Hash::make($request->newPassword);
-                $storedUser = $user->save();
-
-                if(!$storedUser) {
-                    throw new \Exception('Ha ocurrido un error');
-                }
-
-                $user->remember_token = null;
-                $user->save();
-
-                $this->statusCode = 200;
-                $this->message    = 'Se edito correctamente el password';
-                $this->result     = true;
+            if(!$authenticated) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parámetros incorrectos';
                 $this->records    = [];
-            } else {
-                throw new \Exception("Password actual incorrecto.");
+                return;
             }
-        } catch (\Exception $e) {
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-            $this->result     = false;
+
+            $user = User::find(Auth::user()->id);
+            $user->password = \Hash::make($request->newPassword);
+            $storedUser = $user->save();
+
+            if(!$storedUser) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error, comuníquese con soporte técnico';
+                $this->records    = [];
+                return;
+            }
+
+            $user->remember_token = null;
+            $user->save();
+
             $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Contraseña actualizada';
+            $this->records    = [];
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
             $this->records    = [];
         } finally {
             $response = [
@@ -104,5 +232,85 @@ class AuthMobileController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
+    }
+
+    public function teacherData($user) {
+        $ciclo = date('Y');
+
+        $docenteCursos = DocenteCursos::whereuserId($user->id)
+            ->whereHas('ciclogrado', function($query) use ($ciclo) {
+                $query->whereHas('ciclo', function($query2) use ($ciclo) {
+                    $query2->whereCiclo($ciclo);
+                });
+            })
+        ->whereEstado(1)
+        ->with('ciclogrado')
+        ->with('curso')
+        ->with('unidades')
+        ->get();
+
+        $grados = [];
+        $cursos = [];
+
+        foreach ($docenteCursos as $docenteCurso) {
+            $curso = [
+                'id' => $docenteCurso->curso->id,
+                'nombre' => $docenteCurso->curso->nombre,
+                'unidades' => $docenteCurso->unidades,
+            ];
+
+            array_push($cursos, $curso);
+
+            $grado = [
+                'id' => $docenteCurso->ciclogrado->grado->id,
+                'level' => $docenteCurso->ciclogrado->grado->nivel,
+                'name' => $docenteCurso->ciclogrado->grado->nombre,
+                'cursos' => $cursos,
+            ];
+
+            array_push($grados, $grado);
+        }
+
+
+
+        return $grados;
+    }
+
+    public function studentData($user) {
+        $ciclo = date('Y');
+            
+        $fichas = FichaInscripciones::whereestudianteId($user->id)
+            ->whereHas('cicloGrado', function($query) use ($ciclo){
+                $query->whereHas('ciclo', function($query2) use ($ciclo){
+                    $query2->whereCiclo($ciclo);
+                });
+            })
+        ->whereEstado(1)
+        ->with('cicloGrado')
+        ->with('notas')
+        ->take(1)->get();
+
+        $docenteCurso = $fichas[0];
+        $grados = [];
+        $cursos = [];
+
+        foreach ($docenteCurso->notas as $nota) {
+            $curso = [
+                'id' => $nota->docentecurso->curso->id,
+                'nombre' => $nota->docentecurso->curso->nombre,
+                'unidades' => $nota->docentecurso->unidades,
+            ];
+            array_push($cursos, $curso);
+        }
+
+        $grado = [
+            'id' => $docenteCurso->ciclogrado->grado_id,
+            'nivel' => $docenteCurso->ciclogrado->grado->nivel,
+            'nombre' => $docenteCurso->ciclogrado->grado->nombre,
+            'cursos' => $cursos,
+        ];
+
+        array_push($grados, $grado);
+        return $grados;
     }
 }

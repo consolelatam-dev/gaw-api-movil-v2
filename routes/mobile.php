@@ -19,20 +19,16 @@ use App\Http\Controllers\TopicController;
 use App\Http\Controllers\CourseUnitController;
 use Illuminate\Support\Facades\Route;
 
-// Route::post('login', 'AuthMobileController@login');
-Route::post('login', 'AuthMobileControllerNew@login');
+Route::post('login', 'AuthMobileController@login');
 
 Route::get('version', 'AuthMobileController@version')->name('version');
 Route::post('change-password', 'AuthMobileController@changePassword');
 
 Route::group(['middleware' => 'mobile'], function () {
 
-    // Route::get('logged', 'AuthMobileController@logged');
-    Route::get('logged', 'AuthMobileControllerNew@logged');
-
-    // Route::post('logout', 'AuthMobileController@logout');
-    Route::post('logout', 'AuthMobileControllerNew@logout');
-    Route::post('renew', 'AuthMobileControllerNew@renew');
+    Route::get('logged', 'AuthMobileController@logged');
+    Route::post('logout', 'AuthMobileController@logout');
+    Route::post('renew', 'AuthMobileController@renew');
 
     Route::get('assignables', 'AssignableController@index');
     Route::get('assignables/show', 'AssignableController@show');
