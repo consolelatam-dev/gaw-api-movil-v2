@@ -26,21 +26,13 @@ class MobileAuthMiddleware
     {
         try {
             JWTAuth::parseToken()->authenticate();
-        } catch (\Exception $th) {
-            if ($th instanceof TokenExpiredException) {
-                // If token is recently expired then try generate a new token
-                try {
-                    $updated = JWTAuth::parseToken()->refresh();
-                    $request->merge([
-                        'updated_token' => $updated
-                    ]);
-                    $request['token'] = $updated;
-                } catch (\Exception $th) {
-                    return $this->unauthorizedRequest();
-                }
-            } else {
-                return $this->unauthorizedRequest();
-            }
+        } catch (\Exception $e) {
+            $response = [
+                'result'  => false,
+                'message' => env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.',
+                'records' => [],
+            ];
+            return response()->json($response, 400);
         }
         return $next($request);
     }

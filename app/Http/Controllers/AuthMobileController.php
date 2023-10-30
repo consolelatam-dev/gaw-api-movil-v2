@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use stdClass;
 use App\User;
 
-class AuthMobileControllerNew extends Controller {
+class AuthMobileController extends Controller {
     private $statusCode;
     private $result;
     private $message;
@@ -129,7 +129,7 @@ class AuthMobileControllerNew extends Controller {
             }
 
             $payload = new stdClass();
-            $payload->user      = $user;
+            $payload->usuario   = $user;
             $payload->grados    = $grados;
             $payload->token     = $token;
             $payload->expiresIn = auth('mobile')->factory()->getTTL() * 60;
