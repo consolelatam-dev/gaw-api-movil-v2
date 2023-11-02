@@ -46,11 +46,12 @@ class AuthMobileController extends Controller {
             $usuario->save();
 
             $grados = null;
+            $ciclo = date('Y');
 
             if($usuario->isStudent()) {
-                $grados = $this->studentData($usuario);
+                $grados = $this->studentData($usuario, $ciclo);
             } else if($usuario->isTeacher()) {
-                $grados = $this->teacherData($usuario);
+                $grados = $this->teacherData($usuario, $ciclo);
             }
 
             $payload = new stdClass();
@@ -121,11 +122,12 @@ class AuthMobileController extends Controller {
             }
 
             $grados = null;
+            $ciclo = date('Y');
 
             if($user->isStudent()) {
-                $grados = $this->studentData($user);
+                $grados = $this->studentData($user, $ciclo);
             } else if($user->isTeacher()) {
-                $grados = $this->teacherData($user);
+                $grados = $this->teacherData($user, $ciclo);
             }
 
             $payload = new stdClass();
@@ -234,23 +236,15 @@ class AuthMobileController extends Controller {
         }
     }
 
-    public function teacherData($user) {
-        $ciclo = date('Y');
-
-        $docenteCursos = DocenteCursos::whereuserId($user->id)
-            ->whereHas('ciclogrado', function($query) use ($ciclo) {
-                $query->whereHas('ciclo', function($query2) use ($ciclo) {
-                    $query2->whereCiclo($ciclo);
-                });
+    public function teacherData($user, $ciclo) {
+        $docenteCursos = DocenteCursos::whereUserId($user->id)
+            ->whereHas('ciclogrado.ciclo', function($query) use ($ciclo) {
+                $query->whereCiclo($ciclo);
             })
-        ->whereEstado(1)
-        ->with('ciclogrado')
-        ->with('curso')
-        ->with('unidades')
-        ->get();
+            ->with(['ciclogrado', 'curso', 'unidades'])
+            ->get();
 
         $grados = [];
-        $cursos = [];
 
         foreach ($docenteCursos as $docenteCurso) {
             $curso = [
@@ -259,36 +253,27 @@ class AuthMobileController extends Controller {
                 'unidades' => $docenteCurso->unidades,
             ];
 
-            array_push($cursos, $curso);
-
             $grado = [
                 'id' => $docenteCurso->ciclogrado->grado->id,
-                'level' => $docenteCurso->ciclogrado->grado->nivel,
-                'name' => $docenteCurso->ciclogrado->grado->nombre,
-                'cursos' => $cursos,
+                'nivel' => $docenteCurso->ciclogrado->grado->nivel,
+                'nombre' => $docenteCurso->ciclogrado->grado->nombre,
+                'cursos' => $curso,
             ];
 
             array_push($grados, $grado);
         }
 
-
-
         return $grados;
     }
 
-    public function studentData($user) {
-        $ciclo = date('Y');
-            
-        $fichas = FichaInscripciones::whereestudianteId($user->id)
-            ->whereHas('cicloGrado', function($query) use ($ciclo){
-                $query->whereHas('ciclo', function($query2) use ($ciclo){
-                    $query2->whereCiclo($ciclo);
-                });
+    public function studentData($user, $ciclo) {
+        $fichas = FichaInscripciones::whereEstudianteId($user->id)
+            ->whereHas('cicloGrado.ciclo', function($query) use ($ciclo) {
+                $query->whereCiclo($ciclo);
             })
-        ->whereEstado(1)
-        ->with('cicloGrado')
-        ->with('notas')
-        ->take(1)->get();
+            ->with(['cicloGrado', 'notas'])
+            ->take(1)
+            ->get();
 
         $docenteCurso = $fichas[0];
         $grados = [];
