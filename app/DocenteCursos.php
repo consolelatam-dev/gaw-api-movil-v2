@@ -81,4 +81,7 @@ class DocenteCursos extends Model
         return Hashids::encode($this->attributes['id']);
     }
 
+    public static function docenteCursosGrado($docente, $cicloGradoId){
+        return DocenteCursos::whereUserId($docente)->whereCicloGradoId($cicloGradoId)->with(['curso','unidades'])->get();
+    }
 }

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\User;
+use App\CicloGrados;
+use App\Ciclos;
 use App\DocenteCursos;
 use App\FichaInscripciones;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Collection;
 use stdClass;
-use App\User;
 
 class AuthMobileController extends Controller {
     private $statusCode;
@@ -46,7 +49,7 @@ class AuthMobileController extends Controller {
             $usuario->save();
 
             $grados = null;
-            $ciclo = date('Y');
+            $ciclo = Ciclos::currentCycle()->id;
 
             if($usuario->isStudent()) {
                 $grados = $this->studentData($usuario, $ciclo);
@@ -237,10 +240,35 @@ class AuthMobileController extends Controller {
     }
 
     public function teacherData($user, $ciclo) {
-        $docenteCursos = DocenteCursos::whereUserId($user->id)
+        $grados = new Collection();
+        $docente = $user->id;
+
+        CicloGrados::select(\DB::raw('ciclo_grados.*'))
+            ->where('ciclo_id', $ciclo)
+            ->join('docente_cursos', function ($join) use ($docente) {
+                $join->on('docente_cursos.ciclo_grado_id', '=', 'ciclo_grados.id')
+                    ->where('docente_cursos.user_id', $docente);
+            })
+            ->groupBy('ciclo_grados.id')
+            ->each(function (CicloGrados $grado) use ($grados, $docente) {
+                $grados->push([
+                    'id' => $grado->grado->id,
+                    'nivel' => $grado->grado->nivel,
+                    'name' => $grado->gradocompleto,
+                    'cursos' => DocenteCursos::docenteCursosGrado($docente, $grado->id)
+                ]);
+
+            });
+
+        return $grados;
+
+        $docenteCursos = new Collection();
+
+        DocenteCursos::whereUserId($user->id)
             ->whereHas('ciclogrado.ciclo', function($query) use ($ciclo) {
                 $query->whereCiclo($ciclo);
             })
+            ->groupBy('ciclo_grado_id')
             ->with(['ciclogrado', 'curso', 'unidades'])
             ->get();
 
