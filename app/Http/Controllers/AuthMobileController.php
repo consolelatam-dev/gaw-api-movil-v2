@@ -49,12 +49,13 @@ class AuthMobileController extends Controller {
             $usuario->save();
 
             $grados = null;
-            $ciclo = Ciclos::currentCycle()->id;
 
             if($usuario->isStudent()) {
+                $ciclo = date('Y');
                 $grados = $this->studentData($usuario, $ciclo);
             } else if($usuario->isTeacher()) {
-                $grados = $this->teacherData($usuario, $ciclo);
+                $cicloId = Ciclos::currentCycle()->id;
+                $grados = $this->teacherData($usuario, $cicloId);
             }
 
             $payload = new stdClass();
@@ -82,8 +83,6 @@ class AuthMobileController extends Controller {
             return response()->json($response, $this->statusCode);
         }
     }
-
-    
 
     public function logout() {
         try {
@@ -125,12 +124,13 @@ class AuthMobileController extends Controller {
             }
 
             $grados = null;
-            $ciclo = date('Y');
 
             if($user->isStudent()) {
+                $ciclo = date('Y');
                 $grados = $this->studentData($user, $ciclo);
             } else if($user->isTeacher()) {
-                $grados = $this->teacherData($user, $ciclo);
+                $cicloId = Ciclos::currentCycle()->id;
+                $grados = $this->teacherData($user, $cicloId);
             }
 
             $payload = new stdClass();
@@ -240,62 +240,44 @@ class AuthMobileController extends Controller {
     }
 
     public function teacherData($user, $ciclo) {
-        $grados = new Collection();
-        $docente = $user->id;
-
-        CicloGrados::select(\DB::raw('ciclo_grados.*'))
-            ->where('ciclo_id', $ciclo)
-            ->join('docente_cursos', function ($join) use ($docente) {
-                $join->on('docente_cursos.ciclo_grado_id', '=', 'ciclo_grados.id')
-                    ->where('docente_cursos.user_id', $docente);
-            })
-            ->groupBy('ciclo_grados.id')
-            ->each(function (CicloGrados $grado) use ($grados, $docente) {
-                $grados->push([
-                    'id' => $grado->grado->id,
-                    'nivel' => $grado->grado->nivel,
-                    'name' => $grado->gradocompleto,
-                    'cursos' => DocenteCursos::docenteCursosGrado($docente, $grado->id)
-                ]);
-
-            });
-
-        return $grados;
-
-        $docenteCursos = new Collection();
-
-        DocenteCursos::whereUserId($user->id)
-            ->whereHas('ciclogrado.ciclo', function($query) use ($ciclo) {
-                $query->whereCiclo($ciclo);
-            })
-            ->groupBy('ciclo_grado_id')
-            ->with(['ciclogrado', 'curso', 'unidades'])
-            ->get();
-
-        $grados = [];
-
-        foreach ($docenteCursos as $docenteCurso) {
-            $curso = [
-                'id' => $docenteCurso->curso->id,
-                'nombre' => $docenteCurso->curso->nombre,
-                'unidades' => $docenteCurso->unidades,
-            ];
-
-            $grado = [
-                'id' => $docenteCurso->ciclogrado->grado->id,
-                'nivel' => $docenteCurso->ciclogrado->grado->nivel,
-                'nombre' => $docenteCurso->ciclogrado->grado->nombre,
-                'cursos' => $curso,
-            ];
-
-            array_push($grados, $grado);
+        try {
+            $grados = new Collection();
+            $docente = $user->id;
+    
+            CicloGrados::select(\DB::raw('ciclo_grados.*'))
+                ->where('ciclo_id', $ciclo)
+                ->join('docente_cursos', function ($join) use ($docente) {
+                    $join->on('docente_cursos.ciclo_grado_id', '=', 'ciclo_grados.id')
+                        ->where('docente_cursos.user_id', $docente);
+                })
+                ->groupBy('ciclo_grados.id')
+                ->each(function (CicloGrados $grado) use ($grados, $docente) {
+                    $docenteCursos = DocenteCursos::docenteCursosGrado($docente, $grado->id);
+    
+                    $cursos = $docenteCursos->map(function($docenteCurso) {
+                        $curso = new stdClass();
+                        $curso = $docenteCurso->curso;
+                        $curso->unidades = $docenteCurso->unidades;
+                        return $curso;
+                    });
+    
+                    $grados->push([
+                        'id' => $grado->grado->id,
+                        'nivel' => $grado->grado->nivel,
+                        'name' => $grado->gradocompleto,
+                        'cursos' => $cursos,
+                    ]);
+                });
+        } catch (\Exception $e) {
+            $grados = new Collection();
+        } finally {
+            return $grados;
         }
-
-        return $grados;
     }
 
     public function studentData($user, $ciclo) {
-        $fichas = FichaInscripciones::whereEstudianteId($user->id)
+        try {
+            $fichas = FichaInscripciones::whereEstudianteId($user->id)
             ->whereHas('cicloGrado.ciclo', function($query) use ($ciclo) {
                 $query->whereCiclo($ciclo);
             })
@@ -303,27 +285,31 @@ class AuthMobileController extends Controller {
             ->take(1)
             ->get();
 
-        $docenteCurso = $fichas[0];
-        $grados = [];
-        $cursos = [];
+            $docenteCurso = $fichas[0];
+            $grados = [];
+            $cursos = [];
 
-        foreach ($docenteCurso->notas as $nota) {
-            $curso = [
-                'id' => $nota->docentecurso->curso->id,
-                'nombre' => $nota->docentecurso->curso->nombre,
-                'unidades' => $nota->docentecurso->unidades,
+            foreach ($docenteCurso->notas as $nota) {
+                $curso = [
+                    'id' => $nota->docentecurso->curso->id,
+                    'nombre' => $nota->docentecurso->curso->nombre,
+                    'unidades' => $nota->docentecurso->unidades,
+                ];
+                array_push($cursos, $curso);
+            }
+
+            $grado = [
+                'id' => $docenteCurso->ciclogrado->grado_id,
+                'nivel' => $docenteCurso->ciclogrado->grado->nivel,
+                'nombre' => $docenteCurso->ciclogrado->grado->nombre,
+                'cursos' => $cursos,
             ];
-            array_push($cursos, $curso);
+
+            array_push($grados, $grado);
+        } catch (\Exception $e) {
+            $grados = [];
+        } finally {
+            return $grados;
         }
-
-        $grado = [
-            'id' => $docenteCurso->ciclogrado->grado_id,
-            'nivel' => $docenteCurso->ciclogrado->grado->nivel,
-            'nombre' => $docenteCurso->ciclogrado->grado->nombre,
-            'cursos' => $cursos,
-        ];
-
-        array_push($grados, $grado);
-        return $grados;
     }
 }
