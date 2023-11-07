@@ -2,129 +2,80 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\TaskRequest;
-use App\AssignedTask;
 use App\Task;
-use App\User;
-use App\Traits\CustomRequestables;
-use App\Traits\ResponseStandardization;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
-
-use const App\Traits\deleteError;
-use const App\Traits\updateError;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
-    use CustomRequestables;
-    use ResponseStandardization;
+    private $statusCode;
+    private $result;
+    private $message;
+    private $records;
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $auth = Auth::guard('mobile')->setToken(request('token'))->user();
+        try {
+            $auth = Auth::guard('mobile')->user();
 
-        $tasks = Task::whereHas('topic.courseUnit.teacherCourse.docente', function ($query) use ($auth) {
-            return $query->where('id', $auth->id);
-        })->orderBy('created_at', 'desc')->get();
+            if(!$auth) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = [];
+                return;
+            }
 
-        return $this->successResponse($tasks);
-    }
+            $validator = Validator::make($request->all(), [
+                'userId' => 'required|numeric',
+                'cicloGradoId' => 'required|numeric'
+            ]);
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(TaskRequest $request)
-    {
-        $task = Task::create($this->validated($request));
-        $childs = $task->topic->courseUnit->teacherCourse->ciclogrado->fichasActivas;
-        foreach ($childs as $file) {
-            $this->createAssign($task->id, $file->estudiante->id);
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result = false;
+                $this->message = 'Parametros incorrectos';
+                $this->records = [];
+                return;
+            }
+
+            $userId = $request->input('userId');
+            $cicloGradoId = $request->input('cicloGradoId');
+
+            if($auth->isTeacher()) {
+                $this->statusCode = 200;
+                $this->result = true;
+                $this->message = 'Tareas';
+                $this->records = Task::select(DB::raw('tasks.*'))
+                ->join('topics as t', 't.id', '=', 'tasks.topic_id')
+                ->join('course_units as cu', 'cu.id', '=', 't.course_unit_id')
+                ->join('docente_cursos as dc', 'dc.id', '=', 'cu.teacher_course_id')
+                ->join('ciclo_grados as cg', 'cg.id', '=', 'dc.ciclo_grado_id')
+                ->join('users as u', 'u.id', '=', 'dc.user_id')
+                ->whereRaw('u.id = ' . $userId . ' and cg.id = ' . $cicloGradoId)
+                ->orderBy('tasks.created_at', 'desc')
+                ->get();
+            } else if($auth->isStudent()) {
+                $this->statusCode = 200;
+                $this->result = true;
+                $this->message = 'Tareas';
+                $this->records = Task::select(DB::raw('tasks.*'))
+                ->join();
+            }
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result = false;
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
         }
-
-        return $this->successResponse($task);
-    }
-
-    public function assign(Task $task, User $user)
-    {
-        return $this->successResponse(
-            $this->createAssign($task->id, $user->id)
-        );
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  Task  $task
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Task $task)
-    {
-        return $this->successResponse(Task::with('assigned.task', 'assigned.user', 'comments.user', 'topic.courseUnit.topics')->find($task->id));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  Task  $task
-     * @return \Illuminate\Http\Response
-     */
-    public function update(TaskRequest $request, Task $task)
-    {
-        return $this->conditionalResponse($task->update(
-            $this->validated($request)
-        ), Task::with('topic')->find($task->id), updateError);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  Task  $task
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Task $task)
-    {
-        return $this->conditionalResponse($task->delete(), $task, deleteError);
-    }
-
-    /**
-     * Display the task comments
-     *
-     * Find and return all the task comments references
-     *
-     * @param Task $task
-     * @return \Illuminate\Http\Response
-     **/
-    public function comments(Task $task)
-    {
-        return $this->successResponse($task->comments()->with('user')->get());
-    }
-
-    /**
-     * Display the task responses
-     *
-     * Find and return all the assigned tasks responsed
-     *
-     * @param Task $task Task for find
-     * @return \Illuminate\Http\Response
-     **/
-    public function assigned(Task $task)
-    {
-        return $this->successResponse($task->assigned);
-    }
-
-    private function createAssign($taskId, $userId)
-    {
-        return AssignedTask::create([
-            'task_id' => $taskId,
-            'user_id' => $userId
-        ]);
     }
 }
