@@ -25,4 +25,9 @@ class CourseUnit extends Model
     {
         return $this->hasMany(Topic::class)->with('tasks','quizzes');
     }
+
+    public function temas()
+    {
+        return $this->hasMany(Topic::class);
+    }
 }

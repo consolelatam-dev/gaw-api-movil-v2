@@ -58,7 +58,7 @@ class DocenteCursos extends Model
     }
 
     public function unidades(){
-        return $this->hasMany('App\CourseUnit', 'teacher_course_id', 'id')->with('topics');
+        return $this->hasMany('App\CourseUnit', 'teacher_course_id', 'id')->with('temas');
     }
 
     public function studentsReproach(){

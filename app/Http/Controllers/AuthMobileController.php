@@ -76,7 +76,7 @@ class AuthMobileController extends Controller {
             $user->online = $usuario->online;
             $user->created_at = (string) $usuario->created_at;
             $user->updated_at = (string) $usuario->updated_at;
-            $user->deleted_at = (string) $usuario->deleted_at ? $usuario->deleted_at : null;
+            $user->deleted_at = $usuario->deleted_at ? (string) $usuario->deleted_at : null;
             $user->edad = $usuario->edad;
             $user->sexo = $usuario->sexo;
             $user->path_profile = $usuario->path_profile;
@@ -317,6 +317,12 @@ class AuthMobileController extends Controller {
                 $curso = [
                     'id' => $nota->docentecurso->curso->id,
                     'nombre' => $nota->docentecurso->curso->nombre,
+                    'descripcion' => $nota->docentecurso->curso->descripcion,
+                    'activo' => $nota->docentecurso->curso->activo,
+                    'created_at' => (string) $nota->docentecurso->curso->created_at,
+                    'updated_at' => (string) $nota->docentecurso->curso->updated_at,
+                    'deleted_at' => $nota->docentecurso->curso->deleted_at ? (string) $nota->docentecurso->curso->deleted_at : null,
+                    'afecta_promedio' => $nota->docentecurso->curso->afecta_promedio,
                     'unidades' => $nota->docentecurso->unidades,
                 ];
                 array_push($cursos, $curso);
@@ -325,7 +331,7 @@ class AuthMobileController extends Controller {
             $grado = [
                 'id' => $docenteCurso->ciclogrado->grado_id,
                 'nivel' => $docenteCurso->ciclogrado->grado->nivel,
-                'nombre' => $docenteCurso->ciclogrado->grado->nombre,
+                'name' => $docenteCurso->ciclogrado->grado->nombre,
                 'cursos' => $cursos,
             ];
 
