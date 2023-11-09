@@ -30,6 +30,7 @@ Route::group(['middleware' => 'mobile'], function () {
 
     // Tareas
     Route::get('tasksPerUnitCourse', 'TaskController@tasksPerUnitCourse');
+    Route::post('addTask', 'TaskController@addTask');
 
     Route::get('assignables', 'AssignableController@index');
     Route::get('assignables/show', 'AssignableController@show');
