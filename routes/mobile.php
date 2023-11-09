@@ -28,6 +28,9 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('logout', 'AuthMobileController@logout');
     Route::post('renew', 'AuthMobileController@renew');
 
+    // Tareas
+    Route::get('tasksPerUnitCourse', 'TaskController@tasksPerUnitCourse');
+
     Route::get('assignables', 'AssignableController@index');
     Route::get('assignables/show', 'AssignableController@show');
     
@@ -50,15 +53,15 @@ Route::group(['middleware' => 'mobile'], function () {
         }
     ]);
 
-    Route::post('tasks/assign/{task}/{user}', 'TaskController@assign');
-    Router::apiResource($tasksContext = new Context(TaskController::class), [
-        'append' => function () use ($tasksContext) {
-            $comments = new Param('comments', $tasksContext);
-            $assigned = new Param('assigned', $tasksContext);
-            Route::get($comments->getRoute(), $comments->getControllerFunction())->name($comments->function);
-            Route::get($assigned->getRoute(), $assigned->getControllerFunction())->name($assigned->function);
-        }
-    ]);
+    // Route::post('tasks/assign/{task}/{user}', 'TaskController@assign');
+    // Router::apiResource($tasksContext = new Context(TaskController::class), [
+    //     'append' => function () use ($tasksContext) {
+    //         $comments = new Param('comments', $tasksContext);
+    //         $assigned = new Param('assigned', $tasksContext);
+    //         Route::get($comments->getRoute(), $comments->getControllerFunction())->name($comments->function);
+    //         Route::get($assigned->getRoute(), $assigned->getControllerFunction())->name($assigned->function);
+    //     }
+    // ]);
 
     Router::apiResource(TaskCommentController::class, [
         'except' => ['index', 'update'],

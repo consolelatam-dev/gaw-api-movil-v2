@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Task;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use stdClass;
 
 class TaskController extends Controller
 {
@@ -16,6 +16,11 @@ class TaskController extends Controller
     private $records;
 
     public function index(Request $request)
+    {
+        
+    }
+
+    public function tasksPerUnitCourse(Request $request)
     {
         try {
             $auth = Auth::guard('mobile')->user();
@@ -29,8 +34,8 @@ class TaskController extends Controller
             }
 
             $validator = Validator::make($request->all(), [
+                'courseUnitId' => 'required|numeric',
                 'userId' => 'required|numeric',
-                'cicloGradoId' => 'required|numeric'
             ]);
 
             if($validator->fails()) {
@@ -41,28 +46,69 @@ class TaskController extends Controller
                 return;
             }
 
+            $courseUnitId = $request->input('courseUnitId');
             $userId = $request->input('userId');
-            $cicloGradoId = $request->input('cicloGradoId');
+
+            if($userId != $auth->id) {
+                $this->statusCode = 400;
+                $this->result = false;
+                $this->message = 'Parametros incorrectos';
+                $this->records = [];
+                return;
+            }
 
             if($auth->isTeacher()) {
+                $tasks = DB::table('tasks as t')
+                    ->select('t.*')
+                    ->join('topics as t2', 't2.id', '=', 't.topic_id')
+                    ->join('course_units as cu', 'cu.id', '=', 't2.course_unit_id')
+                    ->join('docente_cursos as dc', 'dc.id', '=', 'cu.teacher_course_id')
+                    ->where([
+                        ['dc.user_id', '=', $userId],
+                        ['cu.id', '=', $courseUnitId],
+                        ['cu.open', '=', 1]
+                    ])
+                    ->get();
+
+                    $tasks = $tasks->map(function($task) {
+                        $modifiedTask = new stdClass();
+
+                        $modifiedTask->id            = $task->id;
+                        $modifiedTask->topic_id      = $task->topic_id;
+                        $modifiedTask->title         = $task->title;
+                        $modifiedTask->description   = $task->description;
+                        $modifiedTask->value         = $task->value;
+                        $modifiedTask->active_since  = $task->active_since;
+                        $modifiedTask->active_until  = $task->active_until;
+                        $modifiedTask->accept_delays = $task->accept_delays;
+                        $modifiedTask->created_at    = $task->created_at;
+                        $modifiedTask->updated_at    = $task->updated_at;
+                        $modifiedTask->deleted_at    = $task->deleted_at;
+                        $modifiedTask->status        = null;
+                        return $modifiedTask;
+                    });
+
                 $this->statusCode = 200;
                 $this->result = true;
                 $this->message = 'Tareas';
-                $this->records = Task::select(DB::raw('tasks.*'))
-                ->join('topics as t', 't.id', '=', 'tasks.topic_id')
-                ->join('course_units as cu', 'cu.id', '=', 't.course_unit_id')
-                ->join('docente_cursos as dc', 'dc.id', '=', 'cu.teacher_course_id')
-                ->join('ciclo_grados as cg', 'cg.id', '=', 'dc.ciclo_grado_id')
-                ->join('users as u', 'u.id', '=', 'dc.user_id')
-                ->whereRaw('u.id = ' . $userId . ' and cg.id = ' . $cicloGradoId)
-                ->orderBy('tasks.created_at', 'desc')
-                ->get();
+                $this->records = $tasks;
             } else if($auth->isStudent()) {
+                $tasks = DB::table('tasks as t')
+                    ->select('t.*', 'at2.status')
+                    ->join('assigned_tasks as at2', 'at2.task_id', '=', 't.id')
+                    ->join('users as u', 'u.id', '=', 'at2.user_id')
+                    ->join('topics as t2', 't2.id', '=', 't.topic_id')
+                    ->join('course_units as cu', 'cu.id', '=', 't2.course_unit_id')
+                    ->where([
+                        ['u.id', '=', $userId],
+                        ['cu.id', '=', $courseUnitId],
+                        ['cu.open', '=', 1]
+                    ])
+                    ->get();
                 $this->statusCode = 200;
                 $this->result = true;
                 $this->message = 'Tareas';
-                $this->records = Task::select(DB::raw('tasks.*'))
-                ->join();
+                $this->records = $tasks;
             }
         } catch (\Exception $e) {
             $this->statusCode = 400;
