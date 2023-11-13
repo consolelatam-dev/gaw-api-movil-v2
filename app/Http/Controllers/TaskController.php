@@ -17,17 +17,12 @@ class TaskController extends Controller
     private $message;
     private $records;
 
-    public function index(Request $request)
-    {
-        
-    }
-
-    public function tasksPerUnitCourse(Request $request)
+    public function tasks(Request $request)
     {
         try {
-            $auth = Auth::guard('mobile')->user();
+            $userAuth = Auth::guard('mobile')->user();
 
-            if(!$auth) {
+            if(is_null($userAuth)) {
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
@@ -42,24 +37,24 @@ class TaskController extends Controller
 
             if($validator->fails()) {
                 $this->statusCode = 400;
-                $this->result = false;
-                $this->message = 'Parametros incorrectos';
-                $this->records = [];
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = [];
                 return;
             }
 
             $courseUnitId = $request->input('courseUnitId');
             $userId = $request->input('userId');
 
-            if($userId != $auth->id) {
+            if($userId != $userAuth->id) {
                 $this->statusCode = 400;
-                $this->result = false;
-                $this->message = 'Parametros incorrectos';
-                $this->records = [];
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = [];
                 return;
             }
 
-            if($auth->isTeacher()) {
+            if($userAuth->isTeacher()) {
                 $tasks = DB::table('tasks as t')
                     ->select('t.*')
                     ->join('topics as t2', 't2.id', '=', 't.topic_id')
@@ -67,6 +62,7 @@ class TaskController extends Controller
                     ->join('docente_cursos as dc', 'dc.id', '=', 'cu.teacher_course_id')
                     ->where([
                         ['dc.user_id', '=', $userId],
+                        ['dc.estado', '=', 1],
                         ['cu.id', '=', $courseUnitId],
                         ['cu.open', '=', 1]
                     ])
@@ -80,7 +76,7 @@ class TaskController extends Controller
                 $this->result = true;
                 $this->message = 'Tareas';
                 $this->records = $tasks;
-            } else if($auth->isStudent()) {
+            } else if($userAuth->isStudent()) {
                 $tasks = DB::table('tasks as t')
                     ->select('t.*', 'at2.status')
                     ->join('assigned_tasks as at2', 'at2.task_id', '=', 't.id')
@@ -94,15 +90,15 @@ class TaskController extends Controller
                     ])
                     ->get();
                 $this->statusCode = 200;
-                $this->result = true;
-                $this->message = 'Tareas';
-                $this->records = $tasks;
+                $this->result     = true;
+                $this->message    = 'Tasks';
+                $this->records    = $tasks;
             }
         } catch (\Exception $e) {
             $this->statusCode = 400;
-            $this->result = false;
-            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
-            $this->records = [];
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
         } finally {
             $response = [
                 'result'  => $this->result,
@@ -113,12 +109,12 @@ class TaskController extends Controller
         }
     }
 
-    public function addTask(Request $request)
+    public function add(Request $request)
     {
         try {
-            $auth = Auth::guard('mobile')->user();
+            $userAuth = Auth::guard('mobile')->user();
 
-            if(!$auth) {
+            if(is_null($userAuth)) {
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
@@ -139,30 +135,53 @@ class TaskController extends Controller
 
             if($validator->fails()) {
                 $this->statusCode = 400;
-                $this->result = false;
-                $this->message = 'Parámetros incorrectos';
-                $this->records = [];
+                $this->result     = false;
+                $this->message    = 'Parámetros incorrectos';
+                $this->records    = [];
                 return;
             }
 
-            if(!$auth->isTeacher()) {
+            if(!$userAuth->isTeacher()) {
                 $this->statusCode = 400;
-                $this->result = false;
-                $this->message = 'Este rol no puede realizar esta acción';
-                $this->records = [];
+                $this->result     = false;
+                $this->message    = 'Este rol no puede realizar esta acción';
+                $this->records    = [];
                 return;
             }
 
             $task = new Task($request->except('status'));
+            $totalPointsTasksPerTopic = DB::table('topics as t')
+                ->select(DB::raw('SUM(t2.value) as total'))
+                ->join('tasks as t2', 't2.topic_id', '=', 't.id')
+                ->where('t.id', $task->topic_id)
+                ->get()
+                ->first()
+                ->total;
+            
+            $topicCredits = DB::table('topics as t')
+                ->select('t.credits')
+                ->where('t.id', $task->topic_id)
+                ->get()
+                ->first()
+                ->credits;
+            
+            if(($task->value + $totalPointsTasksPerTopic) >= $topicCredits) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'No puedes agregar más tareas a este tema';
+                $this->records    = [];
+                return;
+            }
+
             $savedTask = $task->save();
 
             if(!$savedTask) {
                 $this->statusCode = 400;
-                $this->result = false;
-                $this->message = 'Ha ocurrido un error al crear la tarea, inténtelo más tarde';
-                $this->records = [];
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al crear la tarea, inténtelo más tarde';
+                $this->records    = [];
                 return;
-            }   
+            }
                 
             $students = $task->topic->courseUnit->teacherCourse->ciclogrado->fichasActivas;
 
@@ -196,6 +215,42 @@ class TaskController extends Controller
             $this->result = false;
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
             $this->records = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function show(Request $request)
+    {
+        try {
+            $taskId = 148;
+            $userId = 20588;
+
+            $task = Task::whereHas('assigned', function($query) use ($taskId, $userId) {
+                $query->whereRaw(
+                    'assigned_tasks.task_id = ? and assigned_tasks.user_id = ?',
+                    [$taskId, $userId]
+                );
+            })
+            ->with('assigned')
+            ->get();
+
+            // $task = Task::with('assigned.task', 'assigned.user', 'comments.user', 'topic.courseUnit.topics')->find($taskId);
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'show task';
+            $this->records    = $task;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
         } finally {
             $response = [
                 'result'  => $this->result,

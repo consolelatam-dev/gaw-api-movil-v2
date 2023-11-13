@@ -29,8 +29,9 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('renew', 'AuthMobileController@renew');
 
     // Tareas
-    Route::get('tasksPerUnitCourse', 'TaskController@tasksPerUnitCourse');
-    Route::post('addTask', 'TaskController@addTask');
+    Route::get('tasks', 'TaskController@tasks');
+    Route::post('add', 'TaskController@add');
+    Route::get('show', 'TaskController@show');
 
     Route::get('assignables', 'AssignableController@index');
     Route::get('assignables/show', 'AssignableController@show');
