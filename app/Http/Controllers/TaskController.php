@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\AssignedTask;
 use App\Task;
+use App\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -228,19 +229,43 @@ class TaskController extends Controller
     public function show(Request $request)
     {
         try {
-            $taskId = 148;
-            $userId = 20588;
+            $validator = Validator::make($request->all(), [
+                'userId' => 'required|numeric',
+                'taskId' => 'required|numeric',
+            ]);
 
-            $task = Task::whereHas('assigned', function($query) use ($taskId, $userId) {
-                $query->whereRaw(
-                    'assigned_tasks.task_id = ? and assigned_tasks.user_id = ?',
-                    [$taskId, $userId]
-                );
-            })
-            ->with('assigned')
-            ->get();
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = [];
+                return;
+            }
 
-            // $task = Task::with('assigned.task', 'assigned.user', 'comments.user', 'topic.courseUnit.topics')->find($taskId);
+            $userId = $request->input('userId');
+            $taskId = $request->input('taskId');
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || ($userAuth->id != $user->id)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = [];
+                return;
+            }
+
+            if($user->isStudent()) {
+                $task = Task::select('tasks.*', 'at2.status')
+                    ->join('assigned_tasks as at2', 'at2.task_id', '=', 'tasks.id')
+                    ->where([
+                        ['at2.user_id', '=', $userId],
+                        ['at2.task_id', '=', $taskId]
+                    ])
+                    ->get();
+                $task = is_null($task) ? [] : $task;
+            }
 
             $this->statusCode = 200;
             $this->result     = true;
