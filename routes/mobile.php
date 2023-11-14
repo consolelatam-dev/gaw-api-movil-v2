@@ -29,9 +29,11 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('renew', 'AuthMobileController@renew');
 
     // Tareas
-    Route::get('tasks', 'TaskController@tasks');
-    Route::post('add', 'TaskController@add');
-    Route::get('show', 'TaskController@show');
+    Route::post('tasks', 'TaskController@index');
+    Route::post('addTask', 'TaskController@store');
+    Route::post('showTask', 'TaskController@show');
+    Route::post('updateTask', 'TaskController@update');
+    Route::put('deleteTask', 'TaskController@delete');
 
     Route::get('assignables', 'AssignableController@index');
     Route::get('assignables/show', 'AssignableController@show');
@@ -45,25 +47,6 @@ Route::group(['middleware' => 'mobile'], function () {
             Route::get($setCommentary->getRoute(), $setCommentary->getControllerFunction())->name($setCommentary->function);
         }
     ]);
-
-    Router::apiResource($topicsContext = new Context(TopicController::class), [
-        'append' => function () use ($topicsContext) {
-            $tasks = new Param('tasks', $topicsContext);
-            $quizzes = new Param('quizzes', $topicsContext);
-            Route::get($tasks->getRoute(), $tasks->getControllerFunction())->name($tasks->function);
-            Route::get($quizzes->getRoute(), $quizzes->getControllerFunction())->name($quizzes->function);
-        }
-    ]);
-
-    // Route::post('tasks/assign/{task}/{user}', 'TaskController@assign');
-    // Router::apiResource($tasksContext = new Context(TaskController::class), [
-    //     'append' => function () use ($tasksContext) {
-    //         $comments = new Param('comments', $tasksContext);
-    //         $assigned = new Param('assigned', $tasksContext);
-    //         Route::get($comments->getRoute(), $comments->getControllerFunction())->name($comments->function);
-    //         Route::get($assigned->getRoute(), $assigned->getControllerFunction())->name($assigned->function);
-    //     }
-    // ]);
 
     Router::apiResource(TaskCommentController::class, [
         'except' => ['index', 'update'],

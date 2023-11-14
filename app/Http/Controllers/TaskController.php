@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\AssignedTask;
 use App\Task;
+use App\TaskDTO;
 use App\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use stdClass;
 
 class TaskController extends Controller
 {
@@ -18,7 +18,7 @@ class TaskController extends Controller
     private $message;
     private $records;
 
-    public function tasks(Request $request)
+    public function index(Request $request)
     {
         try {
             $userAuth = Auth::guard('mobile')->user();
@@ -32,8 +32,8 @@ class TaskController extends Controller
             }
 
             $validator = Validator::make($request->all(), [
-                'courseUnitId' => 'required|numeric',
-                'userId' => 'required|numeric',
+                'course_unit_id' => 'required|numeric',
+                'user_id' => 'required|numeric',
             ]);
 
             if($validator->fails()) {
@@ -44,8 +44,8 @@ class TaskController extends Controller
                 return;
             }
 
-            $courseUnitId = $request->input('courseUnitId');
-            $userId = $request->input('userId');
+            $courseUnitId = $request->input('course_unit_id');
+            $userId = $request->input('user_id');
 
             if($userId != $userAuth->id) {
                 $this->statusCode = 400;
@@ -69,14 +69,22 @@ class TaskController extends Controller
                     ])
                     ->get();
 
-                    $tasks = $tasks->map(function($task) {
-                        return $this->addStatusFieldToTask($task);
-                    });
-
-                $this->statusCode = 200;
-                $this->result = true;
-                $this->message = 'Tareas';
-                $this->records = $tasks;
+                $tasks = $tasks->map(function($task) {
+                    return new TaskDTO(
+                        $task->id,
+                        $task->topic_id,
+                        $task->title,
+                        $task->description,
+                        $task->value,
+                        $task->active_since,
+                        $task->active_until,
+                        $task->accept_delays,
+                        (string) $task->created_at,
+                        (string) $task->updated_at,
+                        is_null($task->deleted_at) ? null : (string) $task->deleted_at,
+                        null
+                    );
+                });
             } else if($userAuth->isStudent()) {
                 $tasks = DB::table('tasks as t')
                     ->select('t.*', 'at2.status')
@@ -90,11 +98,12 @@ class TaskController extends Controller
                         ['cu.open', '=', 1]
                     ])
                     ->get();
-                $this->statusCode = 200;
-                $this->result     = true;
-                $this->message    = 'Tasks';
-                $this->records    = $tasks;
             }
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Tasks';
+            $this->records    = $tasks;
         } catch (\Exception $e) {
             $this->statusCode = 400;
             $this->result     = false;
@@ -110,7 +119,7 @@ class TaskController extends Controller
         }
     }
 
-    public function add(Request $request)
+    public function store(Request $request)
     {
         try {
             $userAuth = Auth::guard('mobile')->user();
@@ -151,25 +160,21 @@ class TaskController extends Controller
             }
 
             $task = new Task($request->except('status'));
-            $totalPointsTasksPerTopic = DB::table('topics as t')
-                ->select(DB::raw('SUM(t2.value) as total'))
-                ->join('tasks as t2', 't2.topic_id', '=', 't.id')
-                ->where('t.id', $task->topic_id)
-                ->get()
-                ->first()
-                ->total;
-            
-            $topicCredits = DB::table('topics as t')
-                ->select('t.credits')
-                ->where('t.id', $task->topic_id)
-                ->get()
-                ->first()
-                ->credits;
-            
-            if(($task->value + $totalPointsTasksPerTopic) >= $topicCredits) {
+            $totalPointsTasksPerTopic = $this->getTotalPointsTaskPerTopic($task->topic_id);
+            $topicCredits = $this->getTotalCreditsPerTopic($task->topic_id);
+
+            if(is_null($task) || is_null($totalPointsTasksPerTopic) || is_null($topicCredits)) {
                 $this->statusCode = 400;
                 $this->result     = false;
-                $this->message    = 'No puedes agregar más tareas a este tema';
+                $this->message    = 'Ha ocurrido un error al crear la tarea, inténtelo más tarde';
+                $this->records    = [];
+                return;
+            }
+            
+            if(($task->value + $totalPointsTasksPerTopic) > $topicCredits) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'No puedes agregar más tareas a este tema, supera el limite de creditos permitidos';
                 $this->records    = [];
                 return;
             }
@@ -179,7 +184,7 @@ class TaskController extends Controller
             if(!$savedTask) {
                 $this->statusCode = 400;
                 $this->result     = false;
-                $this->message    = 'Ha ocurrido un error al crear la tarea, inténtelo más tarde';
+                $this->message    = 'Ha ocurrido un error al guardar la tarea, inténtelo más tarde';
                 $this->records    = [];
                 return;
             }
@@ -203,13 +208,26 @@ class TaskController extends Controller
                 $assigned->save();
             }
 
-            $modifiedTask = $this->addStatusFieldToTask($task);
+            $task = new TaskDTO(
+                $task->id,
+                $task->topic_id,
+                $task->title,
+                $task->description,
+                $task->value,
+                $task->active_since,
+                $task->active_until,
+                $task->accept_delays,
+                (string) $task->created_at,
+                (string) $task->updated_at,
+                is_null($task->deleted_at) ? null : (string) $task->deleted_at,
+                null
+            );
 
             DB::commit();
             $this->statusCode = 200;
             $this->result = true;
-            $this->message = 'Add task';
-            $this->records = $modifiedTask;
+            $this->message = 'Tarea agregada';
+            $this->records = $task;
         } catch (\Exception $e) {
             DB::rollback();
             $this->statusCode = 400;
@@ -230,8 +248,8 @@ class TaskController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'userId' => 'required|numeric',
-                'taskId' => 'required|numeric',
+                'user_id' => 'required|numeric',
+                'task_id' => 'required|numeric',
             ]);
 
             if($validator->fails()) {
@@ -242,8 +260,8 @@ class TaskController extends Controller
                 return;
             }
 
-            $userId = $request->input('userId');
-            $taskId = $request->input('taskId');
+            $userId = $request->input('user_id');
+            $taskId = $request->input('task_id');
 
             $userAuth = Auth::guard('mobile')->user();
             $user = User::find($userId);
@@ -256,7 +274,29 @@ class TaskController extends Controller
                 return;
             }
 
-            if($user->isStudent()) {
+            if($user->isTeacher()) {
+                $task = Task::select('tasks.*')
+                    ->where('id', $taskId)
+                    ->get()
+                    ->first();
+
+                $taskDTO = new TaskDTO(
+                    $task->id,
+                    $task->topic_id,
+                    $task->title,
+                    $task->description,
+                    $task->value,
+                    $task->active_since,
+                    $task->active_until,
+                    $task->accept_delays,
+                    (string) $task->created_at,
+                    (string) $task->updated_at,
+                    is_null($task->deleted_at) ? null : (string) $task->deleted_at,
+                    null
+                );
+
+                $task = is_null($taskDTO) ? [] : $taskDTO;
+            } else if($user->isStudent()) {
                 $task = Task::select('tasks.*', 'at2.status')
                     ->join('assigned_tasks as at2', 'at2.task_id', '=', 'tasks.id')
                     ->where([
@@ -269,7 +309,7 @@ class TaskController extends Controller
 
             $this->statusCode = 200;
             $this->result     = true;
-            $this->message    = 'show task';
+            $this->message    = 'Tarea';
             $this->records    = $task;
         } catch (\Exception $e) {
             $this->statusCode = 400;
@@ -286,20 +326,149 @@ class TaskController extends Controller
         }
     }
 
-    private function addStatusFieldToTask($task) {
-        $taskWithState = new stdClass();
-        $taskWithState->id            = $task->id;
-        $taskWithState->topic_id      = $task->topic_id;
-        $taskWithState->title         = $task->title;
-        $taskWithState->description   = $task->description;
-        $taskWithState->value         = $task->value;
-        $taskWithState->active_since  = $task->active_since;
-        $taskWithState->active_until  = $task->active_until;
-        $taskWithState->accept_delays = $task->accept_delays;
-        $taskWithState->created_at    = (string) $task->created_at;
-        $taskWithState->updated_at    = (string) $task->updated_at;
-        $taskWithState->deleted_at    = $task->deleted_at ? (string) $task->delete_at : null;
-        $taskWithState->status        = null;
-        return $taskWithState;
+    public function update(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'task' => 'required|array',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = [];
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $task   = new Task($request->input('task'));
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = [];
+                return;
+            }
+
+            if($user->isStudent()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Este rol no puede realizar modificaciones';
+                $this->records    = [];
+                return;
+            }
+
+            $taskToUpdate = Task::find($task->id);
+
+            if(is_null($taskToUpdate)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'El id de la tarea no existe';
+                $this->records    = [];
+                return;
+            }
+
+            $beforeTaskValue = $taskToUpdate->value;
+
+            $taskToUpdate->topic_id = $task->topic_id;
+            $taskToUpdate->title = $task->title;
+            $taskToUpdate->description = $task->description;
+            $taskToUpdate->value = $task->value;
+            $taskToUpdate->active_since = $task->active_since;
+            $taskToUpdate->active_until = $task->active_until;
+            $taskToUpdate->accept_delays = $task->accept_delays;
+
+            $totalPointsTasksPerTopic = $this->getTotalPointsTaskPerTopic($taskToUpdate->topic_id) - $beforeTaskValue;
+            $topicCredits = $this->getTotalCreditsPerTopic($taskToUpdate->topic_id);
+
+            if(is_null($totalPointsTasksPerTopic) || is_null($topicCredits)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al actualizar la tarea, inténtelo más tarde';
+                $this->records    = [];
+                return;
+            }
+            
+            if(($taskToUpdate->value + $totalPointsTasksPerTopic) > $topicCredits) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'No puedes agregar más tareas a este tema, supera el limite de creditos permitidos';
+                $this->records    = [];
+                return;
+            }
+
+            $updatedTask = $taskToUpdate->save();
+
+            if(!$updatedTask) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al actualizar la tarea, inténtelo más tarde';
+                $this->result     = [];
+                return;
+            }
+
+            $taskToUpdate = new TaskDTO(
+                $taskToUpdate->id,
+                $taskToUpdate->topic_id,
+                $taskToUpdate->title,
+                $taskToUpdate->description,
+                $taskToUpdate->value,
+                $taskToUpdate->active_since,
+                $taskToUpdate->active_until,
+                $taskToUpdate->accept_delays,
+                (string) $taskToUpdate->created_at,
+                (string) $taskToUpdate->updated_at,
+                is_null($taskToUpdate->deleted_at) ? null : $taskToUpdate->deleted_at,
+                null
+            );
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Tarea actualizada';
+            $this->records    = $taskToUpdate;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function delete(Request $request)
+    {
+        
+        // return $this->conditionalResponse($task->delete(), $task, deleteError);
+    }
+
+    private function getTotalPointsTaskPerTopic($topicId) {
+        return DB::table('topics as t')
+            ->select(DB::raw('SUM(t2.value) as total'))
+            ->join('tasks as t2', 't2.topic_id', '=', 't.id')
+            ->where('t.id', $topicId)
+            ->get()
+            ->first()
+            ->total;
+    }
+
+    private function getTotalCreditsPerTopic($topicId) {
+        return DB::table('topics as t')
+            ->select('t.credits')
+            ->where('t.id', $topicId)
+            ->get()
+            ->first()
+            ->credits;
     }
 }

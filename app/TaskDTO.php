@@ -1,18 +1,20 @@
 <?php
 
+namespace App;
+
 class TaskDTO {
-    private $id;
-    private $topicId;
-    private $title;
-    private $description;
-    private $value;
-    private $active_since;
-    private $active_until;
-    private $accept_delays;
-    private $create_at;
-    private $update_at;
-    private $deleted_at;
-    private $status;
+    public $id;
+    public $topicId;
+    public $title;
+    public $description;
+    public $value;
+    public $active_since;
+    public $active_until;
+    public $accept_delays;
+    public $create_at;
+    public $update_at;
+    public $deleted_at;
+    public $status;
 
     public function __construct(
         $id,
