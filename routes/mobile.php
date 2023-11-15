@@ -33,7 +33,14 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('addTask', 'TaskController@store');
     Route::post('showTask', 'TaskController@show');
     Route::post('updateTask', 'TaskController@update');
-    Route::put('deleteTask', 'TaskController@delete');
+    Route::post('deleteTask', 'TaskController@delete');
+
+    // Temas
+    Route::post('topics', 'TopicController@index');
+    Route::post('addTopic', 'TopicController@store');
+    Route::post('showTopic', 'TopicController@show');
+    Route::post('updateTopic', 'TopicController@update');
+    Route::post('deleteTopic', 'TopicController@delete');
 
     Route::get('assignables', 'AssignableController@index');
     Route::get('assignables/show', 'AssignableController@show');

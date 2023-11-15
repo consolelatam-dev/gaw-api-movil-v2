@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use stdClass;
 
 class TaskController extends Controller
 {
@@ -21,16 +22,6 @@ class TaskController extends Controller
     public function index(Request $request)
     {
         try {
-            $userAuth = Auth::guard('mobile')->user();
-
-            if(is_null($userAuth)) {
-                $this->statusCode = 400;
-                $this->result     = false;
-                $this->message    = 'Usuario incorrecto';
-                $this->records    = [];
-                return;
-            }
-
             $validator = Validator::make($request->all(), [
                 'course_unit_id' => 'required|numeric',
                 'user_id' => 'required|numeric',
@@ -47,10 +38,13 @@ class TaskController extends Controller
             $courseUnitId = $request->input('course_unit_id');
             $userId = $request->input('user_id');
 
-            if($userId != $userAuth->id) {
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
                 $this->statusCode = 400;
                 $this->result     = false;
-                $this->message    = 'Parametros incorrectos';
+                $this->message    = 'Usuario incorrecto';
                 $this->records    = [];
                 return;
             }
@@ -102,7 +96,7 @@ class TaskController extends Controller
 
             $this->statusCode = 200;
             $this->result     = true;
-            $this->message    = 'Tasks';
+            $this->message    = 'Tareas';
             $this->records    = $tasks;
         } catch (\Exception $e) {
             $this->statusCode = 400;
@@ -128,7 +122,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
 
@@ -147,15 +141,15 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Parámetros incorrectos';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
 
             if(!$userAuth->isTeacher()) {
                 $this->statusCode = 400;
                 $this->result     = false;
-                $this->message    = 'Este rol no puede realizar esta acción';
-                $this->records    = [];
+                $this->message    = 'Este rol no puede agregar tareas';
+                $this->records    = new stdClass();
                 return;
             }
 
@@ -167,7 +161,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al crear la tarea, inténtelo más tarde';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
             
@@ -175,7 +169,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'No puedes agregar más tareas a este tema, supera el limite de creditos permitidos';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
 
@@ -185,7 +179,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al guardar la tarea, inténtelo más tarde';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
                 
@@ -198,7 +192,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result = false;
                 $this->message = 'Error al asignar tarea a estudiantes';
-                $this->records = [];
+                $this->records = new stdClass();
             }
 
             foreach ($students as $student) {
@@ -233,7 +227,7 @@ class TaskController extends Controller
             $this->statusCode = 400;
             $this->result = false;
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
-            $this->records = [];
+            $this->records = new stdClass();
         } finally {
             $response = [
                 'result'  => $this->result,
@@ -256,7 +250,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Parametros incorrectos';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
 
@@ -270,15 +264,24 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
 
             if($user->isTeacher()) {
                 $task = Task::select('tasks.*')
                     ->where('id', $taskId)
-                    ->get()
-                    ->first();
+                    ->get();
+                
+                if(is_null($task) || $task->isEmpty()) {
+                    $this->statusCode = 400;
+                    $this->result     = false;
+                    $this->message    = 'Ha ocurrido un error al obtener la tarea';
+                    $this->records    = new stdClass();
+                    return;
+                }
+
+                $task = $task->first();
 
                 $taskDTO = new TaskDTO(
                     $task->id,
@@ -295,7 +298,7 @@ class TaskController extends Controller
                     null
                 );
 
-                $task = is_null($taskDTO) ? [] : $taskDTO;
+                $task = is_null($taskDTO) ? new stdClass() : $taskDTO;
             } else if($user->isStudent()) {
                 $task = Task::select('tasks.*', 'at2.status')
                     ->join('assigned_tasks as at2', 'at2.task_id', '=', 'tasks.id')
@@ -304,7 +307,17 @@ class TaskController extends Controller
                         ['at2.task_id', '=', $taskId]
                     ])
                     ->get();
-                $task = is_null($task) ? [] : $task;
+
+                if(is_null($task) || $task->isEmpty()) {
+                    $this->statusCode = 400;
+                    $this->result     = false;
+                    $this->message    = 'Ha ocurrido un error al obtener la tarea';
+                    $this->records    = new stdClass();
+                    return;
+                }
+
+                $task = $task->first();
+                $task = is_null($task) ? new stdClass() : $task;
             }
 
             $this->statusCode = 200;
@@ -315,7 +328,7 @@ class TaskController extends Controller
             $this->statusCode = 400;
             $this->result     = false;
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
-            $this->records    = [];
+            $this->records    = new stdClass();
         } finally {
             $response = [
                 'result'  => $this->result,
@@ -338,7 +351,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Parametros incorrectos';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
 
@@ -352,15 +365,15 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
 
-            if($user->isStudent()) {
+            if(!$user->isTeacher()) {
                 $this->statusCode = 400;
                 $this->result     = false;
-                $this->message    = 'Este rol no puede realizar modificaciones';
-                $this->records    = [];
+                $this->message    = 'Este rol no puede actualizar tareas';
+                $this->records    = new stdClass();
                 return;
             }
 
@@ -370,7 +383,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'El id de la tarea no existe';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
 
@@ -391,7 +404,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al actualizar la tarea, inténtelo más tarde';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
             
@@ -399,7 +412,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'No puedes agregar más tareas a este tema, supera el limite de creditos permitidos';
-                $this->records    = [];
+                $this->records    = new stdClass();
                 return;
             }
 
@@ -409,7 +422,7 @@ class TaskController extends Controller
                 $this->statusCode = 400;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al actualizar la tarea, inténtelo más tarde';
-                $this->result     = [];
+                $this->result     = new stdClass();
                 return;
             }
 
@@ -436,7 +449,7 @@ class TaskController extends Controller
             $this->statusCode = 400;
             $this->result     = false;
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
-            $this->records    = [];
+            $this->records    = new stdClass();
         } finally {
             $response = [
                 'result'  => $this->result,
@@ -449,8 +462,94 @@ class TaskController extends Controller
 
     public function delete(Request $request)
     {
-        
-        // return $this->conditionalResponse($task->delete(), $task, deleteError);
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'task_id' => 'required|numeric',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $taskId = $request->input('task_id');
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if(!$user->isTeacher()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Este rol no puede eliminar tareas';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $task = Task::find($taskId);
+
+            if(is_null($task)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al eliminar la tarea, inténtelo más tarde';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $deletedTask = $task->delete();
+            
+            if(!$deletedTask) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al eliminar la tarea, inténtelo más tarde';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $task = new TaskDTO(
+                $task->id,
+                $task->topic_id,
+                $task->title,
+                $task->description,
+                $task->value,
+                $task->active_since,
+                $task->active_until,
+                $task->accept_delays,
+                (string) $task->created_at,
+                (string) $task->updated_at,
+                is_null($task->deleted_at) ? null : (string) $task->deleted_at,
+                null
+            );
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Tarea eliminada';
+            $this->records    = $task;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
     private function getTotalPointsTaskPerTopic($topicId) {
