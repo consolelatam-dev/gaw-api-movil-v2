@@ -4,15 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Task;
 use App\TaskComment;
-use App\Traits\CustomRequestables;
-use App\Traits\ResponseStandardization;
 use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use stdClass;
-
-use const App\Traits\deleteError;
 
 class TaskCommentController extends Controller
 {
@@ -20,9 +16,6 @@ class TaskCommentController extends Controller
     private $result;
     private $message;
     private $records;
-
-    use CustomRequestables;
-    use ResponseStandardization;
 
     public function index(Request $request) {
         try {
@@ -146,25 +139,133 @@ class TaskCommentController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  TaskComment  $taskComment
-     * @return \Illuminate\Http\Response
-     */
-    public function show(TaskComment $taskComment)
+    public function show(Request $request)
     {
-        return $this->successResponse($taskComment);
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'comment_id' => 'required|numeric',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $commentId = $request->input('comment_id');
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || ($userAuth->id != $user->id)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $comment = TaskComment::find($commentId);
+
+            if(is_null($comment)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al obtener el comentario';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Comentario';
+            $this->records    = $comment;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  TaskComment  $taskComment
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(TaskComment $taskComment)
+    public function delete(Request $request)
     {
-        return $this->conditionalResponse($taskComment->delete(), $taskComment, deleteError);
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'comment_id' => 'required|numeric',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $commentId = $request->input('comment_id');
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || ($userAuth->id != $user->id)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $comment = TaskComment::find($commentId);
+
+            if(is_null($comment)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al eliminar el comentario';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $deletedComment = $comment->delete();
+
+            if(!$deletedComment) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al eliminar el comentario';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $comment->deleted_at = is_null($comment->deleted_at) ? null : (string) $comment->deleted_at;
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Comentario eliminado';
+            $this->records    = $comment;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 }
