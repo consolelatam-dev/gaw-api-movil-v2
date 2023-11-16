@@ -42,22 +42,22 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('updateTopic', 'TopicController@update');
     Route::post('deleteTopic', 'TopicController@delete');
 
+    // Unidades
+    Route::post('courseUnits', 'CourseUnitController@index');
+    Route::post('addCourseUnit', 'CourseUnitController@store');
+    Route::post('showCourseUnit', 'CourseUnitController@show');
+    Route::post('updateCourseUnit', 'CourseUnitController@update');
+    Route::post('deleteCourseUnit', 'CourseUnitController@delete');
+
+    // Comentarios
+    Route::post('taskComments', 'TaskCommentController@index');
+    Route::post('addTaskComment', 'TaskCommentController@store');
+    Route::post('showTaskComment', 'TaskCommentController@show');
+    Route::post('updateTaskComment', 'TaskCommentController@update');
+    Route::post('deleteTaskComment', 'TaskCommentController@delete');
+
     Route::get('assignables', 'AssignableController@index');
     Route::get('assignables/show', 'AssignableController@show');
-    
-    Route::get('course-units/grade-cycle-index', 'CourseUnitController@gradeCycleIndex');
-    Route::get('course-units/show-grade-cycle/{gradeCycle}', 'CourseUnitController@showGradeCycle');
-    Route::get('course-units/students/{courseUnit}', 'CourseUnitController@students');
-    Router::apiResource($courseUnitsContext = new Context(CourseUnitController::class), [
-        'append' => function () use ($courseUnitsContext) {
-            $setCommentary = new Param('topics', $courseUnitsContext);
-            Route::get($setCommentary->getRoute(), $setCommentary->getControllerFunction())->name($setCommentary->function);
-        }
-    ]);
-
-    Router::apiResource(TaskCommentController::class, [
-        'except' => ['index', 'update'],
-    ]);
 
     Router::apiResource($assignedTaskContext = new Context(AssignedTaskController::class), [
         'except' => ['destroy', 'store'],

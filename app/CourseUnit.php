@@ -9,9 +9,9 @@ class CourseUnit extends Model
 {
     use SoftDeletes;
     protected $guarded = [];
-    protected $fillable = [
-        'teacher_course_id'
-    ];
+    // protected $fillable = [
+    //     'teacher_course_id'
+    // ];
     protected $casts = [
         'open' => 'boolean',
     ];

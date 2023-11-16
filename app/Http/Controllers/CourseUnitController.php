@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Traits\ResponseStandardization;
-use App\Traits\CustomRequestables;
-use App\Http\Requests\CourseUnitRequest;
 use App\CourseUnit;
 use App\Ciclos as Cycle;
 use App\CicloGrados as GradeCycle;
+use App\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use stdClass;
 
-use const App\Traits\deleteError;
-use const App\Traits\updateError;
 
 class CourseUnitController extends Controller
 {
-    use CustomRequestables;
-    use ResponseStandardization;
+    private $statusCode;
+    private $result;
+    private $message;
+    private $records;
 
     /**
      * Index the grade cycles of the authenticated user
@@ -49,115 +50,349 @@ class CourseUnitController extends Controller
         return $this->successResponse($gradeCycle);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        $auth = Auth::guard('mobile')->setToken(request('token'))->user();
-        $units = CourseUnit::whereHas('teacherCourse.docente', function ($query) use ($auth) {
-            return $query->where('id', $auth->id);
-        })->with(
-            'teacherCourse.curso',
-            'teacherCourse.cicloGrado'
-        )->get();
+        try {
+            $userAuth = Auth::guard('mobile')->user();
+            $units = CourseUnit::whereHas('teacherCourse.docente', function($query) use ($userAuth) {
+                $query->where('id', $userAuth->id);
+            })
+            ->with('teacherCourse.curso', 'teacherCourse.cicloGrado')
+            ->get();
 
-        return $this->successResponse($units);
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Unidades';
+            $this->records    = $units;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(CourseUnitRequest $request)
+    public function store(Request $request)
     {
-        $created = CourseUnit::create(
-            $this->validated($request)
-        );
+        try {
+            $userAuth = Auth::guard('mobile')->user();
 
-        return $this->successResponse(CourseUnit::with(
-            'teacherCourse.curso',
-            'teacherCourse.cicloGrado'
-        )->find($created->id));
+            if(is_null($userAuth)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $validator = Validator::make($request->all(), [
+                'teacher_course_id' => 'required',
+                'name'              => 'max:64',
+                'description'       => 'max:255',
+                'value'             => 'required|numeric',
+                'percentage'        => 'required|numeric',
+                'open'              => 'boolean'
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parámetros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if(!$userAuth->isTeacher()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Este rol no puede agregar unidades';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $unit = new CourseUnit($request->all());
+            $savedUnit = $unit->save();
+
+            if(!$savedUnit) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al guardar una unidad, inténtelo más tarde';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $unit = CourseUnit::with('teacherCourse.curso', 'teacherCourse.cicloGrado')
+                ->find($unit->id);
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Unidad';
+            $this->records    = $unit;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\CourseUnit  $courseUnit
-     * @return \Illuminate\Http\Response
-     */
-    public function show(CourseUnit $courseUnit)
+    public function show(Request $request)
     {
-        $courseUnits = CourseUnit::with([
-            'teacherCourse.curso',
-            'teacherCourse.cicloGrado',
-            'topics.tasks',
-            'topics.quizzes'
-        ])->find($courseUnit->id);
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'course_unit_id' => 'required|numeric',
+            ]);
 
-        return $this->successResponse($courseUnits);
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $courseUnitId = $request->input('course_unit_id');
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || ($userAuth->id != $user->id)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $unit = CourseUnit::with([
+                'teacherCourse.curso',
+                'teacherCourse.cicloGrado',
+                'topics.tasks',
+                'topics.quizzes'
+            ])
+            ->find($courseUnitId);
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Unidad';
+            $this->records    = $unit;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
     /**
      * Show the specified resource with detailed student relations
      */
-    public function students(CourseUnit $courseUnit)
+    public function students(CourseUnit $unit)
     {
         $courseUnits = CourseUnit::with([
             'teacherCourse.cicloGrado.fichasActivas.estudiante' => function ($query) {
                 return $query->select('id', 'first_name', 'last_name', 'direccion');
             }
-        ])->find($courseUnit->id);
+        ])->find($unit->id);
 
         return $this->successResponse($courseUnits);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  CourseUnit  $courseUnit
-     * @return \Illuminate\Http\Response
-     */
-    public function update(CourseUnitRequest $request, CourseUnit $courseUnit)
+    public function update(Request $request)
     {
-        return $this->conditionalResponse(
-            $courseUnit->update($this->validated($request)),
-            $courseUnit,
-            updateError
-        );
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'course_unit' => 'required|array',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $courseUnit  = new CourseUnit($request->input('course_unit'));
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if(!$user->isTeacher()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Este rol no puede actualizar unidades';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $courseUnitToUpdate = CourseUnit::find($courseUnit->id);
+
+            if(is_null($courseUnitToUpdate)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'El id de la unidad no existe';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $courseUnitToUpdate->teacher_course_id = $courseUnit->teacher_course_id; 
+            $courseUnitToUpdate->name = $courseUnit->name; 
+            $courseUnitToUpdate->description = $courseUnit->description; 
+            $courseUnitToUpdate->value = $courseUnit->value; 
+            $courseUnitToUpdate->percentage = $courseUnit->percentage; 
+            $courseUnitToUpdate->open = $courseUnit->open; 
+            $updatedCourseUnit = $courseUnitToUpdate->save();
+
+            if(!$updatedCourseUnit) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al actualizar la unidad, inténtelo más tarde';
+                $this->result     = new stdClass();
+                return;
+            }
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Unidad actualizada';
+            $this->records    = $courseUnitToUpdate;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  CourseUnit  $courseUnit
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(CourseUnit $courseUnit)
+    public function delete(Request $request)
     {
-        return $this->conditionalResponse(
-            $courseUnit->delete(),
-            $courseUnit,
-            deleteError
-        );
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'course_unit_id' => 'required|numeric',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $courseUnitId  = $request->input('course_unit_id');
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if(!$user->isTeacher()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Este rol no puede eliminar unidades';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $courseUnit = CourseUnit::find($courseUnitId);
+
+            if(is_null($courseUnit)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al eliminar la unidad, inténtelo más tarde';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $deletedCourseUnit = $courseUnit->delete();
+
+            if(!$deletedCourseUnit) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al eliminar la unidad, inténtelo más tarde';
+                $this->result     = new stdClass();
+                return;
+            }
+
+            $courseUnit->deleted_at = is_null($courseUnit->deleted_at) ? null : (string) $courseUnit->deleted_at;
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Unidad eliminada';
+            $this->records    = $courseUnit;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
     /**
      * Topics related
      *
-     * Find and return all the topics related to this courseUnit
+     * Find and return all the topics related to this unit
      *
-     * @param \App\CourseUnit $courseUnit
+     * @param \App\CourseUnit $unit
      * @return \Illuminate\Http\Response
      **/
-    public function topics(CourseUnit $courseUnit)
+    public function topics(CourseUnit $unit)
     {
-        return $this->successResponse($courseUnit->topics);
+        return $this->successResponse($unit->topics);
     }
 }
