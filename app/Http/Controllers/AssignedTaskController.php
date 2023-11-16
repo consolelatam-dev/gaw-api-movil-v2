@@ -5,42 +5,156 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AssignedTaskRequest;
 use App\AssignedTask;
 use App\Http\Requests\AssignedTaskUpdateRequest;
-use App\Traits\CustomRequestables;
-use App\Traits\ResponseStandardization;
+use App\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use stdClass;
 
 use const App\Traits\updateError;
 
 class AssignedTaskController extends Controller
 {
-    use CustomRequestables;
-    use ResponseStandardization;
+    private $statusCode;
+    private $result;
+    private $message;
+    private $records;
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $auth = Auth::guard('mobile')->user();
-        $assigned = $auth->assignedTasks()->whereHas('task.topic.courseUnit', function ($query) {
-            return $query->where('open', true);
-        })->with('task.topic.courseUnit')->get();
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric'
+            ]);
 
-        return $this->successResponse($assigned);
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = [];
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || ($userAuth->id != $user->id)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = [];
+                return;
+            }
+
+            if(!$user->isStudent()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Este rol no puede tener tareas asignadas';
+                $this->records    = [];
+                return;
+            }
+
+            $assignedTasks = $user->assignedTasks()->whereHas('task', function($query){
+                $query->whereHas('topic', function($query){
+                    $query->whereHas('courseUnit', function($query) {
+                        return $query->whereOpen(true);
+                    });
+                });
+            })
+            ->with('task.topic.courseUnit')
+            ->get();
+
+            if(is_null($assignedTasks)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al obtener las tareas asignadas';
+                $this->records    = [];
+                return;
+            }
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Tareas asignadas';
+            $this->records    = $assignedTasks;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
-    /**
-     * Deliver a newly created resource in storage.
-     * Equivalent to Store Method
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    public function show(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'assigned_task_id' => 'required|numeric'
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $assignedTaskId = $request->input('assigned_task_id');
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userAuth) || is_null($user) || ($userAuth->id != $user->id)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $assignedTask = AssignedTask::with('task.comments.user')->find($assignedTaskId);
+
+            if(is_null($assignedTask)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al obtener la tarea';
+                $this->records    = new stdClass();
+                return;
+            }
+            
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Tarea';
+            $this->records    = $assignedTask;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
     public function deliver(AssignedTaskRequest $request, AssignedTask $assignedTask)
     {
+        dd('deliver');
         return $this->conditionalResponse($assignedTask->update(
             $this->validated($request, [
                 'except' => 'file',
@@ -53,27 +167,9 @@ class AssignedTaskController extends Controller
         ), $assignedTask, updateError);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\AssignedTask  $assignedTask
-     * @return \Illuminate\Http\Response
-     */
-    public function show(AssignedTask $assignedTask)
-    {
-        return $this->successResponse(AssignedTask::with('task.comments.user')->find($assignedTask->id));
-    }
-
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  AssignedTask  $assignedTask
-     * @return \Illuminate\Http\Response
-     */
     public function update(AssignedTaskUpdateRequest $request, AssignedTask $assignedTask)
     {
+        dd('update');
         return $this->conditionalResponse(
             $assignedTask->update($this->validated($request)),
             $assignedTask,
@@ -83,6 +179,7 @@ class AssignedTaskController extends Controller
 
     public function download(AssignedTask $assignedTask)
     {
+        dd('download');
         return $this->fileResponse(storage_path('app/' . $assignedTask->path));
     }
 }

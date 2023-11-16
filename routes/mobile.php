@@ -56,20 +56,25 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('updateTaskComment', 'TaskCommentController@update');
     Route::post('deleteTaskComment', 'TaskCommentController@delete');
 
-    Route::get('assignables', 'AssignableController@index');
-    Route::get('assignables/show', 'AssignableController@show');
+    Route::post('assignedTasks', 'AssignedTaskController@index');
+    Route::post('showAssignedTask', 'AssignedTaskController@show');
+    // Route::post('assignedTasks', 'AssignedTaskController@index');
+    // Route::post('assignedTasks', 'AssignedTaskController@index');
 
-    Router::apiResource($assignedTaskContext = new Context(AssignedTaskController::class), [
-        'except' => ['destroy', 'store'],
-        'append' => function () use ($assignedTaskContext) {
-            $setScore = new Param('setScore', $assignedTaskContext);
-            $deliver = new Param('deliver', $assignedTaskContext);
-            $download = new Param('download', $assignedTaskContext);
-            Route::patch($setScore->getRoute(), $setScore->getControllerFunction())->name($setScore->function);
-            Route::post($deliver->getRoute(), $deliver->getControllerFunction())->name($deliver->function);
-            Route::get($download->getRoute(), $download->getControllerFunction())->name($download->function);
-        }
-    ]);
+    // Route::get('assignables', 'AssignableController@index');
+    // Route::get('assignables/show', 'AssignableController@show');
+
+    // Router::apiResource($assignedTaskContext = new Context(AssignedTaskController::class), [
+    //     'except' => ['destroy', 'store'],
+    //     'append' => function () use ($assignedTaskContext) {
+    //         $setScore = new Param('setScore', $assignedTaskContext);
+    //         $deliver = new Param('deliver', $assignedTaskContext);
+    //         $download = new Param('download', $assignedTaskContext);
+    //         Route::patch($setScore->getRoute(), $setScore->getControllerFunction())->name($setScore->function);
+    //         Route::post($deliver->getRoute(), $deliver->getControllerFunction())->name($deliver->function);
+    //         Route::get($download->getRoute(), $download->getControllerFunction())->name($download->function);
+    //     }
+    // ]);
 
     Router::apiResource($quizContext = new Context(QuizController::class), [
         'append' => function () use ($quizContext) {
