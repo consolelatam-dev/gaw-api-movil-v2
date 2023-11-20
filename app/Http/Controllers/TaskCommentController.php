@@ -56,7 +56,20 @@ class TaskCommentController extends Controller
                 return;
             }
 
-            $comments = $task->comments()->with('user')->get();
+            $commentsWithUser = $task->comments()->with('user')->get();
+
+            $comments = [];
+            foreach ($commentsWithUser as $c) {
+                $comment = [
+                    'id'         => $c->id,
+                    'user_id'    => $c->user_id,
+                    'content'    => $c->content,
+                    'created_at' => (string) $c->created_at,
+                    'nombre'     => $c->user->first_name . ' ' . $c->user->last_name,
+                ];
+
+                array_push($comments, $comment);
+            }
 
             $this->statusCode = 200;
             $this->result     = true;
@@ -119,6 +132,14 @@ class TaskCommentController extends Controller
                 ->with('user')
                 ->get()
                 ->first();
+            
+            $comment = [
+                'id'         => $comment->id,
+                'user_id'    => $comment->user_id,
+                'content'    => $comment->content,
+                'created_at' => (string) $comment->created_at,
+                'nombre'     => $comment->user->first_name . ' ' . $comment->user->last_name,
+            ];
 
             $this->statusCode = 200;
             $this->result     = true;
@@ -178,6 +199,14 @@ class TaskCommentController extends Controller
                 $this->records    = new stdClass();
                 return;
             }
+
+            $comment = [
+                'id'         => $comment->id,
+                'user_id'    => $comment->user_id,
+                'content'    => $comment->content,
+                'created_at' => (string) $comment->created_at,
+                'nombre'     => $comment->user->first_name . ' ' . $comment->user->last_name,
+            ];
 
             $this->statusCode = 200;
             $this->result     = true;
@@ -249,6 +278,14 @@ class TaskCommentController extends Controller
             }
 
             $comment->deleted_at = is_null($comment->deleted_at) ? null : (string) $comment->deleted_at;
+
+            $comment = [
+                'id'         => $comment->id,
+                'user_id'    => $comment->user_id,
+                'content'    => $comment->content,
+                'created_at' => (string) $comment->created_at,
+                'nombre'     => $comment->user->first_name . ' ' . $comment->user->last_name,
+            ];
 
             $this->statusCode = 200;
             $this->result     = true;
