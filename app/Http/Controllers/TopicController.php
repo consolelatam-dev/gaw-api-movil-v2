@@ -134,7 +134,7 @@ class TopicController extends Controller
                 return;
             }
 
-            $topic = new Topic($request->all());
+            $topic = new Topic($request->except(['id', 'created_at', 'updated_at', 'deleted_at']));
             $totalPointsTopicsPerCourseUnit = $this->getTotalPointsTopicsPerCourseUnit($topic->course_unit_id);
             $courseUnitTotalPoints = $this->getTotalPointsPerCourseUnit($topic->course_unit_id);
 
@@ -163,7 +163,9 @@ class TopicController extends Controller
                 $this->records    = new stdClass();
                 return;
             }
-                
+            
+            $topic = Topic::find($topic->id);
+            
             $this->statusCode = 200;
             $this->result = true;
             $this->message = 'Tema agregado';
