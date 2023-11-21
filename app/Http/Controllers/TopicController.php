@@ -56,7 +56,8 @@ class TopicController extends Controller
                         ['dc.user_id', '=', $userId],
                         ['dc.estado', '=', 1],
                         ['cu.id', '=', $courseUnitId],
-                        ['cu.open', '=', 1]
+                        ['cu.open', '=', 1],
+                        ['t.deleted_at', '=', null]
                     ])
                     ->get();
 
@@ -71,7 +72,8 @@ class TopicController extends Controller
                     ->where([
                         ['fi.estudiante_id', '=', $userId],
                         ['cu.id', '=', $courseUnitId],
-                        ['cu.open', '=', 1]
+                        ['cu.open', '=', 1],
+                        ['t.deleted_at', '=', null]
                     ])
                     ->get();
                 $topics = is_null($topics) ? [] : $topics;
