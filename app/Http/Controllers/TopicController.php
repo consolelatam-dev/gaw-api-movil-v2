@@ -434,21 +434,23 @@ class TopicController extends Controller
     }
 
     private function getTotalPointsTopicsPerCourseUnit($courseUnitId) {
-        return DB::table('course_units as cu')
+        $total = DB::table('course_units as cu')
             ->select(DB::raw('SUM(t.credits) as total'))
             ->join('topics as t', 't.course_unit_id', '=', 'cu.id')
             ->where('cu.id', $courseUnitId)
             ->get()
             ->first()
             ->total;
+        return is_null($total) ? 0 : $total;
     }
 
     private function getTotalPointsPerCourseUnit($courseUnitId) {
-        return DB::table('course_units as cu')
+        $value = DB::table('course_units as cu')
             ->select('cu.value')
             ->where('cu.id', $courseUnitId)
             ->get()
             ->first()
             ->value;
+        return is_null($value) ? 0 : $value;
     }
 }
