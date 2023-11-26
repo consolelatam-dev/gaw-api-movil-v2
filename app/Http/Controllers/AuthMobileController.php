@@ -9,6 +9,7 @@ use App\DocenteCursos;
 use App\FichaInscripciones;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Collection;
 use stdClass;
 
@@ -20,28 +21,30 @@ class AuthMobileController extends Controller {
 
     public function login(Request $request) {
         try {
-            $credentials = [
-                'email'    => $request['email'],
-                'password' => $request['password'],
-            ];
+            $validator = Validator::make($request->all(), [
+                'email' => 'required|string|email',
+                'password' => 'required',
+            ]);
 
-            $token = Auth::guard('mobile')->attempt($credentials);
+            if($validator->fails()) {
+                $this->responseDefaultError('Parámetros incorrectos.', []);
+                return;
+            }
+            
+            $token = Auth::guard('mobile')->attempt([
+                'email' => $request['email'],
+                'password' => $request['password']
+            ]);
 
             if(!$token) {
-                $this->statusCode = 400;
-                $this->result     = false;
-                $this->message    = 'Las credenciales no son válidas';
-                $this->records    = new stdClass();
+                $this->responseDefaultError('Las credenciales no son válidas', new stdClass());
                 return;
             }
 
             $usuario = Auth::guard('mobile')->user();
 
             if(!$usuario->isTeacher() && !$usuario->isStudent()) {
-                $this->statusCode = 400;
-                $this->result     = false;
-                $this->message    = 'Rol inválido';
-                $this->records    = new stdClass();
+                $this->responseDefaultError('Rol inválido', new stdClass());
                 return;
             }
 
@@ -342,5 +345,12 @@ class AuthMobileController extends Controller {
         } finally {
             return $grados;
         }
+    }
+
+    private function responseDefaultError($message, $records) {
+        $this->statusCode = 400;
+        $this->result     = false;
+        $this->message    = $message;
+        $this->records    = $records;
     }
 }
