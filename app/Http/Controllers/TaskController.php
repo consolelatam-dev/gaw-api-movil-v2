@@ -153,7 +153,7 @@ class TaskController extends Controller
                 return;
             }
 
-            $task = new Task($request->except('status'));
+            $task = new Task($request->except(['id', 'created_at', 'updated_at', 'deleted_at', 'status']));
             $totalPointsTasksPerTopic = $this->getTotalPointsTaskPerTopic($task->topic_id);
             $topicCredits = $this->getTotalCreditsPerTopic($task->topic_id);
 
@@ -553,21 +553,23 @@ class TaskController extends Controller
     }
 
     private function getTotalPointsTaskPerTopic($topicId) {
-        return DB::table('topics as t')
+        $total = DB::table('topics as t')
             ->select(DB::raw('SUM(t2.value) as total'))
             ->join('tasks as t2', 't2.topic_id', '=', 't.id')
             ->where('t.id', $topicId)
             ->get()
             ->first()
             ->total;
+        return is_null($total) ? 0 : $total;
     }
 
     private function getTotalCreditsPerTopic($topicId) {
-        return DB::table('topics as t')
+        $credits = DB::table('topics as t')
             ->select('t.credits')
             ->where('t.id', $topicId)
             ->get()
             ->first()
             ->credits;
+        return is_null($credits) ? 0 : $credits;
     }
 }

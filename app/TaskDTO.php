@@ -4,7 +4,7 @@ namespace App;
 
 class TaskDTO {
     public $id;
-    public $topicId;
+    public $topic_id;
     public $title;
     public $description;
     public $value;
@@ -18,7 +18,7 @@ class TaskDTO {
 
     public function __construct(
         $id,
-        $topicId,
+        $topic_id,
         $title,
         $description,
         $value,
@@ -31,7 +31,7 @@ class TaskDTO {
         $status
     ) {
         $this->id = $id;
-        $this->topicId = $topicId;
+        $this->topic_id = $topic_id;
         $this->title = $title;
         $this->description = $description;
         $this->value = $value;

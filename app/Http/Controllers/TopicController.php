@@ -56,7 +56,8 @@ class TopicController extends Controller
                         ['dc.user_id', '=', $userId],
                         ['dc.estado', '=', 1],
                         ['cu.id', '=', $courseUnitId],
-                        ['cu.open', '=', 1]
+                        ['cu.open', '=', 1],
+                        ['t.deleted_at', '=', null]
                     ])
                     ->get();
 
@@ -71,7 +72,8 @@ class TopicController extends Controller
                     ->where([
                         ['fi.estudiante_id', '=', $userId],
                         ['cu.id', '=', $courseUnitId],
-                        ['cu.open', '=', 1]
+                        ['cu.open', '=', 1],
+                        ['t.deleted_at', '=', null]
                     ])
                     ->get();
                 $topics = is_null($topics) ? [] : $topics;
@@ -132,7 +134,7 @@ class TopicController extends Controller
                 return;
             }
 
-            $topic = new Topic($request->all());
+            $topic = new Topic($request->except(['id', 'created_at', 'updated_at', 'deleted_at']));
             $totalPointsTopicsPerCourseUnit = $this->getTotalPointsTopicsPerCourseUnit($topic->course_unit_id);
             $courseUnitTotalPoints = $this->getTotalPointsPerCourseUnit($topic->course_unit_id);
 
@@ -161,7 +163,9 @@ class TopicController extends Controller
                 $this->records    = new stdClass();
                 return;
             }
-                
+            
+            $topic = Topic::find($topic->id);
+            
             $this->statusCode = 200;
             $this->result = true;
             $this->message = 'Tema agregado';
@@ -430,21 +434,23 @@ class TopicController extends Controller
     }
 
     private function getTotalPointsTopicsPerCourseUnit($courseUnitId) {
-        return DB::table('course_units as cu')
+        $total = DB::table('course_units as cu')
             ->select(DB::raw('SUM(t.credits) as total'))
             ->join('topics as t', 't.course_unit_id', '=', 'cu.id')
             ->where('cu.id', $courseUnitId)
             ->get()
             ->first()
             ->total;
+        return is_null($total) ? 0 : $total;
     }
 
     private function getTotalPointsPerCourseUnit($courseUnitId) {
-        return DB::table('course_units as cu')
+        $value = DB::table('course_units as cu')
             ->select('cu.value')
             ->where('cu.id', $courseUnitId)
             ->get()
             ->first()
             ->value;
+        return is_null($value) ? 0 : $value;
     }
 }
