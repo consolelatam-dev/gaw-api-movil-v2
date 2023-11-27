@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\AssignedTaskRequest;
 use App\AssignedTask;
 use App\Http\Requests\AssignedTaskUpdateRequest;
 use App\User;
-use Carbon\Carbon;
+use App\Helpers\FileUploadHandler;
+// use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -152,19 +152,24 @@ class AssignedTaskController extends Controller
         }
     }
 
-    public function deliver(AssignedTaskRequest $request, AssignedTask $assignedTask)
+    public function deliver(Request $request)
     {
-        dd('deliver');
-        return $this->conditionalResponse($assignedTask->update(
-            $this->validated($request, [
-                'except' => 'file',
-                'merge' => [
-                    'path' => $request->file('file')->store('tasks'),
-                    'status' => 2,
-                    'delivered_at' => Carbon::now()
-                ]
-            ])
-        ), $assignedTask, updateError);
+        $userId = $request->input('user_id');
+        $file = $request->file('file_upload');
+
+        $fileUploadHandler = new FileUploadHandler();
+        $fileUploadHandler->upload($file);
+
+        // return $this->conditionalResponse($assignedTask->update(
+        //     $this->validated($request, [
+        //         'except' => 'file',
+        //         'merge' => [
+        //             'path' => $request->file('file')->store('tasks'),
+        //             'status' => 2,
+        //             'delivered_at' => Carbon::now()
+        //         ]
+        //     ])
+        // ), $assignedTask, updateError);
     }
 
     public function update(AssignedTaskUpdateRequest $request, AssignedTask $assignedTask)

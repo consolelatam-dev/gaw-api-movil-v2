@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use stdClass;
 
 class TaskController extends Controller
@@ -551,20 +550,6 @@ class TaskController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
-    }
-
-    public function upload(Request $request) {
-        $extension = $request->file('uploaded_file')->extension();
-        $mimeType = $request->file('uploaded_file')->getMimeType();
-        $path = Storage::disk('do_spaces')->putFileAs('uploads', $request->file('uploaded_file'), time().'.'.$extension);
-    }
-
-    public function download() {
-        $file = Storage::disk('do_spaces')->get('uploads/file_name.extension');
-        $headers = [
-            'Content-Type' => 'aplication/pdf',
-        ];
-        return response($file, 200, $headers);
     }
 
     private function getTotalPointsTaskPerTopic($topicId) {

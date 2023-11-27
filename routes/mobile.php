@@ -61,6 +61,8 @@ Route::group(['middleware' => 'mobile'], function () {
     // Route::post('assignedTasks', 'AssignedTaskController@index');
     // Route::post('assignedTasks', 'AssignedTaskController@index');
 
+    Route::post('deliverTask', 'AssignedTaskController@deliver');
+
     // Route::get('assignables', 'AssignableController@index');
     // Route::get('assignables/show', 'AssignableController@show');
 
