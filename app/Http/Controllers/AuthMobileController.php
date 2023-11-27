@@ -284,7 +284,7 @@ class AuthMobileController extends Controller {
                     $cursos = $docenteCursos->map(function($docenteCurso) {
                         $curso = new stdClass();
                         $curso = $docenteCurso->curso;
-                        $curso->unidades = $docenteCurso->unidades;
+                        $curso->unidades = $docenteCurso->courseUnits;
                         return $curso;
                     });
     
@@ -327,7 +327,7 @@ class AuthMobileController extends Controller {
                     'deleted_at' => $nota->docentecurso->curso->deleted_at ? (string) $nota->docentecurso->curso->deleted_at : null,
                     'afecta_promedio' => $nota->docentecurso->curso->afecta_promedio,
                     'id_hash' => $nota->docentecurso->curso->id_hash,
-                    'unidades' => $nota->docentecurso->unidades,
+                    'unidades' => $nota->docentecurso->courseUnits,
                 ];
                 array_push($cursos, $curso);
             }
