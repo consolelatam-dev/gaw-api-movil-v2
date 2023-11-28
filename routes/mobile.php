@@ -61,6 +61,8 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('showAssignedTask', 'AssignedTaskController@show');
     Route::post('deliverTask', 'AssignedTaskController@deliver');
     Route::post('downloadTask', 'AssignedTaskController@download');
+    Route::get('files', 'AssignedTaskController@allFiles');
+    Route::post('deleteFile', 'AssignedTaskController@deleteFile');
 
     Router::apiResource($quizContext = new Context(QuizController::class), [
         'append' => function () use ($quizContext) {

@@ -234,4 +234,33 @@ class AssignedTaskController extends Controller
         
         // return $this->fileResponse(storage_path('app/' . $assignedTask->path));
     }
+
+    public function allFiles(Request $request) {
+        $directory = $request->input('directory');
+        $fileUploadHandler = new FileUploadHandler();
+
+        $this->statusCode = 200;
+        $response = [
+            $this->result = true,
+            $this->message = 'Todos los archivos',
+            $this->records = $fileUploadHandler->listFiles($directory),
+        ];
+        return response()->json($response, $this->statusCode);
+    }
+
+    public function deleteFile(Request $request) {
+        $fileName = $request->input('file_name');
+        $fileUploadHandler = new FileUploadHandler();
+        $deletedFile = $fileUploadHandler->deleteFile($fileName);
+
+        if(!$deletedFile) return;
+        
+        $this->statusCode = 200;
+        $response = [
+            $this->result = true,
+            $this->message = 'Archivo eliminado',
+            $this->records = new stdClass(),
+        ];
+        return response()->json($response, $this->statusCode);
+    }
 }

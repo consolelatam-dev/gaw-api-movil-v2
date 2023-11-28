@@ -22,4 +22,12 @@ class FileUploadHandler {
         $file = Storage::disk($this->storageDisk)->get($path);
         return $file;
     }
+
+    public function listFiles($directory) {
+        return Storage::disk($this->storageDisk)->files($directory);
+    }
+
+    public function deleteFile($name) {
+        return Storage::disk($this->storageDisk)->delete($name);
+    }
 }
