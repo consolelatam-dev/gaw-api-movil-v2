@@ -28,7 +28,8 @@ return [
     |
     */
 
-    'cloud' => 's3',
+    // 'cloud' => 's3',
+    'cloud' => 'do_spaces',
 
     /*
     |--------------------------------------------------------------------------
@@ -78,7 +79,5 @@ return [
             'bucket' => env('DO_SPACES_BUCKET'),
             'endpoint' => env('DO_SPACES_ENDPOINT'),
         ],
-
     ],
-
 ];

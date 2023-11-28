@@ -2,23 +2,24 @@
 
 namespace App\Helpers;
 
-
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
 
 class FileUploadHandler {
+    private $storageDisk = 'do_spaces';
+
     public function upload(UploadedFile $file) {
         $extension = $file->extension();
         $mimeType = $file->getMimeType();
-        $path = Storage::disk('do_spaces')->putFileAs('uploads', $file, time().'.'.$extension);
-        dd($path);
+        $path = Storage::disk($this->storageDisk)->putFileAs(env('FILE_DIRECTORY'), $file, time().'.'.$extension);
+
+        if(!$path) return false;
+        return true;
     }
 
     public function download() {
-        $file = Storage::disk('do_spaces')->get('uploads/file_name.extension');
-        $headers = [
-            'Content-Type' => 'aplication/pdf',
-        ];
-        return response($file, 200, $headers);
+        $path = env('FILE_DIRECTORY').'/1701205026.png';
+        $file = Storage::disk($this->storageDisk)->get($path);
+        return $file;
     }
 }

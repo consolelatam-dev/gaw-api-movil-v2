@@ -158,7 +158,29 @@ class AssignedTaskController extends Controller
         $file = $request->file('file_upload');
 
         $fileUploadHandler = new FileUploadHandler();
-        $fileUploadHandler->upload($file);
+        $uploadedFile = $fileUploadHandler->upload($file);
+
+        if(!$uploadedFile) {
+            $this->statusCode = 400;
+            $this->result = false;
+            $this->message = 'Ha ocurrido un error al subir la tarea, intentelo mas tarde';
+            $this->records = new stdClass();
+            return;
+        }
+
+        $this->statusCode = 200;
+        $this->result = true;
+        $this->message = 'Tarea subida con exito';
+        $this->records = new stdClass();
+
+        $response = [
+            'result'  => $this->result,
+            'message' => $this->message,
+            'records' => $this->records,
+        ];
+        return response()->json($response, $this->statusCode);
+
+
 
         // return $this->conditionalResponse($assignedTask->update(
         //     $this->validated($request, [
@@ -182,9 +204,34 @@ class AssignedTaskController extends Controller
         );
     }
 
-    public function download(AssignedTask $assignedTask)
+    public function download()
     {
-        dd('download');
-        return $this->fileResponse(storage_path('app/' . $assignedTask->path));
+        $fileUploadHandler = new FileUploadHandler();
+        $download = $fileUploadHandler->download();
+
+        if(!$download) {
+            $this->statusCode = 400;
+            $this->result = false;
+            $this->message = 'Ha ocurrido un error al descargar la tarea, intentelo mas tarde';
+            $this->records = new stdClass();
+            return;
+        }
+
+        $this->statusCode = 200;
+        $this->result = true;
+        $this->message = 'Tarea descargada con exito';
+        $this->records = $download;
+
+        $response = [
+            'result'  => $this->result,
+            'message' => $this->message,
+            'records' => $this->records,
+        ];
+
+        return response($download, $this->statusCode, [
+            'Content-Type' => 'image/png'
+        ]);
+        
+        // return $this->fileResponse(storage_path('app/' . $assignedTask->path));
     }
 }
