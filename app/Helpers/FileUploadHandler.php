@@ -6,28 +6,69 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
 
 class FileUploadHandler {
-    private $storageDisk = 'do_spaces';
+    private $maxFileSizeInBytes;
+    private $storageDisk;
+    private $uploadedFilePath;
 
-    public function upload(UploadedFile $file) {
-        $extension = $file->extension();
-        $mimeType = $file->getMimeType();
-        $path = Storage::disk($this->storageDisk)->putFileAs(env('FILE_DIRECTORY'), $file, time().'.'.$extension);
+    public function __construct()
+    {
+        $this->maxFileSizeInBytes = 10000000;  
+        $this->storageDisk = 'do_spaces';
+        $this->uploadedFilePath = '';
+    }
 
-        if(!$path) return false;
+    public function upload(string $pathDirectory, UploadedFile $file)
+    {
+        $directory = env('FILE_DIRECTORY').'/'.$pathDirectory;
+        $fileName = $this->getFileNameWithFormat($file->getClientOriginalName(), $file->extension());
+        if(empty($fileName)) {
+            return false;
+        }
+
+        $this->uploadedFilePath = Storage::disk($this->storageDisk)->putFileAs($directory, $file, $fileName);
+
+        if(!$this->uploadedFilePath) {
+            return false;
+        }
+
         return true;
     }
 
-    public function download() {
+    public function download()
+    {
         $path = env('FILE_DIRECTORY').'/1701205026.png';
         $file = Storage::disk($this->storageDisk)->get($path);
         return $file;
     }
 
-    public function listFiles($directory) {
+    public function listFiles($directory)
+    {
         return Storage::disk($this->storageDisk)->files($directory);
     }
 
-    public function deleteFile($name) {
+    public function deleteFile($name)
+    {
         return Storage::disk($this->storageDisk)->delete($name);
+    }
+    
+    private function getFileNameWithFormat($fileNameWithExtension, $extension) 
+    {
+        if(is_null($fileNameWithExtension) || is_null($extension) || empty($fileNameWithExtension) || empty($extension)) {
+            return '';
+        }
+
+        $fileNameWithoutExtension = str_replace(".$extension", '', $fileNameWithExtension);
+        $fileName = str_replace(' ', '_', $fileNameWithoutExtension) .'__'.time() .".$extension";
+        return $fileName;
+    }
+
+    public function maxFileSize()
+    {
+        return $this->maxFileSizeInBytes;
+    }
+
+    public function uploadedFilePath()
+    {
+        return $this->uploadedFilePath;
     }
 }

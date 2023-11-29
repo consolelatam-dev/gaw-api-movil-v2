@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\AssignedTask;
+use App\Ciclos;
 use App\Http\Requests\AssignedTaskUpdateRequest;
 use App\User;
 use App\Helpers\FileUploadHandler;
+use Carbon\Carbon;
 // use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 use stdClass;
 
 use const App\Traits\updateError;
@@ -154,44 +157,131 @@ class AssignedTaskController extends Controller
 
     public function deliver(Request $request)
     {
-        $userId = $request->input('user_id');
-        $file = $request->file('file_upload');
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'grado_id' => 'required|numeric',
+                'curso_id' => 'required|numeric',
+                'task_id'  => 'required|numeric',
+                'file_upload' => 'required|file|mimes:jpeg,png,bmp,pdf,docx'
+            ]);
 
-        $fileUploadHandler = new FileUploadHandler();
-        $uploadedFile = $fileUploadHandler->upload($file);
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
 
-        if(!$uploadedFile) {
+            $userId = $request->input('user_id');
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userId) || is_null($userAuth) || $userAuth->id != $user->id) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $file = $request->file('file_upload');
+            $fileUploadHandler = new FileUploadHandler();
+
+            if($file->getSize() > $fileUploadHandler->maxFileSize()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'El tamaño máximo permitido para un archivo es de 10MB';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $gradoId = $request->input('grado_id');
+            $cursoId = $request->input('curso_id');
+            $taskId = $request->input('task_id');
+            $currentCycle = Ciclos::currentCycle();
+
+            $assignedTask = AssignedTask::where('task_id', $taskId)
+                ->where('user_id', $userId)
+                ->first();
+
+            if($assignedTask->status == 2 || $assignedTask->status == 3) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'La tarea ya ha sido entregada';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userInformationDirectory = DB::table('ficha_inscripciones as fi')
+                ->select('c.ciclo as ciclo', 'cg.grado_id as grado', 'cg.seccion_id as seccion', 'c2.id as curso')
+                ->join('ciclo_grados as cg', 'cg.id', '=', 'fi.ciclo_grado_id')
+                ->join('ciclos as c', 'c.id', '=', 'cg.ciclo_id')
+                ->join('docente_cursos as dc', 'dc.ciclo_grado_id', '=', 'cg.id')
+                ->join('cursos as c2', 'c2.id', '=', 'dc.curso_id')
+                ->where('fi.estudiante_id', $userId)
+                ->where('c.ciclo', $currentCycle->ciclo)
+                ->where('cg.grado_id', $gradoId)
+                ->where('c2.id', $cursoId)
+                ->first();
+
+            if(is_null($userInformationDirectory) || empty($userInformationDirectory)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al generar la ruta del archivo, inténtelo más tarde';
+                $this->records    = new stdClass();
+                return;
+            }
+            
+            $partialDirectory = $userInformationDirectory->ciclo;
+            $partialDirectory .= '/'. $userInformationDirectory->grado;
+            $partialDirectory .= '/'. $userInformationDirectory->seccion;
+            $partialDirectory .= '/'. $userInformationDirectory->curso;
+
+            $uploadedFile = $fileUploadHandler->upload($partialDirectory, $file);
+    
+            if(!$uploadedFile) {
+                $this->statusCode = 400;
+                $this->result = false;
+                $this->message = 'Ha ocurrido un error al subir la tarea, inténtelo más tarde';
+                $this->records = new stdClass();
+                return;
+            }
+
+            $uploadedFilePath = $fileUploadHandler->uploadedFilePath();
+
+            $assignedTask->mime = $file->getClientMimeType();
+            $assignedTask->path = $uploadedFilePath;
+            $assignedTask->status = 2;
+            $assignedTask->delivered_at = Carbon::now();
+            $assignedTask->save();
+    
+            $this->statusCode = 200;
+            $this->result = true;
+            $this->message = 'Tarea subida con éxito';
+            $this->records = $assignedTask;
+    
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+
+            return response()->json($response, $this->statusCode);
+        } catch (\Exception $e) {
             $this->statusCode = 400;
-            $this->result = false;
-            $this->message = 'Ha ocurrido un error al subir la tarea, intentelo mas tarde';
-            $this->records = new stdClass();
-            return;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
         }
-
-        $this->statusCode = 200;
-        $this->result = true;
-        $this->message = 'Tarea subida con exito';
-        $this->records = new stdClass();
-
-        $response = [
-            'result'  => $this->result,
-            'message' => $this->message,
-            'records' => $this->records,
-        ];
-        return response()->json($response, $this->statusCode);
-
-
-
-        // return $this->conditionalResponse($assignedTask->update(
-        //     $this->validated($request, [
-        //         'except' => 'file',
-        //         'merge' => [
-        //             'path' => $request->file('file')->store('tasks'),
-        //             'status' => 2,
-        //             'delivered_at' => Carbon::now()
-        //         ]
-        //     ])
-        // ), $assignedTask, updateError);
     }
 
     public function update(AssignedTaskUpdateRequest $request, AssignedTask $assignedTask)
@@ -249,7 +339,7 @@ class AssignedTaskController extends Controller
     }
 
     public function deleteFile(Request $request) {
-        $fileName = $request->input('file_name');
+        $fileName = $request->input('path_file');
         $fileUploadHandler = new FileUploadHandler();
         $deletedFile = $fileUploadHandler->deleteFile($fileName);
 
