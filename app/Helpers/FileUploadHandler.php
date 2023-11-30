@@ -26,7 +26,7 @@ class FileUploadHandler {
             return false;
         }
 
-        $this->uploadedFilePath = Storage::disk($this->storageDisk)->putFileAs($directory, $file, $fileName);
+        $this->uploadedFilePath = Storage::disk($this->storageDisk)->putFileAs($directory, $file, $fileName, 'public');
 
         if(!$this->uploadedFilePath) {
             return false;

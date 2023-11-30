@@ -7,6 +7,7 @@ use App\Ciclos;
 use App\Http\Requests\AssignedTaskUpdateRequest;
 use App\User;
 use App\Helpers\FileUploadHandler;
+use App\Task;
 use Carbon\Carbon;
 // use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -270,14 +271,6 @@ class AssignedTaskController extends Controller
             $this->result = true;
             $this->message = 'Tarea subida con éxito';
             $this->records = $assignedTask;
-    
-            $response = [
-                'result'  => $this->result,
-                'message' => $this->message,
-                'records' => $this->records,
-            ];
-
-            return response()->json($response, $this->statusCode);
         } catch (\Exception $e) {
             $this->statusCode = 400;
             $this->result     = false;
@@ -353,23 +346,109 @@ class AssignedTaskController extends Controller
                 $this->records    = new stdClass();
                 return;
             }
-
     
             $this->statusCode = 200;
             $this->result = true;
             $this->message = 'Tarea descargada con exito';
             $this->records = $assignedTask;
-    
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
             $response = [
                 'result'  => $this->result,
                 'message' => $this->message,
                 'records' => $this->records,
             ];
-    
             return response()->json($response, $this->statusCode);
-            
+        }
+    }
+
+    public function setScoreTask(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'student_id' => 'required|numeric',
+                'task_id'  => 'required|numeric',
+                'score' => 'required|numeric'
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $studentId = $request->input('student_id');
+            $taskId = $request->input('task_id');
+            $score = $request->input('score');
+
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userId) || is_null($userAuth) || $userAuth->id != $user->id) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if(!$user->isTeacher()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Este rol no puede calificar tareas';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $task = Task::where('id', $taskId)->first();
+            $assignedTask = AssignedTask::where([
+                ['user_id', '=', $studentId],
+                ['task_id', '=', $taskId],
+            ])
+            ->first();
+
+            if(is_null($task) || is_null($assignedTask)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'La tarea no existe';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if($assignedTask->status == 3) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'La tarea ya esta calificada';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if($score > $task->value) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'La calificación es mayor al valor máximo de la tarea';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $assignedTask->score = $score;
+            $assignedTask->status = 3;
+            $assignedTask->save();
+
+            $this->statusCode = 200;
+            $this->result = true;
+            $this->message = 'La tarea se ha calificado exitosamente';
+            $this->records = $assignedTask;
         } catch (\Exception $e) {
-            $this->statusCode = 400;
+            $this->statusCode = 400;    
             $this->result     = false;
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
             $this->records    = new stdClass();
