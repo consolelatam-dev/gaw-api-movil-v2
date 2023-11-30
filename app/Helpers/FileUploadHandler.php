@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use Directory;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
 

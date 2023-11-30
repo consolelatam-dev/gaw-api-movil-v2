@@ -205,6 +205,14 @@ class AssignedTaskController extends Controller
             $assignedTask = AssignedTask::where('task_id', $taskId)
                 ->where('user_id', $userId)
                 ->first();
+            
+            if(is_null($assignedTask)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Tarea no existe o no ha sido asignada a este estudiante';
+                $this->records    = new stdClass();
+                return;
+            }
 
             if($assignedTask->status == 2 || $assignedTask->status == 3) {
                 $this->statusCode = 400;
@@ -234,10 +242,11 @@ class AssignedTaskController extends Controller
                 return;
             }
             
-            $partialDirectory = $userInformationDirectory->ciclo;
-            $partialDirectory .= '/'. $userInformationDirectory->grado;
-            $partialDirectory .= '/'. $userInformationDirectory->seccion;
-            $partialDirectory .= '/'. $userInformationDirectory->curso;
+            $partialDirectory = 'tasks';
+            $partialDirectory .= '/ciclo-'. $userInformationDirectory->ciclo;
+            $partialDirectory .= '/grado-'. $userInformationDirectory->grado;
+            $partialDirectory .= '/seccion-'. $userInformationDirectory->seccion;
+            $partialDirectory .= '/curso-'. $userInformationDirectory->curso;
 
             $uploadedFile = $fileUploadHandler->upload($partialDirectory, $file);
     
@@ -252,7 +261,7 @@ class AssignedTaskController extends Controller
             $uploadedFilePath = $fileUploadHandler->uploadedFilePath();
 
             $assignedTask->mime = $file->getClientMimeType();
-            $assignedTask->path = $uploadedFilePath;
+            $assignedTask->path = env('DO_SPACES_ENDPOINT_CDN') .'/'.$uploadedFilePath;
             $assignedTask->status = 2;
             $assignedTask->delivered_at = Carbon::now();
             $assignedTask->save();
@@ -294,35 +303,84 @@ class AssignedTaskController extends Controller
         );
     }
 
-    public function download()
+    public function download(Request $request)
     {
-        $fileUploadHandler = new FileUploadHandler();
-        $download = $fileUploadHandler->download();
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'task_id'  => 'required|numeric',
+            ]);
 
-        if(!$download) {
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userId) || is_null($userAuth) || $userAuth->id != $user->id) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $taskId = $request->input('task_id');
+
+            $assignedTask = AssignedTask::where('task_id', $taskId)
+                ->where('user_id', $userId)
+                ->first();
+
+            if(is_null($assignedTask)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Tarea no existe o no ha sido asignada a este estudiante';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if($assignedTask->status == 0 || $assignedTask->status == 1) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'La tarea no ha sido entregada';
+                $this->records    = new stdClass();
+                return;
+            }
+
+    
+            $this->statusCode = 200;
+            $this->result = true;
+            $this->message = 'Tarea descargada con exito';
+            $this->records = $assignedTask;
+    
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+    
+            return response()->json($response, $this->statusCode);
+            
+        } catch (\Exception $e) {
             $this->statusCode = 400;
-            $this->result = false;
-            $this->message = 'Ha ocurrido un error al descargar la tarea, intentelo mas tarde';
-            $this->records = new stdClass();
-            return;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
         }
-
-        $this->statusCode = 200;
-        $this->result = true;
-        $this->message = 'Tarea descargada con exito';
-        $this->records = $download;
-
-        $response = [
-            'result'  => $this->result,
-            'message' => $this->message,
-            'records' => $this->records,
-        ];
-
-        return response($download, $this->statusCode, [
-            'Content-Type' => 'image/png'
-        ]);
-        
-        // return $this->fileResponse(storage_path('app/' . $assignedTask->path));
     }
 
     public function allFiles(Request $request) {
