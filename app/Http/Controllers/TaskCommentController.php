@@ -62,6 +62,7 @@ class TaskCommentController extends Controller
             foreach ($commentsWithUser as $c) {
                 $comment = [
                     'id'         => $c->id,
+                    'task_id'    => $c->task_id,
                     'user_id'    => $c->user_id,
                     'content'    => $c->content,
                     'created_at' => (string) $c->created_at,
@@ -135,6 +136,7 @@ class TaskCommentController extends Controller
             
             $comment = [
                 'id'         => $comment->id,
+                'task_id'    => $comment->task_id,
                 'user_id'    => $comment->user_id,
                 'content'    => $comment->content,
                 'created_at' => (string) $comment->created_at,
@@ -202,6 +204,7 @@ class TaskCommentController extends Controller
 
             $comment = [
                 'id'         => $comment->id,
+                'task_id'    => $comment->task_id,
                 'user_id'    => $comment->user_id,
                 'content'    => $comment->content,
                 'created_at' => (string) $comment->created_at,
@@ -281,6 +284,7 @@ class TaskCommentController extends Controller
 
             $comment = [
                 'id'         => $comment->id,
+                'task_id'    => $comment->task_id,
                 'user_id'    => $comment->user_id,
                 'content'    => $comment->content,
                 'created_at' => (string) $comment->created_at,
