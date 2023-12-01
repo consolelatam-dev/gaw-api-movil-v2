@@ -289,8 +289,6 @@ class AssignedTaskController extends Controller
     public function update(Request $request)
     {
         try {
-
-            dd('update file task');
             $validator = Validator::make($request->all(), [
                 'user_id' => 'required|numeric',
                 'grado_id' => 'required|numeric',
