@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\AssignedTask;
 use App\Ciclos;
-use App\Http\Requests\AssignedTaskUpdateRequest;
 use App\User;
 use App\Helpers\FileUploadHandler;
 use App\Task;
@@ -15,8 +14,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use stdClass;
-
-use const App\Traits\updateError;
 
 class AssignedTaskController extends Controller
 {
@@ -164,7 +161,7 @@ class AssignedTaskController extends Controller
                 'grado_id' => 'required|numeric',
                 'curso_id' => 'required|numeric',
                 'task_id'  => 'required|numeric',
-                'file_upload' => 'required|file|mimes:jpeg,png,bmp,pdf,docx'
+                'file_upload' => 'required|file|mimes:jpeg,png,bmp,gif,pdf,doc,docx,txt,xls,xlsx'
             ]);
 
             if($validator->fails()) {
@@ -294,7 +291,7 @@ class AssignedTaskController extends Controller
                 'grado_id' => 'required|numeric',
                 'curso_id' => 'required|numeric',
                 'task_id'  => 'required|numeric',
-                'file_upload' => 'required|file|mimes:jpeg,png,bmp,pdf,docx'
+                'file_upload' => 'required|file|mimes:jpeg,png,bmp,gif,pdf,doc,docx,txt,xls,xlsx'
             ]);
 
             if($validator->fails()) {
