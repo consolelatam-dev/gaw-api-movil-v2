@@ -286,14 +286,138 @@ class AssignedTaskController extends Controller
         }
     }
 
-    public function update(AssignedTaskUpdateRequest $request, AssignedTask $assignedTask)
+    public function update(Request $request)
     {
-        dd('update');
-        return $this->conditionalResponse(
-            $assignedTask->update($this->validated($request)),
-            $assignedTask,
-            updateError
-        );
+        try {
+
+            dd('update file task');
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'grado_id' => 'required|numeric',
+                'curso_id' => 'required|numeric',
+                'task_id'  => 'required|numeric',
+                'file_upload' => 'required|file|mimes:jpeg,png,bmp,pdf,docx'
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $userAuth = Auth::guard('mobile')->user();
+            $user = User::find($userId);
+
+            if(is_null($userId) || is_null($userAuth) || $userAuth->id != $user->id) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $file = $request->file('file_upload');
+            $fileUploadHandler = new FileUploadHandler();
+
+            if($file->getSize() > $fileUploadHandler->maxFileSize()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'El tamaño máximo permitido para un archivo es de 10MB';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $gradoId = $request->input('grado_id');
+            $cursoId = $request->input('curso_id');
+            $taskId = $request->input('task_id');
+            $currentCycle = Ciclos::currentCycle();
+
+            $assignedTask = AssignedTask::where('task_id', $taskId)
+                ->where('user_id', $userId)
+                ->first();
+            
+            if(is_null($assignedTask)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Tarea no existe o no ha sido asignada a este estudiante';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if($assignedTask->status == 3) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'La tarea ya ha sido calificada no se puede editar';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $userInformationDirectory = DB::table('ficha_inscripciones as fi')
+                ->select('c.ciclo as ciclo', 'cg.grado_id as grado', 'cg.seccion_id as seccion', 'c2.id as curso')
+                ->join('ciclo_grados as cg', 'cg.id', '=', 'fi.ciclo_grado_id')
+                ->join('ciclos as c', 'c.id', '=', 'cg.ciclo_id')
+                ->join('docente_cursos as dc', 'dc.ciclo_grado_id', '=', 'cg.id')
+                ->join('cursos as c2', 'c2.id', '=', 'dc.curso_id')
+                ->where('fi.estudiante_id', $userId)
+                ->where('c.ciclo', $currentCycle->ciclo)
+                ->where('cg.grado_id', $gradoId)
+                ->where('c2.id', $cursoId)
+                ->first();
+
+            if(is_null($userInformationDirectory) || empty($userInformationDirectory)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al generar la ruta del archivo, inténtelo más tarde';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $fileUploadHandler->deleteFile($assignedTask->path);
+
+            $partialDirectory = 'tasks';
+            $partialDirectory .= '/ciclo-'. $userInformationDirectory->ciclo;
+            $partialDirectory .= '/grado-'. $userInformationDirectory->grado;
+            $partialDirectory .= '/seccion-'. $userInformationDirectory->seccion;
+            $partialDirectory .= '/curso-'. $userInformationDirectory->curso;
+
+            $uploadedFile = $fileUploadHandler->upload($partialDirectory, $file);
+    
+            if(!$uploadedFile) {
+                $this->statusCode = 400;
+                $this->result = false;
+                $this->message = 'Ha ocurrido un error al subir la tarea, inténtelo más tarde';
+                $this->records = new stdClass();
+                return;
+            }
+
+            $uploadedFilePath = $fileUploadHandler->uploadedFilePath();
+
+            $assignedTask->mime = $file->getClientMimeType();
+            $assignedTask->path = env('DO_SPACES_ENDPOINT_CDN') .'/'.$uploadedFilePath;
+            $assignedTask->status = 2;
+            $assignedTask->delivered_at = Carbon::now();
+            $assignedTask->save();
+    
+            $this->statusCode = 200;
+            $this->result = true;
+            $this->message = 'Tarea editada con éxito';
+            $this->records = $assignedTask;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = new stdClass();
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
     }
 
     public function download(Request $request)

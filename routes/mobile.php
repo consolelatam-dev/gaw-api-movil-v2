@@ -62,6 +62,7 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('deliverTask', 'AssignedTaskController@deliver');
     Route::post('downloadTask', 'AssignedTaskController@download');
     Route::post('setScoreTask', 'AssignedTaskController@setScoreTask');
+    Route::post('updateFileTask', 'AssignedTaskController@update');
     Route::get('files', 'AssignedTaskController@allFiles');
     Route::post('deleteFile', 'AssignedTaskController@deleteFile');
 

@@ -47,9 +47,9 @@ class FileUploadHandler {
         return Storage::disk($this->storageDisk)->files($directory);
     }
 
-    public function deleteFile($name)
+    public function deleteFile($filePath)
     {
-        return Storage::disk($this->storageDisk)->delete($name);
+        return Storage::disk($this->storageDisk)->delete($filePath);
     }
     
     private function getFileNameWithFormat($fileNameWithExtension, $extension) 
