@@ -34,6 +34,7 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('showTask', 'TaskController@show');
     Route::post('updateTask', 'TaskController@update');
     Route::post('deleteTask', 'TaskController@delete');
+    Route::post('listOfAssignedToTask', 'TaskController@listOfAssignedToTask');
 
     // Temas
     Route::post('topics', 'TopicController@index');

@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use stdClass;
 
+use function PHPSTORM_META\map;
+
 class TaskController extends Controller
 {
     private $statusCode;
@@ -545,6 +547,46 @@ class TaskController extends Controller
         } finally {
             $response = [
                 'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function listOfAssignedToTask(Request $request)
+    {
+        try {
+            $taskId = $request->input('task_id');
+            $response = Task::with(['assigned', 'assigned.user'])->find($taskId);
+            $assignedTasks = [];
+    
+            foreach ($response->assigned as $assigned) {
+                $assignedTask = new stdClass();
+                $statusTask = [0 => 'no entregado', 1 => 'no entregado', 2 => 'entregado', 3 => 'calificado'];
+    
+                $assignedTask->first_name = $assigned->user->first_name;
+                $assignedTask->last_name = $assigned->user->last_name;
+                $assignedTask->value = $response->value;
+                $assignedTask->status = $statusTask[$assigned->status];
+                $assignedTask->path = $assigned->path;
+                $assignedTask->delivered_at = $assigned->delivered_at;
+    
+                array_push($assignedTasks, $assignedTask);
+            }
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Tareas asignadas';
+            $this->records    = $assignedTasks;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result' => $this->result,
                 'message' => $this->message,
                 'records' => $this->records,
             ];
