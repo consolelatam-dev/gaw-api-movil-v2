@@ -21,7 +21,7 @@ class FileUploadHandler {
     public function upload(string $pathDirectory, UploadedFile $file)
     {
         $directory = env('FILE_DIRECTORY').'/'.$pathDirectory;
-        $fileName = $this->getFileNameWithFormat($file->getClientOriginalName(), $file->extension());
+        $fileName = $this->getFileNameWithFormat($file->getClientOriginalName());
         if(empty($fileName)) {
             return false;
         }
@@ -52,14 +52,16 @@ class FileUploadHandler {
         return Storage::disk($this->storageDisk)->delete($filePath);
     }
     
-    private function getFileNameWithFormat($fileNameWithExtension, $extension) 
+    private function getFileNameWithFormat($fileNameWithExtension) 
     {
-        if(is_null($fileNameWithExtension) || is_null($extension) || empty($fileNameWithExtension) || empty($extension)) {
+        if(is_null($fileNameWithExtension) || empty($fileNameWithExtension)) {
             return '';
         }
-
-        $fileNameWithoutExtension = str_replace(".$extension", '', $fileNameWithExtension);
-        $fileName = str_replace(' ', '_', $fileNameWithoutExtension) .'__'.time() .".$extension";
+        
+        $pointPosition = strrpos($fileNameWithExtension, '.');
+        $extension = substr($fileNameWithExtension, $pointPosition);
+        $fileNameWithOutExtension = substr($fileNameWithExtension, 0, $pointPosition);
+        $fileName = str_replace(' ', '_', $fileNameWithOutExtension).'__'.time().$extension;
         return $fileName;
     }
 

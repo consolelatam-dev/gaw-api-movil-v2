@@ -62,31 +62,8 @@ class AuthMobileController extends Controller {
             }
 
             $payload = new stdClass();
-            $user = new stdClass();
 
-            $user->id = $usuario->id;
-            $user->first_name = $usuario->first_name;
-            $user->last_name = $usuario->last_name;
-            $user->email = $usuario->email;
-            $user->fecha_nacimiento = $usuario->fecha_nacimiento;
-            $user->telefonos = $usuario->telefonos;
-            $user->direccion = $usuario->direccion;
-            $user->cui = $usuario->cui;
-            $user->carnet = $usuario->carnet;
-            $user->foto = $usuario->foto;
-            $user->role = $usuario->role;
-            $user->disciplina_tempt = $usuario->disciplina_tempt;
-            $user->online = $usuario->online;
-            $user->created_at = (string) $usuario->created_at;
-            $user->updated_at = (string) $usuario->updated_at;
-            $user->deleted_at = $usuario->deleted_at ? (string) $usuario->deleted_at : null;
-            $user->edad = $usuario->edad;
-            $user->sexo = $usuario->sexo;
-            $user->path_profile = $usuario->path_profile;
-            $user->full_address = $usuario->full_address;
-            $user->municipio = $usuario->municipio;
-
-            $payload->usuario  = $user;
+            $payload->usuario  = $usuario;
             $payload->grados   = $grados;
             $payload->token     = $token;
             $payload->expiresIn = auth('mobile')->factory()->getTTL() * 60;
