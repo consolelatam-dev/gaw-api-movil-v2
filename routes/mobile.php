@@ -134,4 +134,7 @@ Route::group(['middleware' => 'mobile'], function () {
     Route::post('new-message', 'MessageController@store');
     Route::post('messages', 'MessageController@messagesBetweenTwoUsers');
     Route::post('user-status', 'Chat\UserChatController@userChatStatus');
+    
+    Route::get('notas', 'DashboardMobileController@notas');
+    Route::get('solvencia', 'DashboardMobileController@solvencia');
 });
