@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Chat;
 
+use App\Helpers\FileUploadHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Auth;
 use App\Http\Controllers\Controller;
+use App\Message;
 use App\User;
+use Illuminate\Support\Facades\Validator;
 
 class UserChatController extends Controller
 {
@@ -324,6 +327,84 @@ class UserChatController extends Controller
                 'result' => $this->result,
                 'message' => $this->message,
                 'records' => $this->records
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function uploadChatImage(Request $request) {
+        try {
+            $validator = Validator::make($request->all(), [
+                'from' => 'required|numeric',
+                'to' => 'required|numeric',
+                'upload_image' => 'required|file|mimes:jpeg,png,bmp,gif'
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = [];
+                return;
+            }
+
+            $from = (int) $request->input('from');
+            $to = (int) $request->input('to');
+            $image = $request->file('upload_image');
+            $fileUploadHandler = new FileUploadHandler();
+
+            if($image->getSize() > $fileUploadHandler->maxFileSize()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'El tamaño máximo permitido para un archivo es de 10MB';
+                $this->records    = [];
+                return;
+            }
+
+            $partialDirectory = env('FILE_DIRECTORY') . '/' . env('CHAT_DIRECTORY');
+            $partialDirectory .= '/' . $from . '-' . $to;
+            $uploadedFile = $fileUploadHandler->upload($partialDirectory, $image);
+
+            if(!$uploadedFile) {
+                $this->statusCode = 400;
+                $this->result = false;
+                $this->message = 'Ha ocurrido un error al subir la imagen, inténtelo más tarde';
+                $this->records = [];
+                return;
+            }
+
+            $uploadedFilePath = $fileUploadHandler->uploadedFilePath();
+            $fullImagePath = env('DO_SPACES_ENDPOINT_CDN') . '/' . $uploadedFilePath;
+
+            DB::beginTransaction();
+            $newMessage = new Message();
+            $newMessage->fill(['from' => $from, 'to' => $to, 'content' => $fullImagePath, 'type' => 'image']);
+            $savedMessage = $newMessage->save();
+
+            if(!$savedMessage) {
+                DB::rollback();
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al almacenar la imagen.';
+                $this->records    = [];
+            }
+            
+            DB::commit();
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Imagen enviada correctamente.';
+            $this->records    = $newMessage;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
             ];
             return response()->json($response, $this->statusCode);
         }

@@ -20,7 +20,7 @@ class FileUploadHandler {
 
     public function upload(string $pathDirectory, UploadedFile $file)
     {
-        $directory = env('FILE_DIRECTORY').'/'.$pathDirectory;
+        $directory = $pathDirectory;
         $fileName = $this->getFileNameWithFormat($file->getClientOriginalName());
         if(empty($fileName)) {
             return false;

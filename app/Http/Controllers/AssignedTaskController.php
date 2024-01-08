@@ -239,7 +239,8 @@ class AssignedTaskController extends Controller
                 return;
             }
             
-            $partialDirectory = 'tasks';
+            $partialDirectory = env('FILE_DIRECTORY');
+            $partialDirectory .= '/tasks';
             $partialDirectory .= '/ciclo-'. $userInformationDirectory->ciclo;
             $partialDirectory .= '/grado-'. $userInformationDirectory->grado;
             $partialDirectory .= '/seccion-'. $userInformationDirectory->seccion;

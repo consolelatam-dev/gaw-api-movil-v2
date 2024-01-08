@@ -44,7 +44,7 @@ class MessageController extends Controller
         try {
             DB::beginTransaction();
             $newMessage = new Message();
-            $newMessage->fill($request->only('from', 'to', 'content'));
+            $newMessage->fill($request->only('from', 'to', 'content', 'type'));
             $savedMessage = $newMessage->save();
 
             if (!$savedMessage) {

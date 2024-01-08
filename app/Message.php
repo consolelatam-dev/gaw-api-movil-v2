@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class Message extends Model
 {
-    protected $fillable = ['from', 'to', 'content'];
+    protected $fillable = ['from', 'to', 'content', 'type'];
 }
