@@ -49,55 +49,66 @@ class TaskController extends Controller
                 return;
             }
 
-            if($userAuth->isTeacher()) {
-                $tasks = DB::table('tasks as t')
-                    ->select('t.*')
-                    ->join('topics as t2', 't2.id', '=', 't.topic_id')
-                    ->join('course_units as cu', 'cu.id', '=', 't2.course_unit_id')
-                    ->join('docente_cursos as dc', 'dc.id', '=', 'cu.teacher_course_id')
-                    ->where([
-                        ['dc.user_id', '=', $userId],
-                        ['dc.estado', '=', 1],
-                        ['cu.id', '=', $courseUnitId],
-                        ['cu.open', '=', 1]
-                    ])
-                    ->get();
+            $tasks = [];
 
-                $tasks = $tasks->map(function($task) {
-                    return new TaskDTO(
-                        $task->id,
-                        $task->topic_id,
-                        $task->title,
-                        $task->description,
-                        $task->value,
-                        $task->active_since,
-                        $task->active_until,
-                        $task->accept_delays,
-                        (string) $task->created_at,
-                        (string) $task->updated_at,
-                        is_null($task->deleted_at) ? null : (string) $task->deleted_at,
-                        null
-                    );
-                });
+            if($userAuth->isTeacher()) {
+                $tasks = Task::whereHas('topic', function($query) use ($courseUnitId) {
+                    $query->whereHas('courseUnit', function($query) use ($courseUnitId) {
+                        $query->whereId($courseUnitId);
+                    });
+                })->with('assigned', 'assigned.user')
+                ->get();
+
+                $formattedTask = [];
+                $formattedAssigned = [];
+
+                foreach ($tasks as $task) {
+                    foreach ($task->assigned as $assigned) {
+                        $user = new stdClass();
+                        $user->id = $assigned->user->id;
+                        $user->first_name = $assigned->user->first_name;
+                        $user->last_name = $assigned->user->last_name;
+                        $user->email = $assigned->user->email;
+                        $user->fecha_nacimiento = $assigned->user->fecha_nacimiento;
+                        $user->telefonos = $assigned->user->telefonos;
+                        $user->direccion = $assigned->user->direccion;
+                        $user->cui = $assigned->user->cui;
+                        $user->carnet = $assigned->user->carnet;
+                        $user->foto = $assigned->user->foto;
+                        $user->role = $assigned->user->role;
+                        $user->disciplina_tempt = $assigned->user->disciplina_tempt;
+                        $user->online = $assigned->user->online;
+                        $user->created_at = (string) $assigned->user->created_at;
+                        $user->updated_at = (string) $assigned->user->updated_at;
+                        $user->deleted_at = $assigned->user->deleted_at ? (string) $assigned->user->deleted_at : null;
+                        $user->edad = $assigned->user->edad;
+                        $user->sexo = $assigned->user->sexo;
+                        $user->path_profile = $assigned->user->path_profile;
+                        $user->full_address = $assigned->user->full_address;
+                        $user->municipio = $assigned->user->municipio;
+
+                        $assigned->user = $user;
+                        array_push($formattedAssigned, $assigned);
+                    }
+                    $task->assigned = $formattedAssigned;
+                    array_push($formattedTask, $task);
+                }
+                $tasks = $formattedTask;
             } else if($userAuth->isStudent()) {
-                $tasks = DB::table('tasks as t')
-                    ->select('t.*', 'at2.status')
-                    ->join('assigned_tasks as at2', 'at2.task_id', '=', 't.id')
-                    ->join('users as u', 'u.id', '=', 'at2.user_id')
-                    ->join('topics as t2', 't2.id', '=', 't.topic_id')
-                    ->join('course_units as cu', 'cu.id', '=', 't2.course_unit_id')
-                    ->where([
-                        ['u.id', '=', $userId],
-                        ['cu.id', '=', $courseUnitId],
-                        ['cu.open', '=', 1]
-                    ])
-                    ->get();
+                $tasks = Task::whereHas('topic', function($query) use ($courseUnitId) {
+                    $query->whereHas('courseUnit', function($query) use ($courseUnitId) {
+                        $query->whereId($courseUnitId);
+                    });
+                })->with(['assigned' => function ($query) use ($userId) {
+                    $query->whereUserId($userId);
+                }])
+                ->get();
             }
 
             $this->statusCode = 200;
-            $this->result     = true;
-            $this->message    = 'Tareas';
-            $this->records    = $tasks;
+            $this->result = true;
+            $this->message = 'Tareas';
+            $this->records = $tasks;
         } catch (\Exception $e) {
             $this->statusCode = 400;
             $this->result     = false;
@@ -109,7 +120,7 @@ class TaskController extends Controller
                 'message' => $this->message,
                 'records' => $this->records,
             ];
-            return response()->json($response, $this->statusCode);
+            return response()->json($response, $this->statusCode);            
         }
     }
 
@@ -611,110 +622,5 @@ class TaskController extends Controller
             ->first()
             ->credits;
         return is_null($credits) ? 0 : $credits;
-    }
-
-    public function tasksWithAssignedTaskAndUser(Request $request)
-    {
-        try {
-            $validator = Validator::make($request->all(), [
-                'course_unit_id' => 'required|numeric',
-                'user_id' => 'required|numeric',
-            ]);
-
-            if($validator->fails()) {
-                $this->statusCode = 400;
-                $this->result     = false;
-                $this->message    = 'Parametros incorrectos';
-                $this->records    = [];
-                return;
-            }
-
-            $courseUnitId = $request->input('course_unit_id');
-            $userId = $request->input('user_id');
-
-            $userAuth = Auth::guard('mobile')->user();
-            $user = User::find($userId);
-
-            if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
-                $this->statusCode = 400;
-                $this->result     = false;
-                $this->message    = 'Usuario incorrecto';
-                $this->records    = [];
-                return;
-            }
-
-            $tasks = [];
-
-            if($userAuth->isTeacher()) {
-                $tasks = Task::whereHas('topic', function($query) use ($courseUnitId) {
-                    $query->whereHas('courseUnit', function($query) use ($courseUnitId) {
-                        $query->whereId($courseUnitId);
-                    });
-                })->with('assigned', 'assigned.user')
-                ->get();
-
-                $formattedTask = [];
-                $formattedAssigned = [];
-
-                foreach ($tasks as $task) {
-                    foreach ($task->assigned as $assigned) {
-                        $user = new stdClass();
-                        $user->id = $assigned->user->id;
-                        $user->first_name = $assigned->user->first_name;
-                        $user->last_name = $assigned->user->last_name;
-                        $user->email = $assigned->user->email;
-                        $user->fecha_nacimiento = $assigned->user->fecha_nacimiento;
-                        $user->telefonos = $assigned->user->telefonos;
-                        $user->direccion = $assigned->user->direccion;
-                        $user->cui = $assigned->user->cui;
-                        $user->carnet = $assigned->user->carnet;
-                        $user->foto = $assigned->user->foto;
-                        $user->role = $assigned->user->role;
-                        $user->disciplina_tempt = $assigned->user->disciplina_tempt;
-                        $user->online = $assigned->user->online;
-                        $user->created_at = (string) $assigned->user->created_at;
-                        $user->updated_at = (string) $assigned->user->updated_at;
-                        $user->deleted_at = $assigned->user->deleted_at ? (string) $assigned->user->deleted_at : null;
-                        $user->edad = $assigned->user->edad;
-                        $user->sexo = $assigned->user->sexo;
-                        $user->path_profile = $assigned->user->path_profile;
-                        $user->full_address = $assigned->user->full_address;
-                        $user->municipio = $assigned->user->municipio;
-
-                        $assigned->user = $user;
-                        array_push($formattedAssigned, $assigned);
-                    }
-                    $task->assigned = $formattedAssigned;
-                    array_push($formattedTask, $task);
-                }
-                $tasks = $formattedTask;
-            } else if($userAuth->isStudent()) {
-                $tasks = Task::whereHas('topic', function($query) use ($courseUnitId) {
-                    $query->whereHas('courseUnit', function($query) use ($courseUnitId) {
-                        $query->whereId($courseUnitId);
-                    });
-                })->with(['assigned' => function ($query) use ($userId) {
-                    $query->whereUserId($userId);
-                }])
-                ->get();
-            }
-
-            $this->statusCode = 200;
-            $this->result = true;
-            $this->message = 'Tareas';
-            $this->records = $tasks;
-        } catch (\Exception $e) {
-            $this->statusCode = 400;
-            $this->result     = false;
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
-            $this->records    = [];
-        } finally {
-            $response = [
-                'result'  => $this->result,
-                'message' => $this->message,
-                'records' => $this->records,
-            ];
-            return response()->json($response, $this->statusCode);            
-        }
     }
 }
