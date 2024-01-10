@@ -49,6 +49,7 @@ class AuthMobileController extends Controller {
             }
 
             $usuario->remember_token = $token;
+            $usuario->token_device = $request['token_device'];
             $usuario->save();
 
             $grados = null;

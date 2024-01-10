@@ -231,6 +231,7 @@ class UserChatController extends Controller
                     'u.last_name',
                     'u.role',
                     'u.online',
+                    'u.token_device',
                     'g.nombre as grade',
                     's.letra as section'
                 )
@@ -255,6 +256,7 @@ class UserChatController extends Controller
                     'u.last_name',
                     'u.role',
                     'u.online',
+                    'u.token_device',
                     'g.nombre as grade',
                     's.letra as section'
                 )
