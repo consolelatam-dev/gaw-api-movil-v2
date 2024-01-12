@@ -26,6 +26,20 @@ class MobileAuthMiddleware
     {
         try {
             JWTAuth::parseToken()->authenticate();
+        } catch (\Tymon\JWTAuth\Exceptions\TokenInvalidException $e) {
+            $response = [
+                'result'  => false,
+                'message' => 'Token inválido',
+                'records' => [],
+            ];
+            return response()->json($response, 401);
+        } catch (\Tymon\JWTAuth\Exceptions\TokenExpiredException $e) {
+            $response = [
+                'result'  => false,
+                'message' => 'Token expirado',
+                'records' => [],
+            ];
+            return response()->json($response, 401);
         } catch (\Exception $e) {
             $response = [
                 'result'  => false,

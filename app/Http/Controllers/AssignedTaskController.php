@@ -609,4 +609,158 @@ class AssignedTaskController extends Controller
         ];
         return response()->json($response, $this->statusCode);
     }
+
+    public function listOfStudentsByCourse(Request $request) {
+        try {
+            $validator = Validator::make($request->all(), [
+                'task_id' => 'required|numeric',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 404;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = [];
+                return;
+            }
+
+            $user = Auth::guard('mobile')->user();
+
+            if(is_null($user)) {
+                $this->statusCode = 404;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $taskId = $request->input('task_id');
+            $task = Task::find($taskId);
+
+            if(is_null($task) || empty($task)) {
+                $this->statusCode = 404;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al obtener el listado de alumnos asociados al curso';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $fichasActivas = $task->topic->courseUnit->teacherCourse->ciclogrado->fichasActivas;
+            
+            if(is_null($fichasActivas) || empty($fichasActivas)) {
+                $this->statusCode = 404;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al obtener el listado de alumnos asociados al curso';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $students = [];
+            foreach ($fichasActivas as $ficha) {
+                $student = new stdClass();
+                
+                $student->id = $ficha->estudiante->id;
+                $student->first_name = $ficha->estudiante->first_name;
+                $student->last_name = $ficha->estudiante->last_name;
+
+                array_push($students, $student);
+            }
+
+            if(is_null($students) || empty($students)) {
+                $this->statusCode = 404;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al obtener el listado de alumnos asociados al curso';
+                $this->records    = new stdClass();
+                return;
+            }
+    
+            $response = [
+                $this->statusCode = 200,
+                $this->result = true,
+                $this->message = 'Listado de alumnos',
+                $this->records = $students,
+            ];
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function manualTaskAssignment(Request $request) {
+        try {
+            $validator = Validator::make($request->all(), [
+                'user_id' => 'required|numeric',
+                'task_id' => 'required|numeric',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 404;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = [];
+                return;
+            }
+
+            $userId = $request->input('user_id');
+            $taskId = $request->input('task_id');
+
+            $task = Task::find($taskId);
+            if(is_null($task)) {
+                $this->statusCode = 404;
+                $this->result = false;
+                $this->message = 'La tarea no existe.';
+                $this->records = [];
+                return;
+            }
+
+            $student = User::find($userId);
+            if(is_null($student) || $student->role != 5) {
+                $this->statusCode = 404;
+                $this->result = false;
+                $this->message = 'El estudiante no existe.';
+                $this->records = [];
+                return;
+            }
+
+            $assignedTask = AssignedTask::whereUserId($userId)
+                ->whereTaskId($taskId)->first();
+
+            if(!is_null($assignedTask)) {
+                $this->statusCode = 404;
+                $this->result = false;
+                $this->message = 'El estudiante ya tiene asignada esta tarea.';
+                $this->records = [];
+                return;
+            }
+
+            $assigned = new AssignedTask(['task_id' => $task->id, 'user_id' => $student->id]);
+            $assigned->save();
+            
+            $this->statusCode = 200;
+            $this->result = true;
+            $this->message = 'La tarea se asigno correctamente';
+            $this->records = [];
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result = false;
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
 }
