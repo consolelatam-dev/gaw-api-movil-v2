@@ -82,7 +82,8 @@ class DashboardMobileController extends Controller
                         'cantidad_ingreso_notas' => $datosgrado['grado']['cantidad_ingreso_notas'],
                         'carnet' => (is_null(Auth::user()->carnet) ? "N/T" : Auth::user()->carnet),
                         'notas' => $notas,
-                        'redondear_notas' => Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? 1 : 0
+                        'redondear_notas' => Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? 1 : 0,
+                        'solvente' => $this->estaSolvente($cycle, $user),
                     );
 
                     $this->statusCode = 200;
@@ -191,6 +192,60 @@ class DashboardMobileController extends Controller
                 'records' => $this->records,
             ];
             return response()->json($response, $this->statusCode);
+        }
+    }
+
+    private function estaSolvente($ciclo, $user) {
+        try {
+            if(!$ciclo) return false;
+
+            $grados = CicloGrados::with('grado')->where('ciclo_id', $ciclo->id)->get();
+            $ficha = array();
+
+            foreach ($grados as $grado) {
+                $estudiantesActivos = FichaInscripciones::with('cargost')
+                    ->whereRaw(
+                        'ciclo_grado_id = ? AND estado = ? AND estudiante_id = ?',
+                        [$grado->id, 1, $user->id]
+                    )->first();
+
+                if($estudiantesActivos) {
+                    $ficha = $estudiantesActivos;
+                    break;
+                }
+            }
+
+            if(!$ficha) return false;
+
+            $cargosestudiante = new Collection();
+
+            if(count($ficha["cargost"]) <= 0) return false;
+
+            foreach ($ficha["cargost"] as $pago) {
+                $cargo = !is_null($pago->cargo) ? $pago->cargo : $pago->cargo_grado->cargo;
+                $array = [
+                    'estado' => $pago->estado,
+                    'descripcion' => $cargo->descripcion,
+                    'mes_pago' => $cargo->mes_pago,
+                    'tipo_cargo' => $cargo->tipo_cargo,
+                ];
+                $cargosestudiante->push($array);
+            }
+            
+            $cargosEstudianteOrdenados = $cargosestudiante->sortBy('mes_pago')->values()->all();
+
+            foreach ($cargosEstudianteOrdenados as $cargoEstudiante) {
+                if($cargoEstudiante['mes_pago'] == Carbon::now()->month &&
+                 $cargoEstudiante['tipo_cargo'] == 1 &&
+                 $cargoEstudiante['estado'] == 1
+                ) {
+                    return true;
+                }
+            }
+
+            return false;
+        } catch (\Exception $e) {
+            return false;
         }
     }
 }
