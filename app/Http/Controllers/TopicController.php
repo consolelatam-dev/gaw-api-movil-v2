@@ -26,7 +26,7 @@ class TopicController extends Controller
             ]);
 
             if($validator->fails()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Parametros incorrectos';
                 $this->records    = [];
@@ -40,7 +40,7 @@ class TopicController extends Controller
             $user = User::find($userId);
 
             if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
                 $this->records    = [];
@@ -104,7 +104,7 @@ class TopicController extends Controller
             $userAuth = Auth::guard('mobile')->user();
 
             if(is_null($userAuth)) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
                 $this->records    = new stdClass;
@@ -119,7 +119,7 @@ class TopicController extends Controller
             ]);
 
             if($validator->fails()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Parámetros incorrectos';
                 $this->records    = new stdClass();
@@ -127,7 +127,7 @@ class TopicController extends Controller
             }
 
             if(!$userAuth->isTeacher()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Este rol no puede agregar temas';
                 $this->records    = new stdClass();
@@ -139,7 +139,7 @@ class TopicController extends Controller
             $courseUnitTotalPoints = $this->getTotalPointsPerCourseUnit($topic->course_unit_id);
 
             if(is_null($topic) || is_null($totalPointsTopicsPerCourseUnit) || is_null($courseUnitTotalPoints)) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al crear el tema, inténtelo más tarde';
                 $this->records    = new stdClass();
@@ -147,7 +147,7 @@ class TopicController extends Controller
             }
             
             if(($topic->credits + $totalPointsTopicsPerCourseUnit) > $courseUnitTotalPoints) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'No puedes agregar más temas a esta unidad, supera el limite de creditos permitidos';
                 $this->records    = new stdClass();
@@ -157,7 +157,7 @@ class TopicController extends Controller
             $savedTopic = $topic->save();
 
             if(!$savedTopic) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al guardar el tema, inténtelo más tarde';
                 $this->records    = new stdClass();
@@ -258,7 +258,7 @@ class TopicController extends Controller
             ]);
 
             if($validator->fails()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Parametros incorrectos';
                 $this->records    = new stdClass();
@@ -272,7 +272,7 @@ class TopicController extends Controller
             $user = User::find($userId);
 
             if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
                 $this->records    = new stdClass();
@@ -280,7 +280,7 @@ class TopicController extends Controller
             }
 
             if(!$user->isTeacher()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Este rol no puede actualizar temas';
                 $this->records    = new stdClass();
@@ -290,7 +290,7 @@ class TopicController extends Controller
             $topicToUpdate = Topic::find($topic->id);
 
             if(is_null($topicToUpdate)) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'El id de la tarea no existe';
                 $this->records    = new stdClass();
@@ -308,7 +308,7 @@ class TopicController extends Controller
             $courseUnitTotalPoints = $this->getTotalPointsPerCourseUnit($topic->course_unit_id);
 
             if(is_null($totalPointsTopicsPerCourseUnit) || is_null($courseUnitTotalPoints)) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al actualizar el tema, inténtelo más tarde';
                 $this->records    = new stdClass();
@@ -316,7 +316,7 @@ class TopicController extends Controller
             }
             
             if(($topicToUpdate->credits + $totalPointsTopicsPerCourseUnit) > $courseUnitTotalPoints) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'No puedes agregar más temas a esta unidad, supera el limite de puntos permitidos';
                 $this->records    = new stdClass();
@@ -326,7 +326,7 @@ class TopicController extends Controller
             $updatedTopic = $topicToUpdate->save();
 
             if(!$updatedTopic) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al actualizar el tema, inténtelo más tarde';
                 $this->result     = new stdClass();

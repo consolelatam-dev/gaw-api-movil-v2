@@ -164,7 +164,7 @@ class AssignedTaskController extends Controller
             ]);
 
             if($validator->fails()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Parametros incorrectos';
                 $this->records    = new stdClass();
@@ -176,7 +176,7 @@ class AssignedTaskController extends Controller
             $user = User::find($userId);
 
             if(is_null($userId) || is_null($userAuth) || $userAuth->id != $user->id) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
                 $this->records    = new stdClass();
@@ -187,7 +187,7 @@ class AssignedTaskController extends Controller
             $fileUploadHandler = new FileUploadHandler();
 
             if($file->getSize() > $fileUploadHandler->maxFileSize()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'El tamaño máximo permitido para un archivo es de 10MB';
                 $this->records    = new stdClass();
@@ -202,9 +202,10 @@ class AssignedTaskController extends Controller
             $assignedTask = AssignedTask::where('task_id', $taskId)
                 ->where('user_id', $userId)
                 ->first();
+            $currentTask = Task::whereId($taskId)->first();
             
-            if(is_null($assignedTask)) {
-                $this->statusCode = 400;
+            if(is_null($assignedTask) || is_null($currentTask)) {
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Tarea no existe o no ha sido asignada a este estudiante';
                 $this->records    = new stdClass();
@@ -212,9 +213,17 @@ class AssignedTaskController extends Controller
             }
 
             if($assignedTask->status == 2 || $assignedTask->status == 3) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'La tarea ya ha sido entregada';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            if(Carbon::now()->format('Y-m-d H:i:s') > $currentTask->active_until  && $currentTask->accept_delays == 0) {
+                $this->statusCode = 404;
+                $this->result     = false;
+                $this->message    = 'La fecha de entrega a terminado';
                 $this->records    = new stdClass();
                 return;
             }
@@ -232,7 +241,7 @@ class AssignedTaskController extends Controller
                 ->first();
 
             if(is_null($userInformationDirectory) || empty($userInformationDirectory)) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al generar la ruta del archivo, inténtelo más tarde';
                 $this->records    = new stdClass();
@@ -249,7 +258,7 @@ class AssignedTaskController extends Controller
             $uploadedFile = $fileUploadHandler->upload($partialDirectory, $file);
     
             if(!$uploadedFile) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result = false;
                 $this->message = 'Ha ocurrido un error al subir la tarea, inténtelo más tarde';
                 $this->records = new stdClass();

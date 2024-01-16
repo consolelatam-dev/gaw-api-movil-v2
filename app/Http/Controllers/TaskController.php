@@ -28,7 +28,7 @@ class TaskController extends Controller
             ]);
 
             if($validator->fails()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Parametros incorrectos';
                 $this->records    = [];
@@ -42,7 +42,7 @@ class TaskController extends Controller
             $user = User::find($userId);
 
             if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
                 $this->records    = [];
@@ -130,7 +130,7 @@ class TaskController extends Controller
             $userAuth = Auth::guard('mobile')->user();
 
             if(is_null($userAuth)) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
                 $this->records    = new stdClass();
@@ -149,7 +149,7 @@ class TaskController extends Controller
             ]);
 
             if($validator->fails()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Parámetros incorrectos';
                 $this->records    = new stdClass();
@@ -157,7 +157,7 @@ class TaskController extends Controller
             }
 
             if(!$userAuth->isTeacher()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Este rol no puede agregar tareas';
                 $this->records    = new stdClass();
@@ -169,7 +169,7 @@ class TaskController extends Controller
             $topicCredits = $this->getTotalCreditsPerTopic($task->topic_id);
 
             if(is_null($task) || is_null($totalPointsTasksPerTopic) || is_null($topicCredits)) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al crear la tarea, inténtelo más tarde';
                 $this->records    = new stdClass();
@@ -177,7 +177,7 @@ class TaskController extends Controller
             }
             
             if(($task->value + $totalPointsTasksPerTopic) > $topicCredits) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'No puedes agregar más tareas a este tema, supera el limite de creditos permitidos';
                 $this->records    = new stdClass();
@@ -187,7 +187,7 @@ class TaskController extends Controller
             $savedTask = $task->save();
 
             if(!$savedTask) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al guardar la tarea, inténtelo más tarde';
                 $this->records    = new stdClass();
@@ -200,7 +200,7 @@ class TaskController extends Controller
 
             if(!$students) {
                 DB::rollbak();
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result = false;
                 $this->message = 'Error al asignar tarea a estudiantes';
                 $this->records = new stdClass();
@@ -359,7 +359,7 @@ class TaskController extends Controller
             ]);
 
             if($validator->fails()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Parametros incorrectos';
                 $this->records    = new stdClass();
@@ -373,7 +373,7 @@ class TaskController extends Controller
             $user = User::find($userId);
 
             if(is_null($userAuth) || is_null($user) || $userAuth->id != $user->id) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Usuario incorrecto';
                 $this->records    = new stdClass();
@@ -381,7 +381,7 @@ class TaskController extends Controller
             }
 
             if(!$user->isTeacher()) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Este rol no puede actualizar tareas';
                 $this->records    = new stdClass();
@@ -391,7 +391,7 @@ class TaskController extends Controller
             $taskToUpdate = Task::find($task->id);
 
             if(is_null($taskToUpdate)) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'El id de la tarea no existe';
                 $this->records    = new stdClass();
@@ -412,7 +412,7 @@ class TaskController extends Controller
             $topicCredits = $this->getTotalCreditsPerTopic($taskToUpdate->topic_id);
 
             if(is_null($totalPointsTasksPerTopic) || is_null($topicCredits)) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al actualizar la tarea, inténtelo más tarde';
                 $this->records    = new stdClass();
@@ -420,7 +420,7 @@ class TaskController extends Controller
             }
             
             if(($taskToUpdate->value + $totalPointsTasksPerTopic) > $topicCredits) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'No puedes agregar más tareas a este tema, supera el limite de creditos permitidos';
                 $this->records    = new stdClass();
@@ -430,7 +430,7 @@ class TaskController extends Controller
             $updatedTask = $taskToUpdate->save();
 
             if(!$updatedTask) {
-                $this->statusCode = 400;
+                $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = 'Ha ocurrido un error al actualizar la tarea, inténtelo más tarde';
                 $this->result     = new stdClass();
