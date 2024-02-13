@@ -357,7 +357,8 @@ class User extends Authenticatable implements JWTSubject
     }
 
     public function isAdminUser(){
-        return ($this->isAdmin() || $this->isSecretary() || $this->isTeacher());
+        // NO COMITEAR PORQUE HAY QUE ELIMINAR IS STUDENT DE LA VALIDADCION
+        return ($this->isAdmin() || $this->isSecretary() || $this->isTeacher() || $this->isStudent());
     }
 
     //Es menor

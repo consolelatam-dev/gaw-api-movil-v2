@@ -247,6 +247,21 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('test-fel', 'TestController@testFel');
         Route::get('test-fel-anulacion', 'TestController@testAnulacion');
 
+        // WEB GAM MOBILE
+        Route::get('studentCoursePerCycle', 'WebGamController@studentCoursePerCycle');
+        Route::get('gradesTeacherPerCycle', 'WebGamController@gradesTeacherPerCycle');
+        Route::post('topics', 'TopicController@indexWeb');
+        Route::post('addTopic', 'TopicController@storeWeb');
+        Route::post('updateTopic', 'TopicController@updateWeb');
+        Route::post('tasks', 'TaskController@indexWeb');
+        Route::post('setScoreTask', 'AssignedTaskController@setScoreTaskWeb');
+        Route::post('listOfStudentsByCourse', 'AssignedTaskController@listOfStudentsByCourseWeb');
+        Route::post('manualTaskAssignment', 'AssignedTaskController@manualTaskAssignment');
+        Route::post('addTask', 'TaskController@storeWeb');
+        Route::post('updateTask', 'TaskController@updateWeb');
+        Route::post('deliverTask', 'AssignedTaskController@deliverTaskWeb');
+        Route::post('taskComments', 'TaskCommentController@indexWeb');
+        Route::post('addTaskComment', 'TaskCommentController@storeWeb');
     });
 
     Route::group(['prefix' => 'crud'], function () {

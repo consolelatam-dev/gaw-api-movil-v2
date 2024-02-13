@@ -104,7 +104,7 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                     <div class="tab-content">
                         <div class="tab-pane active" id="contenido-notas">
                            <div class="table table-responsive">
-                           <h3 class="text-center">Notas</h3>
+                                <h3 class="text-center">Notas</h3>
                                 <table class="table table-hover table-bordered" id="Table-notas-alumnos">
                                     <thead></thead>
                                     <tbody></tbody>

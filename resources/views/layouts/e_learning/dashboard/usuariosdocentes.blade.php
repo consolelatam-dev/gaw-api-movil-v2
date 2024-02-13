@@ -1,391 +1,243 @@
-<div class="content contet-bordered">
- <div class="block">
-    <div class="block-content" id="content-cursosycronogramas" hidden="">
-     	<div class="block block-bordered">
-          <div class="block-header">
-              <h3 class="block-title text-center">Cursos y cronogramas</h3>
-          </div>
-          <div class="block-content">
-            <div class="row">
-                <div class="col-xs-4 col-lg-4 col-md-4">
-                    <div class="block block-bordered">
-                        <div class="block-header">
-                          <div class="row">
-                              <div class="col-sm-2">
-                                  <div class="block-title">CURSOS</div>
-                              </div>
-                              <div class="col-sm-9">
-                                <div class="has-success">
-                                    <input type="text" name="" class="form-control" placeholder="Busque un curso...">
-                                </div>  
-                              </div>
-                          </div>
-                        </div>
-                        <div class="block-content">              
-                           <div id="contenido-overflow-cursos" >
-                                <div class="btn-group-lg row">
-                                    <button class="btn btn-lg col-xs-12 btn-default btn-curso" style="border: 1px dashed #46c37b;">
-                                        Ciencias economicas
-                                    </button><button class="btn col-xs-12 btn-lg btn-default btn-curso" style="border: 1px dashed #46c37b;">
-                                        Matematicas
-                                    </button>
-                                </div>
-                           </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-xs-8 col-lg-8">
-                    <div class="block block-bordered">
-                        <div class="block-header">
-                            <h3 class="block-title text-center">Cronograma de tareas a calificar</h3>
-                        </div>
-                        <div class="block-content">
-                            <div class="row">
-                                <div class="col-sm-12 col-lg-12 col-md-12">
-                                    <div id="contenido-overflow">
-                                        <div class="js-calendar"></div>
-                                    </div>  
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>              
-          </div>  
-        </div>
-    </div>
-    <div class="block-content" id="content-programarunidades" hidden="">
-    	<div class="block block-bordered">
+<div class="content content-bordered">
+    <div class="block">
+        <!-- Grados -->
+        <div class="block-content" id="contenido-maestro-grados" style="padding-bottom: 20px;">
             <div class="block-header">
-                <h3 class="block-title text-center">Unidades</h3>
-            </div>   
-            <div class="block-content">
-                <div class="row">
-                    <div class="col-xs-12">
-                      <div class="btn-group">               
-                            <button class="btn btn-success">
-                                <i class="fa fa-list"></i> Inicio
-                            </button>
-                      </div>
+                <h3 class="text-center">Grados</h3>
+            </div>
+            <div class="row" id="listado-maestro-grados"></div>
+        </div>
+
+        <!-- Cursos -->
+        <div class="block-content" id="contenido-maestro-cursos" style="padding-bottom: 20px;">
+            <div class="row">
+                <div class="col-xs-4">
+                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-header">
+                    <h3 class="text-center">Cursos</h3>
+                </div>
+            </div>
+            <div class="row" id="listado-maestro-cursos"></div>
+        </div>
+
+        <!-- Unidades -->
+        <div class="block-content" id="contenido-maestro-unidades" style="padding-bottom: 20px;">
+            <div class="row">
+                <div class="col-xs-4">
+                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-header">
+                    <h3 class="text-center">Unidades</h3>
+                </div>
+            </div>
+            <div class="row" id="listado-maestro-unidades"></div>
+        </div>
+
+        <!-- Temas -->
+        <div class="block block-content" id="contenido-maestro-temas" style="padding-bottom: 20px;" hidden="">
+            <div class="row">
+                <div class="col-xs-4">
+                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-header">
+                    <h3 class="text-center">Temas</h3>
+                </div>
+                <div class="block-header">
+                    <button id="contenido-maestro-temas-abrir-modal-nuevo-tema" type="button" class="btn btn-success" aria-label="Left Align">
+                        <span class="glyphicon glyphicon-plus-sign" aria-hidden="true"></span>
+                        Nuevo Tema
+                    </button>
+                </div>
+            </div>
+            <div class="row" id="listado-maestro-temas"></div>
+        </div>
+
+        <!-- Tareas -->
+        <div class="block-content" id="contenido-maestro-tareas" style="padding-bottom: 20px;" hidden="">
+            <div class="row">
+                <div class="col-xs-4">
+                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-header">
+                    <h3 class="text-center">Tareas</h3>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-header">
+                    <button id="contenido-maestro-tareas-abrir-modal-nueva-tarea" type="button" class="btn btn-success" aria-label="Left Align">
+                        <span class="glyphicon glyphicon-plus-sign" aria-hidden="true"></span>
+                        Nueva tarea
+                    </button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-content list-group" id="listado-maestro-tareas"></div>
+            </div>
+        </div>
+
+        <!-- Detalle tarea -->
+        <div class="block-content" id="contenido-maestro-detalle-tarea">
+            <div class="row">
+                <div class="col-xs-4">
+                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-header col-xs-11">
+                    <h3 class="text-center">Detalle de la tarea</h3>
+                </div>
+                <div class="block-header col-xs-1">
+                    <div class="dropdown">
+                        <button class="btn btn-default" id="dLabel" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fa fa-ellipsis-v fa-lg"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" id="contenido-maestro-detalle-tarea-menu" aria-labelledby="dLabel"></ul>
                     </div>
                 </div>
-                <div class="row">
-                    <!--<div class="col-sm-4 col-lg-4 col-xs-4">
-                        <a class="block block-rounded block-link-hover3 text-center" href="javascript:void(0)">
-                            <div class="block-content block-content-full bg-success">
-                                <div class="h1 font-w700 text-white"><span class="h2 text-white-op">Unidad 1</span></div>
-                                <div class="h5 text-white-op text-uppercase push-5-t">Activo <i class="fa fa-check"></i></div>
+            </div>
+            <div class="row">
+                <div id="contenido-maestro-pestanas">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li role="presentation" class="active col-xs-6">
+                            <a href="#contenido-maestro-pestana-detalle-tarea" aria-controls="contenido-maestro-pestana-detalle-tarea" role="tab" data-toggle="tab"><i class="fa fa-archive" aria-hidden="true"></i> Tarea</a>
+                        </li>
+                        <li role="presentation" class="col-xs-6">
+                            <a href="#contenido-maestro-pestana-comentarios-tarea" aria-controls="contenido-maestro-pestana-comentarios-tarea" role="tab" data-toggle="tab"><i class="fa fa-comments" aria-hidden="true"></i> Comentarios</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div role="tabpanel" class="tab-pane active block block-content" id="contenido-maestro-pestana-detalle-tarea">
+                            <div id="contenido-maestro-detalle-tarea-seccion-titulo">
+                                <h4></h4>
                             </div>
-                            <div class="block-content block-content-full block-content-mini">
-                                <i class="fa fa-list text-success"></i> 5 temas
+                            <div style="height: 1px; background-color: #ddd; margin: 10px 0;"></div>
+                            <div id="contenido-maestro-detalle-tarea-seccion-fechas">
+                                <h5>Disponible desde</h5>
+                                <p id="contenido-maestro-disponible-desde"></p>
+                                <h5>Disponible hasta</h5>
+                                <p id="contenido-maestro-disponible-hasta"></p>
                             </div>
-                        </a>
-                    </div>-->
-
-                    <div class="col-xs-12 col-lg-12 col-xs-12">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <div class="has-success">       
-                                    <select class="form-control">
-                                        <option value="1">Unidad 1</option>
-                                        <option value="2">Unidad 2</option>
-                                        <option value="3">Unidad 3</option>
-                                    </select>
-                                </div>
-                                <div class="input-group-addon">        
-                                    <button class="btn btn-sm btn-success" id="btn-agregar-abrir-modal-add-unidad"><i class="fa fa-plus"></i></button id="boton-nueva-unidad">
+                            <div style="height: 1px; background-color: #ddd; margin: 10px 0;"></div>
+                            <div id="contenido-maestro-detalle-tarea-seccion-descripcion">
+                                <h5>Descripción</h5>
+                                <p></p>
+                            </div>
+                            <div style="height: 1px; background-color: #ddd; margin: 10px 0;"></div>
+                            <div id="contenido-maestro-detalle-tarea-seccion-valor">
+                                <h5>Valor</h5>
+                                <p></p>
+                            </div>
+                            <div id="contenido-maestro-detalle-tarea-contenedor-boton"></div>
+                        </div>
+                        <div role="tabpanel" class="tab-pane block block-content" id="contenido-maestro-pestana-comentarios-tarea" style="height: 530px; margin-bottom: 0;">
+                            <div id="contenido-maestro-seccion-listado-comentarios-tarea" style="height: 90%; overflow-y: auto;"></div>
+                            <div id="contenido-maestro-seccion-envio-comentario" style="height: 10%; margin-top: 10px;">
+                                <div class="input-group">
+                                    <input id="contenido-maestro-cuadro-texto-envio-comentario" type="text" class="form-control" placeholder="Comentario">
+                                    <span class="input-group-btn">
+                                        <button id="contenido-maestro-boton-enviar-comentario" class="btn btn-default" type="button">Enviar</button>
+                                    </span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                 <div class="row">
-                    <div class="col-xs-4">
-                        <form class="js-form-add-event push-30" action="base_comp_calendar.html" method="post">
-                            <div class="input-group">
-                                <input class="js-add-event form-control" type="text" placeholder="Buscar tema..">
-                                <div class="input-group-btn">
-                                    <button class="btn btn-default" type="submit" id="btn-abrir-modal-add-tema"><i class="fa fa-plus"></i></button> 
-                                </div>
-                            </div>
-                        </form>
-                        <ul class="list list-events">
-                            <li style="background-color: #fac5a5;">Conspiraciones</li>
-                            <li style="background-color: #b5d0eb;">Relax</li>
-                            <li style="background-color: #faeab9;">Gym</li>
-                        </ul>
+            </div>
+        </div>
+
+        <!-- Listado de tareas entregadas -->
+        <div class="block-content" id="contenido-maestro-tareas-entregadas">
+            <div class="row">
+                <div class="col-xs-4">
+                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-header col-xs-11">
+                    <h3 class="text-center">Tareas entregadas</h3>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-content" id="listado-maestro-tareas-entregadas"></div>
+            </div>
+        </div>
+
+        <!-- Tarea entregada por alumno -->
+        <div class="block-content" id="contenido-maestro-tarea-entregada">
+            <div class="row">
+                <div class="col-xs-4">
+                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block-header col-xs-11">
+                    <h3 class="text-center">Revision</h3>
+                </div>
+            </div>
+            <div class="row">
+                <div id="seccion-detalles-tarea">
+                    <div id="seccion-estudiante">
+                        <div class="col-xs-1">
+                            <i class="fa fa-user fa-lg" aria-hidden="true"></i>
+                        </div>
+                        <div class="col-xs-11">
+                            <h5>Estudiante</h5>
+                            <p id="seccion-estudiante-texto"></p>
+                        </div>
                     </div>
-                    <div class="col-xs-8"> 
-                        <div class="block block-bordered">
-                            <div class="block-header">
-                                <div class="block-title text-center">Conspiraciones</div>
-                            </div>
-                            <div class="block-body">
-                                <ul class="nav nav-tabs  nav-tabs-alt" data-toggle="tabs" id="tab">
-                                    <li class="">
-                                        <a href="#tabs-contenido">Contenido</a>
-                                    </li>
-                                    <li class="">
-                                        <a href="#tabs-tareas">Tareas</a>
-                                    </li>
-                                    <li class="active">
-                                        <a href="#tabs-evaluaciones">Evaluaciones</a>
-                                    </li>
-                                </ul>
-                                <div class="block-content tab-content">
-                                    <div class="tab-pane" id="tabs-contenido">
-                                        <textarea class="js-summernote">Escriba acá el contenido del tema</textarea>
-                                    </div>
-                                    <div class="tab-pane" id="tabs-tareas">
-                                        <div class="row">
-                                            <div class="col-xs-4">
-                                                <button class="btn btn-sm btn-success"><i class="fa fa-plus"></i> </button>
-                                            </div>
-                                        </div>
-                                        <div class="table-responsive">
-                                            <table class="table table-bordered table-hover">
-                                                <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Titulo</th>
-                                                        <td>Descripción</td>
-                                                        <td>Estado</td>
-                                                        <td>Fecha/hora entrega</td>
-                                                        <td>Acciones</td>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td>1</td>
-                                                        <td>¿Investigación sobre chemaltris?</td>
-                                                        <td>Jóvenes buscar sobre el chemaltris..</td>
-                                                        <td><label class="label label-success">Activa</label>
-                                                        </td>
-                                                        <td>Martes, 22 enero 2017</td>
-                                                        <td>
-                                                            <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
-                                                            <button class="btn btn-sm btn-info"><i class="fa fa-pencil"></i></button>
-                                                            <button class="btn btn-sm btn-success" title="Calificar tarea"><i class="fa fa-check"></i></button>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>1</td>
-                                                        <td>¿Qué es el HARP?</td>
-                                                        <td>Para esta investigación necesito que reali..</td>
-                                                        <td><label class="label label-info">Pendiente</label>
-                                                        </td>
-                                                        <td>Martes, 4 febrero 2017</td>
-                                                        <td>
-                                                            <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
-                                                            <button class="btn btn-sm btn-info"><i class="fa fa-pencil"></i></button>
-                                                            <button class="btn btn-sm btn-success" title="Calificar tarea"><i class="fa fa-check"></i></button>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane active" id="tabs-evaluaciones">
-                                        <div class="row">
-                                            <div class="col-xs-4">
-                                                <button class="btn btn-sm btn-success"><i class="fa fa-plus"></i> </button>
-                                            </div>
-                                        </div>
-                                        <div class="table-responsive">
-                                            <table class="table table-bordered table-hover">
-                                                <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Titulo</th>
-                                                        <td>Descripción</td>
-                                                        <td>Puntuación</td>
-                                                        <td>Preguntas</td>
-                                                        <td>Fecha/hora entrega</td>
-                                                        <td>Acciones</td>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td>1</td>
-                                                        <td>¿Investigación sobre chemaltris?</td>
-                                                        <td>Jóvenes buscar sobre el chemaltris..</td>
-                                                        <td>10 pts
-                                                        </td>
-                                                        <td><button class="btn btn-info">Preguntas 9</button></td>
-                                                        <td>Martes, 22 enero 2017</td>
-                                                        <td>
-                                                            <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
-                                                            <button class="btn btn-sm btn-info"><i class="fa fa-pencil"></i></button>
-                                                            <button class="btn btn-sm btn-success" title="Calificar tarea"><i class="fa fa-check"></i></button>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>    
-                            </div>
-                      </div>
-                        <!--<form action="page_forms_editors.html" method="post" class="form-horizontal" onsubmit="return false;">
-                                <div class="form-group">
-                                    <div class="col-xs-12">
-                                        <textarea class="js-summernote">Hello Summernote!</textarea>
-                                    </div>
-                                </div>
-                        </form>-->
+                    <div id="seccion-tipo-archivo">
+                        <div class="col-xs-1">
+                            <i class="fa fa-file" aria-hidden="true"></i>
+                        </div>
+                        <div class="col-xs-11">
+                            <h5>Tipo de archivo</h5>
+                            <p id="seccion-tipo-archivo-texto"></p>
+                        </div>
                     </div>
+                    <div id="seccion-valor-tarea">
+                        <div class="col-xs-1">
+                            <i class="fa fa-slack"></i>
+                        </div>
+                        <div class="col-xs-11">
+                            <h5>Valor de la tarea</h5>
+                            <p id="seccion-valor-tarea-texto"></p>
+                        </div>
+                    </div>
+                    <div id="seccion-entregado">
+                        <div class="col-xs-1">
+                            <i class="fa fa-calendar" aria-hidden="true"></i>
+                        </div>
+                        <div class="col-xs-11">
+                            <h5>Entregado</h5>
+                            <p id="seccion-entregado-texto"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="block block-content" id="seccion-descargar-archivo"></div>
+            </div>
+            <div class="row">
+                <div id="seccion-calificacion" class="block block-content">
+                    <h4 class="text-center">Calificación</h4>
+                    <div id="tarea-entregada-contenedor-calificacion"></div>
                 </div>
             </div>
         </div>
     </div>
-    <!--<div class="block-content" id="content-temasytareas">
-        <div class="block block-bordered block-themed" id="block-temasytareas">
-            <div class="block-header bg-success">
-                <ul class="block-options">
-                    <li>
-                        <button type="button" data-toggle="block-option"  data-action="content_toggle" onclick="App.blocks('#block-temasytareas', 'content_toggle');"><i class="si si-arrow-up"></i></button>
-                    </li>
-                    <li>
-                        <button type="button" data-toggle="block-option" data-action="fullscreen_toggle" onclick="App.blocks('#block-temasytareas', 'fullscreen_toggle');"><i class="si si-size-fullscreen"></i></button>
-                    </li>
-                </ul>
-                <h3 class="block-title text-center">Unidad 1</h3>
-            </div>
-            <div class="block block-content">
-                <div class="row">
-                    <div class="col-xs-4">
-                        <form class="js-form-add-event push-30" action="base_comp_calendar.html" method="post">
-                            <div class="input-group">
-                                <input class="js-add-event form-control" type="text" placeholder="Buscar tema..">
-                                <div class="input-group-btn">
-                                    <button class="btn btn-default" type="submit" id="btn-abrir-modal-add-tema"><i class="fa fa-plus"></i></button> 
-                                </div>
-                            </div>
-                        </form>
-                        <ul class="list list-events">
-                            <li style="background-color: #fac5a5;">Conspiraciones</li>
-                            <li style="background-color: #b5d0eb;">Relax</li>
-                            <li style="background-color: #faeab9;">Gym</li>
-                        </ul>
-                    </div>
-                    <div class="col-xs-8"> 
-                        <div class="block block-bordered">
-                            <div class="block-header">
-                                <div class="block-title text-center">Conspiraciones</div>
-                            </div>
-                            <div class="block-body">
-                                <ul class="nav nav-tabs  nav-tabs-alt" data-toggle="tabs" id="tab">
-                                    <li class="">
-                                        <a href="#tabs-contenido">Contenido</a>
-                                    </li>
-                                    <li class="">
-                                        <a href="#tabs-tareas">Tareas</a>
-                                    </li>
-                                    <li class="active">
-                                        <a href="#tabs-evaluaciones">Evaluaciones</a>
-                                    </li>
-                                </ul>
-                                <div class="block-content tab-content">
-                                    <div class="tab-pane" id="tabs-contenido">
-                                        <textarea class="js-summernote">Escriba acá el contenido del tema</textarea>
-                                    </div>
-                                    <div class="tab-pane" id="tabs-tareas">
-                                        <div class="row">
-                                            <div class="col-xs-4">
-                                                <button class="btn btn-sm btn-success"><i class="fa fa-plus"></i> </button>
-                                            </div>
-                                        </div>
-                                        <div class="table-responsive">
-                                            <table class="table table-bordered table-hover">
-                                                <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Titulo</th>
-                                                        <td>Descripción</td>
-                                                        <td>Estado</td>
-                                                        <td>Fecha/hora entrega</td>
-                                                        <td>Acciones</td>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td>1</td>
-                                                        <td>¿Investigación sobre chemaltris?</td>
-                                                        <td>Jóvenes buscar sobre el chemaltris..</td>
-                                                        <td><label class="label label-success">Activa</label>
-                                                        </td>
-                                                        <td>Martes, 22 enero 2017</td>
-                                                        <td>
-                                                            <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
-                                                            <button class="btn btn-sm btn-info"><i class="fa fa-pencil"></i></button>
-                                                            <button class="btn btn-sm btn-success" title="Calificar tarea"><i class="fa fa-check"></i></button>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>1</td>
-                                                        <td>¿Qué es el HARP?</td>
-                                                        <td>Para esta investigación necesito que reali..</td>
-                                                        <td><label class="label label-info">Pendiente</label>
-                                                        </td>
-                                                        <td>Martes, 4 febrero 2017</td>
-                                                        <td>
-                                                            <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
-                                                            <button class="btn btn-sm btn-info"><i class="fa fa-pencil"></i></button>
-                                                            <button class="btn btn-sm btn-success" title="Calificar tarea"><i class="fa fa-check"></i></button>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane active" id="tabs-evaluaciones">
-                                        <div class="row">
-                                            <div class="col-xs-4">
-                                                <button class="btn btn-sm btn-success"><i class="fa fa-plus"></i> </button>
-                                            </div>
-                                        </div>
-                                        <div class="table-responsive">
-                                            <table class="table table-bordered table-hover">
-                                                <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Titulo</th>
-                                                        <td>Descripción</td>
-                                                        <td>Puntuación</td>
-                                                        <td>Preguntas</td>
-                                                        <td>Fecha/hora entrega</td>
-                                                        <td>Acciones</td>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td>1</td>
-                                                        <td>¿Investigación sobre chemaltris?</td>
-                                                        <td>Jóvenes buscar sobre el chemaltris..</td>
-                                                        <td>10 pts
-                                                        </td>
-                                                        <td><button class="btn btn-info">Preguntas 9</button></td>
-                                                        <td>Martes, 22 enero 2017</td>
-                                                        <td>
-                                                            <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
-                                                            <button class="btn btn-sm btn-info"><i class="fa fa-pencil"></i></button>
-                                                            <button class="btn btn-sm btn-success" title="Calificar tarea"><i class="fa fa-check"></i></button>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>    
-                            </div>
-                      </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>-->
- </div>
 </div>
-@include('layouts/e_learning/dashboard/modal_add_unidad')
-@include('layouts/e_learning/dashboard/modal_add_tema')
+@include('layouts/e_learning/dashboard/modal_nuevo_tema')
+@include('layouts/e_learning/dashboard/modal_editar_tema')
+@include('layouts/e_learning/dashboard/modal_nueva_tarea')
+@include('layouts/e_learning/dashboard/modal_editar_tarea')
+@include('layouts/e_learning/dashboard/modal_asignar_tarea')
 <script type="text/javascript" src="{{asset('app/js/e_learning/usuariosdocentes.js')}}"></script>

@@ -1,4 +1,4 @@
-$(document).ready(function() {
+$(function() {
     var dias = new Array("Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado");
     var meses = new Array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
     App.initHelpers(['datepicker']);
@@ -37,7 +37,6 @@ $(document).ready(function() {
         var ciclo = $('#ciclo_id').val();
         var semestre = $('input[name="semestre"]:checked').val();
         var fecha = $("#fecha_dashboard").val();
-        console.log(semestre)
         genericAjax("GET", "ws/web/dashboard", {
             ciclo: ciclo,
             semestre: semestre,
@@ -103,6 +102,11 @@ $(document).ready(function() {
     }
 
     function AgregarInformacionnotasestudiante(datos) {
+        if(datos.solvente == false) {
+            $("#contenido-notas h3").attr("style", "margin-top: 20px;").text("Debes estar solvente para acceder a tus notas");
+            return;
+        }
+
         var printtable = '';
         var printhead = '';
         var cantidadnullnota1 = 0;

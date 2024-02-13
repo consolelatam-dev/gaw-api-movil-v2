@@ -309,4 +309,150 @@ class TaskCommentController extends Controller
             return response()->json($response, $this->statusCode);
         }
     }
+
+    // METODOS DE LA PARTE MOVIL UTILIZADOS POR LA WEB
+    public function indexWeb(Request $request) {
+        try {
+            $validator = Validator::make($request->all(), [
+                'task_id' => 'required|numeric',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = [];
+                return;
+            }
+
+            $taskId = $request->input('task_id');
+            $user = Auth::user();
+
+            if(is_null($user)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = [];
+                return;
+            }
+
+            
+            $task = Task::find($taskId);
+
+            if(is_null($task)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al obtener comentarios, inténtelo más tarde';
+                $this->records    = [];
+                return;
+            }
+
+            $commentsWithUser = $task->comments()->with('user')->get();
+
+            $comments = [];
+            foreach ($commentsWithUser as $c) {
+                $comment = [
+                    'id'         => $c->id,
+                    'task_id'    => $c->task_id,
+                    'user_id'    => $c->user_id,
+                    'content'    => $c->content,
+                    'created_at' => (string) $c->created_at,
+                    'nombre'     => $c->user->first_name . ' ' . $c->user->last_name,
+                ];
+
+                array_push($comments, $comment);
+            }
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Comentarios';
+            $this->records    = $comments;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    public function storeWeb(Request $request)
+    {
+        try {
+            $user = Auth::user();
+
+            if(is_null($user)) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Usuario incorrecto';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $validator = Validator::make($request->all(), [
+                'task_id' => 'numeric|required',
+                'content' => 'required',
+            ]);
+
+            if($validator->fails()) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Parametros incorrectos';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $taskComment = new TaskComment([
+                'user_id' => $user->id,
+                'task_id' => $request->input('task_id'),
+                'content' => $request->input('content'),
+            ]);
+            $savedTaskComment = $taskComment->save();
+
+            if(!$savedTaskComment) {
+                $this->statusCode = 400;
+                $this->result     = false;
+                $this->message    = 'Ha ocurrido un error al guardar comentario, inténtelo más tarde';
+                $this->records    = new stdClass();
+                return;
+            }
+
+            $comment = TaskComment::whereId($taskComment->id)
+                ->with('user')
+                ->get()
+                ->first();
+            
+            $comment = [
+                'id'         => $comment->id,
+                'task_id'    => $comment->task_id,
+                'user_id'    => $comment->user_id,
+                'content'    => $comment->content,
+                'created_at' => (string) $comment->created_at,
+                'nombre'     => $comment->user->first_name . ' ' . $comment->user->last_name,
+            ];
+
+            $this->statusCode = 200;
+            $this->result     = true;
+            $this->message    = 'Comentario guardado';
+            $this->records    = $comment;
+        } catch (\Exception $e) {
+            $this->statusCode = 400;
+            $this->result     = false;
+            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->records    = [];
+        } finally {
+            $response = [
+                'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
 }
