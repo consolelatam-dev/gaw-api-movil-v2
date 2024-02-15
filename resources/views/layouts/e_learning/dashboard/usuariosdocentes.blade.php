@@ -92,15 +92,15 @@
                 </div>
             </div>
             <div class="row">
-                <div class="block-header col-xs-11">
+                <div class="block-header">
                     <h3 class="text-center">Detalle de la tarea</h3>
                 </div>
-                <div class="block-header col-xs-1">
+                <div class="block-header">
                     <div class="dropdown">
                         <button class="btn btn-default" id="dLabel" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             <i class="fa fa-ellipsis-v fa-lg"></i>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-right" id="contenido-maestro-detalle-tarea-menu" aria-labelledby="dLabel"></ul>
+                        <ul class="dropdown-menu" id="contenido-maestro-detalle-tarea-menu" aria-labelledby="dLabel"></ul>
                     </div>
                 </div>
             </div>
