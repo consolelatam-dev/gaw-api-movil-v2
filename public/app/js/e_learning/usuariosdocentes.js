@@ -327,7 +327,6 @@ $(function() {
                     });
                     const contenedorTemaDetalles = $("<div></div>", {
                         "class": "caption",
-                        "style": "height: 300px;",
                     });
                     const contenedorTemaEtiquetaTitulo = $("<h4></h4>", {
                         text: "Título",
