@@ -935,7 +935,7 @@ $(function() {
         $("#contenido-maestro-tarea-entregada").show();
     }
 
-    function mostrarModalEditarTarea(data) {
+    function mostrarModalEditarTarea(data) {        
         const unidadseleccionada = data.unidadseleccionada;
         const tarea = data.tareaseleccionada;
         const payloadRequest = {
@@ -949,6 +949,8 @@ $(function() {
             success: function(response) {
                 if(response.result) {
                     const temas = response.records;
+
+                    $("#tema_id_editar_tarea").empty();
     
                     const option = $("<option></option>", {
                         "value": 0,
@@ -988,16 +990,31 @@ $(function() {
             },
         });
 
-        App.initHelpers('datepicker');
         $("#form-editar-tarea").attr("data-tareaid", tarea.id);    
         $("#form-editar-tarea input[name='title']").val(tarea.title);
         $("#form-editar-tarea textarea[name='description']").val(tarea.description);
         $("#form-editar-tarea input[name='value']").val(tarea.value);
-        const fechaInicioPartes = tarea.active_since.split(" ")[0].split("-");
-        const fechaFinPartes = tarea.active_until.split(" ")[0].split("-");
-        $("#form-editar-tarea input[name='active_since']").datepicker("setDate", `${fechaInicioPartes[2]}/${fechaInicioPartes[1]}/${fechaInicioPartes[0]}`);
-        $("#form-editar-tarea input[name='active_until']").datepicker("setDate", `${fechaFinPartes[2]}/${fechaFinPartes[1]}/${fechaFinPartes[0]}`);
-        
+
+        $("#form-editar-tarea #active_since").datetimepicker({
+            format: "dd/mm/yyyy hh:ii",
+            autoclose: true,
+        });
+
+        const fechaHoraInicioPartes = tarea.active_since.split(" ");
+        const fechaInicioPartes = fechaHoraInicioPartes[0].split("-");
+        const horaInicioPartes = fechaHoraInicioPartes[1].split(":");
+        $("#form-editar-tarea #active_since").val(`${fechaInicioPartes[2]}/${fechaInicioPartes[1]}/${fechaInicioPartes[0]} ${horaInicioPartes[0]}:${horaInicioPartes[1]}`);
+
+        $("#form-editar-tarea #active_until").datetimepicker({
+            format: "dd/mm/yyyy hh:ii",
+            autoclose: true,
+        });
+
+        const fechaHoraFinPartes = tarea.active_until.split(" ");
+        const fechaFinPartes = fechaHoraFinPartes[0].split("-");
+        const horaFinPartes = fechaHoraFinPartes[1].split(":");
+        $("#form-editar-tarea #active_until").val(`${fechaFinPartes[2]}/${fechaFinPartes[1]}/${fechaFinPartes[0]} ${horaFinPartes[0]}:${horaFinPartes[1]}`);
+
         if(tarea.accept_delays) {
             $("#form-editar-tarea input[name='accept_delays']").prop("checked", true);
         } else {
@@ -1020,16 +1037,18 @@ $(function() {
             tarea["accept_delays"] = 0;
         }
 
-        $(camposFormulario).each(function(i, val) {
+        $.each(camposFormulario, function(i, val) {
             if(val.name != "_token") {
                 tarea[val.name] = val.value;
             }
         });
 
-        const fechaInicioPartes = tarea["active_since"].split("/");
-        const fechaFinPartes = tarea["active_until"].split("/");
-        tarea["active_since"] = `${fechaInicioPartes[2]}-${fechaInicioPartes[1]}-${fechaInicioPartes[0]}`;
-        tarea["active_until"] = `${fechaFinPartes[2]}-${fechaFinPartes[1]}-${fechaFinPartes[0]}`;
+        const fechaHoraInicioPartes = tarea["active_since"].split(" ");
+        const fechaInicioPartes = fechaHoraInicioPartes[0].split("/");
+        const fechaHoraFinPartes = tarea["active_until"].split(" ");
+        const fechaFinPartes = fechaHoraFinPartes[0].split("/");
+        tarea["active_since"] = `${fechaInicioPartes[2]}-${fechaInicioPartes[1]}-${fechaInicioPartes[0]} ${fechaHoraInicioPartes[1]}`;
+        tarea["active_until"] = `${fechaFinPartes[2]}-${fechaFinPartes[1]}-${fechaFinPartes[0]} ${fechaHoraFinPartes[1]}`;
 
         const payload = {
             "task": tarea,
@@ -1369,7 +1388,15 @@ $(function() {
     });
 
     $("#contenido-maestro-tareas-abrir-modal-nueva-tarea").on("click", function() {
-        App.initHelpers('datepicker');
+        $("#active_since").datetimepicker({
+            format: "dd/mm/yyyy hh:ii",
+            autoclose: true,
+        });
+
+        $("#active_until").datetimepicker({
+            format: "dd/mm/yyyy hh:ii",
+            autoclose: true,
+        });
 
         let contenidoActivo = sessionStorage.getItem("contenidoactivo");
         let jsonObtenido = JSON.parse(contenidoActivo);
@@ -1389,6 +1416,8 @@ $(function() {
             success: function(response) {
                 if(response.result) {
                     const temas = response.records;
+
+                    $("#tema_id_nueva_tarea").empty();
     
                     const option = $("<option></option>", {
                         "value": 0,
@@ -1446,10 +1475,13 @@ $(function() {
             }
         });
 
-        const fechaInicioPartes = payload["active_since"].split("/");
-        const fechaFinPartes = payload["active_until"].split("/");
-        payload["active_since"] = `${fechaInicioPartes[2]}-${fechaInicioPartes[1]}-${fechaInicioPartes[0]}`;
-        payload["active_until"] = `${fechaFinPartes[2]}-${fechaFinPartes[1]}-${fechaFinPartes[0]}`;
+        const fechaHoraInicioPartes = payload["active_since"].split(" ");
+        const fechaInicioPartes = fechaHoraInicioPartes[0].split("/");
+        const fechaHoraFinPartes = payload["active_until"].split(" ");
+        const fechaFinPartes = fechaHoraFinPartes[0].split("/");
+
+        payload["active_since"] = `${fechaInicioPartes[2]}-${fechaInicioPartes[1]}-${fechaInicioPartes[0]} ${fechaHoraInicioPartes[1]}`;
+        payload["active_until"] = `${fechaFinPartes[2]}-${fechaFinPartes[1]}-${fechaFinPartes[0]} ${fechaHoraFinPartes[1]}`;
 
         $.ajax({
             url: "ws/web/addTask",

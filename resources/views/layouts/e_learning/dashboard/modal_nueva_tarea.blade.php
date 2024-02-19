@@ -49,7 +49,7 @@
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-info">
-                                    <input class="js-datepicker form-control" type="text" id="active_since" name="active_since" data-date-format="dd/mm/yyyy" placeholder="dd/mm/yyyy">
+                                    <input class="form-control" type="text" id="active_since" name="active_since" placeholder="dd/mm/yyyy hh::mm">
                                     <label for="active_since">Fecha de inicio</label>
                                 </div>
                             </div>
@@ -57,7 +57,7 @@
                         <div class="form-group">
                             <div class="col-xs-12">
                                 <div class="form-material form-material-info">
-                                    <input class="js-datepicker form-control" type="text" id="active_until" name="active_until" data-date-format="dd/mm/yyyy" placeholder="dd/mm/yyyy">
+                                    <input class="form-control" type="text" id="active_until" name="active_until" placeholder="dd/mm/yyyy hh:mm">
                                     <label for="active_until">Fecha de finalización</label>
                                 </div>
                             </div>
