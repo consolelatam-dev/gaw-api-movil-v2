@@ -280,77 +280,79 @@ class ReporteConsolidadosController extends Controller
 		return $arrayconsolidados;	
 	}
 
-	public function FiltrarSoloXGrado($idgrado,$notafront){
+	public function FiltrarSoloXGrado($idgrado,$notafront) {
 		$arrayconsolidados = array();
 		$grado = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')
-							   ->find($idgrado);
-			  if($grado){
-						 if($grado->estado == 1){
+			->find($idgrado);
 
-						 	$noessemestral =  ($grado->grado->es_semestral != 1 && $grado->grado->nivel !=9 && $grado->grado->nivel !=10 );
-					 		$arraycursos = array();
-						 	$arrayestudiantes = array();
+		if($grado) {
+			if($grado->estado == 1) {
+				$noessemestral =  ($grado->grado->es_semestral != 1 && $grado->grado->nivel !=9 && $grado->grado->nivel !=10);
+				$arraycursos = array();
+				$arrayestudiantes = array();
 
-							if(!empty($grado->reportenotasdocentecursos)  && count($grado->reportenotasdocentecursos) > 0 ){
-								foreach ($grado->reportenotasdocentecursos as  $curso){
-									if($curso->estado == 1  && $curso->periodo == $this->semestrereporte){
-						  				$arrcurso = array('id' => $curso->id,
-						  									 'curso' => $curso->curso->nombre,
-						  									 'docente' => (!empty($curso->docente) ? $curso->docente->first_name." ".$curso->docente->last_name : 'S/A'));
-						  				array_push($arraycursos,$arrcurso);
+				if(!empty($grado->reportenotasdocentecursos)  && count($grado->reportenotasdocentecursos) > 0) {
+					foreach ($grado->reportenotasdocentecursos as  $curso){
+						if($curso->estado == 1  && $curso->periodo == $this->semestrereporte){
+							$arrcurso = array(
+								'id' => $curso->id,
+								'curso' => $curso->curso->nombre,
+								'docente' => (!empty($curso->docente) ? $curso->docente->first_name." ".$curso->docente->last_name : 'S/A')
+							);
+							array_push($arraycursos,$arrcurso);
+						}
+					}
+				}
+				if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0) {
+					foreach($grado->reportenotasconsolidadosfichaestudiantes as $ficha) {
+						if($ficha->estado == 1) {
+							$notas = array();
+							if(!empty($ficha->notas) && count($ficha->notas) > 0) {
+								
+								foreach($ficha->notas as  $nota) {
+									$sumatorianotas = 0;
+									$totalnotas  = 0;
+									foreach($notafront as $key => $value) {
+										//if($noessemestral){
+											$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+											$totalnotas++;
+										//}else{
+										//	if($value != "nota3" || $value!="nota4"){
+										//		$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+										//		$totalnotas++;
+										//	}
+										//}
 									}
-								}	
-							}
-							if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
-								foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
-										if($ficha->estado == 1 ){
-											$notas = array();
-											if(!empty($ficha->notas) && count($ficha->notas) > 0){
-												
-												foreach ($ficha->notas as  $nota){
-													$sumatorianotas = 0;
-													$totalnotas  = 0;
-													foreach ($notafront as $key => $value) {
-														//if($noessemestral){
-															$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-															$totalnotas++;
-														//}else{
-														//	if($value != "nota3" || $value!="nota4"){
-														//		$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-														//		$totalnotas++;
-														//	}
-														//}
-													}
 
-													$promedionotas = $sumatorianotas/$totalnotas;
+									$promedionotas = $sumatorianotas/$totalnotas;
 
-													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
-														array_push($notas,array(
-															'curso' => $nota->docentecurso->curso->nombre,
-															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
-															'nota' =>      $promedionotas
-														));
-													}
-												}
-											}
-											if(count($notas) > 0){
-												array_push($arrayestudiantes, array(
-													'nombre' => $ficha->solo_estudiante->nombre_completo,
-													'notas' => $notas
-												));
-											}
-										}
+									if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte) {
+										array_push($notas,array(
+											'curso' => $nota->docentecurso->curso->nombre,
+											'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
+											'nota' =>      $promedionotas
+										));
+									}
 								}
 							}
-							if(count($arrayestudiantes) > 0){
-								$coll = collect($arrayestudiantes)->sortBy('nombre');
-								$collectestudiantes = $coll->values()->all();
-							    $arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo, 'cursos' => $arraycursos,'estudiantes' => $collectestudiantes);
-
-								array_push($arrayconsolidados,$arraygrados);
+							if(count($notas) > 0) {
+								array_push($arrayestudiantes, array(
+									'nombre' => $ficha->solo_estudiante->nombre_completo,
+									'notas' => $notas
+								));
 							}
 						}
-			  }
+					}
+				}
+				if(count($arrayestudiantes) > 0) {
+					$coll = collect($arrayestudiantes)->sortBy('nombre');
+					$collectestudiantes = $coll->values()->all();
+					$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo, 'cursos' => $arraycursos,'estudiantes' => $collectestudiantes);
+
+					array_push($arrayconsolidados,$arraygrados);
+				}
+			}
+		}
 
 		return $arrayconsolidados;	
 	}
