@@ -431,6 +431,42 @@ $('#consolidado-Botonexportarreporteexcel').on('click', function() {
 		}
 	});
 
+	if(propiedades.ciclo == null || propiedades.ciclo == undefined || propiedades.ciclo == "" || propiedades.ciclo == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un ciclo para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(propiedades.nivel == null || propiedades.nivel == undefined || propiedades.nivel == "" || propiedades.nivel == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un nivel para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(propiedades.grado == null || propiedades.grado == undefined || propiedades.grado == "" || propiedades.grado == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un grado para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
 	const parametros = JSON.stringify(propiedades);
 	window.location.href = `reporte/reporteexcelconsolidadonotasweb?parametros=${parametros}`;
 });
@@ -462,6 +498,42 @@ $('#consolidado-Botonexportarreportepdf').on('click', function(e) {
 			propiedades[parLLaveValorPartes[0]] = parLLaveValorPartes[1];
 		}
 	});
+
+	if(propiedades.ciclo == null || propiedades.ciclo == undefined || propiedades.ciclo == "" || propiedades.ciclo == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un ciclo para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(propiedades.nivel == null || propiedades.nivel == undefined || propiedades.nivel == "" || propiedades.nivel == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un nivel para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(propiedades.grado == null || propiedades.grado == undefined || propiedades.grado == "" || propiedades.grado == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un grado para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
 
 	const parametros = JSON.stringify(propiedades);
 	const urlPDF = `reporte/reportepdfconsolidadosweb?parametros=${parametros}`;
