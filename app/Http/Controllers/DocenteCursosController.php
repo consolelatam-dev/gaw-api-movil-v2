@@ -616,4 +616,71 @@ class DocenteCursosController extends Controller
             return response()->json($response, $this->statusCode);
         }
     }*/
+
+    public function cursosAsignadosGrado($idCicloGrado) {
+        try {
+            $arregloCursos = [
+                'grado' => '',
+                'es_semestral' => false,
+                'asignadosGrado' => [],
+            ];
+
+            $id = Hashids::decode($idCicloGrado)[0];
+            $cursosActivos = Cursos::where('activo', 1)->get();
+            $cursosDelGrado = DocenteCursos::with('curso')->where('ciclo_grado_id', $id)->get();
+            $cantidadCursosActivos = $cursosActivos->count();
+            $cantidadCursosDelGrado = $cursosDelGrado->count();
+
+            if($cantidadCursosActivos > 0) {
+                foreach ($cursosActivos as $cursoActivo) {
+                    if($cantidadCursosDelGrado > 0) {
+                        foreach ($cursosDelGrado as $cursoDelGrado) {
+                            if($cursoDelGrado->curso->id == $cursoActivo->id) {
+                                array_push(
+                                    $arregloCursos['asignadosGrado'], [
+                                        'id' => Hashids::encode($cursoDelGrado->id),
+                                        'nombre' => $cursoDelGrado->curso->nombre,
+                                        'estado' => $cursoDelGrado->estado,
+                                        'periodo' => $cursoDelGrado->periodo,
+                                    ]
+                                );
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if(count($arregloCursos['asignadosGrado']) > 0) {  
+                    $grado = CicloGrados::find($id);
+                    $arregloCursos['grado'] = $grado->gradocompleto;
+                    $arregloCursos['es_semestral'] = $grado->grado->es_semestral ? true : false;
+
+                    $this->result = true;
+                    $this->message = "Los registros se consultaron correctamente.";
+                    $this->statusCode = 200;
+                    $this->records = $arregloCursos;
+                } else {
+                    $this->result = false;
+                    $this->message = "No existen registros.";
+                    $this->statusCode = 200;
+                }
+            } else {
+                $this->result = false;
+                $this->message = "No existen cursos activos.";
+                $this->statusCode = 200;
+            }
+        } catch (\Exception $e) {
+            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
+            $this->result = false;
+            $this->statusCode = 400;
+        } finally {
+            return response()->json([
+                    'message' => $this->message,
+                    'result' => $this->result,
+                    'records' => $this->records,
+                ],
+                $this->statusCode
+            );
+        }
+    }
 }

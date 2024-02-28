@@ -88,14 +88,19 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('reporteexcelasistencias', 'ReportesAsistenciasController@reporteexcelasistencias');
             Route::get('reportepdfasistencias', 'ReportesAsistenciasController@reportepdfasistencias');
             Route::get('reporteconsolidadonotas', 'ReporteConsolidadosController@ConsolidadosNotas');
+            Route::post('reporteconsolidadonotasweb', 'ReporteConsolidadosController@consolidadosNotasWeb');
             Route::get('reporteexcelconsolidadonotas', 'ReporteConsolidadosController@reporteexcelconsolidados');
+            Route::get('reporteexcelconsolidadonotasweb', 'ReporteConsolidadosController@reporteExcelConsolidadosWeb');
             Route::get('reportepdfconsolidados', 'ReporteConsolidadosController@reportepdfconsolidados');
+            Route::get('reportepdfconsolidadosweb', 'ReporteConsolidadosController@reportePDFConsolidadosWeb');
 
             Route::get('reporteconsolidadocargos', 'ReporteConsolidadosPagosController@consultaConsolidado');
             Route::get('reporteexcelconsolidadocargos', 'ReporteConsolidadosPagosController@reporteExcel');
 
             Route::get('reportenotasalumnosxbimestres', 'ReporteNotasController@ConsultaNotasAlumnosYBimestres');
             Route::get('reportepdfnotasalumnosxbimestres', 'ReporteNotasController@ReportePDFNotasAlumnosYBimestres');
+
+            Route::post('obtenerreporteconsolidadonotasordenadoporcurso', 'ReporteConsolidadosController@obtenerReporteConsolidadoNotasOrdenadoPorCurso');
         });
     });
 
@@ -165,6 +170,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('getcargosxfichaestudiante/{id}', 'FichaInscripcionCargosController@getCargosXfichaEstudiante');
 
             Route::get('consultararreglocursosparaasignacioncursosagradosxgrado/{id}', 'DocenteCursosController@ConsultarArregloCursosParaAsignacioncursosagradosXGrado');
+            Route::get('cursos-asignados-grado/{id}', 'DocenteCursosController@cursosAsignadosGrado');
             Route::post('cambiarestadocurso/{id}', 'DocenteCursosController@CambiarEstadoCursos');
             Route::post('asignardocenteacuso/{idcurso}', 'DocenteCursosController@AsignarDocenteACurso');
             Route::get('cargosnopromo', 'CargosController@cargosNoPromo');
@@ -262,6 +268,9 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('deliverTask', 'AssignedTaskController@deliverTaskWeb');
         Route::post('taskComments', 'TaskCommentController@indexWeb');
         Route::post('addTaskComment', 'TaskCommentController@storeWeb');
+        Route::get('user-chat', 'Chat\UserChatController@loggedInUserChatWeb');
+        Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
+        Route::post('messages', 'MessageController@messagesBetweenTwoUsers');
     });
 
     Route::group(['prefix' => 'crud'], function () {
