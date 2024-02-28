@@ -98,7 +98,9 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('reporteexcelconsolidadocargos', 'ReporteConsolidadosPagosController@reporteExcel');
 
             Route::get('reportenotasalumnosxbimestres', 'ReporteNotasController@ConsultaNotasAlumnosYBimestres');
+            Route::post('reportenotasalumnosxbimestresweb', 'ReporteNotasController@consultaNotasAlumnosYBimestresWeb');
             Route::get('reportepdfnotasalumnosxbimestres', 'ReporteNotasController@ReportePDFNotasAlumnosYBimestres');
+            Route::get('reportepdfnotasalumnosxbimestresweb', 'ReporteNotasController@ReportePDFNotasAlumnosYBimestresWeb');
 
             Route::post('obtenerreporteconsolidadonotasordenadoporcurso', 'ReporteConsolidadosController@obtenerReporteConsolidadoNotasOrdenadoPorCurso');
         });

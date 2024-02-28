@@ -78,6 +78,10 @@
 							<div class="block-title text-center">
 								Filtros
 							</div>
+							<div class="block-content">
+								<i class="fa fa-warning text-danger"></i> 
+								<strong>Campos marcados con asterisco son obligatorios <span class="text-danger">*</span></strong>
+							</div>
 						</div>
 						<div class="block-content">
 							<div class="row">
@@ -92,7 +96,7 @@
 													<div class="form-material form-material-success">
 														<select id="notasalumnosbimestres-reportefiltroporciclo" class="form-control" style="width:100%;" name="ciclo">
 														</select>
-														<label for="notasalumnosbimestres-reportefiltroporciclo">Ciclo</label>
+														<label for="notasalumnosbimestres-reportefiltroporciclo">Ciclo <span class="text-danger">*</span></label>
 													</div>
 												</div>
 												<div class="form-group col-sm-6">
@@ -109,7 +113,7 @@
 															<option value="9">Basico Por Madurez Fin De Semana</option>
 															<option value="10">Diversificado Por Madurez Fin De Semana</option>
 														</select>
-														<label for="notasalumnosbimestres-reportefiltropornivel">Nivel</label>
+														<label for="notasalumnosbimestres-reportefiltropornivel">Nivel <span class="text-danger">*</span></label>
 													</div>
 												</div>
 											</div>
@@ -127,7 +131,7 @@
 												<div class="form-material form-material-success">
 													<select class="form-control" style="width:100%;" id="notasalumnosbimestres-reportefiltroporgrado" name="grado">
 													</select>
-													<label for="grado">Grado</label>
+													<label for="grado">Grado <span class="text-danger">*</span></label>
 												</div>
 											</div>
 										</div>
@@ -172,6 +176,19 @@
 													</div>
 												</div>
 											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-xs-12">
+									<div class="block block-bordered block-themed">
+										<div class="block-header bg-flat-dark">
+											<h2 class="block-title text-center">Cursos asignados al grado</h2>
+										</div>
+										<div class="block-content">
+											<input type="text" class="form-control mb-20" placeholder="Busque un curso" id="tabnotas-input-buscar-cursos-asignados-grado">
+											<ul class="list-group" id="tabnotas-listado-cursos-asignados-grado"></ul>
 										</div>
 									</div>
 								</div>

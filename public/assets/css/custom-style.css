@@ -67,3 +67,25 @@
   display: block;
   padding: 30px; 
 }
+
+.maestro-contenedor-listado-mensajes {
+  min-height: 480px;
+  overflow-y: auto;
+}
+
+
+/* Inicio estilos utilizados en tabconsolidado y tabnotas */
+.mb-20 {
+  margin-bottom: 20px;
+}
+
+ul#listado-cursos-asignados-grado {
+  max-height: 255px;
+  overflow-y: auto;
+}
+
+ul#tabnotas-listado-cursos-asignados-grado {
+  max-height: 255px;
+  overflow-y: auto;
+}
+/* Fin estilos utilizados en tabconsolidado y tabnotas */
