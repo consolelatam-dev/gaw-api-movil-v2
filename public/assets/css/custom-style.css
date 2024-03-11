@@ -79,6 +79,22 @@
   margin-bottom: 20px;
 }
 
+.pt-10 {
+  padding-top: 10px;
+}
+
+.pb-10 {
+  padding-bottom: 10px;
+}
+
+.pl-10 {
+  padding-left: 10px;
+}
+
+.pr-10 {
+  padding-right: 10px;
+}
+
 ul#listado-cursos-asignados-grado {
   max-height: 255px;
   overflow-y: auto;
@@ -89,3 +105,79 @@ ul#tabnotas-listado-cursos-asignados-grado {
   overflow-y: auto;
 }
 /* Fin estilos utilizados en tabconsolidado y tabnotas */
+
+button.btn-contactos {
+  position: fixed;
+  bottom: 60px;
+  right: 16px;
+  width: 60px;
+  min-width: 60px;
+  height: 60px;
+  min-height: 60px;
+  cursor: pointer;
+  background-color: #007bdf;
+  color: #fff;
+  z-index: 1000;
+  border: none;
+  border-radius: 200px;
+}
+
+span.glyphicon.glyphicon-comment {
+  line-height: 60px;
+  font-size: 24px;
+}
+
+ul#maestro-listado-contactos,
+ul#estudiante-listado-contactos {
+  height: calc(100vh - 380px);
+  overflow-y: auto;
+}
+
+div#maestro-chat-listado-mensajes,
+div#estudiante-chat-listado-mensajes {
+  background-color: #eae6df;
+  height: calc(100vh - 350px);
+  overflow-y: auto;
+}
+
+.mensaje-chat {
+  color: #000;
+  border-radius: 5px;
+}
+
+.mensaje-chat-imagen {
+  max-width: 320px;
+}
+
+.mi-mensaje {
+  background-color: #d9fdd3;
+  color: #000;
+}
+
+.otro-mensaje {
+  background-color: #fff;
+  color: #000;
+}
+
+p.contenido-mensaje.parrafo-mensaje {
+  margin: 0;
+}
+
+input.maestro-input.maestro-campo-imagen-subida,
+input.estudiante-input.estudiante-campo-imagen-subida {
+  display: none;
+}
+
+.modal-subir-imagen-previsualizador {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#modal-subir-imagen-contenedor-imagen-chat {
+  width: 300px;
+}
+
+#modal-subir-imagen-imagen-chat {
+  width: 100%;
+}

@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Chat;
 use App\Helpers\FileUploadHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Auth;
 use App\Http\Controllers\Controller;
 use App\Message;
 use App\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class UserChatController extends Controller
@@ -17,7 +17,7 @@ class UserChatController extends Controller
     private $result;
     private $records;
     private $statusCode;
-
+    
     public function loggedInUserChat($id)
     {
         try {
@@ -154,7 +154,7 @@ class UserChatController extends Controller
                 ->join('ciclo_grados as cg', 'cg.id', '=', 'dc.ciclo_grado_id')
                 ->join('ciclos as c2', 'c2.id', '=', 'cg.ciclo_id')
                 ->whereRaw('c2.ciclo = YEAR(NOW())')
-                ->where('u.id', $user->id)
+                                ->where('u.id', $user->id)
                 ->get();
 
             $uniqueId = $result->pluck('id')->unique();
@@ -405,6 +405,43 @@ class UserChatController extends Controller
         } finally {
             $response = [
                 'result'  => $this->result,
+                'message' => $this->message,
+                'records' => $this->records,
+            ];
+            return response()->json($response, $this->statusCode);
+        }
+    }
+
+    // METODOS DE LA PARTE MOVIL UTILIZADOS POR LA WEB
+    public function loggedInUserChatWeb(Request $request)
+    {
+        try {
+            $id = Auth::user()->id;
+            
+            if(is_numeric($id) && $id == (int)$id) {
+                $user = User::find($id);
+                $loggedInUser = $this->getUserChatInformation($user);
+            } else {
+                throw new \Exception("Parametros incorrectos");
+            }
+
+            if(!$loggedInUser){
+                throw new \Exception("No existe el user");
+            }
+
+            $this->result = true;
+            $this->message = 'user conectado';
+            $this->records = $loggedInUser;
+            $this->statusCode = 200;
+        } catch (\Exception $th) {
+            $this->result = false;
+            $this->message = env('APP_DEBUG')
+                ? $th->getMessage()
+                : 'Por el momento no es posible acceder al sistema.';
+            $this->statusCode = 400;
+        } finally {
+            $response = [
+                'result' => $this->result,
                 'message' => $this->message,
                 'records' => $this->records,
             ];

@@ -555,8 +555,16 @@ class UserController extends Controller
                         $request->session()->put('cajero', $cajero);
                     }
 
+                    $token = Auth::guard('mobile')->attempt([
+                        'email' => $request['email'],
+                        'password' => $request['password']
+                    ]);
+
+                    $user = Auth::user();
+                    $user->jwt_web = $token;
+
                     $this->statusCode = 200;
-                    $this->records    = Auth::user();
+                    $this->records    = $user;
                     $this->message    = 'Autenticado exitosamente';
                     $this->result     = true;
                 } else {

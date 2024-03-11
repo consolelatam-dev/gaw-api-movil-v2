@@ -2,7 +2,11 @@
     /* estilos personalizados */
 </style>
 
-<div class="content content-bordered">
+<button type="button" class="btn-contactos" id="contenido-estudiante-boton-contactos">
+    <span class="glyphicon glyphicon-comment"></span>
+</button>
+
+<div class="content content-bordered" id="estudiante-contenedor-pantallas">
     <div class="block">
         <!-- Cursos -->
         <div class="block-content" id="contenido-cursos" style="padding-bottom: 20px;" hidden="">
@@ -189,5 +193,61 @@
 
     </div>
 </div>
+
+<!-- Contactos -->
+<div id="contenido-estudiante-vista-contactos">
+    <div class="content bg-gray-lighter">
+        <div class="row">
+            <div class="col-xs-12">
+                <h1 class="page-heading">Contactos</h1>
+            </div>
+        </div>
+    </div>
+    <div class="content">
+        <div class="block block-bordered block-themed">
+            <div class="block-header bg-flat-dark">
+                <h2 class="block-title text-center">Listado de contactos</h2>
+            </div>
+            <div class="block-content">
+                <input type="text" class="form-control" placeholder="Busque un contacto" id="buscar-contacto">
+                <br>
+                <ul class="list-group" id="estudiante-listado-contactos"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Personal -->
+<div id="contenido-estudiante-vista-chat-personal">
+    <div class="content">
+        <div class="block block-bordered block-themed">
+            <div class="block-header bg-flat-dark">
+                <strong class="block-title" id="estudiante-chat-nombre-contacto"></strong>
+            </div>
+            <div class="block-content estudiante-contenedor-listado-mensajes" id="estudiante-chat-listado-mensajes"></div>
+            <div class="block-content">
+                <div class="row">
+                    <div class="col-xs-12">
+                        <div class="input-group">
+                            <span class="input-group-btn">
+                                <button class="btn btn-primary" id="estudiante-chat-boton-cargar-imagen">
+                                    <span class="glyphicon glyphicon-picture"></span>
+                                </button>
+                                <input type="file" class="estudiante-input estudiante-campo-imagen-subida" name="estudiante-input-imagen-subida" id="estudiante-input-imagen-subida">
+                            </span>
+                            <input type="text" class="form-control" placeholder="Mensaje" id="estudiante-chat-input-mensaje">
+                            <span class="input-group-btn">
+                                <button class="btn btn-primary" id="estudiante-chat-boton-enviar-mensaje">Enviar</button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="block-content"></div>
+        </div>
+    </div>
+</div>
+
+@include('layouts/e_learning/dashboard/modal_subir_imagen')
 
 <script type="text/javascript" src="{{asset('app/js/e_learning/usuariosestudiantesyencargados.js')}}"></script>

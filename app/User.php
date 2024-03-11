@@ -357,7 +357,7 @@ class User extends Authenticatable implements JWTSubject
     }
 
     public function isAdminUser(){
-        // NO COMITEAR PORQUE HAY QUE ELIMINAR IS STUDENT DE LA VALIDADCION
+        // VERIFICAR SI HAY QUE ELIMINAR A ESTUDIANTE DE LA VALIDACION
         return ($this->isAdmin() || $this->isSecretary() || $this->isTeacher() || $this->isStudent());
     }
 

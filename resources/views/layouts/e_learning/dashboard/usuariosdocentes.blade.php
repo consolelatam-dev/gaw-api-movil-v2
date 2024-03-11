@@ -1,5 +1,9 @@
-<div class="content content-bordered">
-    <div class="block">
+<button type="button" class="btn-contactos" id="contenido-maestro-boton-contactos">
+    <span class="glyphicon glyphicon-comment"></span>
+</button>
+
+<div class="content content-bordered" id="maestro-contenedor-pantallas">
+    <div class="block">        
         <!-- Grados -->
         <div class="block-content" id="contenido-maestro-grados" style="padding-bottom: 20px;">
             <div class="block-header">
@@ -235,9 +239,66 @@
         </div>
     </div>
 </div>
+
+<!-- Contactos -->
+<div id="contenido-maestro-vista-contactos">
+    <div class="content bg-gray-lighter">
+        <div class="row">
+            <div class="col-xs-12">
+                <h1 class="page-heading">Contactos</h1>
+            </div>
+        </div>
+    </div>
+    <div class="content">
+        <div class="block block-bordered block-themed">
+            <div class="block-header bg-flat-dark">
+                <h2 class="block-title text-center">Listado de contactos</h2>
+            </div>
+            <div class="block-content">
+                <input type="text" class="form-control" placeholder="Busque un contacto" id="buscar-contacto">
+                <br>
+                <ul class="list-group" id="maestro-listado-contactos"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Personal -->
+<div id="contenido-maestro-vista-chat-personal">
+    <div class="content">
+        <div class="block block-bordered block-themed">
+            <div class="block-header bg-flat-dark">
+                <strong class="block-title" id="maestro-chat-nombre-contacto"></strong>
+            </div>
+            <div class="block-content maestro-contenedor-listado-mensajes" id="maestro-chat-listado-mensajes"></div>
+            <div class="block-content">
+                <div class="row">
+                    <div class="col-xs-12">
+                        <div class="input-group">
+                            <span class="input-group-btn">
+                                <button class="btn btn-primary" id="maestro-chat-boton-cargar-imagen">
+                                    <span class="glyphicon glyphicon-picture"></span>
+                                </button>
+                                <input type="file" class="maestro-input maestro-campo-imagen-subida" name="maestro-input-imagen-subida" id="maestro-input-imagen-subida">
+                            </span>
+                            <input type="text" class="form-control" placeholder="Mensaje" id="maestro-chat-input-mensaje">
+                            <span class="input-group-btn">
+                                <button class="btn btn-primary" id="maestro-chat-boton-enviar-mensaje">Enviar</button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="block-content"></div>
+        </div>
+    </div>
+</div>
+
 @include('layouts/e_learning/dashboard/modal_nuevo_tema')
 @include('layouts/e_learning/dashboard/modal_editar_tema')
 @include('layouts/e_learning/dashboard/modal_nueva_tarea')
 @include('layouts/e_learning/dashboard/modal_editar_tarea')
 @include('layouts/e_learning/dashboard/modal_asignar_tarea')
+@include('layouts/e_learning/dashboard/modal_subir_imagen')
+
 <script type="text/javascript" src="{{asset('app/js/e_learning/usuariosdocentes.js')}}"></script>

@@ -19,7 +19,7 @@ class WebGamController extends Controller {
 
     public function gradesTeacherPerCycle() {
         try {
-            $grados = new Collection();
+                        $grados = new Collection();
             $docente = Auth::user()->id;
             $ciclo = Ciclos::currentCycle()->id;
     
@@ -41,7 +41,9 @@ class WebGamController extends Controller {
                     });
         
                     $grados->push([
+                        'cicloId' => $grado->ciclo_id,
                         'id' => $grado->grado->id,
+                        'seccion' => $grado->seccion_id,
                         'nivel' => $grado->grado->nivel,
                         'name' => $grado->gradocompleto,
                         'cursos' => $cursos,

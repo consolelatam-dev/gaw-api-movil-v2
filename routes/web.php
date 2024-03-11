@@ -273,6 +273,8 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('user-chat', 'Chat\UserChatController@loggedInUserChatWeb');
         Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
         Route::post('messages', 'MessageController@messagesBetweenTwoUsers');
+        Route::post('new-message', 'MessageController@store');
+        Route::post('upload-chat-image', 'Chat\UserChatController@uploadChatImage');
     });
 
     Route::group(['prefix' => 'crud'], function () {
