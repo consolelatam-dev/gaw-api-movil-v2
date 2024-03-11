@@ -27,6 +27,8 @@
 <script src="{{asset('assets/js/plugins/xlsx.full.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/dragula.min.js')}}"></script>
 <script src="{{asset('assets/js/plugins/handlebars.min.js')}}"></script>
+<script src="{{asset('assets/js/plugins/jquery.timeago.js')}}"></script>
+<script src="{{asset('assets/js/plugins/jquery.timeago.es.js')}}"></script>
 
 <script src="{{asset('assets/js/plugins/socket.io.js')}}"></script>
 

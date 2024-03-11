@@ -1,4 +1,16 @@
 $(function() {
+    function obtenerFechaFormatoISO8601(fechaHoraString) {
+        let fechaHora = new Date(fechaHoraString);
+        let year = fechaHora.getFullYear();
+        let month = ("0" + (fechaHora.getMonth() + 1)).slice(-2); // Los meses comienzan desde 0, así que sumamos 1
+        let day = ("0" + fechaHora.getDate()).slice(-2);
+        let hours = ("0" + fechaHora.getHours()).slice(-2);
+        let minutes = ("0" + fechaHora.getMinutes()).slice(-2);
+        let seconds = ("0" + fechaHora.getSeconds()).slice(-2);
+        let fechaHoraISO8601 = year + "-" + month + "-" + day + "T" + hours + ":" + minutes + ":" + seconds;
+        return fechaHoraISO8601;
+    }
+
     sesionActivaContenido = function() {
         let contenidoActivo = sessionStorage.getItem("contenidoactivo");
 
@@ -994,8 +1006,17 @@ $(function() {
                                 "class": "contenido-mensaje parrafo-mensaje",
                                 text: mensaje.content,
                             });
+                            const elementoContenedorMarcaTiempo = $("<div></div>", {
+                                "class": "text-right",
+                            });
+                            const elementoMensajeMarcaTiempo = $("<time></time>", {
+                                "class": "timeago marca-tiempo-mensaje",
+                                "datetime": `${obtenerFechaFormatoISO8601(mensaje.created_at)}`,
+                            });
 
                             $(elementoMensajeChat).appendTo(elementoColumnaMensajeChat);
+                            $(elementoMensajeMarcaTiempo).appendTo(elementoContenedorMarcaTiempo);
+                            $(elementoContenedorMarcaTiempo).appendTo(elementoColumnaMensajeChat);
                         } else if(mensaje.type == "image") {
                             const contenedorMensajeChatImagen = $("<div></div>", {
                                 "class": "mensaje-chat-imagen",
@@ -1009,8 +1030,18 @@ $(function() {
                                 "class": "img-thumbnail",
                                 "src": mensaje.content,
                             });
+                            const elementoContenedorMarcaTiempo = $("<div></div>", {
+                                "class": "text-right",
+                            });
+                            const elementoMensajeMarcaTiempo = $("<time></time>", {
+                                "class": "timeago marca-tiempo-mensaje",
+                                "datetime": `${obtenerFechaFormatoISO8601(mensaje.created_at)}`,
+                            });
+
                             $(elementoMensajeChat).appendTo(contenedorMensajeChatImagen);
                             $(contenedorMensajeChatImagen).appendTo(elementoColumnaMensajeChat);
+                            $(elementoMensajeMarcaTiempo).appendTo(elementoContenedorMarcaTiempo);
+                            $(elementoContenedorMarcaTiempo).appendTo(elementoColumnaMensajeChat);
                         }
 
                         $(elementoColumnaMensajeChat).appendTo(elementoFilaMensajeChat);
@@ -1032,8 +1063,17 @@ $(function() {
                                 "class": "contenido-mensaje parrafo-mensaje",
                                 text: mensaje.content,
                             });
+                            const elementoContenedorMarcaTiempo = $("<div></div>", {
+                                "class": "text-right",
+                            });
+                            const elementoMensajeMarcaTiempo = $("<time></time>", {
+                                "class": "timeago marca-tiempo-mensaje",
+                                "datetime": `${obtenerFechaFormatoISO8601(mensaje.created_at)}`,
+                            });
 
                             $(elementoMensajeChat).appendTo(elementoColumnaMensajeChat);
+                            $(elementoMensajeMarcaTiempo).appendTo(elementoContenedorMarcaTiempo);
+                            $(elementoContenedorMarcaTiempo).appendTo(elementoColumnaMensajeChat);
                         } else if(mensaje.type == "image") {
                             const contenedorMensajeChatImagen = $("<div></div>", {
                                 "class": "mensaje-chat-imagen",
@@ -1047,8 +1087,17 @@ $(function() {
                                 "class": "img-thumbnail",
                                 "src": mensaje.content,
                             });
+                            const elementoContenedorMarcaTiempo = $("<div></div>", {
+                                "class": "text-right",
+                            });
+                            const elementoMensajeMarcaTiempo = $("<time></time>", {
+                                "class": "timeago marca-tiempo-mensaje",
+                                "datetime": `${obtenerFechaFormatoISO8601(mensaje.created_at)}`,
+                            });
                             $(elementoMensajeChat).appendTo(contenedorMensajeChatImagen);
                             $(contenedorMensajeChatImagen).appendTo(elementoColumnaMensajeChat);
+                            $(elementoMensajeMarcaTiempo).appendTo(elementoContenedorMarcaTiempo);
+                            $(elementoContenedorMarcaTiempo).appendTo(elementoColumnaMensajeChat);
                         }
 
                         $(elementoColumnaMensajeChat).appendTo(elementoFilaMensajeChat);
@@ -1056,6 +1105,7 @@ $(function() {
                     }
                 });
 
+                jQuery("time.timeago").timeago();
                 verificarCargaImagenesContenedor();
             },
             error: function(error) {

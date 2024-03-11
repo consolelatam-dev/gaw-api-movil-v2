@@ -181,3 +181,8 @@ input.estudiante-input.estudiante-campo-imagen-subida {
 #modal-subir-imagen-imagen-chat {
   width: 100%;
 }
+
+time.marca-tiempo-mensaje {
+  font-size: 1.1rem;
+  color: #667781;
+}
