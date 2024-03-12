@@ -855,7 +855,7 @@ class AssignedTaskController extends Controller
                 ->join('docente_cursos as dc', 'dc.ciclo_grado_id', '=', 'cg.id')
                 ->join('cursos as c2', 'c2.id', '=', 'dc.curso_id')
                 ->where('fi.estudiante_id', $userId)
-                ->where('c.ciclo', 2023)
+                ->where('c.ciclo', $currentCycle->ciclo)
                 ->where('cg.grado_id', $gradoId)
                 ->where('c2.id', $cursoId)
                 ->first();

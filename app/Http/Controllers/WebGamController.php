@@ -19,10 +19,10 @@ class WebGamController extends Controller {
 
     public function gradesTeacherPerCycle() {
         try {
-                        $grados = new Collection();
+            $grados = new Collection();
             $docente = Auth::user()->id;
             $ciclo = Ciclos::currentCycle()->id;
-    
+                
             CicloGrados::select(DB::raw('ciclo_grados.*'))
                 ->where('ciclo_id', $ciclo)
                 ->join('docente_cursos', function ($join) use ($docente) {
@@ -72,7 +72,7 @@ class WebGamController extends Controller {
     public function studentCoursePerCycle() {
         try {
             $cicloId = Ciclos::currentCycle()->id;
-            $usuario = Auth::user();
+                        $usuario = Auth::user();
             $fichas = FichaInscripciones::whereEstudianteId($usuario->id)
                 ->whereHas('cicloGrado.ciclo', function($query) use ($cicloId) {
                     $query->whereId($cicloId);
