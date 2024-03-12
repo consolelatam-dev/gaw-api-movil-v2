@@ -2098,6 +2098,16 @@ $(function() {
     $("#contenido-maestro-detalle-tarea #regreso-inicio").on("click", grados);
     $("#contenido-maestro-tareas-entregadas #regreso-inicio").on("click", grados);
     $("#contenido-maestro-tarea-entregada #regreso-inicio").on("click", grados);
+    $("#contenido-maestro-vista-contactos #regreso-inicio").on("click", function() {
+        grados();
+        $("#contenido-maestro-boton-contactos").show();
+        $("#maestro-contenedor-pantallas").show();
+    });
+    $("#contenido-maestro-vista-chat-personal #regreso-inicio").on("click", function() {
+        grados();
+        $("#contenido-maestro-boton-contactos").show();
+        $("#maestro-contenedor-pantallas").show();
+    });
 
     usuarioConectadoChat();
 

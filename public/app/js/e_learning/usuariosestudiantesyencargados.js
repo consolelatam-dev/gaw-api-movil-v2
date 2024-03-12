@@ -674,6 +674,16 @@ $(function() {
     $("#contenido-tareas #regreso-inicio").on("click", cursos);
     $("#contenido-detalle-tarea #regreso-inicio").on("click", cursos);
     $("#contenido-subir-tareas #regreso-curso").on("click", cursos);
+    $("#contenido-estudiante-vista-contactos #regreso-inicio").on("click", function() {
+        cursos();
+        $("#contenido-estudiante-boton-contactos").show();
+        $("#estudiante-contenedor-pantallas").show();
+    });
+    $("#contenido-estudiante-vista-chat-personal #regreso-inicio").on("click", function() {
+        cursos();
+        $("#contenido-estudiante-boton-contactos").show();
+        $("#estudiante-contenedor-pantallas").show();
+    });
     $('#contenido-subir-tareas #btn-cargar-archivo').on('click', function(e) {
         $('#input-archivo').click();
     });

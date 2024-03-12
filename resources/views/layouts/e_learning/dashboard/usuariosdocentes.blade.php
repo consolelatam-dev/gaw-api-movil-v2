@@ -242,10 +242,17 @@
 
 <!-- Contactos -->
 <div id="contenido-maestro-vista-contactos">
+    <div class="content">
+        <div class="row">
+            <div class="col-xs-4">
+                <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+            </div>
+        </div>
+    </div>
     <div class="content bg-gray-lighter">
         <div class="row">
             <div class="col-xs-12">
-                <h1 class="page-heading">Contactos</h1>
+                <h1 class="page-heading text-center">Contactos</h1>
             </div>
         </div>
     </div>
@@ -265,6 +272,13 @@
 
 <!-- Chat Personal -->
 <div id="contenido-maestro-vista-chat-personal">
+    <div class="content">
+        <div class="row">
+            <div class="col-xs-4">
+                <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
+            </div>
+        </div>
+    </div>
     <div class="content">
         <div class="block block-bordered block-themed">
             <div class="block-header bg-flat-dark">
