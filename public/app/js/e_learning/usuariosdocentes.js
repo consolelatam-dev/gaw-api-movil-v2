@@ -916,7 +916,7 @@ $(function() {
                                     icon: "fa fa-check",
                                     message: "Tarea calificada exitosamente",
                                 }, {
-                                    type: "danger",
+                                    type: "success",
                                     z_index: 10000,
                                     delay: 5000
                                 });
