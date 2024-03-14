@@ -66,10 +66,16 @@
         App.initHelpers('slick');
         App.initHelpers('notify');
         App.initHelpers(['datepicker', 'colorpicker', 'select2', 'masked-inputs']);
+
+        $('#boton-modal-editar-parametros').on('click', function() {
+          $('#modal-editar-parametros').modal('show');
+        });
         
-        $('.botonescambiarsesiondecimales').on('click',function(){
+        $('.botonescambiarsesiondecimales').on('click', function(){
             if($(this).is(":checked")){
-               $.post("ws/web/parametros-update",{parametro: "DECIMALES_REPORTE_NOTAS", valor: "TRUE"},function(result){
+               $.post("ws/web/parametros-update",{parametro: "DECIMALES_REPORTE_NOTAS", valor: "TRUE"}, function(result) {
+                    $('#modal-editar-parametros').modal('hide');
+
                     if(result.result){
                         $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         window.location.reload();
@@ -78,7 +84,9 @@
                     }
                });
             }else{
-                 $.post("ws/web/parametros-update",{parametro: "DECIMALES_REPORTE_NOTAS", valor: "FALSE"},function(result){
+                 $.post("ws/web/parametros-update",{parametro: "DECIMALES_REPORTE_NOTAS", valor: "FALSE"}, function(result) {
+                    $('#modal-editar-parametros').modal('hide');
+
                     if(result.result){
                         $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         window.location.reload();
@@ -92,7 +100,9 @@
 
         $('.cambiarestadodelencabezado').on('click',function(){
             if($(this).is(":checked")){
-               $.post("ws/web/parametros-update",{parametro: "ENCABEZADO_REPORTES", valor: "TRUE"},function(result){
+               $.post("ws/web/parametros-update",{parametro: "ENCABEZADO_REPORTES", valor: "TRUE"}, function(result) {
+                    $('#modal-editar-parametros').modal('hide');
+
                     if(result.result){
                         $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         window.location.reload();
@@ -101,7 +111,9 @@
                     }
                })
             }else{
-                 $.post("ws/web/parametros-update",{parametro: "ENCABEZADO_REPORTES", valor: "FALSE"},function(result){
+                 $.post("ws/web/parametros-update",{parametro: "ENCABEZADO_REPORTES", valor: "FALSE"}, function(result) {
+                    $('#modal-editar-parametros').modal('hide');
+
                     if(result.result){
                         $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
                         window.location.reload();
@@ -113,27 +125,134 @@
         });
 
 
-    $('.cambiarimpresion').on('click',function(){
-            if($(this).is(":checked")){
-               $.post("ws/web/parametros-update",{parametro: "IMPRIMIR_RECIBO", valor: "TRUE"},function(result){
-                    if(result.result){
-                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
-                        window.location.reload();
-                    }else{
-                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
-                    }
-               })
-            }else{
-                 $.post("ws/web/parametros-update",{parametro: "IMPRIMIR_RECIBO", valor: "FALSE"},function(result){
-                    if(result.result){
-                        $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
-                        window.location.reload();
-                    }else{
-                         $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
-                    }
-               })
-            }
-        });
+          $('.cambiarimpresion').on('click',function(){
+               if($(this).is(":checked")){
+                    $.post("ws/web/parametros-update",{parametro: "IMPRIMIR_RECIBO", valor: "TRUE"}, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
 
-});
+                         if(result.result){
+                              $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
+                              window.location.reload();
+                         }else{
+                              $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                         }
+                    })
+               }else{
+                    $.post("ws/web/parametros-update",{parametro: "IMPRIMIR_RECIBO", valor: "FALSE"}, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
+
+                         if(result.result) {
+                              $.notify({icon: "fa fa-check" , message: result.message},{type: "success"});
+                              window.location.reload();
+                         } else {
+                              $.notify({icon: "fa fa-times" , message: result.message},{type: "danger"});
+                         }
+                    })
+               }
+          });
+
+          $('.botoncambiarestadocolumnapromedio').on('click', function() {
+               if($(this).is(":checked")){
+                    $.post("ws/web/parametros-update", { parametro: "NOTAS_PROMEDIO", valor: "TRUE" }, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
+
+                         if(result.result) {
+                              $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                              window.location.reload();
+                         } else {
+                              $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                         }
+                    });
+               }else{
+                    $.post("ws/web/parametros-update", { parametro: "NOTAS_PROMEDIO", valor: "FALSE" }, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
+
+                         if(result.result) {
+                              $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                              window.location.reload();
+                         } else {
+                              $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                         }
+                    });
+               }
+          });
+
+          $('.botoncambiarestadocolumnarecuperacion').on('click', function(){
+               if($(this).is(":checked")){
+                    $.post("ws/web/parametros-update", { parametro: "NOTAS_RECUPERACION", valor: "TRUE" }, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
+
+                         if(result.result) {
+                              $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                              window.location.reload();
+                         } else {
+                              $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                         }
+                    });
+               } else {
+                    $.post("ws/web/parametros-update", { parametro: "NOTAS_RECUPERACION", valor: "FALSE" }, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
+
+                         if(result.result) {
+                              $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                              window.location.reload();
+                         } else {
+                              $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                         }
+                    });
+               }
+          });
+
+          $('.botoncambiarestadoseccionobservaciones').on('click', function(){
+               if($(this).is(":checked")){
+                    $.post("ws/web/parametros-update", { parametro: "NOTAS_OBSERVACIONES", valor: "TRUE" }, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
+
+                         if(result.result) {
+                              $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                              window.location.reload();
+                         } else {
+                              $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                         }
+                    });
+               } else {
+                    $.post("ws/web/parametros-update", { parametro: "NOTAS_OBSERVACIONES", valor: "FALSE" }, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
+
+                         if(result.result) {
+                              $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                              window.location.reload();
+                         } else {
+                              $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                         }
+                    });
+               }
+          });
+
+          $('.botoncambiarestadoseccionfirmasello').on('click', function(){
+               if($(this).is(":checked")){
+                    $.post("ws/web/parametros-update", { parametro: "NOTAS_FIRMA_SELLO", valor: "TRUE" }, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
+
+                         if(result.result) {
+                              $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                              window.location.reload();
+                         } else {
+                              $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                         }
+                    });
+               } else {
+                    $.post("ws/web/parametros-update", { parametro: "NOTAS_FIRMA_SELLO", valor: "FALSE" }, function(result) {
+                         $('#modal-editar-parametros').modal('hide');
+
+                         if(result.result) {
+                              $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                              window.location.reload();
+                         } else {
+                              $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                         }
+                    });
+               }
+          });
+     });
 </script>

@@ -67,92 +67,14 @@
                 <div class="block-header bg-gray-lighter">
                     <ul class="block-options">
                         <li>
-                            <button type="button" data-toggle="block-option" data-action="content_toggle"></button>
+                            <button id="boton-modal-editar-parametros">
+                                <i class="fa fa-pencil-square fa-lg" aria-hidden="true"></i>
+                            </button>
                         </li>
                     </ul>
                     <h3 class="block-title">Ajustes</h3>
                 </div>
                 <div class="block-content">
-                    @can('content-usuariosregistradores')
-                    @if(Session('PARAMETROS')['ENCABEZADO_REPORTES'] === "TRUE")
-                    <div class="row">
-                        <div class="col-xs-8">
-                            <div class="font-s13 font-w600">Encabezados en reportes</div>
-                            <div class="font-s13 font-w400 text-muted">Los reportes, tendran encabezado del
-                                establecimiento.</div>
-                        </div>
-                        <div class="col-xs-4 text-right">
-                            <label class="css-input switch switch-sm switch-primary push-10-t">
-                                <input type="checkbox" checked="" class="cambiarestadodelencabezado"><span></span>
-                            </label>
-                        </div>
-                    </div>
-                    @else
-                    <div class="row">
-                        <div class="col-xs-8">
-                            <div class="font-s13 font-w600">Encabezados en reportes</div>
-                            <div class="font-s13 font-w400 text-muted">Los reportes no tendrán encabezado del
-                                establecimiento.</div>
-                        </div>
-                        <div class="col-xs-4 text-right">
-                            <label class="css-input switch switch-sm switch-primary push-10-t">
-                                <input type="checkbox" class="cambiarestadodelencabezado"><span></span>
-                            </label>
-                        </div>
-                    </div>
-                    @endif
-
-                    @if(Session('PARAMETROS')['IMPRIMIR_RECIBO'] === "TRUE")
-                    <div class="row">
-                        <div class="col-xs-8">
-                            <div class="font-s13 font-w600">Imprimir ticket</div>
-                            <div class="font-s13 font-w400 text-muted">Se emite ticket.</div>
-                        </div>
-                        <div class="col-xs-4 text-right">
-                            <label class="css-input switch switch-sm switch-primary push-10-t">
-                                <input type="checkbox" checked="" class="cambiarimpresion"><span></span>
-                            </label>
-                        </div>
-                    </div>
-                    @else
-                    <div class="row">
-                        <div class="col-xs-8">
-                            <div class="font-s13 font-w600">Imprimir ticket</div>
-                            <div class="font-s13 font-w400 text-muted">No se emite ticket.</div>
-                        </div>
-                        <div class="col-xs-4 text-right">
-                            <label class="css-input switch switch-sm switch-primary push-10-t">
-                                <input type="checkbox" class="cambiarimpresion"><span></span>
-                            </label>
-                        </div>
-                    </div>
-                    @endif
-                    @endcan
-                    @if(Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE")
-                    <div class="row">
-                        <div class="col-xs-8">
-                            <div class="font-s13 font-w600">Decimales en reporte notas.</div>
-                            <div class="font-s13 font-w400 text-muted">Los promedios seran con decimales</div>
-                        </div>
-                        <div class="col-xs-4 text-right">
-                            <label class="css-input switch switch-sm switch-primary push-10-t">
-                                <input type="checkbox" checked="" class="botonescambiarsesiondecimales"><span></span>
-                            </label>
-                        </div>
-                    </div>
-                    @else
-                    <div class="row">
-                        <div class="col-xs-8">
-                            <div class="font-s13 font-w600">Decimales en reporte notas.</div>
-                            <div class="font-s13 font-w400 text-muted">Los promedios seran aproximados</div>
-                        </div>
-                        <div class="col-xs-4 text-right">
-                            <label class="css-input switch switch-sm switch-primary push-10-t">
-                                <input type="checkbox" class="botonescambiarsesiondecimales"><span></span>
-                            </label>
-                        </div>
-                    </div>
-                    @endif
                 </div>
             </div>
         </div>

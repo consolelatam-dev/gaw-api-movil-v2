@@ -59,6 +59,8 @@
             </main>
             <!-- END Main Container -->
 
+            @include('parametros')
+
             <!-- Footer -->
             @include('footer')
             <!-- END Footer -->
