@@ -68,7 +68,7 @@
                     <ul class="block-options">
                         <li>
                             <button id="boton-modal-editar-parametros">
-                                <i class="fa fa-pencil-square fa-lg" aria-hidden="true"></i>
+                                <i class="fa fa-pencil fa-lg" aria-hidden="true"></i>
                             </button>
                         </li>
                     </ul>
