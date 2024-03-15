@@ -66,11 +66,13 @@
             <div class="block pull-r-l">
                 <div class="block-header bg-gray-lighter">
                     <ul class="block-options">
+                        @can('content-usuariosregistradores')
                         <li>
                             <button id="boton-modal-editar-parametros">
                                 <i class="fa fa-pencil fa-lg" aria-hidden="true"></i>
                             </button>
                         </li>
+                        @endcan
                     </ul>
                     <h3 class="block-title">Ajustes</h3>
                 </div>
