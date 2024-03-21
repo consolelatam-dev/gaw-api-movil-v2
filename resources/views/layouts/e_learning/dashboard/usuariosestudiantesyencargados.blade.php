@@ -9,13 +9,13 @@
 <div class="content content-bordered" id="estudiante-contenedor-pantallas">
     <div class="block">
         <!-- Cursos -->
-        <div class="block-content" id="contenido-cursos" style="padding-bottom: 20px;" hidden="">
+        <div class="block-content ocultar-pantalla" id="contenido-cursos" style="padding-bottom: 20px;" hidden="">
             <h3 class="text-center">Cursos</h3>
             <div class="row" id="listado-cursos"></div>
         </div>
 
         <!-- Unidades -->
-        <div class="block-content" id="contenido-unidades" style="padding-bottom: 20px;" hidden="">
+        <div class="block-content ocultar-pantalla" id="contenido-unidades" style="padding-bottom: 20px;" hidden="">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -30,7 +30,7 @@
         </div>
         
         <!-- Temas -->
-        <div class="block-content" id="contenido-temas" style="padding-bottom: 20px;" hidden="">
+        <div class="block-content ocultar-pantalla" id="contenido-temas" style="padding-bottom: 20px;" hidden="">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -43,7 +43,7 @@
         </div>
 
         <!-- Tareas -->
-        <div class="block-content" id="contenido-tareas" style="padding-bottom: 20px;" hidden="">
+        <div class="block-content ocultar-pantalla" id="contenido-tareas" style="padding-bottom: 20px;" hidden="">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -56,7 +56,7 @@
         </div>
 
         <!-- Detalle tarea -->
-        <div class="block-content" id="contenido-detalle-tarea" style="padding-bottom: 20px;" hidden="">
+        <div class="block-content ocultar-pantalla" id="contenido-detalle-tarea" style="padding-bottom: 20px;" hidden="">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -118,7 +118,7 @@
         </div>
 
         <!-- subir tarea -->
-        <div class="block-content" id="contenido-subir-tareas" hidden="">
+        <div class="block-content ocultar-pantalla" id="contenido-subir-tareas" hidden="">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-curso"><i class="fa fa-list"></i> Curso</button>
@@ -195,7 +195,7 @@
 </div>
 
 <!-- Contactos -->
-<div id="contenido-estudiante-vista-contactos">
+<div class="ocultar-pantalla" id="contenido-estudiante-vista-contactos">
     <div class="content">
         <div class="row">
             <div class="col-xs-4">
@@ -225,7 +225,7 @@
 </div>
 
 <!-- Chat Personal -->
-<div id="contenido-estudiante-vista-chat-personal">
+<div class="ocultar-pantalla" id="contenido-estudiante-vista-chat-personal">
     <div class="content">
         <div class="row">
             <div class="col-xs-4">

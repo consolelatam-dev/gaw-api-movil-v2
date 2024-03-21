@@ -106,6 +106,10 @@ ul#tabnotas-listado-cursos-asignados-grado {
 }
 /* Fin estilos utilizados en tabconsolidado y tabnotas */
 
+.ocultar-pantalla {
+  display: none;
+}
+
 button.btn-contactos {
   position: fixed;
   bottom: 60px;

@@ -68,6 +68,46 @@ $(function() {
         $("#contenido-maestro-tarea-entregada").hide();
         $("#contenido-maestro-vista-contactos").hide();
         $("#contenido-maestro-vista-chat-personal").hide();
+
+        if($("#contenido-maestro-grados").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-grados").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-maestro-cursos").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-cursos").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-maestro-unidades").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-unidades").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-maestro-temas").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-temas").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-maestro-tareas").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-tareas").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-maestro-detalle-tarea").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-detalle-tarea").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-maestro-tareas-entregadas").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-tareas-entregadas").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-maestro-tarea-entregada").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-tarea-entregada").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-maestro-vista-contactos").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-vista-contactos").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-maestro-vista-chat-personal").hasClass("ocultar-pantalla")) {
+            $("#contenido-maestro-vista-chat-personal").removeClass("ocultar-pantalla");
+        }
     }
 
     function grados() {

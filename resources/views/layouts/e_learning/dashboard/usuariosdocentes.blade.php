@@ -5,7 +5,7 @@
 <div class="content content-bordered" id="maestro-contenedor-pantallas">
     <div class="block">        
         <!-- Grados -->
-        <div class="block-content" id="contenido-maestro-grados" style="padding-bottom: 20px;">
+        <div class="block-content ocultar-pantalla" id="contenido-maestro-grados" style="padding-bottom: 20px;">
             <div class="block-header">
                 <h3 class="text-center">Grados</h3>
             </div>
@@ -13,7 +13,7 @@
         </div>
 
         <!-- Cursos -->
-        <div class="block-content" id="contenido-maestro-cursos" style="padding-bottom: 20px;">
+        <div class="block-content ocultar-pantalla" id="contenido-maestro-cursos" style="padding-bottom: 20px;">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -28,7 +28,7 @@
         </div>
 
         <!-- Unidades -->
-        <div class="block-content" id="contenido-maestro-unidades" style="padding-bottom: 20px;">
+        <div class="block-content ocultar-pantalla" id="contenido-maestro-unidades" style="padding-bottom: 20px;">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -43,7 +43,7 @@
         </div>
 
         <!-- Temas -->
-        <div class="block block-content" id="contenido-maestro-temas" style="padding-bottom: 20px;" hidden="">
+        <div class="block block-content ocultar-pantalla" id="contenido-maestro-temas" style="padding-bottom: 20px;" hidden="">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -64,7 +64,7 @@
         </div>
 
         <!-- Tareas -->
-        <div class="block-content" id="contenido-maestro-tareas" style="padding-bottom: 20px;" hidden="">
+        <div class="block-content ocultar-pantalla" id="contenido-maestro-tareas" style="padding-bottom: 20px;" hidden="">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -89,7 +89,7 @@
         </div>
 
         <!-- Detalle tarea -->
-        <div class="block-content" id="contenido-maestro-detalle-tarea">
+        <div class="block-content ocultar-pantalla" id="contenido-maestro-detalle-tarea">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -159,7 +159,7 @@
         </div>
 
         <!-- Listado de tareas entregadas -->
-        <div class="block-content" id="contenido-maestro-tareas-entregadas">
+        <div class="block-content ocultar-pantalla" id="contenido-maestro-tareas-entregadas">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -176,7 +176,7 @@
         </div>
 
         <!-- Tarea entregada por alumno -->
-        <div class="block-content" id="contenido-maestro-tarea-entregada">
+        <div class="block-content ocultar-pantalla" id="contenido-maestro-tarea-entregada">
             <div class="row">
                 <div class="col-xs-4">
                     <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
@@ -241,7 +241,7 @@
 </div>
 
 <!-- Contactos -->
-<div id="contenido-maestro-vista-contactos">
+<div class="ocultar-pantalla" id="contenido-maestro-vista-contactos">
     <div class="content">
         <div class="row">
             <div class="col-xs-4">
@@ -271,7 +271,7 @@
 </div>
 
 <!-- Chat Personal -->
-<div id="contenido-maestro-vista-chat-personal">
+<div class="ocultar-pantalla" id="contenido-maestro-vista-chat-personal">
     <div class="content">
         <div class="row">
             <div class="col-xs-4">

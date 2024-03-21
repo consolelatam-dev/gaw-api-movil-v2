@@ -57,6 +57,38 @@ $(function() {
         $("#contenido-subir-tareas").hide();
         $("#contenido-estudiante-vista-contactos").hide();
         $("#contenido-estudiante-vista-chat-personal").hide();
+
+        if($("#contenido-cursos").hasClass("ocultar-pantalla")) {
+            $("#contenido-cursos").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-unidades").hasClass("ocultar-pantalla")) {
+            $("#contenido-unidades").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-temas").hasClass("ocultar-pantalla")) {
+            $("#contenido-temas").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-tareas").hasClass("ocultar-pantalla")) {
+            $("#contenido-tareas").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-detalle-tarea").hasClass("ocultar-pantalla")) {
+            $("#contenido-detalle-tarea").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-subir-tareas").hasClass("ocultar-pantalla")) {
+            $("#contenido-subir-tareas").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-estudiante-vista-contactos").hasClass("ocultar-pantalla")) {
+            $("#contenido-estudiante-vista-contactos").removeClass("ocultar-pantalla");
+        }
+
+        if($("#contenido-estudiante-vista-chat-personal").hasClass("ocultar-pantalla")) {
+            $("#contenido-estudiante-vista-chat-personal").removeClass("ocultar-pantalla");
+        }
     }
 
     function agregarContenidoASesionStorage(contenido, data) {
