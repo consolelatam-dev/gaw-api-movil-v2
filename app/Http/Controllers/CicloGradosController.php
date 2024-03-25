@@ -739,6 +739,9 @@ class CicloGradosController extends Controller
                     }
                 }
             }
+            $this->message = "Datos almacenados correctamente";
+            $this->result = true;
+            $this->statusCode = 200;
 
         } catch (\Exception $e) {
             \DB::rollback();
