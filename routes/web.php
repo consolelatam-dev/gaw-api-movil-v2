@@ -4,7 +4,6 @@ if (version_compare(PHP_VERSION, '7.2.0', '>=')) {
 }
 
 use App\Mail\WelcomeEmail as Welcome;
-use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Mail;
 
 /*
