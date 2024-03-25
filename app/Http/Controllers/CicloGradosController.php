@@ -15,6 +15,7 @@ use App\Cargos;
 use App\Http\Requests\CicloGradosRequest;
 use Auth;
 use Illuminate\Support\Collection;
+use App\CourseUnit;
 
 use App\repositories\RecuperacionesRepository;
 
@@ -695,6 +696,52 @@ class CicloGradosController extends Controller
             case 10:
                 return "diversificadopormadurezfindesemana";
                 break;
+        }
+    }
+
+
+    public function loadUnitCourses($cicloId){
+        try{
+            $cicloGrados = CicloGrados::whereCicloId($cicloId)->whereEstado(1)->get();
+            foreach ($cicloGrados as $cicloGrado) {
+                $noNotas = $cicloGrado->grado->cantidad_ingreso_notas;
+                $docenteCursos = DocenteCursos::whereCicloGradoId($cicloGrado->id)->get();
+                foreach ($docenteCursos as $docenteCurso) {
+                    $countCourseUnit = CourseUnit::whereTeacherCourseId($docenteCurso->id)->count();
+
+                    if($countCourseUnit == 0){
+                        \DB::beginTransaction();
+                        $courseUnit = false;
+                        for ($i=0; $i < $noNotas; $i++) { 
+                            $courseUnit = CourseUnit::create([
+                                'teacher_course_id' => $docenteCurso->id,
+                                'name' => "Unidad ". ($i + 1),
+                                'value' => 100,
+                                'open' => 1
+                            ]);
+                        }
+                        if($courseUnit){
+                            \DB::commit();
+                        } else {
+                            throw new \Exception("No se pudo guardar la unidad al docente curso ==> ".$docenteCurso->id);
+                        }
+                    }
+                }
+            }
+
+        } catch (Exception $e) {
+            \DB::rollback();
+            $this->message = $e->getMessage();
+            $this->result = false;
+            $this->statusCode = 200;
+        } finally {
+            $response = [
+                'message' => $this->message,
+                'records' => $this->records,
+                'result'  => $this->result
+            ];
+
+            return response()->json($response, $this->statusCode);
         }
     }
 }

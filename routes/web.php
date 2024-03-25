@@ -4,6 +4,7 @@ if (version_compare(PHP_VERSION, '7.2.0', '>=')) {
 }
 
 use App\Mail\WelcomeEmail as Welcome;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Mail;
 
 /*
@@ -275,6 +276,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('messages', 'MessageController@messagesBetweenTwoUsers');
         Route::post('new-message', 'MessageController@store');
         Route::post('upload-chat-image', 'Chat\UserChatController@uploadChatImage');
+        Route::post('load-course-unit/{cicloId}', 'CicloGradosController@loadUnitCourses');
     });
 
     Route::group(['prefix' => 'crud'], function () {
