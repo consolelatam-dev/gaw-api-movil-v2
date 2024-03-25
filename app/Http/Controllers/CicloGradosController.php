@@ -16,6 +16,7 @@ use App\Http\Requests\CicloGradosRequest;
 use Auth;
 use Illuminate\Support\Collection;
 use App\CourseUnit;
+use Log;
 
 use App\repositories\RecuperacionesRepository;
 
@@ -703,12 +704,17 @@ class CicloGradosController extends Controller
     public function loadUnitCourses($cicloId){
         try{
             $cicloGrados = CicloGrados::whereCicloId($cicloId)->whereEstado(1)->get();
+            Log::info(print_r($cicloGrados, true));
             foreach ($cicloGrados as $cicloGrado) {
+                Log::info(print_r($cicloGrado, true));
                 $noNotas = $cicloGrado->grado->cantidad_ingreso_notas;
+                Log::info("No notas ==> ".$noNotas);
                 $docenteCursos = DocenteCursos::whereCicloGradoId($cicloGrado->id)->get();
+                Log::info(print_r($docenteCursos, true));
                 foreach ($docenteCursos as $docenteCurso) {
+                    Log::info(print_r($docenteCurso, true));
                     $countCourseUnit = CourseUnit::whereTeacherCourseId($docenteCurso->id)->count();
-
+                    Log::info("countCourseUnit ==> ".$countCourseUnit);
                     if($countCourseUnit == 0){
                         \DB::beginTransaction();
                         $courseUnit = false;
@@ -722,7 +728,9 @@ class CicloGradosController extends Controller
                         }
                         if($courseUnit){
                             \DB::commit();
+                            Log::info("Se registro el couse unit");
                         } else {
+                            Log::info("No se registro el couse unit");
                             throw new \Exception("No se pudo guardar la unidad al docente curso ==> ".$docenteCurso->id);
                         }
                     }
