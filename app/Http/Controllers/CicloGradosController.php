@@ -715,18 +715,20 @@ class CicloGradosController extends Controller
                     Log::info("countCourseUnit[".$countCourseUnit."]");
                     if($countCourseUnit == 0){
                         \DB::beginTransaction();
-                        $courseUnit = false;
-                        Log::info("courseUnit[".$courseUnit."]");
+                        $courseUnitSave = 0;
                         for ($i=0; $i < $noNotas; $i++) { 
                             Log::info("add unit course[".($i+1)."] docenteCurso[".$docenteCurso->id."]");
-                            $courseUnit = CourseUnit::create([
-                                'teacher_course_id' => $docenteCurso->id,
-                                'name' => "Unidad ". ($i + 1),
-                                'value' => 100,
-                                'open' => 1
-                            ]);
+                            $courseUnit = new CourseUnit();
+                            $courseUnit->teacher_course_id = $docenteCurso->id;
+                            $courseUnit->name = "Unidad ". ($i + 1);
+                            $courseUnit->value = 100;
+                            $courseUnit->open = 1;
+                            $courseUnit->save();
+                            if($courseUnit){
+                                $courseUnitSave++;
+                            }
                         }
-                        if($courseUnit){
+                        if($courseUnitSave === $noNotas){
                             Log::info('commit');
                             \DB::commit();
                         } else {
@@ -737,7 +739,7 @@ class CicloGradosController extends Controller
                 }
             }
 
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             \DB::rollback();
             $this->message = $e->getMessage();
             $this->result = false;
