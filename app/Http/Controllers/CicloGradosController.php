@@ -704,21 +704,21 @@ class CicloGradosController extends Controller
     public function loadUnitCourses($cicloId){
         try{
             $cicloGrados = CicloGrados::whereCicloId($cicloId)->whereEstado(1)->get();
-            Log::info(print_r($cicloGrados, true));
+            Log::info("cicloGrados[".$cicloGrados->count()."]");
             foreach ($cicloGrados as $cicloGrado) {
-                Log::info(print_r($cicloGrado, true));
                 $noNotas = $cicloGrado->grado->cantidad_ingreso_notas;
-                Log::info("No notas ==> ".$noNotas);
+                Log::info("notas[".$noNotas."] grado[".$cicloGrado->grado->id."]");
                 $docenteCursos = DocenteCursos::whereCicloGradoId($cicloGrado->id)->get();
-                Log::info(print_r($docenteCursos, true));
+                Log::info("docenteCursos[".$docenteCursos->count()."] grado[".$cicloGrado->grado->id."]");
                 foreach ($docenteCursos as $docenteCurso) {
-                    Log::info(print_r($docenteCurso, true));
                     $countCourseUnit = CourseUnit::whereTeacherCourseId($docenteCurso->id)->count();
-                    Log::info("countCourseUnit ==> ".$countCourseUnit);
+                    Log::info("countCourseUnit[".$countCourseUnit."]");
                     if($countCourseUnit == 0){
                         \DB::beginTransaction();
                         $courseUnit = false;
+                        Log::info("courseUnit[".$courseUnit."]");
                         for ($i=0; $i < $noNotas; $i++) { 
+                            Log::info("add unit course[".($i+1)."] docenteCurso[".$docenteCurso->id."]");
                             $courseUnit = CourseUnit::create([
                                 'teacher_course_id' => $docenteCurso->id,
                                 'name' => "Unidad ". ($i + 1),
@@ -727,10 +727,10 @@ class CicloGradosController extends Controller
                             ]);
                         }
                         if($courseUnit){
+                            Log::info('commit');
                             \DB::commit();
-                            Log::info("Se registro el couse unit");
                         } else {
-                            Log::info("No se registro el couse unit");
+                            Log::info('rollback');
                             throw new \Exception("No se pudo guardar la unidad al docente curso ==> ".$docenteCurso->id);
                         }
                     }
