@@ -722,6 +722,7 @@ class CicloGradosController extends Controller
                             $courseUnit->teacher_course_id = $docenteCurso->id;
                             $courseUnit->name = "Unidad ". ($i + 1);
                             $courseUnit->value = 100;
+                            $courseUnit->percentage = (100 / $noNotas);
                             $courseUnit->open = 1;
                             $courseUnit->save();
                             if($courseUnit){
