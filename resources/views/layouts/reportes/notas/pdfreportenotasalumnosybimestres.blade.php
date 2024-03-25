@@ -335,6 +335,10 @@
   </main>
   <footer>
     <section>
+      <div style="float:left; color:black;">
+        Permisos:_____  Inasistencias:_____  Faltas:_____
+      </div>
+      <br><br>
       @if(Session('PARAMETROS')['NOTAS_PROMEDIO'] === "TRUE")
        <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }}</div><br>
       @endif
