@@ -78,6 +78,8 @@ $("#consolidado-reportefiltroporgrado").on("change", function() {
 });
 
 function obtenerCursosAsignadosGrado() {
+	$("#listado-cursos-asignados-grado").empty();
+
 	const idGrado = $("#consolidado-reportefiltroporgrado").val();
 	
 	if(idGrado == null || idGrado <= 0) return;
@@ -99,8 +101,6 @@ function obtenerCursosAsignadosGrado() {
 			}
 
 			const cursosAsignadosGrado = response.records.asignadosGrado;
-			$("#listado-cursos-asignados-grado").empty();
-
 			if(cursosAsignadosGrado.length <= 0) {
 				const mensajeListadoVacio = '<div class="block-content text-center"><strong>No hay cursos asignados a este grado</strong></div>';
 				$("#listado-cursos-asignados-grado").append(mensajeListadoVacio);
@@ -167,6 +167,10 @@ $('#consolidado-BotonConsultarReporte').on('click',function(){
 
 function ConsultarReportes(datos)
 {
+	console.log({
+		"datos": datos
+	});
+
 	const datosPartes = datos.split("&");
 	const cicloPartes = datosPartes[0].split("=");
 	const nivelPartes = datosPartes[1].split("=");
@@ -209,13 +213,6 @@ function ConsultarReportes(datos)
 	}
 
 	if(!generandoreporteconsulta) {
-		$('#consolidado-tabla-reportes tbody').html("");
-		generandoreporteconsulta = true;
-		var botonloading = $("#consolidado-BotonConsultarReporte").button("loading");
-		$('#consolidado-BotonBorrardatosconsulta').attr("disabled","");
-		$('#consolidado-Botonexportarreporteexcel').attr("disabled","");
-		$('#consolidado-Botonexportarreportepdf').attr("disabled","");
-
 		const cursosOrdenados = [];
 		$.each($("#listado-cursos-asignados-grado .list-group-item"), function() {
 			cursosOrdenados.push({
@@ -225,6 +222,25 @@ function ConsultarReportes(datos)
 				"periodo": $(this).data('periodocurso'),
 			});
 		});
+
+		if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
+			$.notify({
+				icon: "fa fa-times",
+				message: "No hay cursos asignados a este grado",
+			}, {
+				type: "danger",
+				z_index: 10000,
+				delay: 5000
+			});
+			return;
+		}
+
+		$('#consolidado-tabla-reportes tbody').html("");
+		generandoreporteconsulta = true;
+		var botonloading = $("#consolidado-BotonConsultarReporte").button("loading");
+		$('#consolidado-BotonBorrardatosconsulta').attr("disabled","");
+		$('#consolidado-Botonexportarreporteexcel').attr("disabled","");
+		$('#consolidado-Botonexportarreportepdf').attr("disabled","");
 
 		const propiedades = {
 			"notas": [],
@@ -251,6 +267,10 @@ function ConsultarReportes(datos)
 			type: "POST",
 			data: payload,
 			success: function(response) {
+				console.log({
+					'response reporte consolidado notas': response
+				});
+
 				if(!response.result) {
 					$.notify({
 						icon: "fa fa-times",
@@ -262,6 +282,26 @@ function ConsultarReportes(datos)
 					});
 					return;
 				}
+
+				const dataResponse = response.records.data[0];
+				if(dataResponse.nombre == null || dataResponse.nombre == "" || dataResponse.cursos.length <= 0 || dataResponse.cursos == null || dataResponse.estudiantes.length <= 0 || dataResponse.estudiantes == null) {
+					generandoreporteconsulta = false;
+					botonloading.button("reset");
+					$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
+					$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
+					$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
+
+					$.notify({
+						icon: "fa fa-times",
+						message: "No existen registros",
+					}, {
+						type: "danger",
+						z_index: 10000,
+						delay: 5000
+					});
+					return;
+				}
+
 
 				$.notify({icon: "fa fa-times" , message: response.message},{type: "success", z_index: 10000, delay: 5000});		
 				DibujarTablaReporte(response.records);
@@ -417,6 +457,18 @@ $('#consolidado-Botonexportarreporteexcel').on('click', function() {
 		});
 	});
 
+	if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
+		$.notify({
+			icon: "fa fa-times",
+			message: "No hay cursos asignados a este grado",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
 	const propiedades = {
 		"notas": [],
 		"cursosOrdenados": cursosOrdenados,
@@ -484,6 +536,18 @@ $('#consolidado-Botonexportarreportepdf').on('click', function(e) {
 			"periodo": $(this).data('periodocurso'),
 		});
 	});
+
+	if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
+		$.notify({
+			icon: "fa fa-times",
+			message: "No hay cursos asignados a este grado",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
 
 	const propiedades = {
 		"notas": [],

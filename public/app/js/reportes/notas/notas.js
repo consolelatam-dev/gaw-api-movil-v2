@@ -64,7 +64,8 @@
 
 	function obtenerCursosAsignadosGrado(id) {
 		if(id == null || id <= 0) return;
-	
+		$("#tabnotas-listado-cursos-asignados-grado").empty();
+
 		$.ajax({
 			url: `ws/web/cursos-asignados-grado/${id}`,
 			type: 'GET',
@@ -82,8 +83,6 @@
 				}
 
 				const cursosAsignadosGrado = response.records.asignadosGrado;
-				$("#tabnotas-listado-cursos-asignados-grado").empty();
-	
 				if(cursosAsignadosGrado.length <= 0) {
 					const mensajeListadoVacio = '<div class="block-content text-center"><strong>No hay cursos asignados a este grado</strong></div>';
 					$("#tabnotas-listado-cursos-asignados-grado").append(mensajeListadoVacio);
@@ -202,6 +201,18 @@
 			});
 		});
 
+		if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
+			$.notify({
+				icon: "fa fa-times",
+				message: "No hay cursos asignados a este grado",
+			}, {
+				type: "danger",
+				z_index: 10000,
+				delay: 5000
+			});
+			return;
+		}
+
 		const parametros = {
 			"cursosOrdenados": cursosOrdenados,
 		};
@@ -259,24 +270,6 @@
 			const payload = {
 				"parametros": JSON.stringify(parametros),
 			};
-
-			// $.getJSON("reporte/reportenotasalumnosxbimestres",datos+"&page="+paginatornumeroseleccionado,function(result){
-			// 	generandoreporteconsulta = false;
-			// 	botonloading.button("reset");
-			// 	console.log(result);
-			// 	if(result.result)
-			// 	{
-			// 		$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
-			// 		DibujarTablaReporte(result.records)
-			// 	}else{
-			// 		$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-			// 	}
-			// 	$('#notasalumnosbimestres-BotonBorrardatosconsulta').removeAttr("disabled");
-			// 	$('#notasalumnosbimestres-Botonexportarreporteexcel').removeAttr("disabled");
-			// 	$('#notasalumnosbimestres-Botonexportarreportepdf').removeAttr("disabled");
-			
-			// 	//CalcularTotalDeregistrosEnConsulta();
-			// });
 
 			$.ajax({
 				url: "reporte/reportenotasalumnosxbimestresweb",
@@ -614,6 +607,18 @@
 			});
 		});
 
+		if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
+			$.notify({
+				icon: "fa fa-times",
+				message: "No hay cursos asignados a este grado",
+			}, {
+				type: "danger",
+				z_index: 10000,
+				delay: 5000
+			});
+			return;
+		}
+
 		const propiedades = {
 			"cursosOrdenados": cursosOrdenados,
 		};
@@ -686,16 +691,6 @@
             iframe.src = blobURL;
  
         }, 2000);*/
-			
-
-
-
-
-		
-
-
- 
-
 	})
 
 

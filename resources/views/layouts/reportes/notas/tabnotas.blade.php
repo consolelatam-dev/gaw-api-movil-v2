@@ -187,6 +187,9 @@
 											<h2 class="block-title text-center">Cursos asignados al grado</h2>
 										</div>
 										<div class="block-content">
+											<p>
+												<small style="font-weight: bold;">Selecciona y arrastra los cursos para ordenarlos segun tu preferencia. El orden en el que se visualizan los cursos en este apartado determinara el orden en el que se muestren en los reportes</small>
+											</p>
 											<input type="text" class="form-control mb-20" placeholder="Busque un curso" id="tabnotas-input-buscar-cursos-asignados-grado">
 											<ul class="list-group" id="tabnotas-listado-cursos-asignados-grado"></ul>
 										</div>
