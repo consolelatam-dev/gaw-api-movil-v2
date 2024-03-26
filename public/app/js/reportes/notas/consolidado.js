@@ -167,10 +167,6 @@ $('#consolidado-BotonConsultarReporte').on('click',function(){
 
 function ConsultarReportes(datos)
 {
-	console.log({
-		"datos": datos
-	});
-
 	const datosPartes = datos.split("&");
 	const cicloPartes = datosPartes[0].split("=");
 	const nivelPartes = datosPartes[1].split("=");
@@ -267,10 +263,6 @@ function ConsultarReportes(datos)
 			type: "POST",
 			data: payload,
 			success: function(response) {
-				console.log({
-					'response reporte consolidado notas': response
-				});
-
 				if(!response.result) {
 					$.notify({
 						icon: "fa fa-times",

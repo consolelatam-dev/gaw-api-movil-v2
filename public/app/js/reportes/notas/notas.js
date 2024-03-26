@@ -191,32 +191,7 @@
 
 	function ConsultarReportes(datos)
 	{
-		const cursosOrdenados = [];
-		$.each($("#tabnotas-listado-cursos-asignados-grado .list-group-item"), function() {
-			cursosOrdenados.push({
-				"id": $(this).data('idcurso'),
-				"nombre": $(this).data('nombrecurso'),
-				"estado": $(this).data('estadocurso'),
-				"periodo": $(this).data('periodocurso'),
-			});
-		});
-
-		if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
-			$.notify({
-				icon: "fa fa-times",
-				message: "No hay cursos asignados a este grado",
-			}, {
-				type: "danger",
-				z_index: 10000,
-				delay: 5000
-			});
-			return;
-		}
-
-		const parametros = {
-			"cursosOrdenados": cursosOrdenados,
-		};
-
+		const parametros = {};
 		const paresLlaveValor = datos.split("&");
 		paresLlaveValor.forEach(parLlaveValor => {
 			let parLlaveValorPartes = parLlaveValor.split("=");
@@ -258,6 +233,30 @@
 			});
 			return;
 		}
+
+		const cursosOrdenados = [];
+		$.each($("#tabnotas-listado-cursos-asignados-grado .list-group-item"), function() {
+			cursosOrdenados.push({
+				"id": $(this).data('idcurso'),
+				"nombre": $(this).data('nombrecurso'),
+				"estado": $(this).data('estadocurso'),
+				"periodo": $(this).data('periodocurso'),
+			});
+		});
+
+		if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
+			$.notify({
+				icon: "fa fa-times",
+				message: "No hay cursos asignados a este grado",
+			}, {
+				type: "danger",
+				z_index: 10000,
+				delay: 5000
+			});
+			return;
+		}
+
+		parametros["cursosOrdenados"] = cursosOrdenados;
 
 		if(!generandoreporteconsulta) {
 			$('#notasalumnosbimestres-tabla-reportes tbody').html("");
