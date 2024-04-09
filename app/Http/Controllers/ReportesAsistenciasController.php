@@ -123,7 +123,7 @@ class ReportesAsistenciasController extends Controller
 			$sec->on('sec.id','=','cg.seccion_id');
 		})->join('users as us',function($us) {
 			$us->on('us.id','=','fi.estudiante_id');
-		})->select(\DB::raw('DATE_FORMAT(asis.fechahora, "%d/%m/%Y %H:%m:%s") as fecha,
+		})->select(\DB::raw('DATE_FORMAT(asis.fechahora, "%Y-%m-%d %H:%i:%s") as fecha,
 							 asis.estado as estado,
 							 us.carnet as carnet,
 							 CONCAT(gr.nombre," ",CASE WHEN gr.nivel = 1 THEN "Preprimaria" WHEN gr.nivel = 2 THEN "Primaria" WHEN gr.nivel = 3 THEN "Basico matutino" WHEN gr.nivel = 4 THEN "Basico vespertino" WHEN gr.nivel = 5 THEN "Diversificado Matutino" WHEN gr.nivel = 6 THEN "Diversificado Vespertino" WHEN gr.nivel = 7 THEN "Basico normal fin de semana" WHEN gr.nivel = 8 THEN "Diversificado normal fin de semana" WHEN gr.nivel = 9  THEN "basico por madurez fin de semana"  WHEN gr.nivel= 10 THEN "Diversificado por madurez fin de semana" END ," ",sec.letra," ",cicl.ciclo) as grado,
@@ -138,7 +138,7 @@ class ReportesAsistenciasController extends Controller
 	 	$consulta = \DB::table('asistencias as asis')
 	 	->join('users as us',function($us) {
 			$us->on('us.id','=','asis.user_id');
-		})->select(\DB::raw('DATE_FORMAT(asis.fechahora, "%d/%m/%Y %H:%m:%s") as fecha,
+		})->select(\DB::raw('DATE_FORMAT(asis.fechahora, "%Y-%m-%d %H:%i:%s") as fecha,
 			asis.estado as estado, 
 			us.carnet as carnet,
 			CONCAT(us.last_name,", ",us.first_name) as usuario'
