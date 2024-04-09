@@ -1,3 +1,5 @@
+const PARAMETRO_REPORTES_NOTAS_ORDENADOS_POR_CURSOS = $("#session-data-reportesnotasordenadosporcursos").data("reportesnotasordenadosporcursos");
+
 TotalRegistrosEnTablaReporte = 0;
 generandoreporteconsulta = false;
 
@@ -74,7 +76,9 @@ function AgregarValoresASelectGrados(datos)
 }
 
 $("#consolidado-reportefiltroporgrado").on("change", function() {
-	obtenerCursosAsignadosGrado();
+	if(PARAMETRO_REPORTES_NOTAS_ORDENADOS_POR_CURSOS === "TRUE") {
+		obtenerCursosAsignadosGrado();
+	}
 });
 
 function obtenerCursosAsignadosGrado() {
@@ -165,8 +169,7 @@ $('#consolidado-BotonConsultarReporte').on('click',function(){
 	ConsultarReportes($('#consolidado-formulariodatosconsultareportes').serialize());
 });
 
-function ConsultarReportes(datos)
-{
+function consultarReportesConOrdenamientoPorCursos(datos) {
 	const datosPartes = datos.split("&");
 	const cicloPartes = datosPartes[0].split("=");
 	const nivelPartes = datosPartes[1].split("=");
@@ -335,6 +338,49 @@ function ConsultarReportes(datos)
 	}
 }
 
+function consultarReportesSinOrdenamientoPorCursos(datos) {
+	if(!generandoreporteconsulta)
+	{
+		$('#consolidado-tabla-reportes tbody').html("");
+		generandoreporteconsulta = true;
+		var botonloading = $("#consolidado-BotonConsultarReporte").button("loading");
+		$('#consolidado-BotonBorrardatosconsulta').attr("disabled","");
+		$('#consolidado-Botonexportarreporteexcel').attr("disabled","");
+		$('#consolidado-Botonexportarreportepdf').attr("disabled","");
+		
+
+			
+		$.getJSON("reporte/reporteconsolidadonotas",datos+"&page="+paginatornumeroseleccionado,function(result){
+			if(result.result)
+			{
+				$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
+				DibujarTablaReporte(result.records)
+			}else{
+				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+			}
+			generandoreporteconsulta = false;
+			botonloading.button("reset");
+			$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
+			$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
+			$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
+
+			CalcularTotalDeregistrosEnConsulta();
+		})
+	}
+	else{
+		 $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando el reporte.."},{type: "info", z_index: 10000, delay: 5000});   
+	}
+}
+
+function ConsultarReportes(datos)
+{
+	if(PARAMETRO_REPORTES_NOTAS_ORDENADOS_POR_CURSOS === "TRUE") {
+		consultarReportesConOrdenamientoPorCursos(datos);
+	} else {
+		consultarReportesSinOrdenamientoPorCursos(datos);
+	}
+}
+
 function DibujarTablaReporte(notascursogrado)
 {
 	$('#PaginacionConsolidados').html("");
@@ -435,7 +481,7 @@ function BorrarReporte(){
 	paginatornumeroseleccionado = 1;
 }
 
-$('#consolidado-Botonexportarreporteexcel').on('click', function() {
+function exportarReportePorExcelConOrdenamientoPorCursos() {
 	const datosFormulario = $('#consolidado-formulariodatosconsultareportes').serialize();
 	const queryParams = `${datosFormulario}&page=${paginatornumeroseleccionado}`;
 	const paresLlaveValor = queryParams.split("&");
@@ -513,9 +559,22 @@ $('#consolidado-Botonexportarreporteexcel').on('click', function() {
 
 	const parametros = JSON.stringify(propiedades);
 	window.location.href = `reporte/reporteexcelconsolidadonotasweb?parametros=${parametros}`;
+}
+
+function exportarReportePorExcelSinOrdenamientoPorCursos() {
+	var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val()}
+	window.location.href = "reporte/reporteexcelconsolidadonotas?"+$('#consolidado-formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
+}
+
+$('#consolidado-Botonexportarreporteexcel').on('click', function() {
+	if(PARAMETRO_REPORTES_NOTAS_ORDENADOS_POR_CURSOS === "TRUE") {
+		exportarReportePorExcelConOrdenamientoPorCursos();
+	} else {
+		exportarReportePorExcelSinOrdenamientoPorCursos();
+	}
 });
 
-$('#consolidado-Botonexportarreportepdf').on('click', function(e) {
+function exportarReportePorPDFConOrdenamientoPorCursos() {
 	const datosFormulario = $('#consolidado-formulariodatosconsultareportes').serialize();
 	const queryParams = `${datosFormulario}&page=${paginatornumeroseleccionado}`;
 	const paresLlaveValor = queryParams.split("&");
@@ -594,6 +653,20 @@ $('#consolidado-Botonexportarreportepdf').on('click', function(e) {
 	const parametros = JSON.stringify(propiedades);
 	const urlPDF = `reporte/reportepdfconsolidadosweb?parametros=${parametros}`;
 	window.open(urlPDF, '_blank');
+}
+
+function exportarReportePDFSinOrdenamientoPorCursos() {
+	var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val()}
+	var urlpdf = "reporte/reportepdfconsolidados?"+$('#consolidado-formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
+	window.open(urlpdf,'_blank');
+}
+
+$('#consolidado-Botonexportarreportepdf').on('click', function(e) {
+	if(PARAMETRO_REPORTES_NOTAS_ORDENADOS_POR_CURSOS === "TRUE") {
+		exportarReportePorPDFConOrdenamientoPorCursos();
+	} else {
+		exportarReportePDFSinOrdenamientoPorCursos();
+	}
 });
 
 

@@ -1,3 +1,5 @@
+const PARAMETRO_REPORTES_NOTAS_ORDENADOS_POR_CURSOS = $("#session-data-reportesnotasordenadosporcursos").data("reportesnotasordenadosporcursos");
+
 TotalRegistrosEnTablaReporte = 0;
 generandoreporteconsulta = false;
 
@@ -142,7 +144,9 @@ dragula([document.getElementById("tabnotas-listado-cursos-asignados-grado")], {
 
 $('#notasalumnosbimestres-reportefiltroporgrado').on('change',function(){
 	var id = $(this).val();
-	obtenerCursosAsignadosGrado(id);
+	if(PARAMETRO_REPORTES_NOTAS_ORDENADOS_POR_CURSOS === "TRUE") {
+		obtenerCursosAsignadosGrado(id);
+	}
 	ConsultarTodasLasFichasPorCicloGrado(id);
 });
 
@@ -189,8 +193,7 @@ $('#notasalumnosbimestres-BotonConsultarReporte').on('click',function(){
 	ConsultarReportes($('#notasalumnosbimestres-formulariodatosconsultareportes').serialize());
 });
 
-function ConsultarReportes(datos)
-{
+function consultarReportesConOrdenamientoPorCursos(datos) {
 	const parametros = {};
 	const paresLlaveValor = datos.split("&");
 	paresLlaveValor.forEach(parLlaveValor => {
@@ -332,6 +335,50 @@ function ConsultarReportes(datos)
 			z_index: 10000,
 			delay: 5000,
 		});   
+	}
+}
+
+function consultarReportesSinOrdenamientoPorCursos(datos) {
+	console.log(datos);
+	if(!generandoreporteconsulta)
+	{
+		$('#notasalumnosbimestres-tabla-reportes tbody').html("");
+		generandoreporteconsulta = true;
+		var botonloading = $("#notasalumnosbimestres-BotonConsultarReporte").button("loading");
+		$('#notasalumnosbimestres-BotonBorrardatosconsulta').attr("disabled","");
+		$('#notasalumnosbimestres-Botonexportarreporteexcel').attr("disabled","");
+		$('#notasalumnosbimestres-Botonexportarreportepdf').attr("disabled","");
+		
+
+			
+		$.getJSON("reporte/reportenotasalumnosxbimestres",datos+"&page="+paginatornumeroseleccionado,function(result){
+			generandoreporteconsulta = false;
+			botonloading.button("reset");
+			if(result.result)
+			{
+				$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
+				DibujarTablaReporte(result.records)
+			}else{
+				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+			}
+			$('#notasalumnosbimestres-BotonBorrardatosconsulta').removeAttr("disabled");
+			$('#notasalumnosbimestres-Botonexportarreporteexcel').removeAttr("disabled");
+			$('#notasalumnosbimestres-Botonexportarreportepdf').removeAttr("disabled");
+
+			//CalcularTotalDeregistrosEnConsulta();
+		})
+	}
+	else{
+		 $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando el reporte.."},{type: "info", z_index: 10000, delay: 5000});   
+	}
+}
+
+function ConsultarReportes(datos)
+{
+	if(PARAMETRO_REPORTES_NOTAS_ORDENADOS_POR_CURSOS === "TRUE") {
+		consultarReportesConOrdenamientoPorCursos(datos);
+	} else {
+		consultarReportesSinOrdenamientoPorCursos(datos);
 	}
 }
 
@@ -591,7 +638,7 @@ $('#notasalumnosbimestres-Botonexportarreporteexcel').on('click',function(){
 	window.location.href = "reporte/reporteexcelnotasalumnosbimestresnotas?"+$('#notasalumnosbimestres-formulariodatosconsultareportes').serialize();
 })
 
-$('#notasalumnosbimestres-Botonexportarreportepdf').on('click', function(e) {
+function exportarReportePorPDFConOrdenamientoPorCursos() {
 	const datosFormulario = $('#notasalumnosbimestres-formulariodatosconsultareportes').serialize();
 	const queryParams = `${datosFormulario}&page=${paginatornumeroseleccionado}`;
 	const paresLlaveValor = queryParams.split("&");
@@ -666,30 +713,19 @@ $('#notasalumnosbimestres-Botonexportarreportepdf').on('click', function(e) {
 	const parametros = JSON.stringify(propiedades);
 	const urlPDF = `reporte/reportepdfnotasalumnosxbimestresweb?parametros=${parametros}`;
 	window.open(urlPDF, '_blank');
-	/*var pdf = new jsPDF('p', 'pt', [580, 630]);
-	html2canvas($(".imprimir-boleta-nota")[0], {
-		onrendered: function(canvas) {
-			document.body.appendChild(canvas);
-			var ctx = canvas.getContext('2d');
-			var imgData = canvas.toDataURL("image/png", 1.0);
-			var width = canvas.width;
-			var height = canvas.clientHeight;
-			pdf.addImage(imgData, 'PNG', 20, 20, (width - 10), (height));
+}
 
-		}
-	});
-	setTimeout(function() {
+function exportarReportePDFSinOrdenamientoPorCursos() {
+	var urlpdf = "reporte/reportepdfnotasalumnosxbimestres?"+$('#notasalumnosbimestres-formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
+	window.open(urlpdf,'_blank');
+}
 
-		pdf.save('sample.pdf');
-
-		var blob = pdf.output("blob");
-
-		var blobURL = URL.createObjectURL(blob);
-
-		var iframe = document.getElementById('sample-pdf');
-		iframe.src = blobURL;
-
-	}, 2000);*/
+$('#notasalumnosbimestres-Botonexportarreportepdf').on('click', function(e) {
+	if(PARAMETRO_REPORTES_NOTAS_ORDENADOS_POR_CURSOS === "TRUE") {
+		exportarReportePorPDFConOrdenamientoPorCursos();
+	} else {
+		exportarReportePDFSinOrdenamientoPorCursos();
+	}
 })
 
 

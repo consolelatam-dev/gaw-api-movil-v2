@@ -4,6 +4,10 @@
 			<div class="col-sm-8">
 				<form id="consolidado-formulariodatosconsultareportes">
 					<div class="block block-bordered" id="consolidado-Block-filtros-reportes">
+						<div id="session-data-reportesnotasordenadosporcursos"
+							data-reportesnotasordenadosporcursos="{{ session('PARAMETROS')['REPORTES_NOTAS_ORDENADOS_POR_CURSOS'] }}"
+							style="display: none;">
+						</div>
 						<div class="block-header">
 							<ul class="block-options">
 			                    <li>
@@ -13,10 +17,14 @@
 							<div class="block-title text-center">
 								Filtros
 							</div>
-							<div class="block-content">
-								<i class="fa fa-warning text-danger"></i> 
-								<strong>Campos marcados con asterisco son obligatorios <span class="text-danger">*</span></strong>
-							</div>
+							@if(Session("PARAMETROS")["REPORTES_NOTAS_ORDENADOS_POR_CURSOS"] === "TRUE")
+								<div class="block-content">
+									<i class="fa fa-warning text-danger"></i> 
+									<strong>
+										Campos marcados con asterisco son obligatorios <span class="text-danger">*</span>
+									</strong>
+								</div>
+							@endif
 						</div>
 						<div class="block-content">
 							<div class="row">
@@ -32,7 +40,11 @@
 														<select id="consolidado-reportefiltroporciclo" class="form-control" style="width:100%;" name="ciclo">
 															
 														</select>
-														<label for="fecha_nacimiento">Ciclo <span class="text-danger">*</span></label>
+														<label for="fecha_nacimiento">Ciclo
+															@if(Session("PARAMETROS")["REPORTES_NOTAS_ORDENADOS_POR_CURSOS"] === "TRUE")
+																<span class="text-danger">*</span>
+															@endif
+														</label>
 													</div>
 												</div>
 												<div class="form-group col-sm-6">
@@ -50,7 +62,11 @@
 															<option value="9">Basico Por Madurez Fin De Semana</option>
 															<option value="10">Diversificado Por Madurez Fin De Semana</option>
 														</select>
-														<label for="nivel">Nivel <span class="text-danger">*</span></label>
+														<label for="nivel">Nivel
+															@if(Session("PARAMETROS")["REPORTES_NOTAS_ORDENADOS_POR_CURSOS"] === "TRUE")
+																<span class="text-danger">*</span>
+															@endif
+														</label>
 													</div>
 												</div>
 											</div>
@@ -69,7 +85,11 @@
 													<select class="form-control" style="width:100%;" id="consolidado-reportefiltroporgrado" name="grado">
 														<option value="0">Todos</option>
 													</select>
-													<label for="grado">Grado <span class="text-danger">*</span></label>
+													<label for="grado">Grado
+														@if(Session("PARAMETROS")["REPORTES_NOTAS_ORDENADOS_POR_CURSOS"] === "TRUE")
+															<span class="text-danger">*</span>
+														@endif
+													</label>
 												</div>
 											</div>
 										</div>
@@ -121,22 +141,24 @@
 									</div>
 								</div>	
 							</div>
-							<div class="row">
-								<div class="col-xs-12">
-									<div class="block block-bordered block-themed">
-										<div class="block-header bg-flat-dark">
-											<h2 class="block-title text-center">Cursos asignados al grado</h2>
-										</div>
-										<div class="block-content">
-											<p>
-												<small style="font-weight: bold;">Selecciona y arrastra los cursos para ordenarlos segun tu preferencia. El orden en el que se visualizan los cursos en este apartado determinara el orden en el que se muestren en los reportes</small>
-											</p>
-											<input type="text" class="form-control mb-20" placeholder="Busque un curso" id="input-buscar-cursos-asignados-grado">
-											<ul class="list-group" id="listado-cursos-asignados-grado"></ul>
+							@if(Session("PARAMETROS")["REPORTES_NOTAS_ORDENADOS_POR_CURSOS"] === "TRUE")
+								<div class="row">
+									<div class="col-xs-12">
+										<div class="block block-bordered block-themed">
+											<div class="block-header bg-flat-dark">
+												<h2 class="block-title text-center">Cursos asignados al grado</h2>
+											</div>
+											<div class="block-content">
+												<p>
+													<small style="font-weight: bold;">Selecciona y arrastra los cursos para ordenarlos segun tu preferencia. El orden en el que se visualizan los cursos en este apartado determinara el orden en el que se muestren en los reportes</small>
+												</p>
+												<input type="text" class="form-control mb-20" placeholder="Busque un curso" id="input-buscar-cursos-asignados-grado">
+												<ul class="list-group" id="listado-cursos-asignados-grado"></ul>
+											</div>
 										</div>
 									</div>
 								</div>
-							</div>
+							@endif
 							<div class="row">
 								<div id="PaginacionConsolidados"></div>
 							</div>
