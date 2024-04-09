@@ -15,7 +15,7 @@ class UsuariosRegistradoresMiddleware
      */
     public function handle($request, Closure $next)
     {
-        if($request->user()->role == 1 || $request->user()->role == 2)
+        if($request->user()->role == 1 || $request->user()->role == 2 || $request->user()->role == 7)
             return $next($request);
         else
             return response()->view('errors.403');

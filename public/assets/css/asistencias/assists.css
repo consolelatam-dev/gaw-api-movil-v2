@@ -1,0 +1,84 @@
+.top-right-menu {
+    display: flex;
+    align-items: center;
+}
+
+.top-right-menu__img {
+    min-height: 32px;
+    height: 32px;
+    max-height: 32px;
+}
+
+.mr-t3rem {
+    margin-top: 3rem;
+}
+
+.mr-b3rem {
+    margin-bottom: 3rem;
+}
+
+span.badge {
+    background-color: #26a69a;
+    color: #fff;
+}
+
+table.attendance-list {
+    table-layout: fixed;
+}
+
+.scroll {
+    border: 0;
+    border-collapse: collapse;
+}
+
+.scroll tr {
+    display: flex;
+}
+
+.scroll td {
+    flex: 1;
+}
+
+.scroll thead tr:after {
+    overflow-y: scroll;
+    visibility: hidden;
+    height: 0;
+}
+
+.scroll thead th {
+    flex: 1;
+    display: block;
+}
+
+.scroll tbody {
+    display: block;
+    overflow-y: auto;
+    height: 250px;
+}
+
+.modal-greeting-user__type-assistance-text.badge {
+    font-size: 2rem;
+    line-height: 44px;
+    height: 44px;
+    margin-left: 0;
+}
+
+.modal.modal-fixed-footer .modal-content.modal-greeting-user__modal-content {
+    height: 100%;
+}
+
+.modal-greeting-user__row-user-information {
+    margin-top: 8rem;
+}
+
+.modal-greeting-user__container-image {
+    height: 200px;
+}
+
+.modal-greeting-user__image {
+    height: 100%;
+}
+
+span.badge.modal-greeting-user__type-assistance-text {
+    float: left;
+}

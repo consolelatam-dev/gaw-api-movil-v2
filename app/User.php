@@ -356,9 +356,12 @@ class User extends Authenticatable implements JWTSubject
         return $this->role === 6;
     }
 
+    public function isAssistant() {
+        return $this->role === 7;
+    }
+
     public function isAdminUser(){
-        // VERIFICAR SI HAY QUE ELIMINAR A ESTUDIANTE DE LA VALIDACION
-        return ($this->isAdmin() || $this->isSecretary() || $this->isTeacher() || $this->isStudent());
+        return ($this->isAdmin() || $this->isSecretary() || $this->isTeacher() || $this->isStudent() || $this->isAssistant());
     }
 
     //Es menor

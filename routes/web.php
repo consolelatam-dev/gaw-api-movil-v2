@@ -18,7 +18,9 @@ use Illuminate\Support\Facades\Mail;
  */
 
 Route::get('/', function () {
-    if (Auth::check() && Session()->has('PARAMETROS')) {
+    if(Auth::check() && Auth::user()->isAssistant()) {
+        return view('assists');
+    } else if (Auth::check() && Session()->has('PARAMETROS')) {
         return view('index');
     } else {
         return view('login');

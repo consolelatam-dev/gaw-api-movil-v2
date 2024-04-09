@@ -46,8 +46,8 @@ class Asistencias extends Model
 
     }
 
-    public function setObservacionesAttribute($value){
-        $this->attributes['observaciones'] = $this->getDetail();
+    public function setObservacionesAttribute($value) {
+        $this->attributes['observaciones'] = !empty($value) ? $value : "N/D";
     }
 
 
