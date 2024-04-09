@@ -73,9 +73,90 @@ function AgregarValoresASelectGrados(datos)
 	}
 }
 
+$("#consolidado-reportefiltroporgrado").on("change", function() {
+	obtenerCursosAsignadosGrado();
+});
 
+function obtenerCursosAsignadosGrado() {
+	$("#listado-cursos-asignados-grado").empty();
 
+	const idGrado = $("#consolidado-reportefiltroporgrado").val();
+	
+	if(idGrado == null || idGrado <= 0) return;
 
+	$.ajax({
+		url: `ws/web/cursos-asignados-grado/${idGrado}`,
+		type: 'GET',
+		success: function(response) {
+			if(!response.result) {
+				jQuery.notify({
+					icon: "fa fa-times",
+					message: response.message,
+				}, {
+					type: "danger",
+					z_index: 10000,
+					delay: 5000
+				});
+				return;
+			}
+
+			const cursosAsignadosGrado = response.records.asignadosGrado;
+			if(cursosAsignadosGrado.length <= 0) {
+				const mensajeListadoVacio = '<div class="block-content text-center"><strong>No hay cursos asignados a este grado</strong></div>';
+				$("#listado-cursos-asignados-grado").append(mensajeListadoVacio);
+				return;
+			}
+
+			cursosAsignadosGrado.forEach(cursoAsignadoGrado => {
+				const elementoCurso = $("<a></a>", {
+					"href": "javascript:void(0);",
+					"class": "list-group-item ordenar-curso",
+					"data-idcurso": cursoAsignadoGrado.id,
+					"data-nombrecurso": cursoAsignadoGrado.nombre,
+					"data-estadocurso": cursoAsignadoGrado.estado,
+					"data-periodocurso": cursoAsignadoGrado.periodo,
+					text: cursoAsignadoGrado.nombre,
+				});
+
+				$(elementoCurso).appendTo("#listado-cursos-asignados-grado");
+			});
+		},
+		error: function(error) {
+			jQuery.notify({
+				icon: "fa fa-times",
+				message: "Ha ocurrido un error al obtener los cursos asignados al grado",
+			}, {
+				type: "danger",
+				z_index: 10000,
+				delay: 5000,
+			});
+			return;
+		},
+	});
+}
+
+$("#input-buscar-cursos-asignados-grado").on("keyup", function() {
+	const filtro = $(this).val().toUpperCase();
+	const cursosAsignadosGrado = $("#listado-cursos-asignados-grado .list-group-item");
+
+	if(cursosAsignadosGrado.length <= 0) return;
+
+	$.each(cursosAsignadosGrado, function() {
+		const coincidencia = $(this).data('nombrecurso').toUpperCase().indexOf(filtro);
+		if(coincidencia > -1) {
+			$(this).show();
+		} else {
+			$(this).hide();
+		}
+	});
+});
+
+// drag and drop cursos asignados a un grado
+dragula([document.getElementById("listado-cursos-asignados-grado")], {
+	moves: function(el, container, handle) {
+		return handle.classList.contains('ordenar-curso');
+	},
+});
 
 //Accion botones , consultar, borrar, exportar a excel y pdf
 
@@ -86,39 +167,172 @@ $('#consolidado-BotonConsultarReporte').on('click',function(){
 
 function ConsultarReportes(datos)
 {
+	const datosPartes = datos.split("&");
+	const cicloPartes = datosPartes[0].split("=");
+	const nivelPartes = datosPartes[1].split("=");
+	const gradoPartes = datosPartes[2].split("=");
 
-	if(!generandoreporteconsulta)
-	{
+	if(cicloPartes == null || cicloPartes == undefined || cicloPartes[1] == null || cicloPartes[1] == "" || cicloPartes[1] == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un ciclo para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(nivelPartes == null || nivelPartes == undefined || nivelPartes[1] == null || nivelPartes[1] == "" || nivelPartes[1] == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un nivel para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(gradoPartes == null || gradoPartes == undefined || gradoPartes[1] == null || gradoPartes[1] == "" || gradoPartes[1] == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un grado para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(!generandoreporteconsulta) {
+		const cursosOrdenados = [];
+		$.each($("#listado-cursos-asignados-grado .list-group-item"), function() {
+			cursosOrdenados.push({
+				"id": $(this).data('idcurso'),
+				"nombre": $(this).data('nombrecurso'),
+				"estado": $(this).data('estadocurso'),
+				"periodo": $(this).data('periodocurso'),
+			});
+		});
+
+		if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
+			$.notify({
+				icon: "fa fa-times",
+				message: "No hay cursos asignados a este grado",
+			}, {
+				type: "danger",
+				z_index: 10000,
+				delay: 5000
+			});
+			return;
+		}
+
 		$('#consolidado-tabla-reportes tbody').html("");
 		generandoreporteconsulta = true;
 		var botonloading = $("#consolidado-BotonConsultarReporte").button("loading");
 		$('#consolidado-BotonBorrardatosconsulta').attr("disabled","");
 		$('#consolidado-Botonexportarreporteexcel').attr("disabled","");
 		$('#consolidado-Botonexportarreportepdf').attr("disabled","");
-		
 
-			
-		$.getJSON("reporte/reporteconsolidadonotas",datos+"&page="+paginatornumeroseleccionado,function(result){
-			if(result.result)
-			{
-				$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
-				DibujarTablaReporte(result.records)
-			}else{
-				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
+		const propiedades = {
+			"notas": [],
+			"cursosOrdenados": cursosOrdenados,
+		};
+		const queryParams = `${datos}&page=${paginatornumeroseleccionado}`;
+		const paresLlaveValor = queryParams.split("&");
+
+		paresLlaveValor.forEach(parLlaveValor => {
+			let parLLaveValorPartes = parLlaveValor.split("=");
+			if(parLLaveValorPartes[0].includes('notas')) {
+				propiedades["notas"].push(parLLaveValorPartes[1]);
+			} else {
+				propiedades[parLLaveValorPartes[0]] = parLLaveValorPartes[1];
 			}
-			generandoreporteconsulta = false;
-			botonloading.button("reset");
-			$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
-			$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
-			$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
+		});
 
-			CalcularTotalDeregistrosEnConsulta();
-		})
+		const payload = {
+			"parametros": JSON.stringify(propiedades),
+		}
+
+		$.ajax({
+			url: "reporte/reporteconsolidadonotasweb",
+			type: "POST",
+			data: payload,
+			success: function(response) {
+				if(!response.result) {
+					$.notify({
+						icon: "fa fa-times",
+						message: response.message,
+					}, {
+						type: "danger",
+						z_index: 10000,
+						delay: 5000
+					});
+					return;
+				}
+
+				const dataResponse = response.records.data[0];
+				if(dataResponse.nombre == null || dataResponse.nombre == "" || dataResponse.cursos.length <= 0 || dataResponse.cursos == null || dataResponse.estudiantes.length <= 0 || dataResponse.estudiantes == null) {
+					generandoreporteconsulta = false;
+					botonloading.button("reset");
+					$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
+					$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
+					$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
+
+					$.notify({
+						icon: "fa fa-times",
+						message: "No existen registros",
+					}, {
+						type: "danger",
+						z_index: 10000,
+						delay: 5000
+					});
+					return;
+				}
+
+
+				$.notify({icon: "fa fa-times" , message: response.message},{type: "success", z_index: 10000, delay: 5000});		
+				DibujarTablaReporte(response.records);
+
+				generandoreporteconsulta = false;
+				botonloading.button("reset");
+				$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
+				$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
+				$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
+				CalcularTotalDeregistrosEnConsulta();
+			},
+			error: function(error) {
+				$.notify({
+					icon: "fa fa-times",
+					message: "Ha ocurrido un error al obtener los datos del consolidado",
+				}, {
+					type: "danger",
+					z_index: 10000,
+					delay: 5000
+				});
+
+				generandoreporteconsulta = false;
+				botonloading.button("reset");
+				$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
+				$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
+				$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
+				CalcularTotalDeregistrosEnConsulta();
+			},
+		});
+	} else{
+		$.notify({
+			icon: "fa fa-times",
+			message: "Informacion : Aun se esta procesando el reporte..",
+		}, {
+			type: "info",
+			z_index: 10000,
+			delay: 5000,
+		});   
 	}
-	else{
-		 $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando el reporte.."},{type: "info", z_index: 10000, delay: 5000});   
-	}
-	
 }
 
 function DibujarTablaReporte(notascursogrado)
@@ -221,18 +435,166 @@ function BorrarReporte(){
 	paginatornumeroseleccionado = 1;
 }
 
+$('#consolidado-Botonexportarreporteexcel').on('click', function() {
+	const datosFormulario = $('#consolidado-formulariodatosconsultareportes').serialize();
+	const queryParams = `${datosFormulario}&page=${paginatornumeroseleccionado}`;
+	const paresLlaveValor = queryParams.split("&");
+	const cursosOrdenados = [];
+	$.each($("#listado-cursos-asignados-grado .list-group-item"), function() {
+		cursosOrdenados.push({
+			"id": $(this).data('idcurso'),
+			"nombre": $(this).data('nombrecurso'),
+			"estado": $(this).data('estadocurso'),
+			"periodo": $(this).data('periodocurso'),
+		});
+	});
 
+	if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
+		$.notify({
+			icon: "fa fa-times",
+			message: "No hay cursos asignados a este grado",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
 
-$('#consolidado-Botonexportarreporteexcel').on('click',function(){
-	var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val()}
-	window.location.href = "reporte/reporteexcelconsolidadonotas?"+$('#consolidado-formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
-})
+	const propiedades = {
+		"notas": [],
+		"cursosOrdenados": cursosOrdenados,
+	};
 
-$('#consolidado-Botonexportarreportepdf').on('click',function(e){
-	var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val()}
-	var urlpdf = "reporte/reportepdfconsolidados?"+$('#consolidado-formulariodatosconsultareportes').serialize()+"&page="+paginatornumeroseleccionado;
-	window.open(urlpdf,'_blank');
-})
+	paresLlaveValor.forEach(parLlaveValor => {
+		let parLLaveValorPartes = parLlaveValor.split("=");
+		if(parLLaveValorPartes[0].includes('notas')) {
+			propiedades["notas"].push(parLLaveValorPartes[1]);
+		} else {
+			propiedades[parLLaveValorPartes[0]] = parLLaveValorPartes[1];
+		}
+	});
+
+	if(propiedades.ciclo == null || propiedades.ciclo == undefined || propiedades.ciclo == "" || propiedades.ciclo == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un ciclo para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(propiedades.nivel == null || propiedades.nivel == undefined || propiedades.nivel == "" || propiedades.nivel == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un nivel para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(propiedades.grado == null || propiedades.grado == undefined || propiedades.grado == "" || propiedades.grado == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un grado para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	const parametros = JSON.stringify(propiedades);
+	window.location.href = `reporte/reporteexcelconsolidadonotasweb?parametros=${parametros}`;
+});
+
+$('#consolidado-Botonexportarreportepdf').on('click', function(e) {
+	const datosFormulario = $('#consolidado-formulariodatosconsultareportes').serialize();
+	const queryParams = `${datosFormulario}&page=${paginatornumeroseleccionado}`;
+	const paresLlaveValor = queryParams.split("&");
+	const cursosOrdenados = [];
+	$.each($("#listado-cursos-asignados-grado .list-group-item"), function() {
+		cursosOrdenados.push({
+			"id": $(this).data('idcurso'),
+			"nombre": $(this).data('nombrecurso'),
+			"estado": $(this).data('estadocurso'),
+			"periodo": $(this).data('periodocurso'),
+		});
+	});
+
+	if(cursosOrdenados.length <= 0 || cursosOrdenados === null) {
+		$.notify({
+			icon: "fa fa-times",
+			message: "No hay cursos asignados a este grado",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	const propiedades = {
+		"notas": [],
+		"cursosOrdenados": cursosOrdenados,
+	};
+
+	paresLlaveValor.forEach(parLlaveValor => {
+		let parLLaveValorPartes = parLlaveValor.split("=");
+		if(parLLaveValorPartes[0].includes('notas')) {
+			propiedades["notas"].push(parLLaveValorPartes[1]);
+		} else {
+			propiedades[parLLaveValorPartes[0]] = parLLaveValorPartes[1];
+		}
+	});
+
+	if(propiedades.ciclo == null || propiedades.ciclo == undefined || propiedades.ciclo == "" || propiedades.ciclo == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un ciclo para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(propiedades.nivel == null || propiedades.nivel == undefined || propiedades.nivel == "" || propiedades.nivel == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un nivel para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	if(propiedades.grado == null || propiedades.grado == undefined || propiedades.grado == "" || propiedades.grado == "0") {
+		$.notify({
+			icon: "fa fa-times",
+			message: "Debe seleccionar un grado para continuar",
+		}, {
+			type: "danger",
+			z_index: 10000,
+			delay: 5000
+		});
+		return;
+	}
+
+	const parametros = JSON.stringify(propiedades);
+	const urlPDF = `reporte/reportepdfconsolidadosweb?parametros=${parametros}`;
+	window.open(urlPDF, '_blank');
+});
 
 
 
@@ -252,7 +614,3 @@ function CalcularTotalDeregistrosEnConsulta(){
 	}
 
 }
-
-
-
-
