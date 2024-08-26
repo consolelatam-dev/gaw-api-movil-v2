@@ -109,7 +109,16 @@ class AsistenciasController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'carnet' => 'required|string',
-                'registrationDatetime' => 'required|date|date_format:d/m/Y H:i:s',
+                'registrationDatetime' => ['required', function($attribute, $value, $fail) {
+                    try {
+                        $attributeDatetime = Carbon::createFromFormat('d/m/Y H:i:s', $value);
+                        if($attributeDatetime->format('d/m/Y H:i:s') !== $value) {
+                            $fail($attribute . ' no tiene formato de fecha válido');
+                        }
+                    } catch (\Exception $e) {
+                        $fail($attribute . ' no tiene formato de fecha válido');
+                    }
+                }],
                 'typeAssistance' => 'required|numeric',
                 'reason' => 'nullable|string|max:255'
             ]);
