@@ -105,6 +105,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('reportepdfnotasalumnosxbimestresweb', 'ReporteNotasController@ReportePDFNotasAlumnosYBimestresWeb');
 
             Route::post('obtenerreporteconsolidadonotasordenadoporcurso', 'ReporteConsolidadosController@obtenerReporteConsolidadoNotasOrdenadoPorCurso');
+            Route::post('reportepdfsolvenciasestudiantes', 'ReporteSolvenciasController@reportePDFSolvenciasEstudiantes');
         });
     });
 

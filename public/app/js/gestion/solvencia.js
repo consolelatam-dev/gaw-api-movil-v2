@@ -20,6 +20,44 @@ $(document).ready(function(){
 		})
 	}
 
+	$('#idciclogrado').on('change', consultarGradosActivosPorCiclo);
+
+	function consultarGradosActivosPorCiclo() {
+		$('#idgrado').html('');
+		var ciclo = $('#idciclogrado').val();
+
+		$.getJSON('ws/web/consultartodoslosgradosdeunciclo/' + ciclo, function(result) {
+			if(result.result) {
+				$(result.records)
+				{
+					var opt = '<option value="0">Todos</option>';
+					$.each(result.records, function(i, v) {
+						opt += '<option value=' + v.grado_id + '>' + v.gradocompleto + '</option>';
+					});
+					$('#idgrado').html(opt);
+				}
+			}
+		});
+	}
+
+	$('#idgrado').on('change', function(e) {
+		$('#tabla-alumnos-solvencia tbody').html("");
+		let idgrado = $('#idgrado').val();
+
+		if(idgrado == null || idgrado <= 0) {
+			return;
+		}
+
+		$.get("ws/web/buscarestudiantessolventes",{
+			idciclogrado : $('#idciclogrado').val(),
+			nombreestudiante : $('#input-buscar-estudiante').val(),
+			messolvencia : $('#messolvencia').val(),
+			idgrado: $('#idgrado').val()
+		},function(result){
+			InnerHtmlEstudiantes(result.records);
+		});
+	});
+
 	//input-buscar-estudiante
 	$('#input-buscar-estudiante').focus();
 	$('#form-busqueda-estudiante').on('submit',function(e){
@@ -63,8 +101,10 @@ $(document).ready(function(){
 	}
 
 	$('#tabla-alumnos-solvencia tbody').on('click','.btn-imprimir-boletasolvencia',function(){
-		var datosalumno = $(this).data('datosalumno') //JSON.parse($(this).data('datosalumno'));
+		var datosalumno = $(this).data('datosalumno'); //JSON.parse($(this).data('datosalumno'));
+		$("#boleta-solvencia-mes").text(datosalumno.nombre_mes_solvencia);
 		$("#boleta-solvencia-nombre").text(datosalumno.estudiante.nombre_completo);
+		$("#boleta-solvencia-grado").text(datosalumno.grado.nombresinciclo);
 		$("#boleta-solvencia-carnet").text(datosalumno.carnet);
 		$('#modal-imprimir-boletasolvencia').modal("show");
 	});
@@ -126,6 +166,80 @@ $(document).ready(function(){
 
 	    });
 	})
+
+	$('#boton-imprimir-solvencia-grado').on('click', function() {
+		// 1. validar que la tabla este llena con datos correctos
+		let idgrado = $('#idgrado').val();
+		if(idgrado <= 0) {
+			$.notify({
+				icon: "fa fa-times",
+				message: "Debe seleccionar un grado válido",
+			}, {
+				type: "danger",
+				z_index: 10000,
+				delay: 5000
+			});
+			return;
+		}
+
+		// 2. obtener datos de la tabla de cada uno de los alumnos
+		let solvencias = [];
+		let filasTablaAlumnosSolvencia = $('#tabla-alumnos-solvencia tbody tr');
+
+		if(filasTablaAlumnosSolvencia == null || filasTablaAlumnosSolvencia.length <= 0) {
+			$.notify({
+				icon: "fa fa-times",
+				message: "No hay registros",
+			}, {
+				type: "danger",
+				z_index: 10000,
+				delay: 5000
+			});
+			return;
+		}
+
+
+		$('#tabla-alumnos-solvencia tbody tr').each(function() {
+			let boton = $(this).find('td:last-child .btn-imprimir-boletasolvencia');
+			let data = boton.data('datosalumno');
+
+			solvencias.push({
+				'nombre_mes_solvencia': data.nombre_mes_solvencia,
+				'nombre_estudiante': data.estudiante.nombre_completo,
+				'grado': data.grado.nombresinciclo,
+				'carnet': data.carnet
+			});
+		});
+
+		fetch('reporte/reportepdfsolvenciasestudiantes', {
+			method: 'POST',
+			body:  new URLSearchParams({
+				solvencias: JSON.stringify(solvencias)
+			})
+		})
+		.then(response => {
+			if (!response.ok) {
+				throw new Error('Error al generar el PDF');
+			}
+			return response.blob();
+		})
+		.then(blob => {
+			const now = new Date();
+			const timestamp = now.getTime(); 
+
+			const url = window.URL.createObjectURL(blob);
+			const link = document.createElement('a');
+			link.href = url;
+			link.download = `solvencias_${timestamp}.pdf`;
+			document.body.appendChild(link);
+			link.click();
+			document.body.removeChild(link);
+			window.URL.revokeObjectURL(url);
+		})
+		.catch(error => {
+			console.error('Error:', error);
+		});
+	});
 
 	//contenido-imprimir-boleta-mensualidades
 

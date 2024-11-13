@@ -1059,6 +1059,7 @@ $(document).ready(function() {
                                         listarecibosficha += '<h3 class="block-title">#'+ value.no_recibo +'</h3>'
                                     listarecibosficha += '</div>';
                                     listarecibosficha += '<div class="block-content block-content-narrow" id="content-receipts-number' + value.no_recibo + '" style="position:static">';
+                                        // listarecibosficha += '<strong><p>#' + value.no_recibo + '</p></strong>';
                                         listarecibosficha += '<div class="row">';
                                             listarecibosficha += '<div class="col-xs-5 col-sm-5 col-lg-5" >';
                                                 listarecibosficha += '<strong><p>' + datosestablecimiento.ESTABLECIMIENTO + '<br> ' + datosestablecimiento.NOMBRE_EMISOR + '</p></strong>';
@@ -1342,20 +1343,49 @@ $(document).ready(function() {
         });
     })
 
+    // $('#content-historialestudiante #lista-recibos').on('click', '.boton-imprimir-boleta-recibo', function() {
+    //     var id = $(this).data('idrecibo');
+    //     html2canvas($("#content-receipts-number" + id)).then(canvas => {
+    //         var imagen = canvas.toDataURL()
+    //         var ventana = window.open('', 'receipts');
+    //         var img = ventana.document.createElement("img");
+    //         img.setAttribute("src", imagen);
+    //         ventana.document.body.appendChild(img);
+    //         ventana.document.close();
+    //         ventana.focus();
+    //         setTimeout(function() {
+    //             ventana.window.print();
+    //         }, 300);
+    //     });
+    // })
+
     $('#content-historialestudiante #lista-recibos').on('click', '.boton-imprimir-boleta-recibo', function() {
         var id = $(this).data('idrecibo');
-        html2canvas($("#content-receipts-number" + id)).then(canvas => {
-            var imagen = canvas.toDataURL()
-            var ventana = window.open('', 'receipts');
-            var img = ventana.document.createElement("img");
-            img.setAttribute("src", imagen);
-            ventana.document.body.appendChild(img);
-            ventana.document.close();
-            ventana.focus();
-            setTimeout(function() {
-                ventana.window.print();
-            }, 300);
-        });
+        var contenidoImprimir = $('#recibos-estudiante' + id).clone();
+        var contenedorImpresion = $('<div id="print-container-temp"></div>');
+        var printStyles = `
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-container-temp, #print-container-temp * {
+                visibility: visible;
+            }
+            #print-container-temp {
+                position: absolute;
+                left: 0;
+                top: 0;
+            }
+        }
+    </style>
+`;
+        $('head').append(printStyles);
+        contenedorImpresion.append(contenidoImprimir);
+        $('body').append(contenedorImpresion);
+        window.print();
+        contenedorImpresion.remove();
+        $('head').find('style').last().remove();
     })
 
     $('#btn-print-report-card-student').on('click', function() {

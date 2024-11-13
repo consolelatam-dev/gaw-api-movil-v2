@@ -27,6 +27,7 @@ class CicloGrados extends Model
     ];
     protected $appends = [
         'gradocompleto',
+        'gradosinciclo',
         'id_hash'
     ];
 
@@ -41,6 +42,14 @@ class CicloGrados extends Model
             return '';
         }
         return $this->grado->nombre . " " . $this->seccion->letra . " " . $this->grado->descripcion_nivel . " " . $this->ciclo->ciclo;
+    }
+
+    public function getGradoSinCicloAttribute()
+    {
+        if (!$this->ciclo() && !$this->grado() && !$this->seccion()) {
+            return '';
+        }
+        return $this->grado->nombre . " " . $this->seccion->letra . " " . $this->grado->descripcion_nivel;
     }
 
     public function ciclo()

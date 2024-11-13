@@ -23,12 +23,22 @@ class SolvenciasController extends Controller
         try 
         {
              $id = $request->idciclogrado;
+             $idgrado = $request->idgrado;
              $estudiantes = array();
-             $grados = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
+             $gradossinfiltrar = CicloGrados::with(['grado','seccion','fichasimple' => function($query) use ($request){
                 $query->whereHas('solo_estudiante',function($con) use ($request){
                     $con->where(\DB::raw("CONCAT(last_name,' ',first_name)"),"LIKE","%".$request->nombreestudiante."%");
                 });
              }])->where('ciclo_id', $id)->get();
+
+
+             if($idgrado) {
+                $grados = $gradossinfiltrar->filter(function ($grado) use ($idgrado){
+                    return $grado['grado_id'] == $idgrado;
+                });
+             } else {
+                $grados = $gradossinfiltrar;
+             }
 
              foreach ($grados as $key => $value) {
                 if(count($value->fichasimple) > 0){
@@ -55,6 +65,7 @@ class SolvenciasController extends Controller
 
                             $filtro = $arreglopago->where('mes_pago',$request->messolvencia)->where('estado',1)->where('tipo_cargo',1);
                             $esta_solvente = ((count($filtro) > 0) ? true : false);
+                            $nombre_mes_solvencia_seleccionado = $this->mesSolvenciaEstudiante($request->messolvencia, $pagosordenados, $esta_solvente);
 
                             array_push($estudiantes, array(
                                 'id' =>  Hashids::encode($ficha->id),
@@ -62,12 +73,14 @@ class SolvenciasController extends Controller
                                 'es_becado' =>$ficha->es_becado,                                   
                                 'esta_solvente' => $esta_solvente,
                                 'grado' => array(
-                                    'nombre' => $value->gradocompleto
+                                    'nombre' => $value->gradocompleto,
+                                    'nombresinciclo' => $value->gradosinciclo
                                 ),
                                 'estudiante' => array(
                                     'nombre_completo' => $ficha->solo_estudiante->nombre_completo, 
                                 ),
-                                'pagos' => $pagosordenados->values()->all() 
+                                'pagos' => $pagosordenados->values()->all(),
+                                'nombre_mes_solvencia' => $nombre_mes_solvencia_seleccionado 
                             ));
                         }
                         
@@ -97,5 +110,33 @@ class SolvenciasController extends Controller
 
         }
     		     
+    }
+
+    private function mesSolvenciaEstudiante($mes_solvencia, $pagosordenados, $esta_solvente) {
+        $pagosordenados = $pagosordenados->toArray();
+        $meses_pagados = array_filter($pagosordenados, function ($pago) {
+            return $pago['estado'] == 1 && $pago['tipo_cargo'] == 1;
+        });
+    
+        if (empty($meses_pagados)) {
+            return '';
+        }
+
+        $mes_solvencia = is_numeric($mes_solvencia) ? (int)$mes_solvencia : $mes_solvencia;
+        if (!filter_var($mes_solvencia, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1, "max_range" => 12]])) {
+            $ultimo_indice = array_key_last($meses_pagados);
+            return $meses_pagados[$ultimo_indice]['descripcion'] ?? '';
+        }
+
+        if ($esta_solvente) {
+            foreach ($meses_pagados as $mespagado) {
+                if ($mespagado['mes_pago'] == $mes_solvencia) {
+                    return $mespagado['descripcion'] ?? '';
+                }
+            }
+        }
+
+        $ultimo_indice = array_key_last($meses_pagados);
+        return $meses_pagados[$ultimo_indice]['descripcion'] ?? '';
     }
 }

@@ -61,7 +61,7 @@
                 <div class="block-header">
                 <form action="base_forms_elements.html" method="post"  id="form-busqueda-estudiante">
                     <div class="row">
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <div class="form-group">
                               <div class="col-md-12">
                                <div class="input-group-lg has-success">
@@ -84,7 +84,7 @@
                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <div class="form-group">
                               <div class="col-md-12">
                                <div class="input-group-lg has-success">
@@ -94,7 +94,21 @@
                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                    <div class="input-group input-group-lg has-success">
+                                        <select class="form-control" name="idgrado" id="idgrado">
+                                            <option value='0'>Todos</option>
+                                        </select>
+                                        <span class="input-group-btn">
+                                            <button id="boton-imprimir-solvencia-grado" class="btn btn-success" type="button">
+                                                <i class="si si-printer"></i>
+                                            </button>
+                                        </span>
+                                    </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
                             <div class="form-group">
                                     <div class="input-group input-group-lg has-success">
                                         <input class="form-control" type="text"  placeholder="Buscar estudiante" id="input-buscar-estudiante">
@@ -146,7 +160,7 @@
                                     <div class="block block-bordered">
                                         <div class="block-header">
                                             <i class="fa fa-check fa@2x"></i>
-                                            {{$mes}}
+                                            <span id="boleta-solvencia-mes"></span>
                                         </div>
                                         <div class="block-content" >
                                             <div class="row">
@@ -160,6 +174,7 @@
 
                                                     <ul class="list-unstyled" style="float:left;">
                                                         <li><p class="h5 font-w400 push-5" id="boleta-solvencia-nombre">César Poac Morales</p></li>
+                                                        <li><p class="h5 font-w400 push-5" id="boleta-solvencia-grado"></p></li>
                                                         <li><i class="glyphicon glyphicon-barcode"></i>  <span id="boleta-solvencia-carnet">CC23ff</span></li>
                                                     </ul> 
                                                 </div>
