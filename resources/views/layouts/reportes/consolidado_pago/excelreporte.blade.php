@@ -26,6 +26,8 @@ $cantidad_datos_mostrar = 1;
 		$cantidad_datos_mostrar++;
 	if($consolidado['datos_mostrar']['encargado'])
 		$cantidad_datos_mostrar++;
+	if($consolidado['datos_mostrar']['telefono_encargado'])
+		$cantidad_datos_mostrar++;
 	if($consolidado['datos_mostrar']['direccion'])
 		$cantidad_datos_mostrar++;
 	$cantidad_datos_mostrar += count($consolidado['cargos']);
@@ -61,6 +63,9 @@ $cantidad_datos_mostrar = 1;
 			@endif
 			@if($consolidado['datos_mostrar']['encargado'])
 			<th>Nombre Encargado</th>
+			@endif
+			@if($consolidado['datos_mostrar']['telefono_encargado'])
+			<th>Teléfono Encargado</th>
 			@endif
 			@if($consolidado['datos_mostrar']['direccion'])
 			<th>Dirección</th>
@@ -98,6 +103,9 @@ $cantidad_datos_mostrar = 1;
 			@endif
 			@if($consolidado['datos_mostrar']['encargado'])
 				<td>{{$estudiante['encargado']}}</td>
+			@endif
+			@if($consolidado['datos_mostrar']['telefono_encargado'])
+				<td>{{$estudiante['telefono_encargado']}}</td>
 			@endif
 			@if($consolidado['datos_mostrar']['direccion'])
 				<td>{{$estudiante['direccion']}}</td>

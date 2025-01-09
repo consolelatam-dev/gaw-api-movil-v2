@@ -84,6 +84,7 @@ class ReporteConsolidadosPagosController extends Controller
 			'seccion'			=> $request->has('seccion') ? true : false,
 			'telefono'			=> $request->has('telefono') ? true : false,
 			'encargado'			=> $request->has('encargado') ? true : false,
+			'telefono_encargado' => $request->has('telefono_encargado') ? true : false,
 			'direccion'			=> $request->has('direccion') ? true : false
 		);
 
@@ -235,6 +236,7 @@ class ReporteConsolidadosPagosController extends Controller
 						'seccion' => $grado->seccion->letra,
 						'telefono' => $ficha->estudiante->telefonos,
 						'encargado' => $ficha->estudiante->manager() ? $ficha->estudiante->manager()->nombre_completo : "Sin encargado",
+						'telefono_encargado' => $ficha->estudiante->manager() ? $ficha->estudiante->manager()->telefonos : "",
 						'direccion' => $ficha->estudiante->direccion,
 						'cargos' => $arreglo_enviar
 					));

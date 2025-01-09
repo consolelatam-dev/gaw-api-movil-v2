@@ -155,6 +155,12 @@
 															</div>
 															<div class="form-group">
 																<label class="css-input css-checkbox css-checkbox-info">
+																	<input type="checkbox" name="telefono_encargado"
+																		value="1"><span></span> Teléfono encargado
+																</label>
+															</div>
+															<div class="form-group">
+																<label class="css-input css-checkbox css-checkbox-info">
 																	<input type="checkbox" name="direccion"
 																		value="1"><span></span> Dirección
 																</label>
