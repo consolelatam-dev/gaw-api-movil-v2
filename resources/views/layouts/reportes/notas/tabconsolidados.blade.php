@@ -61,6 +61,7 @@
 															<option value="8">Diversificado Normal Fin De Semana</option>
 															<option value="9">Basico Por Madurez Fin De Semana</option>
 															<option value="10">Diversificado Por Madurez Fin De Semana</option>
+															<option value="11">Diversificado Jornada Doble</option>
 														</select>
 														<label for="nivel">Nivel
 															@if(Session("PARAMETROS")["REPORTES_NOTAS_ORDENADOS_POR_CURSOS"] === "TRUE")

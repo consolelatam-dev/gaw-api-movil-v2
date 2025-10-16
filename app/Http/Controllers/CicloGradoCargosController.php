@@ -360,6 +360,10 @@ class CicloGradoCargosController extends Controller
                 break;
             case 10:
                 return "Diversificado Por Madurez Fin De Semana";
+                break;
+            case 11:
+                return "Diversificado Jornada Doble";
+                break;
         }
     }
 

@@ -30,7 +30,7 @@ class GradosRequestStore extends FormRequest
             //'nombre' => 'required|unique:grados|string|min:2|max:150',
             'nombre' => 'required|string|min:2|max:150',
             'descripcion' => 'string|min:2|max:250',
-            'nivel' => 'required|numeric|max:10',
+            'nivel' => 'required|numeric|max:11',
             'activo' => 'numeric|between:0,1',
             'acepta_menores' => 'numeric|between:0,1',
             'es_semestral' => 'numeric|between:0,1' ,

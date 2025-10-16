@@ -60,6 +60,8 @@ class Grados extends Model
             return "Basico Por Madurez Fin de Semana";
         } else if ($this->attributes['nivel'] == 10) {
             return "Diversificado Por Madurez Fin de semana";
+        } else if ($this->attributes['nivel'] == 11) {
+            return "Diversificado Jornada Doble";
         }
 
     }

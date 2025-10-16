@@ -697,6 +697,9 @@ class CicloGradosController extends Controller
             case 10:
                 return "diversificadopormadurezfindesemana";
                 break;
+            case 11:
+                return "diversificadojornadadoble";
+                break;
         }
     }
 

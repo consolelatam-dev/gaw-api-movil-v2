@@ -1,7 +1,7 @@
 
 var frecuencyLatePayments = ["DIARIA", "SEMANAL", "MENSUAL", "ANUAL"];
 
-var gradeLevels = ["PRE PRIMARIA", "PRIMARIA", "BASICO MATUTINO", "BASICO VESPERTINO", "DIVERSIFICADO MATUTINO", "DIVERSIFICADO VESPERTINO", "BASICO NORMAL FIN DE SEMANA", "DIVERSIFICADO NORMAL FIN DE SEMANA", "BASICO POR MADUREZ FIN DE SEMANA", "DIVERSIFICADO POR MADUREZ FIN DE SEMANA"];
+var gradeLevels = ["PRE PRIMARIA", "PRIMARIA", "BASICO MATUTINO", "BASICO VESPERTINO", "DIVERSIFICADO MATUTINO", "DIVERSIFICADO VESPERTINO", "BASICO NORMAL FIN DE SEMANA", "DIVERSIFICADO NORMAL FIN DE SEMANA", "BASICO POR MADUREZ FIN DE SEMANA", "DIVERSIFICADO POR MADUREZ FIN DE SEMANA", "DIVERSIFICADO JORNADA DOBLE"];
 var dateToday = new Date().toLocaleDateString();
 var dateTodayFormatDmYGuion = dateToday.split("/").join("-");
 
@@ -164,6 +164,10 @@ function ConvertirNiveles(nivel) {
             break;
         case 10:
             return "Diversificado Por Madurez Fin De Semana";
+            break
+        case 11:
+            return "Diversificado Jornada Doble";
+            break;
         default:
             return "N/D";
     }
