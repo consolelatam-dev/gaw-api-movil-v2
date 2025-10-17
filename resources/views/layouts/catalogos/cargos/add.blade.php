@@ -275,7 +275,7 @@
                                                         innerHtml += '<option value="8">Diversificado Normal Fin De Semana</option>';
                                                        innerHtml += ' <option value="9">Basico Por Madurez Fin De Semana</option>';
                                                        innerHtml += ' <option value="10">Diversificado Por Madurez Fin De Semana</option>';
-                                                    
+                                                       innerHtml += ' <option value="11">Diversificado Jornada Doble</option>'; 
                                                     innerHtml += '</select>';
                                                 innerHtml += '</div>';
                                         innerHtml += '</div>';

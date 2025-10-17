@@ -38,7 +38,7 @@ class CargosRequestUpdate extends FormRequest
             'fecha_inicia_promo' => 'sometimes|required_if:es_promocion,1|date_format:"d-m-Y"',
             'fecha_fin_promo' => 'sometimes|required_if:es_promocion,1|date_format:"d-m-Y"',
             'id_cargo_sin_promo' => 'sometimes|required_if:es_promocion,1|numeric',
-            'nivel_aplica' => 'sometimes|required_if:es_cargo,1|numeric|max:10',
+            'nivel_aplica' => 'sometimes|required_if:es_cargo,1|numeric|max:11',
             'es_cargo' => 'sometimes|numeric|between:0,1',
             'aplicar_moratoria' => 'sometimes|numeric|between:0,1',
             'dia_vencimiento_pago' => 'sometimes|required_if:aplicar_moratoria,1|numeric|between:1,31',
