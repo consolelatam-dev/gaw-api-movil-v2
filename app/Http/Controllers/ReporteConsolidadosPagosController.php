@@ -107,7 +107,6 @@ class ReporteConsolidadosPagosController extends Controller
 
 		$cargosGrado = CicloGradoCargos::with('cargo')->whereRaw('estado = 1 AND (ciclo_id = ? AND grado_id = ?)', [$grado->ciclo->id, $grado->grado->id])->get();
 
-
 		if (count($cargosGrado) > 0) {
 			foreach ($cargosGrado as $value) {
 				if ($cargos != 0) {
@@ -135,15 +134,18 @@ class ReporteConsolidadosPagosController extends Controller
 			foreach ($cargos as  $cargo) {
 				foreach ($inscripcion as $ins) {
 					if ($cargo == $ins->id) {
-						array_push($arrayCargosGrado, array(
-							'id'          	=> $ins->id,
-							'descripcion' 	=> $ins->descripcion,
-							'mes_pago'    	=> $ins->mes_pago,
-							'tipo_cargo'  	=> $ins->tipo_cargo,
-							'es_cargo'		=> $ins->es_cargo,
-							'pagado'	  => false,
-							'encabezado'  => true
-						));
+						$collectCargos = collect($arrayCargosGrado);
+						if (!($collectCargos->contains('id', $ins->id))) {
+							array_push($arrayCargosGrado, array(
+								'id'          	=> $ins->id,
+								'descripcion' 	=> $ins->descripcion,
+								'mes_pago'    	=> $ins->mes_pago,
+								'tipo_cargo'  	=> $ins->tipo_cargo,
+								'es_cargo'		=> $ins->es_cargo,
+								'pagado'	  => false,
+								'encabezado'  => true
+							));
+						}
 						break;
 					}
 				}
@@ -154,15 +156,18 @@ class ReporteConsolidadosPagosController extends Controller
 			foreach ($cargos as  $cargo) {
 				foreach ($otros as $otro) {
 					if ($cargo == $otro->id) {
-						array_push($arrayCargosGrado, array(
-							'id'          	=> $otro->id,
-							'descripcion' 	=> $otro->descripcion,
-							'mes_pago'    	=> $otro->mes_pago,
-							'tipo_cargo'  	=> $otro->tipo_cargo,
-							'es_cargo'		=> $otro->es_cargo,
-							'pagado'	  => false,
-							'encabezado'  => true
-						));
+						$collectCargos = collect($arrayCargosGrado);
+						if (!($collectCargos->contains('id', $otro->id))) {
+							array_push($arrayCargosGrado, array(
+								'id'          	=> $otro->id,
+								'descripcion' 	=> $otro->descripcion,
+								'mes_pago'    	=> $otro->mes_pago,
+								'tipo_cargo'  	=> $otro->tipo_cargo,
+								'es_cargo'		=> $otro->es_cargo,
+								'pagado'	  => false,
+								'encabezado'  => true
+							));
+						}
 						break;
 					}
 				}
