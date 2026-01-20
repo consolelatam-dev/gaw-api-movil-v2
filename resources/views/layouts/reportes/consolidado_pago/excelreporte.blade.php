@@ -112,15 +112,25 @@ $cantidad_datos_mostrar = 1;
 			@endif
 
 			@foreach($consolidado['cargos'] as $head)
-				<?php $encabezado = true; ?>
-				@foreach($estudiante['cargos'] as $cargo)
-					@if($head['id'] === $cargo['id'])
-					<?php $encabezado = false; ?>
-						<td> R. {{$cargo['recibo']['no_recibo']}} , <br/> P. {{$cargo['recibo']['monto']}}, {!! $cargo['recibo']['mora_aplicada'] ?  ( "<br/>M.". $cargo['recibo']['monto_mora'])."," : '' !!} <br/>F. {{$cargo['recibo']['fecha']}}</td>
-					@endif
-				@endforeach	
-				@if($encabezado)
-					<td style="text-align: center; vertical-align: middle;">NP</td>	
+				<?php
+					$cargosCoincidentes = [];
+					foreach($estudiante['cargos'] as $cargo) {
+						if($head['id'] === $cargo['id']) {
+							$cargosCoincidentes[] = $cargo;
+						}
+					}
+				?>
+				@if(count($cargosCoincidentes) > 0)
+					<td>
+						@foreach($cargosCoincidentes as $index => $cargo)
+							R. {{$cargo['recibo']['no_recibo']}} , <br/> P. {{$cargo['recibo']['monto']}}, {!! $cargo['recibo']['mora_aplicada'] ?  ( "<br/>M.". $cargo['recibo']['monto_mora'])."," : '' !!} <br/>F. {{$cargo['recibo']['fecha']}}
+							@if($index < count($cargosCoincidentes) - 1)
+								<br/>
+							@endif
+						@endforeach
+					</td>
+				@else
+					<td style="text-align: center; vertical-align: middle;">NP</td>
 				@endif
 			@endforeach
 	    </tr>
