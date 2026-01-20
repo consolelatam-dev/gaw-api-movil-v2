@@ -181,24 +181,29 @@ class ReporteConsolidadosPagosController extends Controller
 						if (count($pagosConFactura) > 0) {
 							foreach ($pagosConFactura as  $value) {
 								$cargo = (!empty($value->cargo_grado) ? $value->cargo_grado->cargo : $value->cargo);
-								$sepago =  ReciboDetalles::with('recibo')->where('ficha_inscripcion_cargo_id', $value->id)->where('estado', 1)->first();
+								$reciboDetalles = ReciboDetalles::with('recibo')->where('ficha_inscripcion_cargo_id', $value->id)->where('estado', 1)->get();
+								foreach($reciboDetalles as $reciboDetalle){
+									$sepago = $reciboDetalle;
+										array_push($arrayPagos, array(
+										'id'		  => $cargo->id,
+										'id_recibo'   => $sepago->recibo->id,
+										'id_recibo_detalle' => $reciboDetalle->id,
+										'descripcion' => $cargo->descripcion,
+										'mes_pago'    => $cargo->mes_pago,
+										'tipo_cargo'  => $cargo->tipo_cargo,
+										'es_promocion' => $cargo->es_promocion,
+										'pagado'	  => !empty($sepago),
+										'encabezado' => false,
+										'recibo'	  => array(
+											'no_recibo'	  => (!empty($sepago) ? $sepago->recibo->no_recibo : ''),
+											'monto'		  => (!empty($sepago) ? $moneda->formatCurrency($sepago->monto, 'GTQ') : ''),
+											'mora_aplicada' => (!empty($sepago) ? $sepago->mora_aplicada : false),
+											'monto_mora' => (!empty($sepago) ? $moneda->formatCurrency($sepago->monto_mora, 'GTQ') : ''),
+											'fecha'	 	  => (!empty($sepago) ? Carbon::createFromFormat('Y-m-d H:i:s', $sepago->recibo->created_at)->format('d/m/Y') : '')
+										)
+									));
 
-								array_push($arrayPagos, array(
-									'id'		  => $cargo->id,
-									'descripcion' => $cargo->descripcion,
-									'mes_pago'    => $cargo->mes_pago,
-									'tipo_cargo'  => $cargo->tipo_cargo,
-									'es_promocion' => $cargo->es_promocion,
-									'pagado'	  => !empty($sepago),
-									'encabezado' => false,
-									'recibo'	  => array(
-										'no_recibo'	  => (!empty($sepago) ? $sepago->recibo->no_recibo : ''),
-										'monto'		  => (!empty($sepago) ? $moneda->formatCurrency($sepago->monto, 'GTQ') : ''),
-										'mora_aplicada' => (!empty($sepago) ? $sepago->mora_aplicada : false),
-										'monto_mora' => (!empty($sepago) ? $moneda->formatCurrency($sepago->monto_mora, 'GTQ') : ''),
-										'fecha'	 	  => (!empty($sepago) ? Carbon::createFromFormat('Y-m-d H:i:s', $sepago->recibo->created_at)->format('d/m/Y') : '')
-									)
-								));
+								}
 							}
 						}
 
@@ -218,7 +223,7 @@ class ReporteConsolidadosPagosController extends Controller
 						foreach ($arrayPagos as $arpg) {
 							$collectCargos = collect($arreglo_enviar);
 							if (($cgrad["id"] == $arpg["id"]) && ($arpg["pagado"])) {
-								if (!($collectCargos->contains('id', $arpg["id"]))) {
+								if (!($collectCargos->contains('id_recibo_detalle', $arpg["id_recibo_detalle"]))) {
 									array_push($arreglo_enviar, $arpg);
 								}
 							} 
