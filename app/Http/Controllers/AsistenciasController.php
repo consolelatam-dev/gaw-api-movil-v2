@@ -132,7 +132,7 @@ class AsistenciasController extends Controller
             }
 
             $userLoggedIn = Auth::user();
-            if(!$userLoggedIn->isAssistant()) {
+            if(!$userLoggedIn->isTeacher() && !$userLoggedIn->isAssistant()) {
                 $this->statusCode = 404;
                 $this->result     = false;
                 $this->message    = "No esta autorizado para realizar asistencias [Debe ser auxiliar]";
@@ -174,7 +174,24 @@ class AsistenciasController extends Controller
                     $query->where('ciclo_id', $cicloId);
                 })->whereRaw('estudiante_id = ? AND estado = 1', $userCheck->id)->first();
 
+                $date = Carbon::createFromFormat('d/m/Y H:i:s', $registrationDatetime);
+                $duplicateAssistence = true;
+
                 if($ficha) {
+                    
+                    $exists = Asistencias::whereFichaInscripcionId($ficha->id)
+                        ->whereDate('fechahora', $date->toDateString())
+                        ->exists();
+                    if($exists){
+                        $this->statusCode = 200;
+                        $this->result     = false;
+                        $this->message    = "Cuenta con asistencia del día ".$date->toDateString();
+                        $this->records    = [
+                            "assistance_already_registered" => true
+                        ];
+                        return;
+                    }
+                    
                     $asistencia                       = new Asistencias();
                     $asistencia->ficha_inscripcion_id = $ficha->id;
                     $asistencia->observaciones        = !empty($reason) ? $reason : "Marcaje exitoso";
@@ -183,6 +200,20 @@ class AsistenciasController extends Controller
                     $savedUser = $asistencia->save();
                 } 
             } else if($userCheck->isAdmin() || $userCheck->isSecretary() || $userCheck->isTeacher()) {
+
+                $exists = Asistencias::whereUserId($userCheck->id)
+                    ->whereDate('fechahora', $date->toDateString())
+                    ->exists();
+                if($exists){
+                    $this->statusCode = 200;
+                    $this->result     = false;
+                    $this->message    = "Cuenta con asistencia del día ".$date->toDateString();
+                    $this->records    = [
+                        "assistance_already_registered" => true
+                    ];
+                    return;
+                }
+
                 $asistencia             = new Asistencias();
                 $asistencia->user_id    = $userCheck->id;
                 $asistencia->observaciones = !empty($reason) ? $reason : "Marcaje exitoso";
@@ -267,5 +298,12 @@ class AsistenciasController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function take($id)
+    {
+        return view('attendance', [
+            'carnet' => $id
+        ]);
     }
 }

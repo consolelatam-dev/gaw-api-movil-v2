@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Mail;
 | to using a Closure or controller method. Build something great!
 |
  */
+#Route::get("take/attendance/{id}", function () {return view("attendance");});
+
 
 Route::get('/', function () {
     if(Auth::check() && Auth::user()->isAssistant()) {
@@ -380,6 +382,9 @@ Route::group(['middleware' => 'auth'], function () {
             });
         });
     });
+
+    Route::get('take/attendance/{id}', 'AsistenciasController@take');
+    Route::post('take/attendance/store', 'AsistenciasController@store');
 
 });
 
