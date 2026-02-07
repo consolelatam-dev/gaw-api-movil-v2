@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\Facades\Response;
 use Validator;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +37,9 @@ class AppServiceProvider extends ServiceProvider
                 'updated_token' => request('updated_token')
             ], $code);
         });
+	if (config('app.env') === 'production') {
+        	URL::forceSchema('https');
+    	}
     }
 
     /**
