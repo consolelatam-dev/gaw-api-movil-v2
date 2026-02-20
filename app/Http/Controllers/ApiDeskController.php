@@ -516,7 +516,8 @@ class ApiDeskController extends Controller
         {
             \DB::beginTransaction();
             $id_ficha     = Hashids::decode($request['id_ficha'])[0];
-            $no_recibo    = count(Recibos::all()) > 0 ? intval(Recibos::all()->last()->no_recibo) + 1 : 1;
+            $maxRecibo    = Recibos::lockForUpdate()->max(\DB::raw('CAST(no_recibo AS UNSIGNED)'));
+            $no_recibo    = $maxRecibo ? intval($maxRecibo) + 1 : 1;
             $cajasesionid = Hashids::decode($request->caja_sesion_id)[0];
             $recibo       = Recibos::create([
                 'ficha_inscripcion_id' => $id_ficha,

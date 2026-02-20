@@ -148,10 +148,11 @@ class Recibos extends Model
 
     public static function getDocumentNumber($document)
     {
-        if (count(Recibos::whereIdDocumento($document)->take(1)->get()) > 0) {
-            return intval(Recibos::whereIdDocumento($document)->latest()->first()->no_recibo) + 1;
-        }
-        return 1;
+        $max = Recibos::whereIdDocumento($document)
+            ->lockForUpdate()
+            ->max(\DB::raw('CAST(no_recibo AS UNSIGNED)'));
+
+        return $max ? intval($max) + 1 : 1;
     }
 
     //function report by range date
