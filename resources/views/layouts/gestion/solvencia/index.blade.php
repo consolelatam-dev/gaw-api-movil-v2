@@ -61,11 +61,11 @@
                 <div class="block-header">
                 <form action="base_forms_elements.html" method="post"  id="form-busqueda-estudiante">
                     <div class="row">
-                        <div class="col-sm-3">
+                        <div class="col-sm-2">
                             <div class="form-group">
                               <div class="col-md-12">
                                <div class="input-group-lg has-success">
-                                    <select class="form-control col-lg-12 col-sm-12 col-md-12" name="messolvencia" id="messolvencia" style="width:100%">
+                                    <select class="form-control" name="messolvencia" id="messolvencia" style="width:100%">
                                         <option>Seleccione un mes</option>
                                         <option value="1">Enero</option>
                                         <option value="2">Febrero</option>
@@ -84,11 +84,11 @@
                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-2">
                             <div class="form-group">
                               <div class="col-md-12">
                                <div class="input-group-lg has-success">
-                                    <select class="form-control col-lg-12 col-sm-12 col-md-12" name="idciclogrado" id="idciclogrado" style="width:100%">
+                                    <select class="form-control" name="idciclogrado" id="idciclogrado" style="width:100%">
                                     </select>
                                 </div>
                                </div>
@@ -96,9 +96,22 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group">
+                              <div class="col-md-12">
+                               <div class="input-group-lg has-success">
+                                    <select class="form-control" name="idgrado" id="idgrado">
+                                        <option value='0'>Todos</option>
+                                    </select>
+                                </div>
+                               </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
                                     <div class="input-group input-group-lg has-success">
-                                        <select class="form-control" name="idgrado" id="idgrado">
-                                            <option value='0'>Todos</option>
+                                        <select class="form-control" id="filtrosolvencia">
+                                            <option value="todos">Todos</option>
+                                            <option value="solventes">Solventes</option>
+                                            <option value="insolventes">Insolventes</option>
                                         </select>
                                         <span class="input-group-btn">
                                             <button id="boton-imprimir-solvencia-grado" class="btn btn-success" type="button">

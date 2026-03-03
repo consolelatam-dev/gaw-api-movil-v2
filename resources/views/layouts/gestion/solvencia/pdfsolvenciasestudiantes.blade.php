@@ -73,6 +73,10 @@
             .highlight {
                 color: #999999;
             }
+
+            .content h1 {
+                color: #000000;
+            }
         </style>
     </head>
     <body>
@@ -80,13 +84,18 @@
         @if($index > 0 && $index % 3 == 0)
             <div style="page-break-before: always;"></div>
         @endif
+        @php $esSolvente = isset($solvencia['esta_solvente']) ? $solvencia['esta_solvente'] : true; @endphp
         <div class="card">
             <div class="header">
-                <img class="icon aligned" src="images/check.png" width="20" height="20">
+                @if($esSolvente)
+                    <img class="icon aligned" src="images/check.png" width="20" height="20">
+                @else
+                    <span class="aligned" style="color: #000000; font-weight: bold; font-size: 20px;">X</span>
+                @endif
                 <span class="aligned">{{$solvencia['nombre_mes_solvencia']}}</span>
             </div>
             <div class="content">
-                <h1>SOLVENTE</h1>
+                <h1>{{ $esSolvente ? 'SOLVENTE' : 'NO SOLVENTE' }}</h1>
                 <div class="details">
                     <div class="left">
                         <p>{{$solvencia['nombre_estudiante']}}</p>

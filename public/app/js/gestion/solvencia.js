@@ -100,6 +100,20 @@ $(document).ready(function(){
 		}
 	}
 
+	$('#filtrosolvencia').on('change', function() {
+		var filtro = $(this).val();
+		$('#tabla-alumnos-solvencia tbody tr').each(function() {
+			var esSolvente = !$(this).hasClass('danger');
+			if (filtro === 'todos') {
+				$(this).show();
+			} else if (filtro === 'solventes') {
+				$(this).toggle(esSolvente);
+			} else if (filtro === 'insolventes') {
+				$(this).toggle(!esSolvente);
+			}
+		});
+	});
+
 	$('#tabla-alumnos-solvencia tbody').on('click','.btn-imprimir-boletasolvencia',function(){
 		var datosalumno = $(this).data('datosalumno'); //JSON.parse($(this).data('datosalumno'));
 		$("#boleta-solvencia-mes").text(datosalumno.nombre_mes_solvencia);
@@ -199,7 +213,7 @@ $(document).ready(function(){
 		}
 
 
-		$('#tabla-alumnos-solvencia tbody tr').each(function() {
+		$('#tabla-alumnos-solvencia tbody tr:visible').each(function() {
 			let boton = $(this).find('td:last-child .btn-imprimir-boletasolvencia');
 			let data = boton.data('datosalumno');
 
@@ -207,7 +221,8 @@ $(document).ready(function(){
 				'nombre_mes_solvencia': data.nombre_mes_solvencia,
 				'nombre_estudiante': data.estudiante.nombre_completo,
 				'grado': data.grado.nombresinciclo,
-				'carnet': data.carnet
+				'carnet': data.carnet,
+				'esta_solvente': data.esta_solvente
 			});
 		});
 
