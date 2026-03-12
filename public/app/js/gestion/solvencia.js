@@ -15,6 +15,7 @@ $(document).ready(function(){
 						opt += '<option value='+v.id+'>'+v.ciclo+'</option>';
 					});
 					$('#idciclogrado').html(opt);
+					$('#idciclogrado').trigger('change');
 				}
 			}
 		})
