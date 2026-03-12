@@ -215,6 +215,66 @@
                         @endif
                     </div>
                     <!-- FIN FIRMA Y SELLO EN NOTAS -->
+
+                    <!-- INICIO FORMATO SOLVENCIA -->
+                    <div class="pb-10 pt-10">
+                        @php $formatoSolvencia = strtoupper(Session('PARAMETROS')['FORMATO_SOLVENCIA'] ?? 'INDIVIDUAL'); @endphp
+                        <div class="row">
+                            <div class="col-xs-8">
+                                <div class="font-s13 font-w600">Formato de solvencia.</div>
+                                <div class="font-s13 font-w400 text-muted">Tamaño y cantidad de solvencias por hoja.</div>
+                            </div>
+                            <div class="col-xs-4">
+                                <select class="form-control input-sm cambiarformatosolvencia">
+                                    <option value="INDIVIDUAL" {{ $formatoSolvencia === 'INDIVIDUAL' ? 'selected' : '' }}>Individual (1 por hoja)</option>
+                                    <option value="MULTIPLE" {{ $formatoSolvencia === 'MULTIPLE' ? 'selected' : '' }}>Múltiple (3 por hoja)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- FIN FORMATO SOLVENCIA -->
+
+                    <!-- INICIO COLORES BOLETA NOTAS -->
+                    @php $coloresBoleta = Session('PARAMETROS')['CONFIGURACION_BOLETA_NOTA'] ?? []; @endphp
+                    <div class="pb-10 pt-10">
+                        <div class="font-s13 font-w600 push-5">Colores de boleta de notas</div>
+                        <div class="row push-5">
+                            <div class="col-xs-6">
+                                <label class="font-s12 text-muted">Color primario</label>
+                                <div class="input-group js-colorpicker-boleta">
+                                    <input type="text" class="form-control input-sm color-boleta-input" data-color="colorprimario" value="{{ $coloresBoleta['colorprimario'] ?? '#000000' }}">
+                                    <span class="input-group-addon"><i style="background: {{ $coloresBoleta['colorprimario'] ?? '#000000' }};"></i></span>
+                                </div>
+                            </div>
+                            <div class="col-xs-6">
+                                <label class="font-s12 text-muted">Color secundario</label>
+                                <div class="input-group js-colorpicker-boleta">
+                                    <input type="text" class="form-control input-sm color-boleta-input" data-color="colorsecundario" value="{{ $coloresBoleta['colorsecundario'] ?? '#000000' }}">
+                                    <span class="input-group-addon"><i style="background: {{ $coloresBoleta['colorsecundario'] ?? '#000000' }};"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row push-5">
+                            <div class="col-xs-6">
+                                <label class="font-s12 text-muted">Color nota aprobada</label>
+                                <div class="input-group js-colorpicker-boleta">
+                                    <input type="text" class="form-control input-sm color-boleta-input" data-color="colornotagano" value="{{ $coloresBoleta['colornotagano'] ?? '#000000' }}">
+                                    <span class="input-group-addon"><i style="background: {{ $coloresBoleta['colornotagano'] ?? '#000000' }};"></i></span>
+                                </div>
+                            </div>
+                            <div class="col-xs-6">
+                                <label class="font-s12 text-muted">Color nota reprobada</label>
+                                <div class="input-group js-colorpicker-boleta">
+                                    <input type="text" class="form-control input-sm color-boleta-input" data-color="colornotaperdio" value="{{ $coloresBoleta['colornotaperdio'] ?? '#000000' }}">
+                                    <span class="input-group-addon"><i style="background: {{ $coloresBoleta['colornotaperdio'] ?? '#000000' }};"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right push-5">
+                            <button type="button" class="btn btn-sm btn-default restaurar-colores-boleta">Restaurar por defecto</button>
+                        </div>
+                    </div>
+                    <!-- FIN COLORES BOLETA NOTAS -->
                 </div>
             </div>
         </div>

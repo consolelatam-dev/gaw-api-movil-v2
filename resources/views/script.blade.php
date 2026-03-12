@@ -254,5 +254,59 @@
                     });
                }
           });
+
+          // Formato solvencia (INDIVIDUAL/MULTIPLE)
+          $('.cambiarformatosolvencia').on('change', function(){
+               var valor = $(this).val();
+               $.post("ws/web/parametros-update", { parametro: "FORMATO_SOLVENCIA", valor: valor }, function(result) {
+                    $('#modal-editar-parametros').modal('hide');
+                    if(result.result) {
+                         $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                         window.location.reload();
+                    } else {
+                         $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                    }
+               });
+          });
+
+          // Colores boleta notas
+          var coloresDefecto = {
+               colorprimario: '#46C37B',
+               colorsecundario: '#F3B760',
+               colornotagano: '#46C37B',
+               colornotaperdio: '#DF815C'
+          };
+
+          $('.js-colorpicker-boleta').colorpicker({ container: true });
+
+          function guardarColoresBoleta() {
+               var colores = {};
+               $('.color-boleta-input').each(function(){
+                    colores[$(this).data('color')] = $(this).val();
+               });
+               $.post("ws/web/parametros-update", { parametro: "CONFIGURACION_BOLETA_NOTA", valor: JSON.stringify(colores) }, function(result) {
+                    $('#modal-editar-parametros').modal('hide');
+                    if(result.result) {
+                         $.notify({icon: "fa fa-check" , message: result.message}, {type: "success"});
+                         window.location.reload();
+                    } else {
+                         $.notify({icon: "fa fa-times" , message: result.message}, {type: "danger"});
+                    }
+               });
+          }
+
+          $('.js-colorpicker-boleta').on('hidePicker', function(){
+               guardarColoresBoleta();
+          });
+
+          $('.restaurar-colores-boleta').on('click', function(){
+               $('.color-boleta-input').each(function(){
+                    var key = $(this).data('color');
+                    var color = coloresDefecto[key];
+                    $(this).val(color);
+                    $(this).closest('.js-colorpicker-boleta').colorpicker('setValue', color);
+               });
+               guardarColoresBoleta();
+          });
      });
 </script>

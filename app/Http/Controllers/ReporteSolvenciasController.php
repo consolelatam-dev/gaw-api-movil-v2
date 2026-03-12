@@ -15,7 +15,7 @@ class ReporteSolvenciasController extends Controller {
                 return response()->json(['error' => 'No hay datos para generar el PDF'], 400);
             }
 
-            $formato = Session('PARAMETROS')['FORMATO_SOLVENCIA'] ?? 'INDIVIDUAL';
+            $formato = strtoupper(Session('PARAMETROS')['FORMATO_SOLVENCIA'] ?? 'INDIVIDUAL');
 
             if ($formato === 'MULTIPLE') {
                 $vista = 'layouts.gestion.solvencia.pdfsolvencias_multiple';
