@@ -21,7 +21,7 @@ class ReporteSolvenciasController extends Controller {
             $options->set('isHtml5ParserEnabled', true);
             $pdf = new Dompdf($options);
             $pdf->loadHtml($view);
-            $pdf->setPaper('legal', 'portrait');
+            $pdf->setPaper([0, 0, 612, 396.85], 'portrait');
             $pdf->render();
 
             return response($pdf->output(), 200)
