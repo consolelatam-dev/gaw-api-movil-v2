@@ -118,7 +118,7 @@
                     </div>
                     <div class="right">
                         <p>Generado por <span class="highlight">{{Auth::user()->first_name}} {{Auth::user()->last_name}}</span></p>
-                        <p class="highlight">{{ now()->format('Y-m-d H:i:s') }}</p>
+                        <p class="highlight"><?php echo date('Y-m-d H:i:s'); ?></p>
                     </div>
                     <div class="both"></div>
                 </div>
