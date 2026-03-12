@@ -9,8 +9,12 @@ use Dompdf\Options;
 class ReporteSolvenciasController extends Controller {
     public function reportePDFSolvenciasEstudiantes(Request $request) {
         try {
+            $request->validate([
+                'solvencias' => 'required|json',
+            ]);
+
             $solvencias = json_decode($request->input('solvencias'), true);
-            
+
             if (empty($solvencias)) {
                 return response()->json(['error' => 'No hay datos para generar el PDF'], 400);
             }

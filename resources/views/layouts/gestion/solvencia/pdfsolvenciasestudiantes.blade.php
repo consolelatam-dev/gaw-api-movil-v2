@@ -95,7 +95,7 @@
     </head>
     <body>
         @foreach($solvencias as $index => $solvencia)
-        @php $esSolvente = isset($solvencia['esta_solvente']) ? $solvencia['esta_solvente'] : true; @endphp
+        @php $esSolvente = $solvencia['esta_solvente'] ?? true; @endphp
         <div class="card" @if($index > 0) style="page-break-before: always;" @endif>
             <div class="header">
                 @if($esSolvente)
@@ -118,7 +118,7 @@
                     </div>
                     <div class="right">
                         <p>Generado por <span class="highlight">{{Auth::user()->first_name}} {{Auth::user()->last_name}}</span></p>
-                        <p class="highlight"><?php echo Date('Y-m-d H:i:s') ?></p>
+                        <p class="highlight">{{ now()->format('Y-m-d H:i:s') }}</p>
                     </div>
                     <div class="both"></div>
                 </div>
