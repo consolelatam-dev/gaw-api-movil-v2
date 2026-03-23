@@ -209,33 +209,38 @@ class ReporteNotasController extends Controller
 		$grado = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->find($idgrado);
 			  if($grado){
 					if($grado->estado == 1){
-						/*$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
-							'nivel' => $grado->grado->nivel,
-							'es_semestral' => $grado->grado->es_semestral,
-							'estudiantes' => array());*/
 						if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
 							foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
 									if($ficha->estado == 1){
 										$notas = array();
+										$notasEspeciales = array();
 										if(!empty($ficha->notas) && count($ficha->notas) > 0){
-											
+
 											foreach ($ficha->notas as  $nota){
-												
-												if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte && $nota->docentecurso->curso->afecta_promedio == 1){
+
+												if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
 													$semestre = $nota->docentecurso->periodo;
-													array_push($notas,array(
+													$dataNota = array(
 														'curso' => $nota->docentecurso->curso->nombre,
-														'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
+														'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
 														'nota1' => (is_null($nota->nota1) ? 0  : $nota->nota1),
 														'nota2' => (is_null($nota->nota2) ? 0  : $nota->nota2),
 														'nota3' => (is_null($nota->nota3) ? 0  : $nota->nota3),
 														'nota4' => (is_null($nota->nota4) ? 0  : $nota->nota4),
 														'recuperacion' => (is_null($nota->nota_recuperacion) ? 0  : $nota->nota_recuperacion)
-													));
+													);
+													if($nota->docentecurso->curso->afecta_promedio == 1){
+														array_push($notas, $dataNota);
+													} else {
+														$nombreCurso = mb_strtolower($nota->docentecurso->curso->nombre);
+														if(str_contains($nombreCurso, 'seminario') || str_contains($nombreCurso, 'práctica supervisada') || str_contains($nombreCurso, 'practica supervisada')){
+															array_push($notasEspeciales, $dataNota);
+														}
+													}
 												}
 											}
 										}
-										if(count($notas) > 0){
+										if(count($notas) > 0 || count($notasEspeciales) > 0){
 											array_push($arraynotas, array(
 												'grado' => array(
 													'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
@@ -248,6 +253,7 @@ class ReporteNotasController extends Controller
 												'foto' => $ficha->solo_estudiante->path_profile,
 												'nombre' => $ficha->solo_estudiante->nombre_completo,
 												'notas' => $notas,
+												'notas_especiales' => $notasEspeciales,
 												'redondear_notas' => Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? 1 : 0
 											));
 										}
@@ -257,7 +263,7 @@ class ReporteNotasController extends Controller
 					}
 			  }
 			  $this->array_sort_by($arraynotas, 'nombre');
-		return $arraynotas;	
+		return $arraynotas;
 	}
 
 	public function FiltrarSoloXNivel($nivel){
@@ -330,33 +336,36 @@ class ReporteNotasController extends Controller
 									->find($idficha);
 
 							if($ficha){
-								/*$arraygrados = array('nombre'=> $ficha->ciclogrado_reporte->grado->nombre ." ".$ficha->ciclogrado_reporte->seccion->letra." ".$ficha->ciclogrado_reporte->grado->descripcion_nivel." ".$ficha->ciclogrado_reporte->ciclo->ciclo,
-											'nivel' => $ficha->ciclogrado_reporte->grado->nivel,
-											'es_semestral' => $ficha->ciclogrado_reporte->grado->es_semestral,
-											'estudiantes' => array());*/
-
-			
 										if($ficha->estado == 1){
 											$notas = array();
+											$notasEspeciales = array();
 											if(!empty($ficha->notas) && count($ficha->notas) > 0){
-												
+
 												foreach ($ficha->notas as  $nota){
-													
-													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte && $nota->docentecurso->curso->afecta_promedio == 1){
+
+													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
 														$semestre = $nota->docentecurso->periodo;
-														array_push($notas,array(
+														$dataNota = array(
 															'curso' => $nota->docentecurso->curso->nombre,
-															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),									
+															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
 															'nota1' => (is_null($nota->nota1) ? 0  : $nota->nota1),
 															'nota2' => (is_null($nota->nota2) ? 0  : $nota->nota2),
 															'nota3' => (is_null($nota->nota3) ? 0  : $nota->nota3),
 															'nota4' => (is_null($nota->nota4) ? 0  : $nota->nota4),
 															'recuperacion' => (is_null($nota->nota_recuperacion) ? 0  : $nota->nota_recuperacion)
-														));
+														);
+														if($nota->docentecurso->curso->afecta_promedio == 1){
+															array_push($notas, $dataNota);
+														} else {
+															$nombreCurso = mb_strtolower($nota->docentecurso->curso->nombre);
+															if(str_contains($nombreCurso, 'seminario') || str_contains($nombreCurso, 'práctica supervisada') || str_contains($nombreCurso, 'practica supervisada')){
+																array_push($notasEspeciales, $dataNota);
+															}
+														}
 													}
 												}
 											}
-											if(count($notas) > 0){
+											if(count($notas) > 0 || count($notasEspeciales) > 0){
 												array_push($arraynotas, array(
 													'grado' => array(
 														'nombre'=> $ficha->ciclogrado_reporte->grado->nombre ." ".$ficha->ciclogrado_reporte->seccion->letra." ".$ficha->ciclogrado_reporte->grado->descripcion_nivel." ".$ficha->ciclogrado_reporte->ciclo->ciclo,
@@ -368,7 +377,8 @@ class ReporteNotasController extends Controller
 													'carnet' => $ficha->solo_estudiante->carnet,
 													'foto' => $ficha->solo_estudiante->path_profile,
 													'nombre' => $ficha->solo_estudiante->nombre_completo,
-													'notas' => $notas
+													'notas' => $notas,
+													'notas_especiales' => $notasEspeciales
 												));
 											}
 								}
@@ -538,6 +548,7 @@ class ReporteNotasController extends Controller
 				"foto" => $datoEstudiante["foto"],
 				"nombre" => $datoEstudiante["nombre"],
 				"notas" => [],
+				"notas_especiales" => isset($datoEstudiante["notas_especiales"]) ? $datoEstudiante["notas_especiales"] : [],
 				"redondear_notas" => $datoEstudiante["redondear_notas"],
 			];
 

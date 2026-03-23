@@ -22,28 +22,28 @@
     }
 
     header {
-      padding: 10px 0;
-      margin-bottom: 30px;
+      padding: 5px 0;
+      margin-bottom: 10px;
     }
 
     footer {
       color: #5D6975;
       width: 100%;
-      height: 100px;
+      height: 80px;
       position: absolute;
       bottom: 0;
-      padding: 8px 0;
+      padding: 5px 0;
     }
 
     body {
       position: relative;
       width: 18cm;
-      height: 29.7cm;
+      height: 27.9cm;
       margin: 0 auto;
       color: #001028;
       background: #FFFFFF;
       font-family: Arial, sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       font-family: Arial;
       font-weight: bold;
     }
@@ -86,7 +86,7 @@
 
     .tablahead td,
     th {
-      padding: 5px;
+      padding: 3px;
     }
 
     .colorprimario {
@@ -107,7 +107,7 @@
 
     section {
       display: block;
-      padding: 15px;
+      padding: 5px 15px;
     }
   </style>
 </head>
@@ -121,6 +121,11 @@
   <?php $cantidadingresonotas = ($estudiante['grado']['cantidad_ingreso_notas']); ?>
 
   <?php $promediocuadrodehonor = 0; ?>
+  <?php
+    $tienePromedio = (Session('PARAMETROS')['NOTAS_PROMEDIO'] === "TRUE");
+    $tieneRecuperacion = (Session('PARAMETROS')['NOTAS_RECUPERACION'] === "TRUE");
+    $tieneColumnasExtra = ($tienePromedio || $tieneRecuperacion);
+  ?>
   <header>
     <div id="logo">
       <img src="{{Session::get('PARAMETROS')['LOGO']}}">
@@ -188,31 +193,31 @@
         <table width="100%;" class="tablahead">
           <thead>
             <tr>
-              <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>
-              <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>
+              <th rowspan="2" style="vertical-align: middle; text-align: center; width: 40px;" class="colorprimario">No.</th>
+              <th rowspan="2" style="vertical-align: middle; text-align: center;{{ $tieneColumnasExtra ? '' : ' width: 70%;' }}" class="colorprimario">Curso</th>
 
               <th colspan="{{ $cantidadingresonotas }}" style="vertical-align: middle; text-align: center;"
                 class="colorsecundario">Bimestres</th>
-              @if(Session('PARAMETROS')['NOTAS_PROMEDIO'] === "TRUE")
-              <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>
+              @if($tienePromedio)
+              <th rowspan="2" style="vertical-align: middle; text-align: center; width: 60px;" class="colorprimario">Promedio</th>
               @endif
-              @if(Session('PARAMETROS')['NOTAS_RECUPERACION'] === "TRUE")
-               <th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Recuperación</th> 
+              @if($tieneRecuperacion)
+               <th rowspan="2" style="vertical-align: middle; text-align: center; width: 80px;" class="colorprimario">Recuperación</th>
               @endif
             </tr>
             <tr>
               @if($cantidadingresonotas == 1 || $cantidadingresonotas == 2 || $cantidadingresonotas == 3 ||
               $cantidadingresonotas == 4)
-              <th style="text-align: center;" class="colorsecundario">I</th>
+              <th style="text-align: center; width: 35px;" class="colorsecundario">I</th>
               @endif
               @if($cantidadingresonotas ==2 || $cantidadingresonotas == 3 || $cantidadingresonotas == 4)
-              <th style="text-align: center;" class="colorsecundario">II</th>
+              <th style="text-align: center; width: 35px;" class="colorsecundario">II</th>
               @endif
               @if($cantidadingresonotas == 3 || $cantidadingresonotas == 4)
-              <th style="text-align: center;" class="colorsecundario">III</th>
+              <th style="text-align: center; width: 35px;" class="colorsecundario">III</th>
               @endif
               @if($cantidadingresonotas == 4)
-              <th style="text-align: center;" class="colorsecundario">IV</th>
+              <th style="text-align: center; width: 35px;" class="colorsecundario">IV</th>
               @endif
             </tr>
           </thead>
@@ -332,34 +337,71 @@
         </table>
       </div>
     </section>
+    @if(isset($estudiante['notas_especiales']) && count($estudiante['notas_especiales']) > 0)
+      <div style="padding: 5px 15px;">
+        <table width="100%;" class="tablahead">
+          <thead>
+            <tr>
+              <th rowspan="2" style="vertical-align: middle; text-align: center; width: 40px;" class="colorprimario">No.</th>
+              <th rowspan="2" style="vertical-align: middle; text-align: center;{{ $tieneColumnasExtra ? '' : ' width: 70%;' }}" class="colorprimario">Curso</th>
+              <th colspan="4" style="vertical-align: middle; text-align: center;" class="colorsecundario">Fases</th>
+            </tr>
+            <tr>
+              <th style="text-align: center; width: 35px;" class="colorsecundario">I</th>
+              <th style="text-align: center; width: 35px;" class="colorsecundario">II</th>
+              <th style="text-align: center; width: 35px;" class="colorsecundario">III</th>
+              <th style="text-align: center; width: 35px;" class="colorsecundario">IV</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php $contEsp = 1; ?>
+            @foreach($estudiante['notas_especiales'] as $notaEsp)
+            <?php
+              $ne1 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($notaEsp['nota1'],2) : round($notaEsp['nota1']));
+              $ne2 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($notaEsp['nota2'],2) : round($notaEsp['nota2']));
+              $ne3 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($notaEsp['nota3'],2) : round($notaEsp['nota3']));
+              $ne4 = (Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? round($notaEsp['nota4'],2) : round($notaEsp['nota4']));
+            ?>
+            <tr>
+              <td style="text-align: center;">{{ $contEsp++ }}</td>
+              <td>{{ $notaEsp['curso'] }}</td>
+              <td style="text-align: center; color: {{ $ne1 < 60 ? $colornotaperdio : $colornotagano }}">{{ $ne1 }}</td>
+              <td style="text-align: center; color: {{ $ne2 < 60 ? $colornotaperdio : $colornotagano }}">{{ $ne2 }}</td>
+              <td style="text-align: center; color: {{ $ne3 < 60 ? $colornotaperdio : $colornotagano }}">{{ $ne3 }}</td>
+              <td style="text-align: center; color: {{ $ne4 < 60 ? $colornotaperdio : $colornotagano }}">{{ $ne4 }}</td>
+            </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @endif
   </main>
   <footer>
-    <section>
-      <div style="float:left; color:black;">
+    <div style="padding: 0 15px;">
+      <div style="color:black; margin-bottom: 5px;">
         Permisos:_____  Inasistencias:_____  Faltas:_____
       </div>
-      <br><br>
       @if(Session('PARAMETROS')['NOTAS_PROMEDIO'] === "TRUE")
-       <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }}</div><br>
+       <div style="width:6cm;text-align: center;">Promedio considerado : {{ $promediocuadrodehonor }}</div>
       @endif
       @if(Session('PARAMETROS')['NOTAS_OBSERVACIONES'] === "TRUE")
-      <div style="float:left; color:black;">
-        Observaciones: _______________________________________________________________________<br><br>
-        ____________________________________________________________________________________<br><br>
-        ____________________________________________________________________________________<br><br>
-        ____________________________________________________________________________________<br><br>
+      <div style="color:black; margin-top: 3px;">
+        Observaciones: _______________________________________________________________________<br>
+        ____________________________________________________________________________________<br>
+        ____________________________________________________________________________________<br>
       </div>
       @endif
-
       @if(Session('PARAMETROS')['NOTAS_FIRMA_SELLO'] === "TRUE")
       <div style="float:right; color:black;">
-        <p>Firma y sello</p>
+        <p style="margin: 3px 0;">Firma y sello</p>
       </div>
       @endif
-      <div style=" clear: right;"></div>
-    </section>
+      <div style="clear: right;"></div>
+    </div>
   </footer>
+  @if(!$loop->last)
   <div class="page-break"></div>
+  @endif
   @endforeach
 </body>
 

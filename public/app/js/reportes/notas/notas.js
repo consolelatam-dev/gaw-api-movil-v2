@@ -415,7 +415,8 @@ function DibujarTablaReporte(notascursogrado)
 				var cantidadingresonotas = (valest.grado.cantidad_ingreso_notas);
 				var promediocuadrodehonor = 0;
 				
-				innerNota += '<div class="block-content block-content-narrow imprimir-boleta-nota" >'
+				var tieneEspeciales = (valest.notas_especiales && valest.notas_especiales.length > 0);
+				innerNota += '<div class="block-content block-content-narrow imprimir-boleta-nota" style="'+(tieneEspeciales ? 'height: auto;' : '')+'">'
 					innerNota +='<div class="header">';
 						innerNota +='<div class="logo">';
 						innerNota +='<img src="">';
@@ -459,8 +460,8 @@ function DibujarTablaReporte(notascursogrado)
 										innerNota += '<table width="100%;" class="tablahead tablenota">';
 											innerNota += '<thead>';
 											innerNota += '<tr>';
-												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>';
-												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
+												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center; width: 40px;" class="colorprimario">No.</th>';
+												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center; width: 50%;" class="colorprimario">Curso</th>';
 												innerNota += '<th colspan='+(cantidadingresonotas)+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>';
 												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>';
 												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Recuperación</th>';
@@ -582,9 +583,54 @@ function DibujarTablaReporte(notascursogrado)
 											innerNota += '</tbody>';
 										innerNota += '</table>';
 								innerNota +='</div>';
+
+							if(tieneEspeciales){
+								innerNota +='<div class="estudiante-boleta-nota-tabla" style="margin-top: 15px;">';
+								innerNota += '<table width="100%;" class="tablahead tablenota">';
+								innerNota += '<thead>';
+								innerNota += '<tr>';
+								innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center; width: 40px;" class="colorprimario">No.</th>';
+								innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center; width: 50%;" class="colorprimario">Curso</th>';
+								innerNota += '<th colspan="4" style="vertical-align: middle; text-align: center;" class="colorsecundario">Fases</th>';
+								innerNota += '</tr>';
+								innerNota += '<tr>';
+								innerNota += '<th style="text-align: center;" class="colorsecundario">I</th>';
+								innerNota += '<th style="text-align: center;" class="colorsecundario">II</th>';
+								innerNota += '<th style="text-align: center;" class="colorsecundario">III</th>';
+								innerNota += '<th style="text-align: center;" class="colorsecundario">IV</th>';
+								innerNota += '</tr>';
+								innerNota += '</thead>';
+								innerNota += '<tbody>';
+								$.each(valest.notas_especiales, function(idx, noteEsp){
+									var ne1 = (es_decimal == 1 ? parseFloat(noteEsp.nota1.toFixed(2)) : parseInt(noteEsp.nota1.toFixed()));
+									var ne2 = (es_decimal == 1 ? parseFloat(noteEsp.nota2.toFixed(2)) : parseInt(noteEsp.nota2.toFixed()));
+									var ne3 = (es_decimal == 1 ? parseFloat(noteEsp.nota3.toFixed(2)) : parseInt(noteEsp.nota3.toFixed()));
+									var ne4 = (es_decimal == 1 ? parseFloat(noteEsp.nota4.toFixed(2)) : parseInt(noteEsp.nota4.toFixed()));
+									innerNota += '<tr>';
+									innerNota += '<td>'+(idx+1)+'</td>';
+									innerNota += '<td>'+noteEsp.curso+'</td>';
+									innerNota += '<td style="color:'+(ne1 < 60 ? "#d26a5c" : "#46c37b")+'">'+ne1+'</td>';
+									innerNota += '<td style="color:'+(ne2 < 60 ? "#d26a5c" : "#46c37b")+'">'+ne2+'</td>';
+									innerNota += '<td style="color:'+(ne3 < 60 ? "#d26a5c" : "#46c37b")+'">'+ne3+'</td>';
+									innerNota += '<td style="color:'+(ne4 < 60 ? "#d26a5c" : "#46c37b")+'">'+ne4+'</td>';
+									innerNota += '</tr>';
+								});
+								innerNota += '</tbody>';
+								innerNota += '</table>';
+								innerNota +='</div>';
+							}
+
+							if(tieneEspeciales){
+								innerNota +='<div style="color: #5D6975; margin-top: 50px; overflow: hidden;">';
+									innerNota +='<div style="float: left;">Promedio considerado: '+promediocuadrodehonor+'</div>';
+									innerNota +='<div style="float: right; margin-top: 30px;">Firma y sello</div>';
+								innerNota +='</div>';
+							}
+
 							innerNota +='</section>';
 						innerNota +='</div>';
-					innerNota +='<div class="footer">';
+					if(!tieneEspeciales){
+						innerNota +='<div class="footer">';
 							innerNota +='<div style="width:6cm;text-align: center;">Promedio considerado: <span id="contenido-promediocuadrodehonor">'+promediocuadrodehonor+'</span></div><br>';
 							innerNota +='<section>';
 								innerNota +='<div style="float:right;">';
@@ -592,7 +638,8 @@ function DibujarTablaReporte(notascursogrado)
 								innerNota +='</div>';
 								innerNota +='<div style=" clear: right;"></div>';
 							innerNota +='</section>';
-					innerNota +='</div>';
+						innerNota +='</div>';
+					}
 					innerNota += '</div>';
 			});
 	
