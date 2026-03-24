@@ -460,8 +460,8 @@ function DibujarTablaReporte(notascursogrado)
 										innerNota += '<table width="100%;" class="tablahead tablenota">';
 											innerNota += '<thead>';
 											innerNota += '<tr>';
-												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center; width: 40px;" class="colorprimario">No.</th>';
-												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center; width: 50%;" class="colorprimario">Curso</th>';
+												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>';
+												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
 												innerNota += '<th colspan='+(cantidadingresonotas)+' style="vertical-align: middle; text-align: center;" class="colorsecundario">Bimestres</th>';
 												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Promedio</th>';
 												innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Recuperación</th>';
@@ -543,10 +543,10 @@ function DibujarTablaReporte(notascursogrado)
 													innerNota += '<td style="color :'+(value.recuperacion < 60 ? "#d26a5c" : "#46c37b")+'">'+value.recuperacion+'</td>';
 												innerNota += '</tr>';
 												})
-												var prom1 = (es_decimal == 1 ?  parseFloat((sumatorianota1/cantidadcursos).toFixed(2)) : parseInt((sumatorianota1/cantidadcursos).toFixed()));
-												var prom2 = (es_decimal == 1 ? parseFloat((sumatorianota2/cantidadcursos).toFixed(2)) : parseInt((sumatorianota2/cantidadcursos).toFixed()));
-												var prom3 = (es_decimal == 1 ?  parseFloat((sumatorianota3/cantidadcursos).toFixed(2)) : parseInt((sumatorianota3/cantidadcursos).toFixed()));
-												var prom4 = (es_decimal == 1 ?  parseFloat((sumatorianota4/cantidadcursos).toFixed(2)) : parseInt((sumatorianota4/cantidadcursos).toFixed()));
+												var prom1 = cantidadcursos > 0 ? (es_decimal == 1 ?  parseFloat((sumatorianota1/cantidadcursos).toFixed(2)) : parseInt((sumatorianota1/cantidadcursos).toFixed())) : 0;
+												var prom2 = cantidadcursos > 0 ? (es_decimal == 1 ? parseFloat((sumatorianota2/cantidadcursos).toFixed(2)) : parseInt((sumatorianota2/cantidadcursos).toFixed())) : 0;
+												var prom3 = cantidadcursos > 0 ? (es_decimal == 1 ?  parseFloat((sumatorianota3/cantidadcursos).toFixed(2)) : parseInt((sumatorianota3/cantidadcursos).toFixed())) : 0;
+												var prom4 = cantidadcursos > 0 ? (es_decimal == 1 ?  parseFloat((sumatorianota4/cantidadcursos).toFixed(2)) : parseInt((sumatorianota4/cantidadcursos).toFixed())) : 0;
 
 												if(cantidadingresonotas > 3){
 													promediocuadrodehonor = (prom1+prom2+prom3)/3;
@@ -589,8 +589,8 @@ function DibujarTablaReporte(notascursogrado)
 								innerNota += '<table width="100%;" class="tablahead tablenota">';
 								innerNota += '<thead>';
 								innerNota += '<tr>';
-								innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center; width: 40px;" class="colorprimario">No.</th>';
-								innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center; width: 50%;" class="colorprimario">Curso</th>';
+								innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">No.</th>';
+								innerNota += '<th rowspan="2" style="vertical-align: middle; text-align: center;" class="colorprimario">Curso</th>';
 								innerNota += '<th colspan="4" style="vertical-align: middle; text-align: center;" class="colorsecundario">Fases</th>';
 								innerNota += '</tr>';
 								innerNota += '<tr>';

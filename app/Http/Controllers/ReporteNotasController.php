@@ -378,7 +378,8 @@ class ReporteNotasController extends Controller
 													'foto' => $ficha->solo_estudiante->path_profile,
 													'nombre' => $ficha->solo_estudiante->nombre_completo,
 													'notas' => $notas,
-													'notas_especiales' => $notasEspeciales
+													'notas_especiales' => $notasEspeciales,
+													'redondear_notas' => Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? 1 : 0
 												));
 											}
 								}
