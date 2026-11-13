@@ -62,7 +62,7 @@ class FichaInscripcionesController extends Controller
 
                         foreach ($estudiante->fichas as $key => $ficha) {
 
-                            $yatienefichaenelciclo = (!empty($ficha->ciclo_grado));
+                            $fichaTieneGrado = (!empty($ficha->gradoa));
                             if ($grado_inscribir->cant_estudiantes >= $grado_inscribir->limite_estudiantes) {
                                 $this->message = "Esta seccion ya no tiene cupos.";
                                 $permitir_inscripcion = false;
@@ -90,8 +90,8 @@ class FichaInscripcionesController extends Controller
                             $this->message = "Ya esta inscrito en este ciclo y su ficha no es semestral.";
                             }*/
                             else {
-                                if ($yatienefichaenelciclo) {
-                                    if ($grado_inscribir->ciclo_id == $ficha->ciclo_grado->ciclo_id) {
+                                if ($fichaTieneGrado) {
+                                    if ($grado_inscribir->ciclo_id == $ficha->gradoa->ciclo_id) {
                                         $this->message = "ya esta inscrito en este ciclo.";
                                         $permitir_inscripcion = false;
                                     }
