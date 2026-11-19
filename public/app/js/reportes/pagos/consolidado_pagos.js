@@ -19,6 +19,7 @@ function ConsultarCiclosActivos() {
 				});
 				$('#ciclo').html(opt);
 				$('#ciclo').select2();
+				ciclosAndNivel();
 			}
 		}
 	})
@@ -31,9 +32,6 @@ gradeLevels.forEach(function (v, i) {
 });
 $('#nivel').append(optLevel);
 $('#nivel').select2();
-
-
-ciclosAndNivel();
 
 $('#ciclo, #nivel').on('change', ciclosAndNivel);
 
