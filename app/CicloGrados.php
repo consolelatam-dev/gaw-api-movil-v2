@@ -131,10 +131,20 @@ class CicloGrados extends Model
         $this->attributes['cant_estudiantes'] += 1;
     }
 
+    public function scopeOrdenadoPorGrado($query)
+    {
+        return $query->select('ciclo_grados.*')
+            ->join('grados as grado_orden', 'grado_orden.id', '=', 'ciclo_grados.grado_id')
+            ->join('secciones as seccion_orden', 'seccion_orden.id', '=', 'ciclo_grados.seccion_id')
+            ->orderBy('grado_orden.nivel')
+            ->orderBy('grado_orden.id')
+            ->orderBy('seccion_orden.letra');
+    }
+
     public static function groupByCiclo($ciclo)
     {
         $grados = new Collection();
-        CicloGrados::whereCicloId($ciclo)->whereEstado(true)->each(function (CicloGrados $grado) use ($grados) {
+        CicloGrados::whereCicloId($ciclo)->whereEstado(true)->ordenadoPorGrado()->each(function (CicloGrados $grado) use ($grados) {
             $grados->push([
                 'id' => $grado->id_hash,
                 'name' => $grado->gradocompleto
@@ -169,7 +179,7 @@ class CicloGrados extends Model
 
         CicloGrados::whereEstado(true)->whereHas('grado', function($q) use ($nivel){
             $q->whereNivel($nivel)->whereActivo(true);
-        })->each(function(CicloGrados $grado) use ($grados){
+        })->ordenadoPorGrado()->each(function(CicloGrados $grado) use ($grados){
             $grados->push([
                 'id' => $grado->id_hash,
                 'name' => $grado->gradocompleto
@@ -184,7 +194,7 @@ class CicloGrados extends Model
 
         CicloGrados::whereCicloId($ciclo)->whereEstado(true)->whereHas('grado', function($q) use ($nivel){
             $q->whereNivel($nivel)->whereActivo(true);
-        })->each(function(CicloGrados $grado) use ($grados){
+        })->ordenadoPorGrado()->each(function(CicloGrados $grado) use ($grados){
             $grados->push([
                 'id' => $grado->id_hash,
                 'name' => $grado->gradocompleto
@@ -199,7 +209,7 @@ class CicloGrados extends Model
 
         CicloGrados::whereEstado(true)->whereHas('grado', function($query){
             $query->whereActivo(true);
-        })->each(function(CicloGrados $grado) use ($grados){
+        })->ordenadoPorGrado()->each(function(CicloGrados $grado) use ($grados){
             $grados->push([
                 'id' => $grado->id_hash,
                 'name' => $grado->gradocompleto
