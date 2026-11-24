@@ -28,6 +28,8 @@ class CicloGradosOrdenTest extends TestCase
 
     public function testGradosDelCicloSalenOrdenadosPorGradoYSeccion()
     {
+        $this->conParametroDeOrden('TRUE');
+
         $grados = CicloGrados::groupByCiclo($this->ciclo->id);
 
         $this->assertEquals($this->ordenEsperado(), $grados->pluck('name')->all());
@@ -35,9 +37,34 @@ class CicloGradosOrdenTest extends TestCase
 
     public function testGradosDelCicloYNivelSalenOrdenadosPorGradoYSeccion()
     {
+        $this->conParametroDeOrden('TRUE');
+
         $grados = CicloGrados::groupByCicloAndNivel($this->ciclo->id, self::NIVEL_BASICO);
 
         $this->assertEquals($this->ordenEsperado(), $grados->pluck('name')->all());
+    }
+
+    public function testSinElParametroLosGradosSalenEnOrdenDeCreacion()
+    {
+        session(['PARAMETROS' => collect()]);
+
+        $grados = CicloGrados::groupByCiclo($this->ciclo->id);
+
+        $this->assertEquals($this->ordenDeCreacion(), $grados->pluck('name')->all());
+    }
+
+    public function testConElParametroEnFalseLosGradosSalenEnOrdenDeCreacion()
+    {
+        $this->conParametroDeOrden('FALSE');
+
+        $grados = CicloGrados::groupByCiclo($this->ciclo->id);
+
+        $this->assertEquals($this->ordenDeCreacion(), $grados->pluck('name')->all());
+    }
+
+    private function conParametroDeOrden($valor)
+    {
+        session(['PARAMETROS' => collect(['REPORTES_GRADOS_ORDENADOS_POR_NIVEL' => $valor])]);
     }
 
     private function crearGrado($gradoId, $seccionId)
@@ -56,6 +83,15 @@ class CicloGradosOrdenTest extends TestCase
             $this->nombreCompleto(self::PRIMERO_BASICO, 'A'),
             $this->nombreCompleto(self::PRIMERO_BASICO, 'B'),
             $this->nombreCompleto(self::SEGUNDO_BASICO, 'A'),
+        ];
+    }
+
+    private function ordenDeCreacion()
+    {
+        return [
+            $this->nombreCompleto(self::SEGUNDO_BASICO, 'A'),
+            $this->nombreCompleto(self::PRIMERO_BASICO, 'B'),
+            $this->nombreCompleto(self::PRIMERO_BASICO, 'A'),
         ];
     }
 

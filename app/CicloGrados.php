@@ -133,12 +133,24 @@ class CicloGrados extends Model
 
     public function scopeOrdenadoPorGrado($query)
     {
+        if (!self::ordenPorNivelActivado()) {
+            return $query;
+        }
+
         return $query->select('ciclo_grados.*')
             ->join('grados as grado_orden', 'grado_orden.id', '=', 'ciclo_grados.grado_id')
             ->join('secciones as seccion_orden', 'seccion_orden.id', '=', 'ciclo_grados.seccion_id')
             ->orderBy('grado_orden.nivel')
             ->orderBy('grado_orden.id')
             ->orderBy('seccion_orden.letra');
+    }
+
+    private static function ordenPorNivelActivado()
+    {
+        $parametros = session('PARAMETROS');
+
+        return isset($parametros['REPORTES_GRADOS_ORDENADOS_POR_NIVEL'])
+            && $parametros['REPORTES_GRADOS_ORDENADOS_POR_NIVEL'] === "TRUE";
     }
 
     public static function groupByCiclo($ciclo)
