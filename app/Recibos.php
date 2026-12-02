@@ -20,6 +20,7 @@ class Recibos extends Model
         'id_documento',
         'caja_sesion_id',
         'no_recibo',
+        'talonario',
         'vuelto',
         'estado',
         'uuid',
@@ -146,11 +147,21 @@ class Recibos extends Model
         return $this->hasOne('App\PrintDocumentos', 'cod_documento', 'id_documento');
     }
 
-    public static function getDocumentNumber($document)
+    /**
+     * Siguiente número del documento dentro de su talonario.
+     * Talonario null = numeración general; cada talonario cuenta desde 1.
+     */
+    public static function getDocumentNumber($document, $talonario = null)
     {
-        $max = Recibos::whereIdDocumento($document)
-            ->lockForUpdate()
-            ->max(\DB::raw('CAST(no_recibo AS UNSIGNED)'));
+        $consulta = Recibos::whereIdDocumento($document)->lockForUpdate();
+
+        if (is_null($talonario)) {
+            $consulta->whereNull('talonario');
+        } else {
+            $consulta->where('talonario', $talonario);
+        }
+
+        $max = $consulta->max(\DB::raw('CAST(no_recibo AS UNSIGNED)'));
 
         return $max ? intval($max) + 1 : 1;
     }

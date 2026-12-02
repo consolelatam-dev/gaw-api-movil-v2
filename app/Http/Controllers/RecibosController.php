@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CajaSesionDetalles;
 use App\Establecimiento\ParametrosPorNivel;
+use App\Establecimiento\TalonarioRecibos;
 use App\CajaSesiones;
 use App\Cargos;
 use App\FichaInscripcionCargos;
@@ -67,12 +68,14 @@ class RecibosController extends Controller
             $id_ficha = Hashids::decode($request['id_ficha'])[0];
 
             $idDocument = intval($request['id_documento']);
+            $talonario = $this->talonarioDeLaFicha($id_ficha);
 
             $recibo = Recibos::create([
                 'ficha_inscripcion_id' => $id_ficha,
                 'id_documento' => $idDocument,
                 'caja_sesion_id' => session()->get('cajero')->caja->sesion->id,
-                'no_recibo' => Recibos::getDocumentNumber($idDocument),
+                'no_recibo' => Recibos::getDocumentNumber($idDocument, $talonario),
+                'talonario' => $talonario,
                 'vuelto' => $request['vuelto'],
             ]);
 
@@ -82,6 +85,13 @@ class RecibosController extends Controller
                 throw new \Exception("No fue posible realizar el cobro");
             }
         });
+    }
+
+    private function talonarioDeLaFicha($idFicha)
+    {
+        $nivel = FichaInscripciones::find($idFicha)->gradoa->grado->nivel;
+
+        return TalonarioRecibos::delNivel(session()->get('PARAMETROS'), $nivel);
     }
 
     private function certificar($recibo, $idDocument)
