@@ -5,6 +5,7 @@ namespace App\Estrategias\Printable;
 use App\PrintTransacciones;
 use Hashids;
 use App\Parametros;
+use App\Establecimiento\ParametrosPorNivel;
 use App\FelFrases;
 class ReceiptEstrategia implements Estrategia
 {
@@ -52,7 +53,8 @@ class ReceiptEstrategia implements Estrategia
                 "tax_description" => "NOTA: Después de extenderse este recibo no se acepta ninguna devolución.Entidad excenta del IVA según Res. AD 99-024068 del 26-04-99"
             ]; */
 
-            $parametros = Parametros::getAll();
+            $nivel = $query->recibo->ficha->gradoa->grado->nivel;
+            $parametros = ParametrosPorNivel::aplicar(Parametros::getAll(), $nivel);
 
             $company = [
                 "name" => $parametros['ESTABLECIMIENTO'],
