@@ -18,12 +18,12 @@
                     <div class="row items-push-2x">
                         <!-- Company Info -->
                         <div class="col-xs-6 col-sm-4 col-lg-3">
-                            <p class="h2 font-w400 push-5">{{ Session::get('PARAMETROS')['ESTABLECIMIENTO']}}</p>
+                            <p class="h2 font-w400 push-5" data-parametro="ESTABLECIMIENTO">{{ Session::get('PARAMETROS')['ESTABLECIMIENTO']}}</p>
                             <address>
-                                <i class="fa fa-map-marker"></i> {{ Session::get('PARAMETROS')['DIRECCION']}}<br>
-                                <i class="si si-link"></i> <a href="http://{{ Session::get('PARAMETROS')['PAGINA']}}" target="_blank">{{ Session::get('PARAMETROS')['PAGINA']}}</a> <br>
-                                <i class="si si-envelope"></i> <a href="mailto:{{ Session::get('PARAMETROS')['CORREO']}}">{{ Session::get('PARAMETROS')['CORREO']}}</a> <br>
-                                <i class="si si-call-end"></i> <a href="tel:{{Session::get('PARAMETROS')['TELEFONO']}}">{{Session::get('PARAMETROS')['TELEFONO']}}</a>
+                                <i class="fa fa-map-marker"></i> <span data-parametro="DIRECCION">{{ Session::get('PARAMETROS')['DIRECCION']}}</span><br>
+                                <i class="si si-link"></i> <a href="http://{{ Session::get('PARAMETROS')['PAGINA']}}" target="_blank" data-parametro="PAGINA" data-parametro-href="http://|PAGINA">{{ Session::get('PARAMETROS')['PAGINA']}}</a> <br>
+                                <i class="si si-envelope"></i> <a href="mailto:{{ Session::get('PARAMETROS')['CORREO']}}" data-parametro="CORREO" data-parametro-href="mailto:|CORREO">{{ Session::get('PARAMETROS')['CORREO']}}</a> <br>
+                                <i class="si si-call-end"></i> <a href="tel:{{Session::get('PARAMETROS')['TELEFONO']}}" data-parametro="TELEFONO" data-parametro-href="tel:|TELEFONO">{{Session::get('PARAMETROS')['TELEFONO']}}</a>
                             </address>
                         </div>
                         <!-- END Company Info -->

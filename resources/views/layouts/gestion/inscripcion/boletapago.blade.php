@@ -29,18 +29,18 @@
                 <div class="row items-push-2x">
                     <!-- Company Info -->
                     <div class="col-xs-5 col-sm-5 col-lg-5">
-                        <strong><p>{{ Session::get('PARAMETROS')['ESTABLECIMIENTO']}} <br>{{ Session::get('PARAMETROS')['NOMBRE_EMISOR']}} </p></strong>
+                        <strong><p><span data-parametro="ESTABLECIMIENTO">{{ Session::get('PARAMETROS')['ESTABLECIMIENTO']}}</span> <br><span data-parametro="NOMBRE_EMISOR">{{ Session::get('PARAMETROS')['NOMBRE_EMISOR']}}</span> </p></strong>
                         <address>
-                            <i class="fa fa-map-marker"></i> {{ Session::get('PARAMETROS')['DIRECCION']}}, {{ Session::get('PARAMETROS')['MUNICIPIO']}}, {{ Session::get('PARAMETROS')['DEPARTAMENTO']}}<br>NIT: {{ Session::get('PARAMETROS')['NIT_EMISOR']}}<br>
-                            <i class="si si-link"></i> <a href="http://{{ Session::get('PARAMETROS')['PAGINA']}}" target="_blank">{{ Session::get('PARAMETROS')['PAGINA']}}</a> <br>
-                            <i class="si si-envelope"></i> <a href="mailto:{{ Session::get('PARAMETROS')['CORREO']}}">{{ Session::get('PARAMETROS')['CORREO']}}</a> <br>
-                            <i class="si si-call-end"></i> <a href="tel:{{Session::get('PARAMETROS')['TELEFONO']}}">{{Session::get('PARAMETROS')['TELEFONO']}}</a>
+                            <i class="fa fa-map-marker"></i> <span data-parametro="DIRECCION">{{ Session::get('PARAMETROS')['DIRECCION']}}</span>, <span data-parametro="MUNICIPIO">{{ Session::get('PARAMETROS')['MUNICIPIO']}}</span>, <span data-parametro="DEPARTAMENTO">{{ Session::get('PARAMETROS')['DEPARTAMENTO']}}</span><br>NIT: <span data-parametro="NIT_EMISOR">{{ Session::get('PARAMETROS')['NIT_EMISOR']}}</span><br>
+                            <i class="si si-link"></i> <a href="http://{{ Session::get('PARAMETROS')['PAGINA']}}" target="_blank" data-parametro="PAGINA" data-parametro-href="http://|PAGINA">{{ Session::get('PARAMETROS')['PAGINA']}}</a> <br>
+                            <i class="si si-envelope"></i> <a href="mailto:{{ Session::get('PARAMETROS')['CORREO']}}" data-parametro="CORREO" data-parametro-href="mailto:|CORREO">{{ Session::get('PARAMETROS')['CORREO']}}</a> <br>
+                            <i class="si si-call-end"></i> <a href="tel:{{Session::get('PARAMETROS')['TELEFONO']}}" data-parametro="TELEFONO" data-parametro-href="tel:|TELEFONO">{{Session::get('PARAMETROS')['TELEFONO']}}</a>
                         </address>
                     </div>
                     <!-- END Company Info -->
                     <div class="col-xs-3 col-sm-3 col-lg-3">
                         <div class="logo">
-                            <img src="{{ Session::get('PARAMETROS')['LOGO']}}" class="col-sm-6 ">
+                            <img src="{{ Session::get('PARAMETROS')['LOGO']}}" class="col-sm-6 " data-parametro-src="LOGO">
                         </div>
                     </div>
                     <!-- Client Info -->

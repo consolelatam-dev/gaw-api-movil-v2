@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\CajaSesionDetalles;
+use App\Establecimiento\ParametrosPorNivel;
 use App\CajaSesiones;
 use App\Cargos;
 use App\FichaInscripcionCargos;
@@ -526,6 +527,7 @@ class RecibosController extends Controller
             'nit_certificador' => session()->get('PARAMETROS')['CERTIFICADOR.INFILE.NIT'],
             'frases' => $frases,
             'detalle' => $detalle,
+            'parametros' => ParametrosPorNivel::aplicar(session()->get('PARAMETROS'), $ficha->grado->grado->nivel),
         ];
 
         return $this->reciboGenerado = $datos;

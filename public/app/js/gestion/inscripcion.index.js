@@ -931,6 +931,23 @@ $(document).ready(function() {
         });
     }
 
+    /* Nombre, logo y contacto del establecimiento segun el nivel del alumno (parametros NIVEL_<n>.*) */
+    function PintarDatosEstablecimiento(content, parametros) {
+        if (!parametros) {
+            return;
+        }
+        $(content + ' [data-parametro]').each(function () {
+            $(this).text(parametros[$(this).data('parametro')] || '');
+        });
+        $(content + ' [data-parametro-src]').each(function () {
+            $(this).attr('src', parametros[$(this).data('parametro-src')] || '');
+        });
+        $(content + ' [data-parametro-href]').each(function () {
+            var partes = $(this).data('parametro-href').split('|');
+            $(this).attr('href', partes[0] + (parametros[partes[1]] || ''));
+        });
+    }
+
     function AgregarInformacionInscripcionYHistorialRecibosXFicha(datos) {
         uuidFicha = datos.uuid;
         var datosestablecimiento = datos.parametros;
@@ -939,6 +956,7 @@ $(document).ready(function() {
         var colornotaperdio = datosestablecimiento.CONFIGURACION_BOLETA_NOTA.colornotaperdio;
         var colornotagano = datosestablecimiento.CONFIGURACION_BOLETA_NOTA.colornotagano;
         var content = '#content-historialestudiante';
+        PintarDatosEstablecimiento(content, datosestablecimiento);
         $(content + ' #boleta-inscripcion-estudiante-nombre').text("");
         $(content + ' #boleta-inscripcion-estudiante-direccion').text("");
         $(content + ' #boleta-inscripcion-estudiante-telefono').html("");
@@ -2084,6 +2102,7 @@ $(document).ready(function() {
     /** fin botones accion**/
     function MostrarBoletaPago(datos) {
         console.log(datos);
+        PintarDatosEstablecimiento('#content-boletapago', datos.parametros);
         $('#content-boletapago #estudiante-nombre').text("");
         $('#content-boletapago #estudiante-direccion').text("");
         $('#content-boletapago #estudiante-telefono').html("");

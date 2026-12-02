@@ -23,6 +23,7 @@ use Hashids;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
+use App\Establecimiento\ParametrosPorNivel;
 
 use App\FelFrases;
 
@@ -1078,7 +1079,7 @@ class FichaInscripcionesController extends Controller
                 'historialrecibos' => $pagosyrecibosrealizados,
                 'nota' => $informacionestudianteynota,
                 'bitacora' => $bitacora,
-                'parametros' => Session('PARAMETROS'),
+                'parametros' => ParametrosPorNivel::aplicar(Session('PARAMETROS'), $this->nivelDeLaFicha($ficha)),
             );
 
             $this->message = "Datos consultados exitosamente !";
@@ -1097,6 +1098,15 @@ class FichaInscripcionesController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
+    }
+
+    /**
+     * Nivel del grado de la ficha, sin importar el ciclo activo en la sesión
+     * (la relación ciclo_grado solo trae el grado si es del ciclo activo).
+     */
+    private function nivelDeLaFicha(FichaInscripciones $ficha)
+    {
+        return $ficha->gradoa ? $ficha->gradoa->grado->nivel : null;
     }
 
     private function cargosPendientes($estudiante_id)
