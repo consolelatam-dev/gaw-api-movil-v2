@@ -946,6 +946,9 @@ $(document).ready(function() {
             var partes = $(this).data('parametro-href').split('|');
             $(this).attr('href', partes[0] + (parametros[partes[1]] || ''));
         });
+        $(content + ' [data-ocultar-si-vacio]').each(function () {
+            $(this).toggle(!!parametros[$(this).data('ocultar-si-vacio')]);
+        });
     }
 
     function AgregarInformacionInscripcionYHistorialRecibosXFicha(datos) {
