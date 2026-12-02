@@ -126,7 +126,7 @@ class ReportesAsistenciasController extends Controller
 		})->select(\DB::raw('DATE_FORMAT(asis.fechahora, "%d/%m/%Y %H:%i:%s") as fecha,
 							 asis.estado as estado,
 							 us.carnet as carnet,
-							 CONCAT(gr.nombre," ",CASE WHEN gr.nivel = 1 THEN "Preprimaria" WHEN gr.nivel = 2 THEN "Primaria" WHEN gr.nivel = 3 THEN "Basico matutino" WHEN gr.nivel = 4 THEN "Basico vespertino" WHEN gr.nivel = 5 THEN "Diversificado Matutino" WHEN gr.nivel = 6 THEN "Diversificado Vespertino" WHEN gr.nivel = 7 THEN "Basico normal fin de semana" WHEN gr.nivel = 8 THEN "Diversificado normal fin de semana" WHEN gr.nivel = 9  THEN "basico por madurez fin de semana"  WHEN gr.nivel = 10 THEN "Diversificado por madurez fin de semana" WHEN gr.nivel = 11 THEN "Diversificado Jornada Doble" END ," ",sec.letra," ",cicl.ciclo) as grado,
+							 CONCAT(gr.nombre," ",CASE WHEN gr.nivel = 1 THEN "Preprimaria" WHEN gr.nivel = 2 THEN "Primaria" WHEN gr.nivel = 3 THEN "Basico matutino" WHEN gr.nivel = 4 THEN "Basico vespertino" WHEN gr.nivel = 5 THEN "Diversificado Matutino" WHEN gr.nivel = 6 THEN "Diversificado Vespertino" WHEN gr.nivel = 7 THEN "Basico normal fin de semana" WHEN gr.nivel = 8 THEN "Diversificado normal fin de semana" WHEN gr.nivel = 9  THEN "basico por madurez fin de semana"  WHEN gr.nivel = 10 THEN "Diversificado por madurez fin de semana" WHEN gr.nivel = 11 THEN "Diversificado Jornada Doble" WHEN gr.nivel = 12 THEN "Magisterio Bilingüe Jornada Doble" END ," ",sec.letra," ",cicl.ciclo) as grado,
 							 CONCAT(us.last_name,", ",us.first_name) as estudiante'
 		))->whereRaw($query)
 		  ->orderBy('asis.fechahora','ASC')

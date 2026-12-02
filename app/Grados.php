@@ -62,6 +62,8 @@ class Grados extends Model
             return "Diversificado Por Madurez Fin de semana";
         } else if ($this->attributes['nivel'] == 11) {
             return "Diversificado Jornada Doble";
+        } else if ($this->attributes['nivel'] == 12) {
+            return "Magisterio Bilingüe Jornada Doble";
         }
 
     }

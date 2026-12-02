@@ -364,6 +364,9 @@ class CicloGradoCargosController extends Controller
             case 11:
                 return "Diversificado Jornada Doble";
                 break;
+            case 12:
+                return "Magisterio Bilingüe Jornada Doble";
+                break;
         }
     }
 

@@ -123,6 +123,7 @@
 															<option value="9">Basico Por Madurez Fin De Semana</option>
 															<option value="10">Diversificado Por Madurez Fin De Semana</option>
 															<option value="11">Diversificado Jornada Doble</option>
+															<option value="12">Magisterio Bilingüe Jornada Doble</option>
 														</select>
 														<label for="notasalumnosbimestres-reportefiltropornivel">Nivel
 															@if(Session("PARAMETROS")["REPORTES_NOTAS_ORDENADOS_POR_CURSOS"] === "TRUE")
