@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Establecimiento;
+
+/**
+ * Parámetros que el navegador necesita para pintar el historial y la boleta de pago.
+ * La tabla parametros también guarda credenciales (certificador FEL, etc.): esas
+ * nunca deben viajar al navegador, por eso se envía solo esta lista.
+ */
+class ParametrosDePantalla
+{
+    const CLAVES = [
+        'ESTABLECIMIENTO',
+        'NOMBRE_EMISOR',
+        'NIT_EMISOR',
+        'DIRECCION',
+        'MUNICIPIO',
+        'DEPARTAMENTO',
+        'TELEFONO',
+        'CORREO',
+        'PAGINA',
+        'LOGO',
+        'CONFIGURACION_BOLETA_NOTA',
+        'DECIMALES_REPORTE_NOTAS',
+    ];
+
+    public static function delNivel($parametros, $nivel)
+    {
+        return ParametrosPorNivel::aplicar($parametros, $nivel)->only(self::CLAVES);
+    }
+}

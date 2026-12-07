@@ -23,7 +23,7 @@ use Hashids;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
-use App\Establecimiento\ParametrosPorNivel;
+use App\Establecimiento\ParametrosDePantalla;
 
 use App\FelFrases;
 
@@ -1079,7 +1079,7 @@ class FichaInscripcionesController extends Controller
                 'historialrecibos' => $pagosyrecibosrealizados,
                 'nota' => $informacionestudianteynota,
                 'bitacora' => $bitacora,
-                'parametros' => ParametrosPorNivel::aplicar(Session('PARAMETROS'), $this->nivelDeLaFicha($ficha)),
+                'parametros' => ParametrosDePantalla::delNivel(Session('PARAMETROS'), $this->nivelDeLaFicha($ficha)),
             );
 
             $this->message = "Datos consultados exitosamente !";
