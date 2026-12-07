@@ -9,22 +9,22 @@ class NumeracionRecibosTest extends TestCase
     use DatabaseTransactions;
 
     const DOCUMENTO_RECIBO = 1;
-    const TALONARIO_NEXIA = 'NEXIA';
+    const TALONARIO_PRUEBA = 'TALONARIO_TEST';
     const NIVEL_NEXIA = 12;
     const NIVEL_DIVERSIFICADO = 5;
 
     public function testElPrimerReciboDeUnTalonarioNuevoEsElUno()
     {
-        $numero = Recibos::getDocumentNumber(self::DOCUMENTO_RECIBO, self::TALONARIO_NEXIA);
+        $numero = Recibos::getDocumentNumber(self::DOCUMENTO_RECIBO, self::TALONARIO_PRUEBA);
 
         $this->assertEquals(1, $numero);
     }
 
     public function testElTalonarioSigueSuPropiaNumeracion()
     {
-        $this->crearRecibo(1, self::TALONARIO_NEXIA);
+        $this->crearRecibo(1, self::TALONARIO_PRUEBA);
 
-        $numero = Recibos::getDocumentNumber(self::DOCUMENTO_RECIBO, self::TALONARIO_NEXIA);
+        $numero = Recibos::getDocumentNumber(self::DOCUMENTO_RECIBO, self::TALONARIO_PRUEBA);
 
         $this->assertEquals(2, $numero);
     }
@@ -32,7 +32,7 @@ class NumeracionRecibosTest extends TestCase
     public function testLosRecibosDelTalonarioNoMuevenLaNumeracionGeneral()
     {
         $siguienteGeneral = Recibos::getDocumentNumber(self::DOCUMENTO_RECIBO);
-        $this->crearRecibo($siguienteGeneral + 500, self::TALONARIO_NEXIA);
+        $this->crearRecibo($siguienteGeneral + 500, self::TALONARIO_PRUEBA);
 
         $numero = Recibos::getDocumentNumber(self::DOCUMENTO_RECIBO);
 
@@ -41,16 +41,16 @@ class NumeracionRecibosTest extends TestCase
 
     public function testElNivelConTalonarioPropioLoUsa()
     {
-        $parametros = ['NIVEL_12.TALONARIO_RECIBOS' => self::TALONARIO_NEXIA];
+        $parametros = ['NIVEL_12.TALONARIO_RECIBOS' => self::TALONARIO_PRUEBA];
 
         $talonario = TalonarioRecibos::delNivel($parametros, self::NIVEL_NEXIA);
 
-        $this->assertEquals(self::TALONARIO_NEXIA, $talonario);
+        $this->assertEquals(self::TALONARIO_PRUEBA, $talonario);
     }
 
     public function testElNivelSinTalonarioUsaLaNumeracionGeneral()
     {
-        $parametros = ['NIVEL_12.TALONARIO_RECIBOS' => self::TALONARIO_NEXIA];
+        $parametros = ['NIVEL_12.TALONARIO_RECIBOS' => self::TALONARIO_PRUEBA];
 
         $talonario = TalonarioRecibos::delNivel($parametros, self::NIVEL_DIVERSIFICADO);
 
