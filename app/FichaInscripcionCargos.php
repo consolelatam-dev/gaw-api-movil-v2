@@ -12,6 +12,8 @@ class FichaInscripcionCargos extends Model
     //use SoftDeletes;
     use Morosidad;
 
+    const ESTADO_CAMBIO_DE_GRADO = 3;
+
     protected $dates = ['deleted_at'];
 
     protected $table = 'ficha_inscripcion_cargos';
@@ -49,6 +51,15 @@ class FichaInscripcionCargos extends Model
     public function cargo()
     {
         return $this->hasOne('App\Cargos', 'id', 'cargo_id');
+    }
+
+    /**
+     * Un recibo, aunque esté anulado, conserva su detalle apuntando al cargo:
+     * ese cargo ya no se puede borrar sin perder el historial de caja.
+     */
+    public function tieneDetallesDeRecibo()
+    {
+        return ReciboDetalles::withTrashed()->where('ficha_inscripcion_cargo_id', $this->id)->exists();
     }
 
     //Mutators

@@ -726,6 +726,8 @@ class FichaInscripcionesController extends Controller
                                 'mes_pago' => $cargo->mes_pago,
                                 'tipo_cargo' => $cargo->tipo_cargo,
                             ));
+                        } else if ($value->tieneDetallesDeRecibo()) {
+                            $value->update(['estado' => FichaInscripcionCargos::ESTADO_CAMBIO_DE_GRADO]);
                         } else {
                             $eliminar = FichaInscripcionCargos::find($value->id)->delete();
                         }
