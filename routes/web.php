@@ -388,6 +388,8 @@ Route::group(['middleware' => 'auth'], function () {
 
 });
 
+Route::get('version', 'VersionController@index')->name('version');
+
 Route::get('welcome', function () {
     Mail::to('genaro@example.com', 'Genaro Lapoyeu')
         ->send(new Welcome('Genaro'));

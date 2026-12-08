@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Version\CommitDesplegado;
 use Illuminate\Support\Facades\Response;
 use Validator;
 use Illuminate\Support\ServiceProvider;
@@ -49,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        $this->app->bind(CommitDesplegado::class, function () {
+            return new CommitDesplegado(base_path('.git'));
+        });
     }
 }

@@ -171,9 +171,9 @@
     <script src="{{ asset('assets/js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
     <script src="{{ asset('assets/js/plugins/bootstrap-notify/bootstrap-notify.min.js') }}"></script>
     <!-- Page JS Code -->
-    <script src="{{ asset('app/js/scriptsglobales.js?version=1') }}"></script>
-    <script src="{{ asset('app/js/generic.js?version=1')}}"></script>
-    <script src="{{ asset('app/js/login.js?version=5') }}"></script>
+    <script src="{{ asset('app/js/scriptsglobales.js') }}?version={{ config('version.numero') }}"></script>
+    <script src="{{ asset('app/js/generic.js') }}?version={{ config('version.numero') }}"></script>
+    <script src="{{ asset('app/js/login.js') }}?version={{ config('version.numero') }}"></script>
     <script type="text/javascript">
         $(function(){
                 App.initHelpers('notify');
