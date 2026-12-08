@@ -144,7 +144,9 @@
                                                     <option value="9">Basico Por Madurez Fin De Semana</option>
                                                     <option value="10">Diversificado Por Madurez Fin De Semana</option>
                                                     <option value="11">Diversificado Jornada Doble</option>
+                                                    @if ($usaMagisterioBilingue)
                                                     <option value="12">Magisterio Bilingüe Jornada Doble</option>
+                                                    @endif
                                                 </select>
                                             </div>
                                         </div>

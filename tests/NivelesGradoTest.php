@@ -12,6 +12,12 @@ class NivelesGradoTest extends TestCase
     const NIVEL_MAGISTERIO_BILINGUE = 12;
     const NOMBRE_NIVEL = 'Magisterio Bilingüe Jornada Doble';
 
+    public function setUp()
+    {
+        parent::setUp();
+        session(['PARAMETROS' => collect(['NIVEL_12.ESTABLECIMIENTO' => 'INSTITUTO NEXIA'])]);
+    }
+
     public function testElGradoMuestraElNombreDelNivelMagisterioBilingue()
     {
         $grado = new Grados();

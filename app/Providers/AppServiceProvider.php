@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Establecimiento\NivelesDelCliente;
 use App\Version\CommitDesplegado;
 use Illuminate\Support\Facades\Response;
 use Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,12 @@ class AppServiceProvider extends ServiceProvider
     {
         Validator::extend('alpha_spaces', function ($attribute, $value) {
             return preg_match('/^[\pL\s]+$/u', $value);
+        });
+
+        View::composer(['script', 'layouts.*'], function ($view) {
+            $parametros = session('PARAMETROS');
+            $view->with('usaMagisterioBilingue', NivelesDelCliente::usaMagisterioBilingue($parametros));
+            $view->with('ultimoNivel', NivelesDelCliente::ultimo($parametros));
         });
 
         Response::macro('success', function ($payload, $message = null) {

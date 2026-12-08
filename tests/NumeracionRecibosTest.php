@@ -31,6 +31,7 @@ class NumeracionRecibosTest extends TestCase
 
     public function testLosRecibosDelTalonarioNoMuevenLaNumeracionGeneral()
     {
+        session(['PARAMETROS' => collect(['NIVEL_12.TALONARIO_RECIBOS' => self::TALONARIO_PRUEBA])]);
         $siguienteGeneral = Recibos::getDocumentNumber(self::DOCUMENTO_RECIBO);
         $this->crearRecibo($siguienteGeneral + 500, self::TALONARIO_PRUEBA);
 
@@ -64,6 +65,26 @@ class NumeracionRecibosTest extends TestCase
         $talonario = TalonarioRecibos::delNivel($parametros, self::NIVEL_NEXIA);
 
         $this->assertNull($talonario);
+    }
+
+    public function testSinTalonariosConfiguradosLaNumeracionNoUsaLaColumna()
+    {
+        session(['PARAMETROS' => collect(['ESTABLECIMIENTO' => 'OTRO COLEGIO'])]);
+        DB::enableQueryLog();
+
+        Recibos::getDocumentNumber(self::DOCUMENTO_RECIBO);
+
+        $this->assertNotContains('talonario', DB::getQueryLog()[0]['query']);
+    }
+
+    public function testElReciboSinTalonarioNoGuardaLaColumna()
+    {
+        $this->assertEquals([], TalonarioRecibos::columna(null));
+    }
+
+    public function testElReciboConTalonarioLoGuarda()
+    {
+        $this->assertEquals(['talonario' => 'NEXIA'], TalonarioRecibos::columna('NEXIA'));
     }
 
     private function crearRecibo($numero, $talonario)

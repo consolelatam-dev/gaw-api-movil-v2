@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Establecimiento\TalonarioRecibos;
 use Auth;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -150,15 +151,16 @@ class Recibos extends Model
     /**
      * Siguiente número del documento dentro de su talonario.
      * Talonario null = numeración general; cada talonario cuenta desde 1.
+     * Si el cliente no usa talonarios no se consulta la columna (puede no existir en su base).
      */
     public static function getDocumentNumber($document, $talonario = null)
     {
         $consulta = Recibos::whereIdDocumento($document)->lockForUpdate();
 
-        if (is_null($talonario)) {
-            $consulta->whereNull('talonario');
-        } else {
+        if (!is_null($talonario)) {
             $consulta->where('talonario', $talonario);
+        } elseif (TalonarioRecibos::enUso(session('PARAMETROS'))) {
+            $consulta->whereNull('talonario');
         }
 
         $max = $consulta->max(\DB::raw('CAST(no_recibo AS UNSIGNED)'));

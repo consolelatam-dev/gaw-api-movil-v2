@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Establecimiento\NivelesDelCliente;
 use Illuminate\Foundation\Http\FormRequest;
 
 use App\Traits\ValidateAbleTrait;
@@ -33,6 +34,7 @@ class CargosRequestStore extends FormRequest
             'monto_becado' => 'required_if:aplica_becados,1|numeric',
             'mes_pago' => 'required_if:es_cargo,1|numeric|max:12',
             'tipo_cargo' => 'required_if:es_cargo,1|numeric|between:0,2',
+            'nivel_aplica.*' => 'numeric|max:' . NivelesDelCliente::ultimo(session('PARAMETROS')),
             'activo' => 'numeric|between:0,1',
             'es_promocion' => 'numeric|between:0,1',
             'fecha_inicia_promo' => 'required_if:es_promocion,1|date_format:"d-m-Y"',

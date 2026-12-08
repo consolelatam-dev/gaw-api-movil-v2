@@ -276,7 +276,9 @@
                                                        innerHtml += ' <option value="9">Basico Por Madurez Fin De Semana</option>';
                                                        innerHtml += ' <option value="10">Diversificado Por Madurez Fin De Semana</option>';
                                                        innerHtml += ' <option value="11">Diversificado Jornada Doble</option>'; 
+                                                       @if ($usaMagisterioBilingue)
                                                        innerHtml += ' <option value="12">Magisterio Bilingüe Jornada Doble</option>';
+                                                       @endif
                                                     innerHtml += '</select>';
                                                 innerHtml += '</div>';
                                         innerHtml += '</div>';

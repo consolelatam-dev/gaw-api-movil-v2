@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Establecimiento\NivelesDelCliente;
 use Illuminate\Foundation\Http\FormRequest;
 
 use App\Traits\ValidateAbleTrait;
@@ -29,7 +30,7 @@ class GradosRequestUpdate extends FormRequest
         return [
             'nombre' => 'sometimes|required|string|min:2|max:150',
             'descripcion' => 'sometimes|string|min:2|max:250',
-            'nivel' => 'sometimes|required|numeric|max:12',
+            'nivel' => 'sometimes|required|numeric|max:' . NivelesDelCliente::ultimo(session('PARAMETROS')),
             'activo' => 'sometimes|numeric|between:0,1',
             'acepta_menores' => 'sometimes|numeric|between:0,1',
             'es_semestral' => 'sometimes|numeric|between:0,1',

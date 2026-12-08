@@ -70,14 +70,13 @@ class RecibosController extends Controller
             $idDocument = intval($request['id_documento']);
             $talonario = $this->talonarioDeLaFicha($id_ficha);
 
-            $recibo = Recibos::create([
+            $recibo = Recibos::create(array_merge([
                 'ficha_inscripcion_id' => $id_ficha,
                 'id_documento' => $idDocument,
                 'caja_sesion_id' => session()->get('cajero')->caja->sesion->id,
                 'no_recibo' => Recibos::getDocumentNumber($idDocument, $talonario),
-                'talonario' => $talonario,
                 'vuelto' => $request['vuelto'],
-            ]);
+            ], TalonarioRecibos::columna($talonario)));
 
             if ($recibo) {
                 $this->detalle($recibo, $request);
