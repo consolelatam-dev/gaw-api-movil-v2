@@ -22,7 +22,7 @@ class ReporteConsolidadosController extends Controller
 	private $semestrereporte = 1;
 	public function reporteexcelconsolidados(Request $request){
 		$nombrereporte = $this->NombreArchivoConsolidado($request); 
-		$arrayconsolidados = $this->PaginarColecciones($request,$this->consultaconsolidados($request));
+		$arrayconsolidados = $this->consultaconsolidados($request);
 		$columnamasgrande = $this->verificarGradoConMasCursos($arrayconsolidados);
 		 Excel::create("Reporte Consolidado".$nombrereporte, function($excel) use ($arrayconsolidados,$columnamasgrande,$nombrereporte) {
      
@@ -37,7 +37,7 @@ class ReporteConsolidadosController extends Controller
 		  ini_set('memory_limit', '256M');
 		  ini_set("max_execution_time", 70);
 		  $nombrereporte = $this->NombreArchivoConsolidado($request); 
-		  $arrayconsolidados  = $this->PaginarColecciones($request,$this->consultaconsolidados($request));
+		  $arrayconsolidados  = $this->consultaconsolidados($request);
 		  $columnamasgrande = $this->verificarGradoConMasCursos($arrayconsolidados);
 	      $view =  \View::make('layouts.reportes.notas.pdfreporteconsolidado', compact('arrayconsolidados','columnamasgrande','nombrereporte'))->render();
 	      $pdf = \App::make('dompdf.wrapper');
@@ -746,22 +746,12 @@ class ReporteConsolidadosController extends Controller
 
 	public function reporteExcelConsolidadosWeb(Request $request) {
 		$parametros = json_decode($request->input("parametros"), true);
-		$datosPaginacion = [
-			"ciclo" => $parametros["ciclo"],
-			"grado" => $parametros["grado"],
-			"nivel" => $parametros["nivel"],
-			"semestre" => $parametros["semestre"],
-			"page" => $parametros["page"],
-			"notas" => $parametros["notas"],
-			"url" => $request->url(),
-		];
 		$nombreReporte = $this->nombreArchivoConsolidadoWeb($parametros);
 		$informacionConsolidados = $this->consultaConsolidadosWeb($parametros);
 		$cursosAsignadosGradoOrdenados = [];
 		$resultadoReporteConsolidadoNotasOrdenadoPorCurso = $this->ordenarReporteConsolidadoNotasPorCurso($parametros["cursosOrdenados"], $informacionConsolidados);
 		array_push($cursosAsignadosGradoOrdenados, $resultadoReporteConsolidadoNotasOrdenadoPorCurso);
-		$arrayConsolidados = [];
-		$arrayConsolidados = $this->paginarColeccionesWeb($datosPaginacion, $cursosAsignadosGradoOrdenados);
+		$arrayConsolidados = $cursosAsignadosGradoOrdenados;
 		$columnaMasGrande = $this->verificarGradoConMasCursos($arrayConsolidados);
 
 		Excel::create("Reporte Consolidado" . $nombreReporte, function($excel) use ($arrayConsolidados, $columnaMasGrande, $nombreReporte) {
@@ -777,15 +767,6 @@ class ReporteConsolidadosController extends Controller
 
 	public function reportePDFConsolidadosWeb(Request $request) {
 		$parametros = json_decode($request->input("parametros"), true);
-		$datosPaginacion = [
-			"ciclo" => $parametros["ciclo"],
-			"grado" => $parametros["grado"],
-			"nivel" => $parametros["nivel"],
-			"semestre" => $parametros["semestre"],
-			"page" => $parametros["page"],
-			"notas" => $parametros["notas"],
-			"url" => $request->url(),
-		];
 
 		ini_set('memory_limit', '256M');
 		ini_set("max_execution_time", 70);
@@ -794,8 +775,7 @@ class ReporteConsolidadosController extends Controller
 		$cursosAsignadosGradoOrdenados = [];
 		$resultadoReporteConsolidadoNotasOrdenadoPorCurso = $this->ordenarReporteConsolidadoNotasPorCurso($parametros["cursosOrdenados"], $informacionConsolidados);
 		array_push($cursosAsignadosGradoOrdenados, $resultadoReporteConsolidadoNotasOrdenadoPorCurso);
-		$arrayconsolidados = [];
-		$arrayconsolidados = $this->paginarColeccionesWeb($datosPaginacion, $cursosAsignadosGradoOrdenados);
+		$arrayconsolidados = $cursosAsignadosGradoOrdenados;
 		$columnamasgrande = $this->verificarGradoConMasCursos($arrayconsolidados);
 		$view =  \View::make('layouts.reportes.notas.pdfreporteconsolidado', compact('arrayconsolidados','columnamasgrande','nombrereporte'))->render();
 		$pdf = \App::make('dompdf.wrapper');

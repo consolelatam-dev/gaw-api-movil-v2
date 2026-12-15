@@ -24,7 +24,7 @@ class ReportesInscripcionesController extends Controller
     protected $ordenFiltro   = '';
 
 	 public function reporteexcelinscripciones(Request $request){
-       $registros = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
+       $registros = $this->ConsultaReportes($request);
            Excel::create('Reporte ' .date('d - m - Y') , function($excel) use ($registros) {
      
                 $excel->sheet('Reporte ' .date('d - m - Y') , function($sheet) use ($registros)  {
@@ -36,7 +36,7 @@ class ReportesInscripcionesController extends Controller
      public function reportepdfinscripciones(Request $request){
       ini_set('memory_limit', '256M');
       ini_set("max_execution_time", 70);
-	      $inscripciones  = $this->PaginarColecciones($request,$this->ConsultaReportes($request));
+	      $inscripciones  = $this->ConsultaReportes($request);
 	      $view =  \View::make('layouts.reportes.inscripciones.pdfreporte', compact('inscripciones'))->render();
 	      $pdf = \App::make('dompdf.wrapper');
 	      $pdf->loadHTML($view);

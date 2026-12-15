@@ -25,9 +25,7 @@ class ReporteNotasController extends Controller
 	public function ReportePDFNotasAlumnosYBimestres(Request $request){
 		  /*ini_set('memory_limit', '256M');
 		  ini_set("max_execution_time", 70);*/
-		  $arraynotasalumnos = array();
-		  $arraynotasalumnos  = $this->PaginarColecciones($request,$this->FiltrosNotasAlumnoYBimestres($request))->toArray();
-		  $arraynew =  $arraynotasalumnos['data'];
+		  $arraynew = $this->FiltrosNotasAlumnoYBimestres($request);
 		  $view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynew'))->render();
 	      $pdf = \App::make('dompdf.wrapper');
 		  $pdf->loadHTML($view);
@@ -573,20 +571,9 @@ class ReporteNotasController extends Controller
 		ini_set("max_execution_time", 70);*/
 		$parametros = json_decode($request->input("parametros"), true);
 		$cursosOrdenadosHashId = $parametros["cursosOrdenados"];
-		$datosPaginacion = [
-			"ciclo" => $parametros["ciclo"],
-			"nivel" => $parametros["nivel"],
-			"grado" => $parametros["grado"],
-			"ficha" => $parametros["ficha"],
-			"semestre" => $parametros["semestre"],
-			"page" => $parametros["page"],
-			"url" => $request->url(),
-		];
 
 		$resultadoFiltrosNotasAlumnoYBimestresWeb = $this->filtrosNotasAlumnoYBimestresWeb($parametros);
-		$notasAlumnoYBimestreOrdenadas = $this->ordenarReporteNotasAlumnosYBimestresPorCurso($cursosOrdenadosHashId, $resultadoFiltrosNotasAlumnoYBimestresWeb);
-		$arraynotasalumnos = $this->paginarColeccionesWeb($datosPaginacion, $notasAlumnoYBimestreOrdenadas)->toArray();
-		$arraynew = $arraynotasalumnos['data'];
+		$arraynew = $this->ordenarReporteNotasAlumnosYBimestresPorCurso($cursosOrdenadosHashId, $resultadoFiltrosNotasAlumnoYBimestresWeb);
 		$view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynew'))->render();
 		$pdf = \App::make('dompdf.wrapper');
 		$pdf->loadHTML($view);
