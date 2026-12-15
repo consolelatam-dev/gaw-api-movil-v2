@@ -82,7 +82,7 @@
 																</div>
 																<div class="form-group col-sm-6">
 																	<div class="form-material form-material-success">
-																		<select id="reporteinscripcionesfiltropornivel" class="form-control" style="width:100%;">
+																		<select id="reporteinscripcionesfiltropornivel" class="form-control" style="width:100%;" name="nivel">
 																			<option value="0">Todos</option>
 																			<option value="1">Pre Primaria</option>
 																			<option value="2">Primaria</option>

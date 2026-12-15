@@ -153,6 +153,7 @@ $(document).ready(function(){
 	/*Accion botones , consultar, borrar, exportar a excel y pdf*/
 
 	$('#BotonConsultarReporte').on('click',function(){
+		paginatornumeroseleccionado = 1;
 		ConsultarReportes($('#formulariodatosconsultareportes').serialize());
 	});
 
