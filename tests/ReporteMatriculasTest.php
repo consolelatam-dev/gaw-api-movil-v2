@@ -184,6 +184,29 @@ class ReporteMatriculasTest extends TestCase
         $this->assertEquals($columnas, array_keys(array_values($respuesta['data'])[0]));
     }
 
+    public function testElEncargadoEsElFamiliarMarcadoOElPrimeroSiNingunoLoEsta()
+    {
+        list($primero, $segundo) = User::where('role', 6)->orderBy('id')->take(2)->get()->all();
+
+        $this->assertEquals('', $this->encargadoCon([]));
+        $this->assertEquals($primero->nombre_completo, $this->encargadoCon([$primero->id => 0]));
+        $this->assertEquals($segundo->nombre_completo, $this->encargadoCon([$primero->id => 0, $segundo->id => 1]));
+    }
+
+    public function testHaceMenosConsultasQueFichasTieneElCiclo()
+    {
+        $ciclo = DB::table('ciclos')->where('ciclo', 2026)->value('id');
+        $consultas = 0;
+        DB::listen(function () use (&$consultas) {
+            $consultas++;
+        });
+
+        $fichas = $this->consultar(['ciclo' => Hashids::encode($ciclo)])['total'];
+
+        $this->assertGreaterThan(500, $fichas, 'Pocas fichas: el test no prueba un ciclo grande');
+        $this->assertLessThan($fichas, $consultas);
+    }
+
     public function testOrdenaPorElCampoElegido()
     {
         $respuesta = $this->consultar($this->ciclo() + $this->gradoFiltro());
@@ -209,6 +232,25 @@ class ReporteMatriculasTest extends TestCase
 
         $this->assertEquals(count($esperados), $respuesta['total']);
         $this->assertEmpty(array_diff(array_column($respuesta['data'], 'id'), $esperados));
+    }
+
+    private function encargadoCon(array $familiares)
+    {
+        $alumno = $this->ficha()->estudiante_id;
+        DB::table('user_parents')->where('user_id', $alumno)->delete();
+        foreach ($familiares as $familiar => $esEncargado) {
+            DB::table('user_parents')->insert([
+                'user_id' => $alumno,
+                'parent_id' => $familiar,
+                'parentesco' => 1,
+                'es_encargado' => $esEncargado,
+                'created_at' => '2099-01-10 08:00:00',
+                'updated_at' => '2099-01-10 08:00:00',
+            ]);
+        }
+        $respuesta = $this->consultar($this->ciclo() + $this->estudiante());
+
+        return array_values($respuesta['data'])[0]['encargado'];
     }
 
     private function consultar(array $filtros)

@@ -165,7 +165,7 @@ class ReportesInscripcionesController extends Controller
      }
 
     private function consultaFiltrada($request){
-        $consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')->orderBy('created_at','desc');
+        $consulta = FichaInscripciones::with('estudiante.parents','ciclogrado_reporte','registro')->orderBy('created_at','desc');
         $this->filtrarPorFechas($consulta, $request);
         $this->filtrarPorGrado($consulta, $this->decodificar($request->ciclo), $this->decodificar($request->grado), (int) $request->nivel);
 
@@ -209,7 +209,7 @@ class ReportesInscripcionesController extends Controller
     private function filaDelReporte($ficha){
         $estudiante = $ficha->estudiante;
         $grado = $ficha->ciclogrado_reporte;
-        $encargado = $estudiante->manager();
+        $encargado = $this->encargadoDe($estudiante);
         return array(
             'id' => $ficha->id,
             'carnet' => $estudiante['carnet'] ?: 'N/T',
@@ -222,6 +222,15 @@ class ReportesInscripcionesController extends Controller
             'inscribio' => $ficha->registro['nombre_completo'],
             'fecha' => Carbon::createFromFormat('Y-m-d H:i:s', $ficha->created_at)->toDateTimeString()
         );
+    }
+
+    private function encargadoDe($estudiante){
+        if (!$estudiante->isStudent()) {
+            return null;
+        }
+        $familiares = $estudiante->parents;
+        $familiar = $familiares->where('es_encargado', 1)->first() ?: $familiares->first();
+        return $familiar ? $familiar->parent : null;
     }
 
     private function decodificar($hash){
