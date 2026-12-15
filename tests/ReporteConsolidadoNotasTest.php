@@ -2,18 +2,16 @@
 
 use App\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Facade;
 
-require_once __DIR__ . '/ExportacionesFalsas.php';
+require_once __DIR__ . '/LeerExcel.php';
 
 class ReporteConsolidadoNotasTest extends TestCase
 {
-    use DatabaseTransactions;
+    use DatabaseTransactions, LeerExcel;
 
     const POR_PAGINA = 5;
     const NOTAS = ['nota1', 'nota3'];
 
-    private $excel;
     private $ciclo;
     private $nivel;
 
@@ -21,9 +19,6 @@ class ReporteConsolidadoNotasTest extends TestCase
     {
         parent::setUp();
         $this->actingAs(User::where('role', 1)->first());
-        $this->excel = new ExcelFalso();
-        $this->app->instance('excel', $this->excel);
-        Facade::clearResolvedInstance('excel');
         $this->ciclo = DB::table('ciclos')->where('ciclo', 2026)->value('id');
         $this->nivel = DB::table('ciclo_grados as cg')->join('grados as g', 'g.id', '=', 'cg.grado_id')
             ->where('cg.ciclo_id', $this->ciclo)->groupBy('g.nivel')->orderByRaw('count(*)')->value('g.nivel');
@@ -85,7 +80,37 @@ class ReporteConsolidadoNotasTest extends TestCase
     {
         $this->get('/reporte/reporteexcelconsolidadonotas?' . $this->query(['ciclo' => $this->ciclo], 1));
 
-        $this->assertEquals($this->oraculo(['ciclo' => $this->ciclo]), $this->resumen($this->excel->datos['consolidados']));
+        $this->assertEquals($this->oraculo(['ciclo' => $this->ciclo], true), $this->resumenExcel($this->filasDelExcel()));
+    }
+
+    public function testExcelTieneTituloEncabezadosYPromedio()
+    {
+        $this->get('/reporte/reporteexcelconsolidadonotas?' . $this->query(['ciclo' => $this->ciclo], 1));
+
+        $filas = $this->filasDelExcel();
+        $this->assertContains('Reporte consolidado', $filas[0][0]);
+        $this->assertContains('2026', $filas[0][0]);
+        $this->assertEquals(['No.', 'Grado'], $filas[1]);
+        $seccion = $this->seccionesDelExcel($filas)[0];
+        $this->assertContains('2026', $seccion['nombre']);
+        $alumno = $seccion['estudiantes'][0];
+        $notas = array_slice($alumno, 2, -1);
+        $this->assertEquals(round(array_sum($notas) / count($seccion['cursos'])), end($alumno));
+    }
+
+    public function testPdfDeUnCicloCompletoSeGenera()
+    {
+        $secciones = 0;
+        View::composer('layouts.reportes.notas.pdfconsolidado.seccion', function () use (&$secciones) {
+            $secciones++;
+        });
+
+        $this->get('/reporte/reportepdfconsolidados?' . $this->query(['ciclo' => $this->ciclo], 1));
+
+        $this->assertEquals(count($this->oraculo(['ciclo' => $this->ciclo])), $secciones);
+        $this->assertResponseOk();
+        $this->assertEquals('application/pdf', $this->response->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $this->response->getContent());
     }
 
     /** @group lento */
@@ -93,7 +118,16 @@ class ReporteConsolidadoNotasTest extends TestCase
     {
         $this->get('/reporte/reporteexcelconsolidadonotas?' . $this->query([], 1));
 
-        $this->assertEquals($this->oraculo([]), $this->resumen($this->excel->datos['consolidados']));
+        $this->assertEquals($this->oraculo([], true), $this->resumenExcel($this->filasDelExcel()));
+    }
+
+    /** @group lento */
+    public function testPdfDeTodosLosCiclosSeGenera()
+    {
+        $this->get('/reporte/reportepdfconsolidados?' . $this->query([], 1));
+
+        $this->assertResponseOk();
+        $this->assertStringStartsWith('%PDF', $this->response->getContent());
     }
 
     public function testCadaSeccionTraeNombreCursosYAlumnosOrdenados()
@@ -163,7 +197,18 @@ class ReporteConsolidadoNotasTest extends TestCase
         return $resumen;
     }
 
-    private function oraculo(array $filtros)
+    private function resumenExcel(array $filas)
+    {
+        return array_map(function ($seccion) {
+            $notas = [];
+            foreach ($seccion['estudiantes'] as $estudiante) {
+                $notas = array_merge($notas, array_slice($estudiante, 2, -1));
+            }
+            return [count($seccion['estudiantes']), count($notas), round(array_sum($notas), 2)];
+        }, $this->seccionesDelExcel($filas));
+    }
+
+    private function oraculo(array $filtros, $redondeado = false)
     {
         $consulta = DB::table('ciclo_grados as cg')
             ->join('grados as g', 'g.id', '=', 'cg.grado_id')
@@ -175,7 +220,7 @@ class ReporteConsolidadoNotasTest extends TestCase
             ->whereNull('n.deleted_at')
             ->whereNull('dc.deleted_at')->where('dc.estado', 1)->where('dc.periodo', 1)
             ->groupBy('cg.id')->orderBy('cg.id')
-            ->selectRaw('count(distinct fi.id) as alumnos, count(*) as celdas, sum((coalesce(n.nota1, 0) + coalesce(n.nota3, 0)) / 2) as suma');
+            ->selectRaw('count(distinct fi.id) as alumnos, count(*) as celdas, sum(' . ($redondeado ? 'round(' : '(') . '(coalesce(n.nota1, 0) + coalesce(n.nota3, 0)) / 2)) as suma');
         if (isset($filtros['grado'])) {
             $consulta->where('cg.id', $filtros['grado']);
         } elseif (isset($filtros['ciclo'])) {

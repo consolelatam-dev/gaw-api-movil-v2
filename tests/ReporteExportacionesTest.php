@@ -6,10 +6,11 @@ use Illuminate\Support\Facades\Facade;
 
 require_once __DIR__.'/CicloDePrueba.php';
 require_once __DIR__.'/ExportacionesFalsas.php';
+require_once __DIR__.'/LeerExcel.php';
 
 class ReporteExportacionesTest extends TestCase
 {
-    use DatabaseTransactions, CicloDePrueba;
+    use DatabaseTransactions, CicloDePrueba, LeerExcel;
 
     const FICHAS_DEL_CICLO = 4;
 
@@ -92,23 +93,23 @@ class ReporteExportacionesTest extends TestCase
     {
         $this->get('/reporte/reporteexcelconsolidadonotas?'.$this->filtrosConsolidado(1));
 
-        $this->assertCount(1, $this->excel->datos['consolidados']);
+        $this->assertCount(1, $this->seccionesDelExcel($this->filasDelExcel()));
     }
 
     public function testExcelDelConsolidadoNoDependeDeLaPagina()
     {
         $this->get('/reporte/reporteexcelconsolidadonotas?'.$this->filtrosConsolidado(2));
 
-        $this->assertCount(1, $this->excel->datos['consolidados']);
+        $this->assertCount(1, $this->seccionesDelExcel($this->filasDelExcel()));
     }
 
     public function testPdfDelConsolidadoNoDependeDeLaPagina()
     {
-        $this->capturarPdf('layouts.reportes.notas.pdfreporteconsolidado');
+        $secciones = $this->contarSeccionesDelPdf();
 
         $this->get('/reporte/reportepdfconsolidados?'.$this->filtrosConsolidado(2));
 
-        $this->assertCount(1, $this->datosPdf['arrayconsolidados']);
+        $this->assertEquals([1], $secciones());
     }
 
     public function testExcelDelConsolidadoOrdenadoPorCursoNoDependeDeLaPagina()
@@ -117,17 +118,30 @@ class ReporteExportacionesTest extends TestCase
 
         $this->get('/reporte/reporteexcelconsolidadonotasweb?parametros='.urlencode(json_encode($parametros)));
 
-        $this->assertCount(1, $this->excel->datos['consolidados']);
+        $this->assertCount(1, $this->seccionesDelExcel($this->filasDelExcel()));
     }
 
     public function testPdfDelConsolidadoOrdenadoPorCursoNoDependeDeLaPagina()
     {
-        $this->capturarPdf('layouts.reportes.notas.pdfreporteconsolidado');
+        $secciones = $this->contarSeccionesDelPdf();
         $parametros = $this->parametrosWeb(2) + ['notas' => ['nota1']];
 
         $this->get('/reporte/reportepdfconsolidadosweb?parametros='.urlencode(json_encode($parametros)));
 
-        $this->assertCount(1, $this->datosPdf['arrayconsolidados']);
+        $this->assertEquals([1], $secciones());
+    }
+
+    private function contarSeccionesDelPdf()
+    {
+        $total = 0;
+        View::composer('layouts.reportes.notas.pdfconsolidado.seccion', function () use (&$total) {
+            $total++;
+        });
+
+        return function () use (&$total) {
+            $this->assertResponseOk();
+            return [$total];
+        };
     }
 
     private function capturarPdf($vista)
