@@ -60,7 +60,7 @@
            @foreach($asistencias as $asistencia)
 				<tr>
 					<td width="10"><h3><strong>{{ $total++}}</strong></h3></td>
-					<td width="40"><h3><strong>875454</strong></h3></td>
+					<td width="40"><h3><strong>{{ $asistencia->carnet}}</strong></h3></td>
 					<td width="40"><h3><strong>{{ $asistencia->usuario}}</strong></h3></td>
 					@if($asistencia->estado == 1)
 						<td width="15" style="background:green;color:white;"><h3><strong>Entrada</strong></h3></td>

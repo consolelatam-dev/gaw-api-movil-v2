@@ -47,7 +47,13 @@ class ReportesAsistenciasController extends Controller
    		{
    			$registros = $this->ConsultaReportes($request);
 
-   			if(count($registros)>0)
+   			if(is_null($this->rangoDeFechas($request)))
+   			{
+   				$this->message = "Debe elegir la fecha de inicio y la fecha de fin.";
+   				$this->result = false;
+   				$this->statusCode = 200;
+   			}
+   			elseif(count($registros)>0)
    			{
    				$this->records = $registros;
    				$this->message = "Registros consultados exitosamente.";
@@ -80,10 +86,10 @@ class ReportesAsistenciasController extends Controller
 
 
      private function ConsultaReportes($request){
-	    $rango = [
-	        Carbon::createFromFormat('d/m/Y', $request->fecha_inicio)->format('Y-m-d')." 00:00",
-	        Carbon::createFromFormat('d/m/Y', $request->fecha_fin)->format('Y-m-d')." 23:59",
-	    ];
+	    $rango = $this->rangoDeFechas($request);
+	    if (is_null($rango)) {
+	        return collect();
+	    }
 	    $estado = (int) $request->estado;
         if($request->tipo_consulta == 1){
 		 	return $this->filtrarEstudiantes($this->filtroEstudiantes($request, $rango, $estado));
@@ -116,6 +122,20 @@ class ReportesAsistenciasController extends Controller
 				$consulta->where('us.role', $tipo_usuario);
 			}
 		};
+	 }
+
+	 private function rangoDeFechas($request) {
+	    if (empty($request->fecha_inicio) || empty($request->fecha_fin)) {
+	        return null;
+	    }
+	    try {
+	        return [
+	            Carbon::createFromFormat('d/m/Y', $request->fecha_inicio)->format('Y-m-d')." 00:00",
+	            Carbon::createFromFormat('d/m/Y', $request->fecha_fin)->format('Y-m-d')." 23:59",
+	        ];
+	    } catch (\InvalidArgumentException $e) {
+	        return null;
+	    }
 	 }
 
 	 private function decodificar($hash) {

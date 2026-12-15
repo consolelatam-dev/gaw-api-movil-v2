@@ -68,7 +68,7 @@
               <tr>
                 <td>{{ $total++}}</td>
                 <td>{{ $asistencia->carnet}}</td>
-                <td>{{ $asistencia->estudiante}}</td>
+                <td>{{ $asistencia->usuario}}</td>
                 @if($asistencia->estado == 1)
                   <td style="color:green;">Entrada</td>
                 @elseif($asistencia->estado == 2)

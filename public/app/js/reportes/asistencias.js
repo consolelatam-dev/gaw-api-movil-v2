@@ -218,7 +218,16 @@ $(document).ready(function(){
 
 
 
+	function faltanFechas() {
+		if ($('#fecha_inicio').val() != "" && $('#fecha_fin').val() != "") {
+			return false;
+		}
+		$.notify({icon: "fa fa-times", message: "Debe elegir la fecha de inicio y la fecha de fin."}, {type: "danger", z_index: 10000, delay: 5000});
+		return true;
+	}
+
 	$('#BotonConsultarReporte').on('click',function(){
+		if (faltanFechas()) return;
 		ConsultarReportes($('#formulariodatosconsultareportes').serialize());
 	});
 
@@ -391,10 +400,12 @@ $(document).ready(function(){
 
 
 	$('#Botonexportarreporterecibosexcel').on('click',function(){
+		if (faltanFechas()) return;
 		window.location.href = "reporte/reporteexcelasistencias?"+$('#formulariodatosconsultareportes').serialize();
 	})
 
 	$('#Botonexportarreporterecibospdf').on('click',function(e){
+		if (faltanFechas()) return;
 		var urlreporte = "reporte/reportepdfasistencias?"+$('#formulariodatosconsultareportes').serialize();
 		window.open(urlreporte,'_blank');
 	})
