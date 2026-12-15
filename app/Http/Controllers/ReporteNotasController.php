@@ -23,6 +23,7 @@ class ReporteNotasController extends Controller
 		return "excel";
 	}
 	public function ReportePDFNotasAlumnosYBimestres(Request $request){
+		  ini_set('memory_limit', '256M');
 		  $arraynew = $this->FiltrosNotasAlumnoYBimestres($request);
 		  $view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynew'))->render();
 	      $pdf = \App::make('dompdf.wrapper');
@@ -546,6 +547,7 @@ class ReporteNotasController extends Controller
 	}
 
 	public function ReportePDFNotasAlumnosYBimestresWeb(Request $request) {
+		ini_set('memory_limit', '256M');
 		$parametros = json_decode($request->input("parametros"), true);
 		$cursosOrdenadosHashId = $parametros["cursosOrdenados"];
 
