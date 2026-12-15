@@ -8,11 +8,14 @@ use Carbon\Carbon;
 use Auth;
 use Hashids;
 use App\Recibos;
+use App\Reportes\ReportePdf;
 use Excel;
 
 
 class ReportesCobrosController extends Controller
 {
+    const RECIBOS_POR_TABLA = 200;
+
     private $message = '';
     private $result = false;
     private $records = array();
@@ -63,11 +66,17 @@ class ReportesCobrosController extends Controller
         ini_set("max_execution_time", 70);
 
         $records = $this->report($request);
-        $view =  \View::make('layouts.reportes.recibos.pdfreporte', compact('records'))->render();
-        $pdf = \App::make('dompdf.wrapper');
-        $pdf->loadHTML($view);
-        return $pdf->stream('cobros-report-'.date('d-m-Y'));
-      }
+        return (new ReportePdf('Letter'))->respuesta($this->partesDelPdf($records), 'cobros-report-'.date('d-m-Y'));
+    }
+
+    private function partesDelPdf($records)
+    {
+        yield view('layouts.reportes.recibos.pdf.encabezado', compact('records'))->render();
+        foreach (array_chunk($records['receipts'], self::RECIBOS_POR_TABLA) ?: [[]] as $i => $recibos) {
+            yield view('layouts.reportes.recibos.pdf.tabla', ['recibos' => $recibos, 'esPrimera' => $i === 0])->render();
+        }
+        yield view('layouts.reportes.recibos.pdf.pie', compact('records'))->render();
+    }
 
     private function report($filter)
     {

@@ -7,9 +7,16 @@ use Mpdf\Mpdf;
 
 class ReportePdf
 {
+    private $formato;
+
+    public function __construct($formato = 'A4-L')
+    {
+        $this->formato = $formato;
+    }
+
     public function respuesta($partesHtml, $nombre)
     {
-        $pdf = new Mpdf(['mode' => 'c', 'format' => 'A4-L', 'tempDir' => $this->carpetaTemporal()]);
+        $pdf = new Mpdf(['mode' => 'c', 'format' => $this->formato, 'tempDir' => $this->carpetaTemporal()]);
         $pdf->simpleTables = true;
         $pdf->packTableData = true;
         $pdf->SetBasePath(public_path() . '/');
