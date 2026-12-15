@@ -88,6 +88,14 @@ class ReporteCobrosTest extends TestCase
         $this->assertEquals([], $this->numeros($this->consultar(['start_date' => '01-02-2099', 'end_date' => '28-02-2099'])));
     }
 
+    public function testSinCobrosAvisaQueNoHayRegistros()
+    {
+        $respuesta = $this->consultar(['start_date' => '01-02-2099', 'end_date' => '28-02-2099']);
+
+        $this->assertFalse($respuesta['result']);
+        $this->assertEquals('Sin registros', $respuesta['message']);
+    }
+
     public function testElUltimoDiaDelRangoSeIncluye()
     {
         $this->assertEquals(['T1'], $this->numeros($this->consultar(['start_date' => '15-01-2099', 'end_date' => '15-01-2099'])));

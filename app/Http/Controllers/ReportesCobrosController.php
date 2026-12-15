@@ -33,7 +33,7 @@ class ReportesCobrosController extends Controller
 
             $records = $this->report($request);
 
-            $this->result = count($records) > 0 ? true : false;
+            $this->result = count($records['receipts']) > 0;
             $this->message = $this->result ? "Consulta exitosa." : "Sin registros";
             $this->records = $records;
             $this->statusCode = 200;
