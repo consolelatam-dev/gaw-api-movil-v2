@@ -80,37 +80,49 @@ class ReportesAsistenciasController extends Controller
 
 
      private function ConsultaReportes($request){
-	    $fecha_inicio = empty($request->fecha_inicio) ? 0 : Carbon::createFromFormat('d/m/Y', $request->fecha_inicio)->format('Y-m-d')." 00:00";
-	    $fecha_fin = empty($request->fecha_fin) ? 0 : Carbon::createFromFormat('d/m/Y', $request->fecha_fin)->format('Y-m-d')." 23:59";
-	    $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
-	    $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
-	    $ficha = ($request->ficha === 0  || empty($request->ficha)) ? 0 : Hashids::decode($request->ficha)[0]; 
-		$empleado = ($request->empleado === 0  || empty($request->empleado)) ? 0 : Hashids::decode($request->empleado)[0];
-		$tipo_usuario = ($request->tipo_usuario === 0  || empty($request->tipo_usuario)) ? 0 : $request->tipo_usuario; 
-		$estado = $request->estado ;
-		$query = "";
+	    $rango = [
+	        Carbon::createFromFormat('d/m/Y', $request->fecha_inicio)->format('Y-m-d')." 00:00",
+	        Carbon::createFromFormat('d/m/Y', $request->fecha_fin)->format('Y-m-d')." 23:59",
+	    ];
+	    $estado = (int) $request->estado;
         if($request->tipo_consulta == 1){
-			if($ficha === 0){
-				$query = 'asis.fechahora BETWEEN "'.$fecha_inicio.'" AND "'.$fecha_fin.'" AND asis.estado = '.$estado.' AND cicl.id = '.$ciclo.' AND cg.id = '.$grado;
-				
-			} else {
-				$query = "asis.fechahora BETWEEN '".$fecha_inicio."' AND '".$fecha_fin."' AND fi.id = ".$ficha." AND asis.estado = ".$estado;
-			}
-		 	return $this->filtrarEstudiantes($query);
-		} else {
-		 	if(($fecha_inicio != 0 && $fecha_fin !=0) &&  $tipo_usuario == 0 && $empleado == 0){
-			   $query = 'asis.fechahora BETWEEN "'.$fecha_inicio.'" AND "'.$fecha_fin.'" AND asis.estado = '.$estado;
-		 	} else if(($fecha_inicio != 0 && $fecha_fin !=0) &&  $tipo_usuario != 0 && $empleado == 0){
-			   $query = 'asis.fechahora BETWEEN "'.$fecha_inicio.'" AND "'.$fecha_fin.'" AND us.role = '.$tipo_usuario.' AND asis.estado = '.$estado;
-		 	} else if(($fecha_inicio != 0 && $fecha_fin !=0) &&  $tipo_usuario != 0 && $empleado != 0) {
-		 		$query = 'asis.fechahora BETWEEN "'.$fecha_inicio.'" AND "'.$fecha_fin.'" AND us.id = '.$empleado.' AND asis.estado ='.$estado;
-		 	}
-		 	return $this->filtrarAdmin($query);
+		 	return $this->filtrarEstudiantes($this->filtroEstudiantes($request, $rango, $estado));
 		}
-		//return $query;
+	 	return $this->filtrarAdmin($this->filtroAdmin($request, $rango, $estado));
 	 }
-	 
-	 private function filtrarEstudiantes($query) { 
+
+	 private function filtroEstudiantes($request, $rango, $estado) {
+	    $ficha = $this->decodificar($request->ficha);
+	    $ciclo = $this->decodificar($request->ciclo);
+	    $grado = $this->decodificar($request->grado);
+		return function ($consulta) use ($rango, $estado, $ficha, $ciclo, $grado) {
+			$consulta->whereBetween('asis.fechahora', $rango)->where('asis.estado', $estado);
+			if ($ficha !== 0) {
+				$consulta->where('fi.id', $ficha);
+			} else {
+				$consulta->where('cicl.id', $ciclo)->where('cg.id', $grado);
+			}
+		};
+	 }
+
+	 private function filtroAdmin($request, $rango, $estado) {
+	    $empleado = $this->decodificar($request->empleado);
+	    $tipo_usuario = (int) $request->tipo_usuario;
+		return function ($consulta) use ($rango, $estado, $empleado, $tipo_usuario) {
+			$consulta->whereBetween('asis.fechahora', $rango)->where('asis.estado', $estado);
+			if ($empleado !== 0) {
+				$consulta->where('us.id', $empleado);
+			} elseif ($tipo_usuario !== 0) {
+				$consulta->where('us.role', $tipo_usuario);
+			}
+		};
+	 }
+
+	 private function decodificar($hash) {
+		return empty($hash) ? 0 : Hashids::decode($hash)[0];
+	 }
+
+	 private function filtrarEstudiantes($filtro) { 
 		$consulta = \DB::table('asistencias as asis')->join('ficha_inscripciones as fi',function($fi) {
 			$fi->on('fi.id','asis.ficha_inscripcion_id');
 		})->join('ciclo_grados as cg',function($cg) {
@@ -128,13 +140,13 @@ class ReportesAsistenciasController extends Controller
 							 us.carnet as carnet,
 							 CONCAT(gr.nombre," ",CASE WHEN gr.nivel = 1 THEN "Preprimaria" WHEN gr.nivel = 2 THEN "Primaria" WHEN gr.nivel = 3 THEN "Basico matutino" WHEN gr.nivel = 4 THEN "Basico vespertino" WHEN gr.nivel = 5 THEN "Diversificado Matutino" WHEN gr.nivel = 6 THEN "Diversificado Vespertino" WHEN gr.nivel = 7 THEN "Basico normal fin de semana" WHEN gr.nivel = 8 THEN "Diversificado normal fin de semana" WHEN gr.nivel = 9  THEN "basico por madurez fin de semana"  WHEN gr.nivel = 10 THEN "Diversificado por madurez fin de semana" WHEN gr.nivel = 11 THEN "Diversificado Jornada Doble" WHEN gr.nivel = 12 THEN "Magisterio Bilingüe Jornada Doble" END ," ",sec.letra," ",cicl.ciclo) as grado,
 							 CONCAT(us.last_name,", ",us.first_name) as estudiante'
-		))->whereRaw($query)
+		))->where($filtro)
 		  ->orderBy('asis.fechahora','ASC')
 		  ->get();
 
 		return $consulta;
 	 }
-	 private function filtrarAdmin($query) { 
+	 private function filtrarAdmin($filtro) { 
 	 	$consulta = \DB::table('asistencias as asis')
 	 	->join('users as us',function($us) {
 			$us->on('us.id','=','asis.user_id');
@@ -142,7 +154,7 @@ class ReportesAsistenciasController extends Controller
 			asis.estado as estado, 
 			us.carnet as carnet,
 			CONCAT(us.last_name,", ",us.first_name) as usuario'
-		))->whereRaw($query)
+		))->where($filtro)
 		  ->orderBy('asis.fechahora','DESC')
 		  ->get();
 
