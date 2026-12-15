@@ -118,11 +118,11 @@ function consultar(datos) {
 			} else {
 				$.notify({ icon: "fa fa-times", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
 			}
+		}).fail(avisarErrorDeReporte).always(function () {
 			inProcess = false;
 			botonloading.button("reset");
 			$('#btn-export-excel').removeAttr("disabled");
-
-		})
+		});
 	}
 	else {
 		$.notify({ icon: "fa fa-times", message: "Informacion : Aun se esta procesando el reporte.." }, { type: "info", z_index: 10000, delay: 5000 });

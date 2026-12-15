@@ -7,6 +7,10 @@ var dateTodayFormatDmYGuion = dateToday.split("/").join("-");
 
 
 
+function avisarErrorDeReporte() {
+    $.notify({ icon: "fa fa-times", message: "No se pudo consultar el reporte. Intente de nuevo; si sigue fallando, avise al administrador." }, { type: "danger", z_index: 10000, delay: 5000 });
+}
+
 function genericAjax(method, url, data, funcion) {
     data = !data ? "" : data;
     $.ajax({

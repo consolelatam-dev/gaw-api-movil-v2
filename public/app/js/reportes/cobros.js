@@ -165,10 +165,11 @@ $(document).ready(function(){
 				}else{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 				}
+			}).fail(avisarErrorDeReporte).always(function(){
 				inProcess = false;
 				btnLoading.button("reset");
 				enableBtn();
-			})
+			});
 		}
 		else{
 			 $.notify({icon: "fa fa-times" , message : "Informacion: procesando reporte.."},{type: "info", z_index: 10000, delay: 5000});   

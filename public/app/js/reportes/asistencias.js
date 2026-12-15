@@ -252,14 +252,15 @@ $(document).ready(function(){
 
 					datosReporteConsultado = [];
 				}
+				CalcularTotalDeregistrosEnConsulta();
+			}).fail(avisarErrorDeReporte).always(function(){
 				generandoreporteconsulta = false;
 				botonloading.button("reset");
 				$('#BotonBorrardatosconsulta').removeAttr("disabled");
 				$('#Botonexportarreporterecibosexcel').removeAttr("disabled");
 				$('#Botonexportarreporterecibospdf').removeAttr("disabled");
 				$('#BotonVistaPreviaReportes').removeAttr("disabled");
-				CalcularTotalDeregistrosEnConsulta();
-			})
+			});
 		}
 		else{
 			 $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando el reporte.."},{type: "info", z_index: 10000, delay: 5000});   

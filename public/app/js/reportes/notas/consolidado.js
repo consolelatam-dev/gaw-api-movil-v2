@@ -267,6 +267,8 @@ function consultarReportesConOrdenamientoPorCursos(datos) {
 			data: payload,
 			success: function(response) {
 				if(!response.result) {
+					generandoreporteconsulta = false;
+					botonloading.button("reset");
 					$.notify({
 						icon: "fa fa-times",
 						message: response.message,
@@ -358,14 +360,14 @@ function consultarReportesSinOrdenamientoPorCursos(datos) {
 			}else{
 				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 			}
+			CalcularTotalDeregistrosEnConsulta();
+		}).fail(avisarErrorDeReporte).always(function(){
 			generandoreporteconsulta = false;
 			botonloading.button("reset");
 			$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
 			$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
 			$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
-
-			CalcularTotalDeregistrosEnConsulta();
-		})
+		});
 	}
 	else{
 		 $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando el reporte.."},{type: "info", z_index: 10000, delay: 5000});   

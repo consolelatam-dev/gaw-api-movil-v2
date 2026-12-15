@@ -312,6 +312,8 @@ function consultarReportesConOrdenamientoPorCursos(datos) {
 				$('#notasalumnosbimestres-Botonexportarreportepdf').removeAttr("disabled");
 			},
 			error: function(error) {
+				generandoreporteconsulta = false;
+				botonloading.button("reset");
 				$.notify({
 					icon: "fa fa-times",
 					message: "Ha ocurrido un error al obtener los datos del reporte",
@@ -352,8 +354,6 @@ function consultarReportesSinOrdenamientoPorCursos(datos) {
 
 			
 		$.getJSON("reporte/reportenotasalumnosxbimestres",datos+"&page="+paginatornumeroseleccionado,function(result){
-			generandoreporteconsulta = false;
-			botonloading.button("reset");
 			if(result.result)
 			{
 				$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
@@ -361,12 +361,13 @@ function consultarReportesSinOrdenamientoPorCursos(datos) {
 			}else{
 				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 			}
+		}).fail(avisarErrorDeReporte).always(function(){
+			generandoreporteconsulta = false;
+			botonloading.button("reset");
 			$('#notasalumnosbimestres-BotonBorrardatosconsulta').removeAttr("disabled");
 			$('#notasalumnosbimestres-Botonexportarreporteexcel').removeAttr("disabled");
 			$('#notasalumnosbimestres-Botonexportarreportepdf').removeAttr("disabled");
-
-			//CalcularTotalDeregistrosEnConsulta();
-		})
+		});
 	}
 	else{
 		 $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando el reporte.."},{type: "info", z_index: 10000, delay: 5000});   

@@ -114,14 +114,10 @@ $(document).ready(function(){
 				}else{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 				}
-
+			}).fail(avisarErrorDeReporte).always(function(){
 				generandoreporteconsulta = false;
 				botonloading.button("reset");
 				$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
-				//$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
-				//$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
-
-				//CalcularTotalDeregistrosEnConsulta();
 			});
 		}
 		else{
