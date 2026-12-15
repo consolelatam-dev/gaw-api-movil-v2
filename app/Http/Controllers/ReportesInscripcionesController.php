@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\FichaInscripciones;
 use App\CicloGrados;
+use App\Reportes\ReportePdf;
 use Excel;
 use PDF;
 use Hashids;
@@ -15,6 +16,8 @@ use Illuminate\Contracts\Support\Jsonable;
 
 class ReportesInscripcionesController extends Controller
 {
+    const FILAS_POR_TABLA = 500;
+
     private $messaje = '';
     private $result = false;
     private $records = array();
@@ -36,13 +39,18 @@ class ReportesInscripcionesController extends Controller
      public function reportepdfinscripciones(Request $request){
       ini_set('memory_limit', '256M');
       ini_set("max_execution_time", 70);
-	      $inscripciones  = $this->ConsultaReportes($request);
-	      $view =  \View::make('layouts.reportes.inscripciones.pdfreporte', compact('inscripciones'))->render();
-	      $pdf = \App::make('dompdf.wrapper');
-	      $pdf->loadHTML($view);
-	      return $pdf->stream('Reporte'.date('d-m-Y'));
+      return (new ReportePdf())->respuesta($this->partesDelPdf($this->ConsultaReportes($request)), 'Reporte'.date('d-m-Y'));
     }
 
+    private function partesDelPdf($registros){
+      yield view('layouts.reportes.inscripciones.pdf.encabezado')->render();
+      $desde = 1;
+      foreach (array_chunk($registros, self::FILAS_POR_TABLA) ?: [[]] as $inscripciones) {
+        yield view('layouts.reportes.inscripciones.pdf.tabla', compact('inscripciones', 'desde'))->render();
+        $desde += count($inscripciones);
+      }
+      yield view('layouts.reportes.inscripciones.pdf.pie')->render();
+    }
 
    	public function reportesDataTable(Request $request)
    	{

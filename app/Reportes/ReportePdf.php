@@ -5,7 +5,7 @@ namespace App\Reportes;
 use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 
-class ConsolidadoNotasPdf
+class ReportePdf
 {
     public function respuesta($partesHtml, $nombre)
     {

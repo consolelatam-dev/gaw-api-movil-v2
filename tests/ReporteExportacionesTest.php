@@ -46,7 +46,7 @@ class ReporteExportacionesTest extends TestCase
 
     public function testPdfDeMatriculasTraeLaPrimeraPagina()
     {
-        $this->capturarPdf('layouts.reportes.inscripciones.pdfreporte');
+        $this->capturarPdf('layouts.reportes.inscripciones.pdf.tabla');
 
         $this->get('/reporte/reportepdfinscripciones?'.$this->filtrosMatriculas(1));
 
@@ -55,7 +55,7 @@ class ReporteExportacionesTest extends TestCase
 
     public function testPdfDeMatriculasNoDependeDeLaPagina()
     {
-        $this->capturarPdf('layouts.reportes.inscripciones.pdfreporte');
+        $this->capturarPdf('layouts.reportes.inscripciones.pdf.tabla');
 
         $this->get('/reporte/reportepdfinscripciones?'.$this->filtrosMatriculas(2));
 

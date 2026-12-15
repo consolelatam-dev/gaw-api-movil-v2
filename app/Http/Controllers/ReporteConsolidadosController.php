@@ -9,7 +9,7 @@ use App\CicloGrados;
 use App\FichaInscripciones;
 use App\Ciclos;
 use App\Reportes\ConsolidadoNotasExcel;
-use App\Reportes\ConsolidadoNotasPdf;
+use App\Reportes\ReportePdf;
 use Hashids;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Support\Jsonable;
@@ -38,7 +38,7 @@ class ReporteConsolidadosController extends Controller
 	}
 
 	private function pdfConsolidado($arrayconsolidados, $nombrereporte){
-		return (new ConsolidadoNotasPdf())->respuesta($this->partesDelPdf($arrayconsolidados, $nombrereporte), $nombrereporte);
+		return (new ReportePdf())->respuesta($this->partesDelPdf($arrayconsolidados, $nombrereporte), $nombrereporte);
 	}
 
 	private function partesDelPdf($arrayconsolidados, $nombrereporte){
