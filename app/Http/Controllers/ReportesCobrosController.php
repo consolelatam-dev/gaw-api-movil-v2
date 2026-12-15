@@ -71,55 +71,79 @@ class ReportesCobrosController extends Controller
 
     private function report($filter)
     {
-
-        $order = empty($filter->order) ? "ASC" : $filter->order;
-        $startDate = empty($filter->start_date) ? Carbon::now()->format('Y-m-d') . " 00:00:00" : Carbon::createFromFormat('d-m-Y', $filter->start_date)->format('Y-m-d') . " 00:00:00";
-        $endDate = empty($filter->end_date) ? Carbon::now()->format('Y-m-d') . " 23:59:59" : Carbon::createFromFormat('d-m-Y', $filter->end_date)->format('Y-m-d') . " 23:59:59";
-
-
-
-        $ciclo =  ($filter->ciclo == "0") ? 0 : Hashids::decode($filter->ciclo)[0];
-        $nivel = intval($filter->nivel);
-
-        $grado = ($filter->grado == "0") ? 0 : Hashids::decode($filter->grado)[0];
-        $student = ($filter->student == "0") ? 0 : Hashids::decode($filter->student)[0];
-        $receiver = ($filter->receiver == "0" || empty($filter->receiver)) ? 0 : Hashids::decode($filter->receiver)[0];
-
-        $data = array();
-
-        if ($ciclo == 0 && $nivel == 0 && $grado == 0 && $student == 0 && $receiver == 0) {
-            $data = Recibos::groupByRangeDate($startDate, $endDate, $order);
+        $cajero = $this->cajeroVisible($this->decodificar($filter->receiver));
+        if ($cajero === false) {
+            return $this->receipts(collect());
         }
 
-        if ($ciclo != 0 && $nivel == 0 && $grado == 0 && $student == 0 && $receiver == 0) {
-            $data = Recibos::groupByCiclo($startDate, $endDate, $ciclo, $order);
+        $consulta = Recibos::with('detallerecibo')
+            ->whereBetween('created_at', [$this->fecha($filter->start_date, '00:00:00'), $this->fecha($filter->end_date, '23:59:59')]);
+        $this->filtrarPorGrado($consulta, $this->decodificar($filter->ciclo), intval($filter->nivel), $this->decodificar($filter->grado));
+
+        $estudiante = $this->decodificar($filter->student);
+        if ($estudiante) {
+            $consulta->whereFichaInscripcionId($estudiante);
+        }
+        if ($cajero) {
+            $consulta->whereHas('cajasesion', function ($sesion) use ($cajero) {
+                $sesion->whereCajaUserId($cajero);
+            });
         }
 
-        if ($ciclo != 0 && $nivel != 0 && $grado == 0 && $student == 0 && $receiver == 0) {
-            $data = Recibos::groupByCicloAndNivel($startDate, $endDate, $ciclo, $nivel, $order);
+        $orden = empty($filter->order) ? 'ASC' : $filter->order;
+        return $this->receipts($consulta->orderBy('created_at', $orden)->get());
+    }
+
+    private function cajeroVisible($cajeroElegido)
+    {
+        $usuario = Auth::user();
+        if ($usuario->isAdmin()) {
+            return $cajeroElegido;
+        }
+        if ($usuario->isSecretary() && $usuario->cajas_usuario) {
+            return $usuario->id;
+        }
+        return false;
+    }
+
+    private function filtrarPorGrado($consulta, $ciclo, $nivel, $grado)
+    {
+        if (!$ciclo && !$nivel && !$grado) {
+            return;
         }
 
-        if ($ciclo != 0 && $nivel != 0 && $grado != 0 && $student == 0 && $receiver == 0) {
-            $data = Recibos::groupByCicloNivelAndGrado($startDate, $endDate, $ciclo, $nivel, $grado, $order);
-        }
+        $consulta->whereHas('ficha', function ($ficha) use ($ciclo, $nivel, $grado) {
+            if ($grado) {
+                $ficha->whereCicloGradoId($grado);
+            }
+            if ($ciclo || $nivel) {
+                $ficha->whereHas('gradoa', function ($cicloGrado) use ($ciclo, $nivel) {
+                    if ($ciclo) {
+                        $cicloGrado->whereCicloId($ciclo);
+                    }
+                    if ($nivel) {
+                        $cicloGrado->whereHas('grado', function ($g) use ($nivel) {
+                            $g->whereNivel($nivel);
+                        });
+                    }
+                });
+            }
+        });
+    }
 
-        if ($ciclo != 0 && $nivel != 0 && $grado != 0 && $student != 0 && $receiver == 0) {
-            $data = Recibos::groupByCicloNivelGradoAndEstudiante($startDate, $endDate, $ciclo, $nivel, $grado, $student, $order);
-        }
+    private function fecha($valor, $hora)
+    {
+        $dia = empty($valor) ? Carbon::now() : Carbon::createFromFormat('d-m-Y', $valor);
+        return $dia->format('Y-m-d') . ' ' . $hora;
+    }
 
-        if ($ciclo != 0 && $nivel != 0 && $grado != 0 && $student != 0 && $receiver != 0) {
-            $data = Recibos::groupByCicloNivelGradoEstudianteAndCajero($startDate, $endDate, $ciclo, $nivel, $grado, $student, $receiver, $order);
+    private function decodificar($hash)
+    {
+        if (empty($hash) || $hash == '0') {
+            return 0;
         }
-
-        if ($ciclo == 0 && $nivel == 0 && $grado == 0 && $student == 0 && $receiver != 0) {
-            $data = Recibos::groupByCajero($startDate, $endDate, $receiver, $order);
-        }
-
-        if ($ciclo != 0 && $nivel != 0 && $grado != 0 && $student == 0 && $receiver != 0) {
-            $data = Recibos::groupByGradoAndCajero($startDate, $endDate, $grado, $receiver, $order);
-        }
-
-        return $this->receipts($data);
+        $ids = Hashids::decode($hash);
+        return isset($ids[0]) ? $ids[0] : 0;
     }
 
     private function receipts($receipts)
