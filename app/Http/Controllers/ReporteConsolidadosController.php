@@ -48,8 +48,7 @@ class ReporteConsolidadosController extends Controller
 
 	public function ConsolidadosNotas(Request $request){
 		try {
-			  $arrayconsolidados = array();
-			  $arrayconsolidados =  $this->PaginarColecciones($request,$this->consultaconsolidados($request));
+			$arrayconsolidados = $this->paginaDeSecciones($request, $this->filtrosConsolidado($request->all()));
 
 			if(count($arrayconsolidados) > 0){
 				  $this->message = "registros consultados correctamente";
@@ -77,413 +76,122 @@ class ReporteConsolidadosController extends Controller
 		}
     }
 
-    public function PaginarColecciones($request,$colleccion){
-		$page =  (!empty($request['page']) ? $request['page'] : 1);
-		$perPage = 5;
-		$offset = ($page * $perPage) - $perPage; 
+	private function paginaDeSecciones($request, $filtros){
+		$porPagina = 5;
+		$pagina = (!empty($request['page']) ? $request['page'] : 1);
+		$consulta = $this->seccionesConNotas($filtros);
+		$total = $consulta->count();
+		$secciones = $this->armarSecciones($consulta->forPage($pagina, $porPagina)->pluck('id'), $filtros['notas']);
+		$desde = ($pagina - 1) * $porPagina;
+		$secciones = count($secciones) > 0 ? array_combine(range($desde, $desde + count($secciones) - 1), $secciones) : [];
 
-		return new LengthAwarePaginator(
-			array_slice($colleccion, $offset, $perPage, true), 
-			count($colleccion),
-			$perPage, 
-			$page, 
-			['path' => $request->url(), 'query' => $request->query()] 
-		);
+		return new LengthAwarePaginator($secciones, $total, $porPagina, $pagina,
+			['path' => $request->url(), 'query' => $request->query()]);
 	}
-
-
-
 
 	public function consultaconsolidados(Request $request){
-		$arraydatos= array();
-		 $this->semestrereporte = $request->semestre;
-		 $ciclo =  ($request->ciclo === 0 || empty($request->ciclo)) ? 0 : Hashids::decode($request->ciclo)[0];       
-         $grado = ($request->grado === 0 || empty($request->grado)) ? 0 : Hashids::decode($request->grado)[0];
-         $nivel = ($request->nivel === 0 || empty($request->nivel)) ?  0 : $request->nivel;
-         $notas = (count($request->notas) == 0 || empty($request->notas)) ? ["nota1"] : $request->notas;
-         if($ciclo == 0 && $grado == 0 && $nivel == 0){
-		 		$arraydatos =  $this->FiltrarTodosLosConsolidados($notas);
-          }
-          else if($ciclo != 0 && $grado == 0 && $nivel == 0){
-				$arraydatos =  $this->FiltrarSoloXCiclo($ciclo,$notas);
-          }
-          else if($ciclo != 0 && $grado != 0){
-				$arraydatos =  $this->FiltrarSoloXGrado($grado,$notas);
-          }
-		  else if($ciclo == 0 && $grado==0 && $nivel != 0){
-				$arraydatos =  $this->FiltrarSoloXNivel($nivel,$notas);
-		  }
-		  else if($ciclo != 0 && $grado == 0 && $nivel != 0){
-				$arraydatos =  $this->FiltrarConCicloYNivel($ciclo,$nivel,$notas);
-		  }
-
-		  return $arraydatos;
+		$filtros = $this->filtrosConsolidado($request->all());
+		return $this->armarSecciones($this->seccionesConNotas($filtros)->pluck('id'), $filtros['notas']);
 	}
 
-	public function FiltrarTodosLosConsolidados($notafront){
+	private function filtrosConsolidado($parametros){
+		$valor = function ($clave) use ($parametros) {
+			return isset($parametros[$clave]) ? $parametros[$clave] : null;
+		};
+		$this->semestrereporte = $valor('semestre');
+		$notas = $valor('notas');
+
+		return [
+			'ciclo' => ($valor('ciclo') === 0 || empty($valor('ciclo'))) ? 0 : Hashids::decode($valor('ciclo'))[0],
+			'grado' => ($valor('grado') === 0 || empty($valor('grado'))) ? 0 : Hashids::decode($valor('grado'))[0],
+			'nivel' => ($valor('nivel') === 0 || empty($valor('nivel'))) ? 0 : $valor('nivel'),
+			'notas' => (count($notas) == 0 || empty($notas)) ? ["nota1"] : $notas,
+		];
+	}
+
+	private function seccionesConNotas($filtros){
+		$consulta = CicloGrados::where('estado', 1)
+			->whereHas('reportenotasconsolidadosfichaestudiantes', function ($ficha) {
+				$ficha->where('estado', 1)->whereHas('notas', function ($nota) {
+					$nota->whereHas('docentecurso', function ($curso) {
+						$curso->where('estado', 1)->where('periodo', $this->semestrereporte);
+					});
+				});
+			})
+			->orderBy('id');
+
+		if($filtros['grado'] != 0){
+			return $filtros['ciclo'] != 0 ? $consulta->where('id', $filtros['grado']) : $consulta->whereRaw('1 = 0');
+		}
+		if($filtros['ciclo'] != 0){
+			$consulta->where('ciclo_id', $filtros['ciclo']);
+		}
+		if($filtros['nivel'] != 0){
+			$consulta->whereHas('grado', function ($grado) use ($filtros) {
+				$grado->where('nivel', $filtros['nivel']);
+			});
+		}
+		return $consulta;
+	}
+
+	private function armarSecciones($ids, $notafront){
 		$arrayconsolidados = array();
-		$consulta = 	CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->get();
-			  if(count($consulta) > 0){
-					foreach ($consulta as  $grado){
-						 if($grado->estado == 1){
-						 	$noessemestral =  ($grado->grado->es_semestral != 1 && $grado->grado->nivel !=9 && $grado->grado->nivel !=10 );
-					 		$arraycursos = array();
-						 	$arrayestudiantes = array();
-
-							if(!empty($grado->reportenotasdocentecursos)  && count($grado->reportenotasdocentecursos) > 0 ){
-								foreach ($grado->reportenotasdocentecursos as  $curso){
-									if($curso->estado == 1 && $curso->periodo == $this->semestrereporte){
-						  				$arrcurso = array('id' => $curso->id,
-						  									 'curso' => $curso->curso->nombre,
-						  									 'docente' => (!empty($curso->docente) ? $curso->docente->first_name." ".$curso->docente->last_name : 'S/A') );
-						  				array_push($arraycursos,$arrcurso);
-									}
-								}	
-							}
-							if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
-								foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
-										if($ficha->estado == 1){
-											$notas = array();
-											if(!empty($ficha->notas) && count($ficha->notas) > 0){
-												
-												foreach ($ficha->notas as  $nota){
-													$sumatorianotas = 0;
-													$totalnotas  = 0;
-													foreach ($notafront as $key => $value) {
-															$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-															$totalnotas++;
-													}
-
-													$promedionotas = $sumatorianotas/$totalnotas;
-
-													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
-														array_push($notas,array(
-															'curso' => $nota->docentecurso->curso->nombre,
-															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
-															'nota' =>      $promedionotas
-														));
-													}
-												}
-											}
-											if(count($notas) > 0){
-												array_push($arrayestudiantes, array(
-													'nombre' => $ficha->solo_estudiante->nombre_completo,
-													'notas' => $notas
-												));
-											}
-										}
-								}
-							}
-							if(count($arrayestudiantes) > 0){
-							   
-									$coll = collect($arrayestudiantes)->sortBy('nombre');
-									$collectestudiantes = $coll->values()->all();
-
-							   $arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo, 
-												'cursos' => $arraycursos,'estudiantes' => $collectestudiantes);
-
-								array_push($arrayconsolidados,$arraygrados);
-
-
-							}
-						}
-					}
-			  }
-
+		foreach ($ids as $id) {
+			$grado = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->find($id);
+			$arrayestudiantes = $this->estudiantesDeSeccion($grado, $notafront);
+			if(count($arrayestudiantes) > 0){
+				array_push($arrayconsolidados, array(
+					'nombre' => $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+					'cursos' => $this->cursosDeSeccion($grado),
+					'estudiantes' => collect($arrayestudiantes)->sortBy('nombre')->values()->all()
+				));
+			}
+		}
 		return $arrayconsolidados;
 	}
 
-	public function FiltrarSoloXCiclo($ciclo,$notafront){
-		$arrayconsolidados = array();
-		$consulta = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')
-							   ->where('ciclo_id',$ciclo)
-							   ->get();
-			  if(count($consulta) > 0){
-					foreach ($consulta as  $grado){
-						 if($grado->estado == 1){
-
-						 	$noessemestral =  ($grado->grado->es_semestral != 1 && $grado->grado->nivel !=9 && $grado->grado->nivel !=10 );
-					 		$arraycursos = array();
-						 	$arrayestudiantes = array();
-
-							if(!empty($grado->reportenotasdocentecursos)  && count($grado->reportenotasdocentecursos) > 0 ){
-								foreach ($grado->reportenotasdocentecursos as  $curso){
-									if($curso->estado == 1 && $curso->periodo == $this->semestrereporte){
-						  				$arrcurso = array('id' => $curso->id,
-						  									 'curso' => $curso->curso->nombre,
-						  									 'docente' => (!empty($curso->docente) ? $curso->docente->first_name." ".$curso->docente->last_name : 'S/A'));
-						  				array_push($arraycursos,$arrcurso);
-									}
-								}	
-							}
-							if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
-								foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
-										if($ficha->estado == 1){
-											$notas = array();
-											if(!empty($ficha->notas) && count($ficha->notas) > 0){
-												
-												foreach ($ficha->notas as  $nota){
-													$sumatorianotas = 0;
-													$totalnotas  = 0;
-													foreach ($notafront as $key => $value) {
-															$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-															$totalnotas++;
-													}
-
-													$promedionotas = $sumatorianotas/$totalnotas;
-
-													if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
-														array_push($notas,array(
-															'curso' => $nota->docentecurso->curso->nombre,
-															'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
-															'nota' =>      $promedionotas
-														));
-													}
-												}
-											}
-											if(count($notas) > 0){
-												array_push($arrayestudiantes, array(
-													'nombre' => $ficha->solo_estudiante->nombre_completo,
-													'notas' => $notas
-												));
-											}
-										}
-								}
-							}
-							if(count($arrayestudiantes) > 0){
-								$coll = collect($arrayestudiantes)->sortBy('nombre');
-								$collectestudiantes = $coll->values()->all();
-
-							   $arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo, 
-												'cursos' => $arraycursos,'estudiantes' => $collectestudiantes);
-
-								array_push($arrayconsolidados,$arraygrados);
-							}
-						}
-					}
-			  }
-
-		return $arrayconsolidados;	
+	private function cursosDeSeccion($grado){
+		$arraycursos = array();
+		foreach ($grado->reportenotasdocentecursos as $curso){
+			if($curso->estado == 1 && $curso->periodo == $this->semestrereporte){
+				array_push($arraycursos, array('id' => $curso->id,
+					'curso' => $curso->curso->nombre,
+					'docente' => (!empty($curso->docente) ? $curso->docente->first_name." ".$curso->docente->last_name : 'S/A')));
+			}
+		}
+		return $arraycursos;
 	}
 
-	public function FiltrarSoloXGrado($idgrado,$notafront) {
-		$arrayconsolidados = array();
-		$grado = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')
-			->find($idgrado);
-
-		if($grado) {
-			if($grado->estado == 1) {
-				$noessemestral =  ($grado->grado->es_semestral != 1 && $grado->grado->nivel !=9 && $grado->grado->nivel !=10);
-				$arraycursos = array();
-				$arrayestudiantes = array();
-
-				if(!empty($grado->reportenotasdocentecursos)  && count($grado->reportenotasdocentecursos) > 0) {
-					foreach ($grado->reportenotasdocentecursos as  $curso){
-						if($curso->estado == 1  && $curso->periodo == $this->semestrereporte){
-							$arrcurso = array(
-								'id' => $curso->id,
-								'curso' => $curso->curso->nombre,
-								'docente' => (!empty($curso->docente) ? $curso->docente->first_name." ".$curso->docente->last_name : 'S/A')
-							);
-							array_push($arraycursos,$arrcurso);
-						}
-					}
-				}
-				if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0) {
-					foreach($grado->reportenotasconsolidadosfichaestudiantes as $ficha) {
-						if($ficha->estado == 1) {
-							$notas = array();
-							if(!empty($ficha->notas) && count($ficha->notas) > 0) {
-								
-								foreach($ficha->notas as  $nota) {
-									$sumatorianotas = 0;
-									$totalnotas  = 0;
-									foreach($notafront as $key => $value) {
-											$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-											$totalnotas++;
-									}
-
-									$promedionotas = $sumatorianotas/$totalnotas;
-
-									if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte) {
-										array_push($notas,array(
-											'curso' => $nota->docentecurso->curso->nombre,
-											'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
-											'nota' =>      $promedionotas
-										));
-									}
-								}
-							}
-							if(count($notas) > 0) {
-								array_push($arrayestudiantes, array(
-									'nombre' => $ficha->solo_estudiante->nombre_completo,
-									'notas' => $notas
-								));
-							}
-						}
-					}
-				}
-				if(count($arrayestudiantes) > 0) {
-					$coll = collect($arrayestudiantes)->sortBy('nombre');
-					$collectestudiantes = $coll->values()->all();
-					$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo, 'cursos' => $arraycursos,'estudiantes' => $collectestudiantes);
-
-					array_push($arrayconsolidados,$arraygrados);
+	private function estudiantesDeSeccion($grado, $notafront){
+		$arrayestudiantes = array();
+		foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
+			if($ficha->estado == 1){
+				$notas = $this->notasDeFicha($ficha, $notafront);
+				if(count($notas) > 0){
+					array_push($arrayestudiantes, array('nombre' => $ficha->solo_estudiante->nombre_completo, 'notas' => $notas));
 				}
 			}
 		}
-
-		return $arrayconsolidados;	
+		return $arrayestudiantes;
 	}
 
-	public function FiltrarSoloXNivel($nivel,$notafront){
-		$arrayconsolidados = array();
-		$consulta = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')
-							   ->get();
-			  if(count($consulta) > 0){
-					foreach ($consulta as  $grado){
-					   if($grado->grado->nivel == $nivel){
-							if($grado->estado == 1){	
-								$noessemestral =  ($grado->grado->es_semestral != 1 && $grado->grado->nivel !=9 && $grado->grado->nivel !=10 );
-						 		$arraycursos = array();
-							 	$arrayestudiantes = array();
-								
-
-								if(!empty($grado->reportenotasdocentecursos)  && count($grado->reportenotasdocentecursos) > 0 ){
-									foreach ($grado->reportenotasdocentecursos as  $curso){
-										if($curso->estado == 1 && $curso->periodo == $this->semestrereporte){
-							  				$arrcurso = array('id' => $curso->id,
-							  									 'curso' => $curso->curso->nombre,
-							  									 'docente' => (!empty($curso->docente) ? $curso->docente->first_name." ".$curso->docente->last_name : 'S/A'));
-							  				array_push($arraycursos,$arrcurso);
-										}
-									}	
-								}
-								if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
-									foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
-											if($ficha->estado == 1){
-												$notas = array();
-												if(!empty($ficha->notas) && count($ficha->notas) > 0){
-													foreach ($ficha->notas as  $nota){
-														$sumatorianotas = 0;
-														$totalnotas  = 0;
-														foreach ($notafront as $key => $value) {
-																$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-																$totalnotas++;
-														}
-
-														$promedionotas = $sumatorianotas/$totalnotas;
-
-														if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
-															array_push($notas,array(
-																'curso' => $nota->docentecurso->curso->nombre,
-																'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
-																'nota' =>      $promedionotas
-															));
-														}														
-														
-													}
-												}
-												if(count($notas) > 0){
-													array_push($arrayestudiantes, array(
-														'nombre' => $ficha->solo_estudiante->nombre_completo,
-														'notas' => $notas
-													));
-												}
-											}
-									}
-								}
-								if(count($arrayestudiantes) > 0){
-									$coll = collect($arrayestudiantes)->sortBy('nombre');
-									$collectestudiantes = $coll->values()->all();
-								    $arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo, 'cursos' => $arraycursos,'estudiantes' => $collectestudiantes);
-
-									array_push($arrayconsolidados,$arraygrados);
-								}
-							}
-					    }
-					}
-			  }
-
-		return $arrayconsolidados;	
+	private function notasDeFicha($ficha, $notafront){
+		$notas = array();
+		foreach ($ficha->notas as $nota){
+			$sumatorianotas = 0;
+			foreach ($notafront as $value) {
+				$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
+			}
+			if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
+				array_push($notas, array(
+					'curso' => $nota->docentecurso->curso->nombre,
+					'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
+					'nota' => $sumatorianotas / count($notafront)
+				));
+			}
+		}
+		return $notas;
 	}
-
-
-	public function FiltrarConCicloYNivel($ciclo,$nivel,$notafront){
-
-		$arrayconsolidados = array();
-		$consulta = CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')
-							   ->where('ciclo_id',$ciclo)
-							   ->get();
-			  if(count($consulta) > 0){
-					foreach ($consulta as  $grado){
-					   if($grado->grado->nivel == $nivel){
-							 if($grado->estado == 1){
-							 	$noessemestral =  ($grado->grado->es_semestral != 1 && $grado->grado->nivel !=9 && $grado->grado->nivel !=10 );
-						 		$arraycursos = array();
-							 	$arrayestudiantes = array();
-
-								if(!empty($grado->reportenotasdocentecursos)  && count($grado->reportenotasdocentecursos) > 0 ){
-									foreach ($grado->reportenotasdocentecursos as  $curso){
-										if($curso->estado == 1 && $curso->periodo == $this->semestrereporte){
-							  				$arrcurso = array('id' => $curso->id,
-							  									 'curso' => $curso->curso->nombre,
-							  									 'docente' => (!empty($curso->docente) ?  $curso->docente->first_name." ".$curso->docente->last_name : 'S/A' ));
-							  				
-							  				array_push($arraycursos,$arrcurso);
-										}
-									}	
-								}
-								if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
-									foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
-											if($ficha->estado == 1){
-												$notas = array();
-												if(!empty($ficha->notas) && count($ficha->notas) > 0){
-													
-													foreach ($ficha->notas as  $nota){
-															$sumatorianotas = 0;
-															$totalnotas  = 0;
-															foreach ($notafront as $key => $value) {
-																	$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-																	$totalnotas++;
-															}
-
-															$promedionotas = $sumatorianotas/$totalnotas;
-
-															if($nota->docentecurso->estado == 1 && $nota->docentecurso->periodo == $this->semestrereporte){
-																array_push($notas,array(
-																	'curso' => $nota->docentecurso->curso->nombre,
-																	'docente' => (!empty($nota->docentecurso->docente) ? $nota->docentecurso->docente->first_name .' '.$nota->docentecurso->docente->last_name : 'S/A'),
-																	'nota' =>      $promedionotas
-																));
-															}
-													}
-												}
-												if(count($notas) > 0){
-													array_push($arrayestudiantes,[
-														'nombre' => $ficha->solo_estudiante->nombre_completo,
-														'notas' => $notas
-													]);
-												}
-											}
-									}
-								}
-								if(count($arrayestudiantes) > 0){
-									$coll = collect($arrayestudiantes)->sortBy('nombre');
-									$collectestudiantes = $coll->values()->all();
-
-								    $arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,'cursos' => $arraycursos,'estudiantes' => $collectestudiantes);
-
-									array_push($arrayconsolidados,$arraygrados);
-								}
-							}
-						}
-					}
-			  }
-
-		return $arrayconsolidados;	
-	}
-
 
 	public function NombreArchivoConsolidado($request){
 		$nombre = '';
@@ -633,26 +341,8 @@ class ReporteConsolidadosController extends Controller
 	}
 
 	public function consultaConsolidadosWeb($parametros) {
-		$arrayDatos = [];
-		$this->semestrereporte = $parametros["semestre"];
-		$ciclo = ($parametros["ciclo"] === 0 || empty($parametros["ciclo"])) ? 0 : Hashids::decode($parametros["ciclo"])[0];
-		$grado = ($parametros["grado"] === 0 || empty($parametros["grado"])) ? 0 : Hashids::decode($parametros["grado"])[0];
-		$nivel = ($parametros["nivel"] === 0 || empty($parametros["nivel"])) ? 0 : $parametros["nivel"];
-		$notas = (count($parametros["notas"]) == 0 || empty($parametros["notas"])) ? ["nota1"] : $parametros["notas"];
-
-		if($ciclo == 0 && $grado == 0 && $nivel == 0) {
-			$arrayDatos = $this->FiltrarTodosLosConsolidados($notas);
-		} else if($ciclo != 0 && $grado == 0 && $nivel == 0) {
-			$arrayDatos = $this->FiltrarSoloXCiclo($ciclo,$notas);
-		} else if($ciclo != 0 && $grado != 0){
-			$arrayDatos =  $this->FiltrarSoloXGrado($grado, $notas);
-		} else if($ciclo == 0 && $grado==0 && $nivel != 0){
-			$arrayDatos =  $this->FiltrarSoloXNivel($nivel,$notas);
-		} else if($ciclo != 0 && $grado == 0 && $nivel != 0){
-			$arrayDatos =  $this->FiltrarConCicloYNivel($ciclo,$nivel,$notas);
-		}
-
-		return $arrayDatos;
+		$filtros = $this->filtrosConsolidado($parametros);
+		return $this->armarSecciones($this->seccionesConNotas($filtros)->pluck('id'), $filtros['notas']);
 	}
 
 	private function ordenarReporteConsolidadoNotasPorCurso($cursosOrdenadosHashId, $datosDesordenados) {
