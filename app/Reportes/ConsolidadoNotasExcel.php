@@ -60,24 +60,20 @@ class ConsolidadoNotasExcel
         $celdas = [WriterEntityFactory::createCell(''), WriterEntityFactory::createCell($estudiante['nombre'])];
         $suma = 0;
         foreach ($estudiante['notas'] as $nota) {
-            $valor = $this->redondear($nota['nota']);
+            $valor = NotaDeReporte::mostrar($nota['nota'], $this->conDecimales);
             $suma += $valor;
             $celdas[] = $this->celdaDeNota($valor);
         }
-        $celdas[] = $this->celdaDeNota($this->redondear($totalCursos > 0 ? $suma / $totalCursos : 0));
+        $promedio = $totalCursos > 0 ? $suma / $totalCursos : 0;
+        $celdas[] = $this->celdaDeNota(NotaDeReporte::mostrar($promedio, $this->conDecimales));
 
         return WriterEntityFactory::createRow($celdas);
     }
 
     private function celdaDeNota($valor)
     {
-        $color = $valor <= 60 ? self::REPROBADO : self::APROBADO;
+        $color = NotaDeReporte::aprueba($valor) ? self::APROBADO : self::REPROBADO;
 
         return WriterEntityFactory::createCell($valor, (new StyleBuilder())->setBackgroundColor($color)->build());
-    }
-
-    private function redondear($valor)
-    {
-        return $this->conDecimales ? round($valor, 2) : round($valor);
     }
 }

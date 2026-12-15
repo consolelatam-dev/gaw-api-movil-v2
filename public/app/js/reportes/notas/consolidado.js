@@ -431,7 +431,8 @@ function DibujarTablaReporte(notascursogrado)
 					   innrecibo += '<tr>';
 						   innrecibo += '<td>'+estudiante.nombre+'</td>';
 						   $.each(estudiante.notas,function(indicen, nota){
-							innrecibo += '<td style="color: '+((FormatearValoresnull(nota.nota) < 60) ? "#d26a5c" : "#46c37b")+'">'+FormatearValoresnull(nota.nota)+'</td>';
+							var valor = notaParaMostrar(nota.nota);
+							innrecibo += '<td style="color: '+(valor < 60 ? "#d26a5c" : "#46c37b")+'">'+valor+'</td>';
 						   });
 					   innrecibo += '</tr>';
 			   })
@@ -454,12 +455,13 @@ function verificarGradoConMasCursos(grados){
 	return cantidadalta;
 }
 
-function FormatearValoresnull(valornull)
+// Misma regla que app/Reportes/NotaDeReporte.php (Excel y PDF): redondea, pero 59.75 se muestra como 59, no como 60.
+function notaParaMostrar(nota)
 {
-	if(valornull === null || valornull === "null")
-		return 0;
-	else
-		return parseInt(valornull);
+	var conDecimales = $('#consolidado-Block-filtros-reportes [data-decimalesreportenotas]').data('decimalesreportenotas') === "TRUE";
+	var factor = conDecimales ? 100 : 1;
+	var redondeada = Math.round(nota * factor) / factor;
+	return nota < 60 && redondeada >= 60 ? Math.floor(nota * factor) / factor : redondeada;
 }
 
 $('#consolidado-BotonBorrardatosconsulta').on('click',function(){

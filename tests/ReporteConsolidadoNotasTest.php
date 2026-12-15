@@ -11,6 +11,7 @@ class ReporteConsolidadoNotasTest extends TestCase
 
     const POR_PAGINA = 5;
     const NOTAS = ['nota1', 'nota3'];
+    const SQL_PROMEDIO = '((coalesce(n.nota1, 0) + coalesce(n.nota3, 0)) / 2)';
 
     private $ciclo;
     private $nivel;
@@ -208,6 +209,12 @@ class ReporteConsolidadoNotasTest extends TestCase
         }, $this->seccionesDelExcel($filas));
     }
 
+    /** Un promedio menor a 60 se muestra como 59 aunque redondee a 60. */
+    private function sqlRedondeado()
+    {
+        return 'if(' . self::SQL_PROMEDIO . ' < 60, least(round(' . self::SQL_PROMEDIO . '), 59), round(' . self::SQL_PROMEDIO . '))';
+    }
+
     private function oraculo(array $filtros, $redondeado = false)
     {
         $consulta = DB::table('ciclo_grados as cg')
@@ -220,7 +227,7 @@ class ReporteConsolidadoNotasTest extends TestCase
             ->whereNull('n.deleted_at')
             ->whereNull('dc.deleted_at')->where('dc.estado', 1)->where('dc.periodo', 1)
             ->groupBy('cg.id')->orderBy('cg.id')
-            ->selectRaw('count(distinct fi.id) as alumnos, count(*) as celdas, sum(' . ($redondeado ? 'round(' : '(') . '(coalesce(n.nota1, 0) + coalesce(n.nota3, 0)) / 2)) as suma');
+            ->selectRaw('count(distinct fi.id) as alumnos, count(*) as celdas, sum(' . ($redondeado ? $this->sqlRedondeado() : self::SQL_PROMEDIO) . ') as suma');
         if (isset($filtros['grado'])) {
             $consulta->where('cg.id', $filtros['grado']);
         } elseif (isset($filtros['ciclo'])) {
