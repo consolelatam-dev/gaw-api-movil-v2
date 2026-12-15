@@ -155,17 +155,14 @@ $("#input-buscar-cursos-asignados-grado").on("keyup", function() {
 	});
 });
 
-// drag and drop cursos asignados a un grado
 dragula([document.getElementById("listado-cursos-asignados-grado")], {
 	moves: function(el, container, handle) {
 		return handle.classList.contains('ordenar-curso');
 	},
 });
 
-//Accion botones , consultar, borrar, exportar a excel y pdf
 
 $('#consolidado-BotonConsultarReporte').on('click',function(){
-	//var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val() , semestre : $('#consolidado-resportefiltrosemestre').val()}
 	ConsultarReportes($('#consolidado-formulariodatosconsultareportes').serialize());
 });
 

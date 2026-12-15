@@ -7,10 +7,6 @@ use Illuminate\Support\Facades\Facade;
 require_once __DIR__.'/CicloDePrueba.php';
 require_once __DIR__.'/ExportacionesFalsas.php';
 
-/**
- * Excel y PDF tienen que traer todo lo consultado, no solo la página que se ve en pantalla.
- * Los tests con page=1 fijan lo que ya funcionaba; los de page=2 son el error.
- */
 class ReporteExportacionesTest extends TestCase
 {
     use DatabaseTransactions, CicloDePrueba;
@@ -178,7 +174,6 @@ class ReporteExportacionesTest extends TestCase
         return $total;
     }
 
-    /** Sección activa del último ciclo con notas, con 20 alumnos o menos (cabe en una página). */
     private function seccionConNotas()
     {
         return DB::table('ciclo_grados as cg')

@@ -43,9 +43,7 @@ $(document).ready(function(){
 
 	function consultarTodosLosEmpleadosXTipo () {
 		$('#reporteasistenciasfiltroporusuarios').html('<option value="0">Todos</option>').trigger("change");
-		//$('#resportecobrosfiltroporficha').html('<option value="0">Todos</option>').trigger("change");
 		var tipousuario = $('#reporteasistenciasfiltrotipousuario').val();
-		//var nivelaplica = $('#reportecobrosfiltropornivel').val();
 
 		$.getJSON("ws/web/usuariosporrol/"+tipousuario,function(result){
 			if(result.result) {
@@ -80,8 +78,7 @@ $(document).ready(function(){
 			{
 				$(result.records)
 				{
-					//var opt = '<option value="0">Todos</option>';
-					var opt = '';// '<option value="'+result.records[0].id+'">'+result.records[0].ciclo+'</option>';
+					var opt = '';
 					$.each(result.records,function(indice,valor){
 						opt += '<option value='+valor.id+'>'+valor.ciclo+'</option>';
 					});
@@ -182,7 +179,6 @@ $(document).ready(function(){
 	
     $('#formulariodatosconsultareportes').on('change','#fecha_fin, #fecha_inicio',function(){
        
-        //ValidarFechasCrearCargo();
     })
 
     function ValidarFechasCrearCargo()
@@ -221,7 +217,6 @@ $(document).ready(function(){
 
 
 
-	/*Accion botones , consultar, borrar, exportar a excel y pdf*/
 
 	$('#BotonConsultarReporte').on('click',function(){
 		ConsultarReportes($('#formulariodatosconsultareportes').serialize());
@@ -245,7 +240,6 @@ $(document).ready(function(){
 				if(result.result)
 				{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
-					//DibujarTablaReporte(result.records)
 					datosReporteConsultado = result.records;
 				}else{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});

@@ -135,7 +135,6 @@ $("#tabnotas-input-buscar-cursos-asignados-grado").on("keyup", function() {
 	});
 });
 
-// drag and drop cursos asignados a un grado
 dragula([document.getElementById("tabnotas-listado-cursos-asignados-grado")], {
 	moves: function(el, container, handle) {
 		return handle.classList.contains('tabnotas-ordenar-curso');
@@ -187,7 +186,6 @@ function AgregarVAloresASelectFichas(datos)
 
 
 
-//Accion botones , consultar, borrar, exportar a excel y pdf
 
 $('#notasalumnosbimestres-BotonConsultarReporte').on('click',function(){
 	ConsultarReportes($('#notasalumnosbimestres-formulariodatosconsultareportes').serialize());
@@ -406,7 +404,6 @@ function DibujarTablaReporte(notascursogrado)
 		 ConsultarReportes($('#notasalumnosbimestres-formulariodatosconsultareportes').serialize());
 		 $('#PaginacionEventos').off('page');	 
 	});				
-	/*  esto dibuja el html con las boletas en la parte de abajo, en estas boletas aun no tienen el logo :(*/		    
 		var innerNota = "";
 		var es_decimal = parseInt(notascursogrado.redondear_notas);
 	
@@ -645,7 +642,6 @@ function DibujarTablaReporte(notascursogrado)
 			});
 	
 		$('#notasalumnosbimestres-tabla-reportes').html(innerNota);
-	/* fin */
 
 }
 
@@ -777,19 +773,3 @@ $('#notasalumnosbimestres-Botonexportarreportepdf').on('click', function(e) {
 })
 
 
-//CalcularTotalDeregistrosEnConsulta();
-/*function CalcularTotalDeregistrosEnConsulta(){
-	TotalRegistrosEnTablaReporte = $('#notasalumnosbimestres-tabla-reportes tbody tr.filas').length;
-	if(TotalRegistrosEnTablaReporte >= 1){
-		$('#notasalumnosbimestres-Botonexportarreporteexcel').removeAttr("disabled");
-		$('#notasalumnosbimestres-Botonexportarreportepdf').removeAttr("disabled");
-	}else{
-
-		$('#notasalumnosbimestres-Botonexportarreporteexcel').removeAttr("disabled");
-		$('#notasalumnosbimestres-Botonexportarreportepdf').removeAttr("disabled");
-
-		$('#notasalumnosbimestres-Botonexportarreporteexcel').attr("disabled","");
-		$('#notasalumnosbimestres-Botonexportarreportepdf').attr("disabled","");
-	}
-
-}*/

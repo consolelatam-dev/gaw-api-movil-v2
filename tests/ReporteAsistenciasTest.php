@@ -3,10 +3,6 @@
 use App\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 
-/**
- * Caracteriza el reporte de Asistencias (Reportes → Asistencias).
- * Usa asistencias propias en enero de 2099 para no depender de los datos de la copia.
- */
 class ReporteAsistenciasTest extends TestCase
 {
     use DatabaseTransactions;

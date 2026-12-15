@@ -5,11 +5,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__.'/CicloDePrueba.php';
 
-/**
- * Caracteriza el reporte de Matrículas (Reportes → Matrículas).
- * Cada test compara el reporte con una consulta SQL independiente (el "oráculo")
- * sobre datos elegidos en setUp, para no depender de IDs fijos de la copia.
- */
 class ReporteMatriculasTest extends TestCase
 {
     use DatabaseTransactions, CicloDePrueba;

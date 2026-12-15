@@ -79,7 +79,7 @@ class ReporteConsolidadosController extends Controller
 
     public function PaginarColecciones($request,$colleccion){
 		$page =  (!empty($request['page']) ? $request['page'] : 1);
-		$perPage = 5; //numero de pagina
+		$perPage = 5;
 		$offset = ($page * $perPage) - $perPage; 
 
 		return new LengthAwarePaginator(
@@ -150,15 +150,8 @@ class ReporteConsolidadosController extends Controller
 													$sumatorianotas = 0;
 													$totalnotas  = 0;
 													foreach ($notafront as $key => $value) {
-														//if($noessemestral){
 															$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
 															$totalnotas++;
-														//}else{
-														//	if($value != "nota3" || $value!="nota4"){
-														//		$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-														//		$totalnotas++;
-														//	}
-														//}
 													}
 
 													$promedionotas = $sumatorianotas/$totalnotas;
@@ -233,15 +226,8 @@ class ReporteConsolidadosController extends Controller
 													$sumatorianotas = 0;
 													$totalnotas  = 0;
 													foreach ($notafront as $key => $value) {
-														//if($noessemestral){
 															$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
 															$totalnotas++;
-														//}else{
-														//	if($value != "nota3" || $value!="nota4"){
-														//		$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-														//		$totalnotas++;
-														//	}
-														//}
 													}
 
 													$promedionotas = $sumatorianotas/$totalnotas;
@@ -313,15 +299,8 @@ class ReporteConsolidadosController extends Controller
 									$sumatorianotas = 0;
 									$totalnotas  = 0;
 									foreach($notafront as $key => $value) {
-										//if($noessemestral){
 											$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
 											$totalnotas++;
-										//}else{
-										//	if($value != "nota3" || $value!="nota4"){
-										//		$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-										//		$totalnotas++;
-										//	}
-										//}
 									}
 
 									$promedionotas = $sumatorianotas/$totalnotas;
@@ -375,7 +354,7 @@ class ReporteConsolidadosController extends Controller
 										if($curso->estado == 1 && $curso->periodo == $this->semestrereporte){
 							  				$arrcurso = array('id' => $curso->id,
 							  									 'curso' => $curso->curso->nombre,
-							  									 'docente' => (!empty($curso->docente) ? $curso->docente->first_name." ".$curso->docente->last_name : 'S/A')); //$curso->docente->first_name." ".$curso->docente->last_name);
+							  									 'docente' => (!empty($curso->docente) ? $curso->docente->first_name." ".$curso->docente->last_name : 'S/A'));
 							  				array_push($arraycursos,$arrcurso);
 										}
 									}	
@@ -389,15 +368,8 @@ class ReporteConsolidadosController extends Controller
 														$sumatorianotas = 0;
 														$totalnotas  = 0;
 														foreach ($notafront as $key => $value) {
-															//if($noessemestral){
 																$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
 																$totalnotas++;
-															//}else{
-															//	if($value != "nota3" || $value!="nota4"){
-															//		$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-															//		$totalnotas++;
-															//	}
-															//}
 														}
 
 														$promedionotas = $sumatorianotas/$totalnotas;
@@ -472,15 +444,8 @@ class ReporteConsolidadosController extends Controller
 															$sumatorianotas = 0;
 															$totalnotas  = 0;
 															foreach ($notafront as $key => $value) {
-																//if($noessemestral){
 																	$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
 																	$totalnotas++;
-																//}else{
-																//	if($value != "nota3" || $value!="nota4"){
-																//		$sumatorianotas += $this->ValidarPasoDeNota($nota, $value);
-																//		$totalnotas++;
-																//	}
-																//}
 															}
 
 															$promedionotas = $sumatorianotas/$totalnotas;
@@ -526,7 +491,7 @@ class ReporteConsolidadosController extends Controller
 		$ciclo =  ($request['ciclo'] === 0 || empty($request['ciclo'])) ? null : Ciclos::find(Hashids::decode($request['ciclo'])[0]);       
      	$notas = (count($request['notas']) == 0 || empty($request['notas'])) ? ["nota1"] : $request['notas'];
 
-     	$grado = ($request->grado === 0 || empty($request->grado)) ? null :  CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->find(Hashids::decode($request->grado)[0]);//Hashids::decode($request->grado)[0];
+     	$grado = ($request->grado === 0 || empty($request->grado)) ? null :  CicloGrados::with('ciclo','grado','seccion','reportenotasdocentecursos','reportenotasconsolidadosfichaestudiantes')->find(Hashids::decode($request->grado)[0]);
      	if(!empty($grado)){
      		$nombregradoociclo = $grado->gradocompleto;
      	}else if(!empty($ciclo)){
@@ -599,8 +564,6 @@ class ReporteConsolidadosController extends Controller
 		return $cantidadalta;
 	}
 
-	// METODOS UTILIZADO ACTUALMENTE POR LA PAGINA DE CONSOLIDADOS
-	// SE SOBREESCRIBIERON LOS METODOS PARA UTILIZAR METODO POST HTTP
 
 	public function consolidadosNotasWeb(Request $request) {
 		try {

@@ -1,9 +1,5 @@
 <?php
 
-/**
- * Reemplazos de Excel y PDF para los tests: no generan archivos, solo guardan
- * los datos que el controlador les pasó. Excel real termina el proceso al descargar.
- */
 class ExcelFalso
 {
     public $datos = [];

@@ -141,7 +141,6 @@ $(document).ready(function(){
 
 
 
-	/*Accion botones , consultar, borrar, exportar a excel y pdf*/
 
 	$('#btn-search-data').on('click',function(){
 		searchDataReport($('#frm-data-report-payments').serialize());

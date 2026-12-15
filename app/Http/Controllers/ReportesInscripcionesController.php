@@ -84,7 +84,7 @@ class ReportesInscripcionesController extends Controller
 
     public function PaginarColecciones($request,$colleccion){
         $page =  (!empty($request['page']) ? $request['page'] : 1);
-        $perPage = 120; //numero de pagina
+        $perPage = 120;
         $offset = ($page * $perPage) - $perPage; 
 
         return new LengthAwarePaginator(
@@ -98,10 +98,9 @@ class ReportesInscripcionesController extends Controller
 
       
     private function ordenarConFiltrosConsultaReporte($arreglo){
-      //
         $coll = array();
         switch ($this->filtroReporte) {
-          case 1: //nombre estudiante
+          case 1:
             switch ($this->ordenFiltro) {
               case 1:
                 $coll = collect($arreglo)->sortBy('estudiante');
@@ -111,7 +110,7 @@ class ReportesInscripcionesController extends Controller
               break;
             }
           break;
-          case 2: //carnet 
+          case 2:
             switch ($this->ordenFiltro) {
               case 1:
                 $coll = collect($arreglo)->sortBy('carnet');
@@ -121,7 +120,7 @@ class ReportesInscripcionesController extends Controller
               break;
             }
           break;
-          case 3: //fecha inscripcion
+          case 3:
             switch ($this->ordenFiltro) {
               case 1:
                 $coll = collect($arreglo)->sortBy('fecha');
@@ -131,7 +130,7 @@ class ReportesInscripcionesController extends Controller
               break;
             }
           break;
-          case 4: //edad
+          case 4:
             switch ($this->ordenFiltro) {
               case 1:
                 $coll = collect($arreglo)->sortBy('edad_estudiante');
@@ -157,10 +156,6 @@ class ReportesInscripcionesController extends Controller
           return $this->ordenarConFiltrosConsultaReporte($fichas->all());
      }
 
-    /**
-     * Cada filtro se agrega solo si viene lleno, así cualquier combinación funciona
-     * (antes había una rama por combinación y las demás devolvían vacío).
-     */
     private function consultaFiltrada($request){
         $consulta = FichaInscripciones::with('estudiante','ciclogrado_reporte','registro')->orderBy('created_at','desc');
         $this->filtrarPorFechas($consulta, $request);

@@ -2,10 +2,6 @@
 
 use App\User;
 
-/**
- * Arma un ciclo 2099 con 2 grados de niveles distintos y 4 fichas, dentro de la
- * transacción del test. Lo usan los tests de Matrículas y de exportaciones.
- */
 trait CicloDePrueba
 {
     private $ciclo;
