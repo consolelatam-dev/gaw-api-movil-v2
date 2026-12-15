@@ -93,6 +93,20 @@ class ReporteCobrosTest extends TestCase
         $this->assertEquals(['T1'], $this->numeros($this->consultar(['start_date' => '15-01-2099', 'end_date' => '15-01-2099'])));
     }
 
+    public function testHaceMenosConsultasQueRecibosTieneElMes()
+    {
+        $consultas = 0;
+        DB::listen(function () use (&$consultas) {
+            $consultas++;
+        });
+
+        $respuesta = $this->consultar(['start_date' => '01-11-2026', 'end_date' => '30-11-2026']);
+
+        $recibos = $respuesta['records']['count_receipt'];
+        $this->assertGreaterThan(500, $recibos, 'Pocos recibos: el test no prueba un mes grande');
+        $this->assertLessThan($recibos, $consultas);
+    }
+
     public function testDevuelveLasColumnasQueUsaLaPantalla()
     {
         $recibo = $this->consultar([])['records']['receipts'][0];

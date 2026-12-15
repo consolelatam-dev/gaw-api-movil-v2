@@ -85,7 +85,7 @@ class ReportesCobrosController extends Controller
             return $this->receipts(collect());
         }
 
-        $consulta = Recibos::with('detallerecibo')
+        $consulta = Recibos::with('detallerecibo.ficha_cargo', 'estudiante', 'ficha', 'cajasesion')
             ->whereBetween('created_at', [$this->fecha($filter->start_date, '00:00:00'), $this->fecha($filter->end_date, '23:59:59')]);
         $this->filtrarPorGrado($consulta, $this->decodificar($filter->ciclo), intval($filter->nivel), $this->decodificar($filter->grado));
 
