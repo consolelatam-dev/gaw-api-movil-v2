@@ -6,13 +6,15 @@ use Illuminate\Http\Request;
 use App\FichaInscripciones;
 use App\CicloGrados;
 use App\Asistencias;
+use App\Reportes\ReportePdf;
 use Excel;
-use PDF;
 use Hashids;
 use Carbon\Carbon;
 
 class ReportesAsistenciasController extends Controller
 {
+    const FILAS_POR_TABLA = 500;
+
     private $messaje = '';
     private $result = false;
     private $records = array();
@@ -29,17 +31,35 @@ class ReportesAsistenciasController extends Controller
             })->export('xls');
     }
 
-     public function reportepdfasistencias(Request $request){
-	      $asistencias  = $this->ConsultaReportes($request);
-	      $tipo_consulta = $request->tipo_consulta;
-	      $view =  \View::make('layouts.reportes.asistencias.pdfreporte', compact('asistencias','tipo_consulta'))->render();
-	      $pdf = \App::make('dompdf.wrapper');
-	      $pdf->loadHTML($view);
-	      return $pdf->stream('Reporte'.date('d-m-Y'));
+    public function reportepdfasistencias(Request $request){
+        ini_set('memory_limit', '256M');
+        ini_set('max_execution_time', 70);
+        return (new ReportePdf('Letter'))->respuesta($this->partesDelPdf($request), 'Reporte'.date('d-m-Y'));
     }
 
+    private function partesDelPdf($request){
+        $registros = $this->ConsultaReportes($request);
+        $tipo_consulta = $request->tipo_consulta;
+        $cantidad = count($registros);
+        $periodo = $this->periodo($request);
+        yield view('layouts.reportes.asistencias.pdf.encabezado', compact('tipo_consulta', 'cantidad', 'periodo'))->render();
+        $desde = 1;
+        foreach (array_chunk($registros->all(), self::FILAS_POR_TABLA) as $asistencias) {
+            yield view('layouts.reportes.asistencias.pdf.tabla', compact('tipo_consulta', 'asistencias', 'desde'))->render();
+            $desde += count($asistencias);
+        }
+        yield view('layouts.reportes.asistencias.pdf.pie')->render();
+    }
 
-
+    private function periodo($request){
+        $rango = $this->rangoDeFechas($request);
+        if (is_null($rango)) {
+            return 'Sin fechas';
+        }
+        $inicio = Carbon::parse($rango[0])->format('d/m/Y');
+        $fin = Carbon::parse($rango[1])->format('d/m/Y');
+        return $inicio === $fin ? $inicio : $inicio.' al '.$fin;
+    }
 
 	public function reportesDataTable(Request $request)
    	{

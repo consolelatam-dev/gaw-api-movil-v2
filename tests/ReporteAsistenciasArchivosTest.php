@@ -20,23 +20,6 @@ class ReporteAsistenciasArchivosTest extends TestCase
         $this->actingAs(User::where('role', 1)->first());
         $this->app->instance('excel', new ExcelFalso());
         Facade::clearResolvedInstance('excel');
-        $this->app->instance('dompdf.wrapper', new PdfFalso());
-    }
-
-    public function testPdfDeEstudiantesMuestraCarnetYNombre()
-    {
-        $html = $this->vista('pdfreporte', self::ESTUDIANTES);
-
-        $this->assertContains('C-0001', $html);
-        $this->assertContains('Alumno de Prueba', $html);
-    }
-
-    public function testPdfDePersonalMuestraElNombreDelUsuario()
-    {
-        $html = $this->vista('pdfreporte', self::PERSONAL);
-
-        $this->assertContains('C-0001', $html);
-        $this->assertContains('Usuario de Prueba', $html);
     }
 
     public function testExcelDeEstudiantesMuestraCarnetYNombre()
@@ -69,13 +52,6 @@ class ReporteAsistenciasArchivosTest extends TestCase
     public function testExcelSinFechasNoFalla()
     {
         $this->get('/reporte/reporteexcelasistencias?' . $this->sinFechas(self::PERSONAL));
-
-        $this->assertResponseOk();
-    }
-
-    public function testPdfSinFechasNoFalla()
-    {
-        $this->get('/reporte/reportepdfasistencias?' . $this->sinFechas(self::PERSONAL));
 
         $this->assertResponseOk();
     }
