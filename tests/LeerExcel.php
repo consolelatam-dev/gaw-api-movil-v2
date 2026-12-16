@@ -25,7 +25,7 @@ trait LeerExcel
     private function seccionesDelExcel(array $filas)
     {
         $secciones = [];
-        for ($i = 2; $i < count($filas); $i++) {
+        for ($i = 1; $i < count($filas); $i++) {
             if (isset($filas[$i + 1][1]) && $filas[$i + 1][1] === 'Estudiantes') {
                 $secciones[] = ['nombre' => $filas[$i][1], 'cursos' => array_slice($filas[$i + 1], 2, -1), 'estudiantes' => []];
                 $i++;

@@ -91,7 +91,8 @@ class ReporteConsolidadoNotasTest extends TestCase
         $filas = $this->filasDelExcel();
         $this->assertContains('Reporte consolidado', $filas[0][0]);
         $this->assertContains('2026', $filas[0][0]);
-        $this->assertEquals(['No.', 'Grado'], $filas[1]);
+        $this->assertEquals(['No.', 'Estudiantes'], array_slice($filas[2], 0, 2));
+        $this->assertEquals('Promedio', end($filas[2]));
         $seccion = $this->seccionesDelExcel($filas)[0];
         $this->assertContains('2026', $seccion['nombre']);
         $alumno = $seccion['estudiantes'][0];

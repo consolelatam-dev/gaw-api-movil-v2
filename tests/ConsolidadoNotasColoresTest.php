@@ -5,8 +5,8 @@ use App\Reportes\NotaDeReporte;
 
 class ConsolidadoNotasColoresTest extends TestCase
 {
-    const ROJO = 'd26a5c';
-    const VERDE = '46c37b';
+    const ROJO = 'fbe3df';
+    const VERDE = 'e3f4ea';
 
     public function testEnElExcelSesentaApruebaYCincuentaYNueveNo()
     {
