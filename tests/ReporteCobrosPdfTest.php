@@ -8,6 +8,7 @@ class ReporteCobrosPdfTest extends TestCase
     use DatabaseTransactions;
 
     private $recibos = [];
+    private $cargos = [];
 
     public function setUp()
     {
@@ -15,6 +16,9 @@ class ReporteCobrosPdfTest extends TestCase
         $this->actingAs(User::where('role', 1)->first());
         View::composer('layouts.reportes.recibos.pdf.tabla', function ($vista) {
             $this->recibos = array_merge($this->recibos, array_column($vista->getData()['recibos'], 'recibo'));
+            foreach ($vista->getData()['recibos'] as $recibo) {
+                $this->cargos = array_merge($this->cargos, array_column($recibo['cargos'], 'cargo_completo'));
+            }
         });
     }
 
@@ -29,6 +33,13 @@ class ReporteCobrosPdfTest extends TestCase
 
         $this->assertPdf();
         $this->assertEquals($esperados, $this->recibos);
+    }
+
+    public function testLosCargosSalenConElNombreCompleto()
+    {
+        $this->pedirPdf('03-11-2026', '03-11-2026');
+
+        $this->assertContains('Resto de mensualidad julio1 fin de semana', $this->cargos);
     }
 
     public function testPdfSinRecibosSeGeneraVacio()

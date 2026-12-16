@@ -72,10 +72,18 @@ class ReportesCobrosController extends Controller
     private function partesDelPdf($records)
     {
         yield view('layouts.reportes.recibos.pdf.encabezado', compact('records'))->render();
-        foreach (array_chunk($records['receipts'], self::RECIBOS_POR_TABLA) ?: [[]] as $i => $recibos) {
-            yield view('layouts.reportes.recibos.pdf.tabla', ['recibos' => $recibos, 'esPrimera' => $i === 0])->render();
+        $recibos = $records['receipts'];
+        $ultimo = array_splice($recibos, -1);
+        foreach (array_chunk($recibos, self::RECIBOS_POR_TABLA) as $i => $grupo) {
+            yield $this->tablaDelPdf($grupo, $i * self::RECIBOS_POR_TABLA);
         }
-        yield view('layouts.reportes.recibos.pdf.pie', compact('records'))->render();
+        yield $this->tablaDelPdf($ultimo, count($recibos), $records['total']);
+        yield view('layouts.reportes.recibos.pdf.pie')->render();
+    }
+
+    private function tablaDelPdf($recibos, $inicio, $total = null)
+    {
+        return view('layouts.reportes.recibos.pdf.tabla', compact('recibos', 'inicio', 'total'))->render();
     }
 
     private function report($filter)
@@ -186,6 +194,7 @@ class ReportesCobrosController extends Controller
                             'monto_mora'    => $this->moneda->formatCurrency($detail->monto_mora, 'GTQ'),
                             'subtotal'      => $this->moneda->formatCurrency($detail->sub_total, 'GTQ'),
                             'cargo'         => $detail->description,
+                            'cargo_completo' => $detail->full_description,
                         ));
                     }
                 }
