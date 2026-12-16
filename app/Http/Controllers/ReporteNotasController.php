@@ -7,12 +7,15 @@ use App\Notas;
 use App\DocenteCursos;
 use App\CicloGrados;
 use App\FichaInscripciones;
+use App\Reportes\ReportePdf;
 use Excel;
 use Hashids;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Support\Jsonable;
 class ReporteNotasController extends Controller
 {
+	const VISTAS_PDF = 'layouts.reportes.notas.pdfboletas.';
+
 	protected $message = "";
 	protected $result = false;
 	protected $statusCode = 200;
@@ -23,13 +26,28 @@ class ReporteNotasController extends Controller
 		return "excel";
 	}
 	public function ReportePDFNotasAlumnosYBimestres(Request $request){
-		  ini_set('memory_limit', '256M');
-		  $arraynew = $this->FiltrosNotasAlumnoYBimestres($request);
-		  $view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynew'))->render();
-	      $pdf = \App::make('dompdf.wrapper');
-		  $pdf->loadHTML($view);
-		  $pdf->setPaper('legal', 'portrait');
-	      return $pdf->stream('reportenotas');
+		return $this->pdfDeBoletas(function () use ($request) {
+			return $this->FiltrosNotasAlumnoYBimestres($request);
+		});
+	}
+
+	/** Recibe una función para que la consulta también corra con los límites ya ampliados. */
+	private function pdfDeBoletas(callable $consultar){
+		ini_set('memory_limit', '256M');
+		ini_set('max_execution_time', 70);
+
+		return (new ReportePdf('Legal'))->respuesta($this->partesDelPdf($consultar()), 'reportenotas');
+	}
+
+	private function partesDelPdf($estudiantes){
+		yield view(self::VISTAS_PDF . 'encabezado')->render();
+		foreach (array_values($estudiantes) as $i => $estudiante) {
+			if ($i > 0) {
+				yield '<pagebreak />';
+			}
+			yield view(self::VISTAS_PDF . 'boleta', ['estudiante' => $estudiante, 'numero' => $i + 1])->render();
+		}
+		yield view(self::VISTAS_PDF . 'pie')->render();
 	}
 
 	public function ConsultaNotasAlumnosYBimestres(Request $request){
@@ -237,6 +255,7 @@ class ReporteNotasController extends Controller
 											array_push($arraynotas, array(
 												'grado' => array(
 													'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+													'ciclo' => $grado->ciclo->ciclo,
 													'nivel' => $grado->grado->nivel,
 													'es_semestral' => $grado->grado->es_semestral,
 													'semestre' => $semestre,
@@ -355,6 +374,7 @@ class ReporteNotasController extends Controller
 												array_push($arraynotas, array(
 													'grado' => array(
 														'nombre'=> $ficha->ciclogrado_reporte->grado->nombre ." ".$ficha->ciclogrado_reporte->seccion->letra." ".$ficha->ciclogrado_reporte->grado->descripcion_nivel." ".$ficha->ciclogrado_reporte->ciclo->ciclo,
+														'ciclo' => $ficha->ciclogrado_reporte->ciclo->ciclo,
 														'nivel' => $ficha->ciclogrado_reporte->grado->nivel,
 														'es_semestral' => $ficha->ciclogrado_reporte->grado->es_semestral,
 														'semestre' => $semestre,
@@ -547,16 +567,10 @@ class ReporteNotasController extends Controller
 	}
 
 	public function ReportePDFNotasAlumnosYBimestresWeb(Request $request) {
-		ini_set('memory_limit', '256M');
-		$parametros = json_decode($request->input("parametros"), true);
-		$cursosOrdenadosHashId = $parametros["cursosOrdenados"];
+		return $this->pdfDeBoletas(function () use ($request) {
+			$parametros = json_decode($request->input("parametros"), true);
 
-		$resultadoFiltrosNotasAlumnoYBimestresWeb = $this->filtrosNotasAlumnoYBimestresWeb($parametros);
-		$arraynew = $this->ordenarReporteNotasAlumnosYBimestresPorCurso($cursosOrdenadosHashId, $resultadoFiltrosNotasAlumnoYBimestresWeb);
-		$view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynew'))->render();
-		$pdf = \App::make('dompdf.wrapper');
-		$pdf->loadHTML($view);
-		$pdf->setPaper('legal', 'portrait');
-		return $pdf->stream('reportenotas');
-  }
+			return $this->ordenarReporteNotasAlumnosYBimestresPorCurso($parametros["cursosOrdenados"], $this->filtrosNotasAlumnoYBimestresWeb($parametros));
+		});
+	}
 }

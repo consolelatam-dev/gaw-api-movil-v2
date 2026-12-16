@@ -28,21 +28,3 @@ class ExcelFalso
         return response('excel');
     }
 }
-
-class PdfFalso
-{
-    public function loadHTML($html)
-    {
-        return $this;
-    }
-
-    public function setPaper($papel, $orientacion = 'portrait')
-    {
-        return $this;
-    }
-
-    public function stream($nombre)
-    {
-        return response('pdf');
-    }
-}

@@ -26,7 +26,6 @@ class ReporteExportacionesTest extends TestCase
         $this->excel = new ExcelFalso();
         $this->app->instance('excel', $this->excel);
         Facade::clearResolvedInstance('excel');
-        $this->app->instance('dompdf.wrapper', new PdfFalso());
         $this->seccion = $this->seccionConNotas();
     }
 
@@ -64,29 +63,29 @@ class ReporteExportacionesTest extends TestCase
 
     public function testPdfDeTarjetasTraeLaPrimeraPagina()
     {
-        $this->capturarPdf('layouts.reportes.notas.pdfreportenotasalumnosybimestres');
+        $boletas = $this->contarEnElPdf('layouts.reportes.notas.pdfboletas.boleta');
 
         $this->get('/reporte/reportepdfnotasalumnosxbimestres?'.$this->filtrosTarjetas(1));
 
-        $this->assertCount($this->alumnosEnPantalla(), $this->datosPdf['arraynew']);
+        $this->assertEquals([$this->alumnosEnPantalla()], $boletas());
     }
 
     public function testPdfDeTarjetasNoDependeDeLaPagina()
     {
-        $this->capturarPdf('layouts.reportes.notas.pdfreportenotasalumnosybimestres');
+        $boletas = $this->contarEnElPdf('layouts.reportes.notas.pdfboletas.boleta');
 
         $this->get('/reporte/reportepdfnotasalumnosxbimestres?'.$this->filtrosTarjetas(2));
 
-        $this->assertCount($this->alumnosEnPantalla(), $this->datosPdf['arraynew']);
+        $this->assertEquals([$this->alumnosEnPantalla()], $boletas());
     }
 
     public function testPdfDeTarjetasOrdenadoPorCursoNoDependeDeLaPagina()
     {
-        $this->capturarPdf('layouts.reportes.notas.pdfreportenotasalumnosybimestres');
+        $boletas = $this->contarEnElPdf('layouts.reportes.notas.pdfboletas.boleta');
 
         $this->get('/reporte/reportepdfnotasalumnosxbimestresweb?parametros='.urlencode(json_encode($this->parametrosWeb(2))));
 
-        $this->assertCount($this->alumnosEnPantalla(), $this->datosPdf['arraynew']);
+        $this->assertEquals([$this->alumnosEnPantalla()], $boletas());
     }
 
     public function testExcelDelConsolidadoTraeLaPrimeraPagina()
@@ -105,7 +104,7 @@ class ReporteExportacionesTest extends TestCase
 
     public function testPdfDelConsolidadoNoDependeDeLaPagina()
     {
-        $secciones = $this->contarSeccionesDelPdf();
+        $secciones = $this->contarEnElPdf('layouts.reportes.notas.pdfconsolidado.seccion');
 
         $this->get('/reporte/reportepdfconsolidados?'.$this->filtrosConsolidado(2));
 
@@ -123,7 +122,7 @@ class ReporteExportacionesTest extends TestCase
 
     public function testPdfDelConsolidadoOrdenadoPorCursoNoDependeDeLaPagina()
     {
-        $secciones = $this->contarSeccionesDelPdf();
+        $secciones = $this->contarEnElPdf('layouts.reportes.notas.pdfconsolidado.seccion');
         $parametros = $this->parametrosWeb(2) + ['notas' => ['nota1']];
 
         $this->get('/reporte/reportepdfconsolidadosweb?parametros='.urlencode(json_encode($parametros)));
@@ -131,10 +130,10 @@ class ReporteExportacionesTest extends TestCase
         $this->assertEquals([1], $secciones());
     }
 
-    private function contarSeccionesDelPdf()
+    private function contarEnElPdf($vista)
     {
         $total = 0;
-        View::composer('layouts.reportes.notas.pdfconsolidado.seccion', function () use (&$total) {
+        View::composer($vista, function () use (&$total) {
             $total++;
         });
 
