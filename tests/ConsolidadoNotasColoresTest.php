@@ -17,9 +17,7 @@ class ConsolidadoNotasColoresTest extends TestCase
 
     public function testEnElPdfSesentaApruebaYCincuentaYNueveNo()
     {
-        $colores = $this->coloresDelPdf($this->seccion([59, 60, 61]));
-
-        $this->assertEquals([self::ROJO, self::VERDE, self::VERDE, self::VERDE], $colores);
+        $this->assertEquals(['59'], $this->reprobadasDelPdf($this->seccion([59, 60, 61])));
     }
 
     public function testUnPromedioMenorASesentaSaleEnRojo()
@@ -27,7 +25,7 @@ class ConsolidadoNotasColoresTest extends TestCase
         $seccion = $this->seccion([50, 60]);
 
         $this->assertEquals([self::ROJO, self::VERDE, self::ROJO], $this->coloresDelExcel($seccion));
-        $this->assertEquals([self::ROJO, self::VERDE, self::ROJO], $this->coloresDelPdf($seccion));
+        $this->assertEquals(['50', '55'], $this->reprobadasDelPdf($seccion));
     }
 
     /** @dataProvider notasQueSeMuestran */
@@ -56,8 +54,7 @@ class ConsolidadoNotasColoresTest extends TestCase
         $seccion = $this->seccion([59.75, 75.75]);
 
         $this->assertEquals([self::ROJO, self::VERDE, self::VERDE], $this->coloresDelExcel($seccion));
-        $this->assertEquals([self::ROJO, self::VERDE, self::VERDE], $this->coloresDelPdf($seccion));
-        $this->assertContains('>59</td>', $this->htmlDelPdf($seccion));
+        $this->assertEquals(['59'], $this->reprobadasDelPdf($seccion));
         $this->assertNotContains('>60</td>', $this->htmlDelPdf($seccion));
     }
 
@@ -73,9 +70,9 @@ class ConsolidadoNotasColoresTest extends TestCase
         return ['nombre' => 'Sección de prueba', 'cursos' => $cursos, 'estudiantes' => [['nombre' => 'Alumno', 'notas' => $celdas]]];
     }
 
-    private function coloresDelPdf(array $seccion)
+    private function reprobadasDelPdf(array $seccion)
     {
-        preg_match_all('/style="color: #(\w{6})"/', $this->htmlDelPdf($seccion), $encontrados);
+        preg_match_all('/<td class="nota reprobada">(?:<b>)?(\d+)</', $this->htmlDelPdf($seccion), $encontrados);
 
         return $encontrados[1];
     }
@@ -84,7 +81,9 @@ class ConsolidadoNotasColoresTest extends TestCase
     {
         session(['PARAMETROS' => ['DECIMALES_REPORTE_NOTAS' => 'FALSE']]);
 
-        return view('layouts.reportes.notas.pdfconsolidado.seccion', ['grado' => $seccion, 'columnamasgrande' => count($seccion['cursos'])])->render();
+        $medidas = ['letra' => 6.5, 'estudiante' => 19, 'anchos' => array_fill(0, count($seccion['cursos']) + 1, 10)];
+
+        return view('layouts.reportes.notas.pdfconsolidado.seccion', ['grado' => $seccion, 'medidas' => $medidas])->render();
     }
 
     /** El lector de OpenSpout no devuelve colores: se leen del XML que hay dentro del .xlsx. */

@@ -19,6 +19,7 @@ table { width: 100%; border-collapse: collapse; }
 .nombre { font-size: 13pt; font-weight: bold; color: #16324f; }
 .dato { font-size: 7.5pt; color: #5f6c7b; }
 .titulo { font-size: 15pt; font-weight: bold; color: #16324f; text-align: right; }
+.subtitulo { font-size: 9pt; font-weight: normal; color: #5f6c7b; }
 
 .resumen { margin-top: 3mm; margin-bottom: 4mm; }
 .resumen td { background-color: #f1f5f9; padding: 6px 10px; vertical-align: top; }

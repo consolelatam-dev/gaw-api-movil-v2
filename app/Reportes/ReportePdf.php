@@ -14,14 +14,18 @@ class ReportePdf
         $this->formato = $formato;
     }
 
-    public function respuesta($partesHtml, $nombre)
+    /** Con $espacioMinimo (en mm), una parte que no tiene ese lugar en la hoja empieza en la siguiente. */
+    public function respuesta($partesHtml, $nombre, $espacioMinimo = 0)
     {
-        $pdf = new Mpdf(['mode' => 'c', 'format' => $this->formato, 'tempDir' => $this->carpetaTemporal()]);
+        $pdf = new Mpdf(['mode' => 'c', 'format' => $this->formato, 'tempDir' => self::carpetaTemporal()]);
         $pdf->simpleTables = true;
         $pdf->packTableData = true;
         $pdf->SetBasePath(public_path() . '/');
         $modo = HTMLParserMode::DEFAULT_MODE;
         foreach ($partesHtml as $html) {
+            if ($pdf->page > 0 && $pdf->PageBreakTrigger - $pdf->y < $espacioMinimo) {
+                $pdf->AddPage();
+            }
             $pdf->WriteHTML($html, $modo);
             $modo = HTMLParserMode::HTML_BODY;
         }
@@ -32,7 +36,7 @@ class ReportePdf
         ]);
     }
 
-    private function carpetaTemporal()
+    public static function carpetaTemporal()
     {
         $carpeta = storage_path('app/mpdf');
         if (!is_dir($carpeta)) {

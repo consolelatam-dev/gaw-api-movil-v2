@@ -8,6 +8,7 @@ use App\DocenteCursos;
 use App\CicloGrados;
 use App\FichaInscripciones;
 use App\Ciclos;
+use App\Reportes\ColumnasDeCursos;
 use App\Reportes\ConsolidadoNotasExcel;
 use App\Reportes\ReportePdf;
 use Hashids;
@@ -16,6 +17,9 @@ use Illuminate\Contracts\Support\Jsonable;
 
 class ReporteConsolidadosController extends Controller
 {
+	/** Milímetros: el encabezado de la sección y unas tres filas. */
+	const ESPACIO_PARA_EMPEZAR_SECCION = 55;
+
     protected $message = "";
 	protected $result = false;
 	protected $statusCode = 200;
@@ -38,16 +42,18 @@ class ReporteConsolidadosController extends Controller
 	}
 
 	private function pdfConsolidado($arrayconsolidados, $nombrereporte){
-		return (new ReportePdf())->respuesta($this->partesDelPdf($arrayconsolidados, $nombrereporte), $nombrereporte);
+		return (new ReportePdf('Letter-L'))->respuesta($this->partesDelPdf($arrayconsolidados, $nombrereporte), $nombrereporte, self::ESPACIO_PARA_EMPEZAR_SECCION);
 	}
 
 	private function partesDelPdf($arrayconsolidados, $nombrereporte){
-		$columnamasgrande = $this->verificarGradoConMasCursos($arrayconsolidados);
-		yield view('layouts.reportes.notas.pdfconsolidado.encabezado', compact('columnamasgrande','nombrereporte'))->render();
+		$secciones = count($arrayconsolidados);
+		$estudiantes = array_sum(array_map('count', array_column($arrayconsolidados, 'estudiantes')));
+		yield view('layouts.reportes.notas.pdfconsolidado.encabezado', compact('nombrereporte', 'secciones', 'estudiantes'))->render();
+		$columnas = new ColumnasDeCursos(session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE" ? '99.99' : '100');
 		foreach ($arrayconsolidados as $grado) {
-			yield view('layouts.reportes.notas.pdfconsolidado.seccion', compact('grado','columnamasgrande'))->render();
+			$medidas = $columnas->medir(array_merge(array_column($grado['cursos'], 'curso'), ['Promedio']));
+			yield view('layouts.reportes.notas.pdfconsolidado.seccion', compact('grado', 'medidas'))->render();
 		}
-		yield view('layouts.reportes.notas.pdfconsolidado.pie')->render();
 	}
 	
 
@@ -266,15 +272,6 @@ class ReporteConsolidadosController extends Controller
 			break;
 		}
 
-	}
-
-	public function verificarGradoConMasCursos($grados){
-		$cantidadalta = 0;
-		foreach ($grados as $key => $value) {
-			if(count($value['cursos']) > $cantidadalta)
-					$cantidadalta = count($value['cursos']);
-		}
-		return $cantidadalta;
 	}
 
 

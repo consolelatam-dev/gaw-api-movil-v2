@@ -1,44 +1,35 @@
-                <?php
-                  $totalcursosxgrado = count($grado['cursos']);
-                  $condecimales = Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE";
-                ?>
-      <table id="tablaconsolidados">
-        <tbody>
-                <tr>
-                  <td class="service"></td>
-                  <td class="desc" colspan="{{ $columnamasgrande+2 }}" style="background-color: #14adc4;"><h3><center>{{$grado['nombre']}}</center></h3></td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td><strong>Estudiante</strong></td>
-                  @foreach($grado['cursos'] as $curso)
-                  <td style="rotate(90deg)"><strong>{{$curso['curso']}}</strong></td>
-                   @endforeach
-                  <td><strong>Promedio</strong> </td>
-                </tr>
-                @foreach($grado['estudiantes'] as $estudiante)
-                  <?php $sumatorianotas = 0; ?>
-                  <tr>
-                    <td></td>
-                    <td>{{$estudiante['nombre']}}</td>
-                    @foreach($estudiante['notas'] as $nota)
-                      <?php
-                          $nota = \App\Reportes\NotaDeReporte::mostrar($nota['nota'], $condecimales);
-
-                          $sumatorianotas += $nota;
-                      ?>
-                      <td style="color: {{ \App\Reportes\NotaDeReporte::aprueba($nota) ? "#46c37b" : "#d26a5c" }}">{{$nota}}</td> 
-                    @endforeach
-                    <?php 
-                      $promedio = $sumatorianotas/$totalcursosxgrado;
-
-                      $promedio = \App\Reportes\NotaDeReporte::mostrar($promedio, $condecimales);
-
-                     ?>
-                    
-                    <td style="color: {{ \App\Reportes\NotaDeReporte::aprueba($promedio) ? "#46c37b" : "#d26a5c" }}">{{$promedio}}</td>
-
-                  </tr>
-                @endforeach
-        </tbody>
-      </table>
+@php
+  $condecimales = Session('PARAMETROS')['DECIMALES_REPORTE_NOTAS'] === "TRUE";
+  $cursos = array_column($grado['cursos'], 'curso');
+@endphp
+<table class="lista">
+  <thead>
+    <tr><th class="seccion" colspan="{{ count($cursos) + 3 }}">{{ $grado['nombre'] }}</th></tr>
+    <tr>
+      <th width="3%">No.</th>
+      <th width="{{ $medidas['estudiante'] }}%">Estudiante</th>
+      @foreach($cursos as $i => $curso)
+      <th class="curso" width="{{ $medidas['anchos'][$i] }}%" style="font-size: {{ $medidas['letra'] }}pt">{{ $curso }}</th>
+      @endforeach
+      <th class="curso" width="{{ end($medidas['anchos']) }}%" style="font-size: {{ $medidas['letra'] }}pt">Promedio</th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach($grado['estudiantes'] as $i => $estudiante)
+    @php
+      $notas = array_map(function ($nota) use ($condecimales) {
+        return \App\Reportes\NotaDeReporte::mostrar($nota['nota'], $condecimales);
+      }, $estudiante['notas']);
+      $promedio = \App\Reportes\NotaDeReporte::mostrar(array_sum($notas) / max(1, count($cursos)), $condecimales);
+    @endphp
+    <tr class="{{ $i % 2 == 0 ? 'impar' : 'par' }}">
+      <td class="gris">{{ $i + 1 }}</td>
+      <td><b>{{ $estudiante['nombre'] }}</b></td>
+      @foreach($notas as $nota)
+      <td class="{{ \App\Reportes\NotaDeReporte::aprueba($nota) ? 'nota' : 'nota reprobada' }}">{{ $nota }}</td>
+      @endforeach
+      <td class="{{ \App\Reportes\NotaDeReporte::aprueba($promedio) ? 'nota' : 'nota reprobada' }}"><b>{{ $promedio }}</b></td>
+    </tr>
+    @endforeach
+  </tbody>
+</table>
