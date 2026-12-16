@@ -39,13 +39,13 @@ class ReportesInscripcionesController extends Controller
      public function reportepdfinscripciones(Request $request){
       ini_set('memory_limit', '256M');
       ini_set("max_execution_time", 70);
-      return (new ReportePdf())->respuesta($this->partesDelPdf($this->ConsultaReportes($request)), 'Reporte'.date('d-m-Y'));
+      return (new ReportePdf('Letter'))->respuesta($this->partesDelPdf($this->ConsultaReportes($request)), 'Reporte'.date('d-m-Y'));
     }
 
     private function partesDelPdf($registros){
-      yield view('layouts.reportes.inscripciones.pdf.encabezado')->render();
+      yield view('layouts.reportes.inscripciones.pdf.encabezado', ['cantidad' => count($registros)])->render();
       $desde = 1;
-      foreach (array_chunk($registros, self::FILAS_POR_TABLA) ?: [[]] as $inscripciones) {
+      foreach (array_chunk($registros, self::FILAS_POR_TABLA) as $inscripciones) {
         yield view('layouts.reportes.inscripciones.pdf.tabla', compact('inscripciones', 'desde'))->render();
         $desde += count($inscripciones);
       }

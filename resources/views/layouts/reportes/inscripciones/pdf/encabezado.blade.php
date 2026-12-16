@@ -1,35 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="utf-8">
-    <title>Reporte de inscripciones {{ Session::get('datosestablecimiento')['piepagina']}}</title>
-    <link rel="stylesheet" href="assets/css/pdf/style.css" media="all" />
+    <title>Reporte de inscripciones {{ Session::get('datosestablecimiento')['piepagina'] }}</title>
     <style type="text/css">
-      body {
-        width: 25cm;
-        font-size: 11px;
-      }
-      table th,
-      table td {
-        padding: 4px;
-        text-align: left;
-        white-space: normal;
-      }
-      table th {
-        font-weight: bold;
-      }
+      @include('layouts.reportes.pdf.estilos')
+      .lista td { vertical-align: middle; }
+      .lista th.centro, .lista td.centro { text-align: center; }
+      .col-numero { width: 12mm; }
+      .col-estudiante { width: 46mm; }
+      .col-edad { width: 11mm; }
+      .col-encargado { width: 34mm; }
+      .col-grado { width: 47mm; }
+      .col-estado { width: 27mm; }
+      .col-becado { width: 15mm; }
     </style>
   </head>
   <body>
-    <header class="clearfix">
-      <div id="logo">
-        @if(!empty(Session::get('datosestablecimiento')['logo']))
-        <img src="{{Session::get('datosestablecimiento')['logo']}}">
-        @endif
-      </div>
-      <h1>Reporte de inscripciones {{ Session::get('datosestablecimiento')['piepagina']}} </h1>
-      <div id="project">
-        @include('layouts.reportes.encabezadosreporte')
-        <div><span>Fecha</span>{{ date('d - m - Y')}}</div>
-      </div>
-    </header>
+    <htmlpageheader name="columnas">
+      @include('layouts.reportes.inscripciones.pdf.columnas')
+    </htmlpageheader>
+    @include('layouts.reportes.pdf.pie', ['titulo' => 'Reporte de inscripciones'])
+    @include('layouts.reportes.pdf.colegio', ['titulo' => 'Reporte de inscripciones'])
+    <table class="resumen">
+      <tr>
+        <td width="50%"><div class="etiqueta">INSCRIPCIONES</div><div class="valor">{{ $cantidad }}</div></td>
+        <td width="50%"><div class="etiqueta">FECHA</div><div class="valor">{{ date('d - m - Y') }}</div></td>
+      </tr>
+    </table>
+    @include('layouts.reportes.inscripciones.pdf.columnas')

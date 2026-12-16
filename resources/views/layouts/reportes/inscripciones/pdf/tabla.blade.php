@@ -1,43 +1,19 @@
-@if($desde > 1)
-<pagebreak />
-@endif
-<table>
-  <thead>
-    <tr>
-      <th width="4%">No.</th>
-      <th width="10%">Carnet</th>
-      <th width="18%">Estudiante</th>
-      <th width="5%">Edad</th>
-      <th width="17%">Encargado</th>
-      <th width="20%">Grado</th>
-      <th width="12%">Inscribió</th>
-      <th width="6%">Becado</th>
-      <th width="8%">Estado</th>
-    </tr>
-  </thead>
-  <tbody>
-    @foreach($inscripciones as $i => $inscripcion)
-    <tr>
-      <td>{{ $desde + $i }}</td>
-      <td>{{ $inscripcion['carnet']}}</td>
-      <td>{{ $inscripcion['estudiante']}}</td>
-      <td>{{ $inscripcion['edad_estudiante']}}</td>
-      <td>{{ $inscripcion['encargado']}}</td>
-      <td>{{ $inscripcion['grado']}}</td>
-      <td>{{ $inscripcion['inscribio']}}</td>
-      <td>{{ $inscripcion['esbecado'] == 0 ? 'No' : 'Si' }}</td>
-      @if($inscripcion['estado'] == 1)
-        <td style="color: green;">Activo</td>
-      @elseif($inscripcion['estado'] == 2)
-        <td style="color: yellow;">De baja</td>
-      @elseif($inscripcion['estado'] == 3)
-        <td style="color: red;">Expulsado</td>
-      @elseif($inscripcion['estado'] == 4)
-        <td style="color: blue;">Cambio de grado</td>
-      @else
-        <td></td>
-      @endif
-    </tr>
-    @endforeach
-  </tbody>
+@php
+  $estados = [1 => ['Activo', '#008000'], 2 => ['De baja', '#c0392b'], 3 => ['Expulsado', '#7b1e1e'], 4 => ['Cambio de grado', '#1f5fa8']];
+@endphp
+<table class="lista">
+  @foreach($inscripciones as $i => $inscripcion)
+  @php
+    list($estado, $color) = array_get($estados, $inscripcion['estado'], ['', 'black']);
+  @endphp
+  <tr class="{{ ($desde + $i) % 2 == 0 ? 'par' : 'impar' }}">
+    <td class="col-numero gris">{{ $desde + $i }}</td>
+    <td class="col-estudiante"><b>{{ $inscripcion['estudiante'] }}</b><br><span class="gris">{{ $inscripcion['carnet'] }}</span></td>
+    <td class="col-edad centro">{{ $inscripcion['edad_estudiante'] }}</td>
+    <td class="col-encargado">{{ $inscripcion['encargado'] }}</td>
+    <td class="col-grado">{{ $inscripcion['grado'] }}</td>
+    <td class="col-estado"><b style="color: {{ $color }}">{{ $estado }}</b><br><span class="gris">{{ $inscripcion['inscribio'] }}</span></td>
+    <td class="col-becado centro">{{ $inscripcion['esbecado'] == 0 ? 'No' : 'Si' }}</td>
+  </tr>
+  @endforeach
 </table>
