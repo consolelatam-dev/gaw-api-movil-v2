@@ -188,6 +188,7 @@ function AgregarVAloresASelectFichas(datos)
 
 
 $('#notasalumnosbimestres-BotonConsultarReporte').on('click',function(){
+	paginatornumeroseleccionado = 1;
 	ConsultarReportes($('#notasalumnosbimestres-formulariodatosconsultareportes').serialize());
 });
 

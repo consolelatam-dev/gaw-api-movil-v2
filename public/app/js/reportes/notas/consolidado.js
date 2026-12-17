@@ -163,6 +163,7 @@ dragula([document.getElementById("listado-cursos-asignados-grado")], {
 
 
 $('#consolidado-BotonConsultarReporte').on('click',function(){
+	paginatornumeroseleccionado = 1;
 	ConsultarReportes($('#consolidado-formulariodatosconsultareportes').serialize());
 });
 
