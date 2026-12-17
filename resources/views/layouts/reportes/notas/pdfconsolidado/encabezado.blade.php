@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8">
-    <title>Reporte consolidado {{ $nombrereporte }} {{ Session::get('datosestablecimiento')['piepagina'] }}</title>
+    <title>Reporte consolidado {{ $nombrereporte }} {{ Session::get('PARAMETROS')['PIE_PAGINA'] }}</title>
     <style type="text/css">
       @include('layouts.reportes.pdf.estilos')
       @page { margin-top: 12mm; header: _blank; }

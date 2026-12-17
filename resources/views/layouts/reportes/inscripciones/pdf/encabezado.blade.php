@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8">
-    <title>Reporte de inscripciones {{ Session::get('datosestablecimiento')['piepagina'] }}</title>
+    <title>Reporte de inscripciones {{ Session::get('PARAMETROS')['PIE_PAGINA'] }}</title>
     <style type="text/css">
       @include('layouts.reportes.pdf.estilos')
       .lista td { vertical-align: middle; }

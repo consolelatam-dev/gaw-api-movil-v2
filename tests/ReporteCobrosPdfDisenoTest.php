@@ -72,8 +72,8 @@ class ReporteCobrosPdfDisenoTest extends TestCase
             'PARAMETROS' => [
                 'ESTABLECIMIENTO' => 'Colegio Prueba', 'DIRECCION' => 'Zona 1', 'NOMBRE' => 'Directora Prueba',
                 'CORREO' => 'prueba@local.test', 'TELEFONO' => '5555', 'PAGINA' => 'local.test',
+                'LOGO' => 'assets/css/pdf/logo.png', 'PIE_PAGINA' => 'Sistema Prueba',
             ],
-            'datosestablecimiento' => ['logo' => 'assets/css/pdf/logo.png', 'piepagina' => 'Sistema Prueba'],
         ]);
         $records = ['count_receipt' => 7, 'total' => 'Q 900.00', 'user_request' => 'Admin1', 'date_request' => '16-12-2026 10:00:00'];
 

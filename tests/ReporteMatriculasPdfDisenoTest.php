@@ -51,8 +51,8 @@ class ReporteMatriculasPdfDisenoTest extends TestCase
             'PARAMETROS' => [
                 'ESTABLECIMIENTO' => 'Colegio Prueba', 'DIRECCION' => 'Zona 1', 'NOMBRE' => 'Directora Prueba',
                 'CORREO' => 'prueba@local.test', 'TELEFONO' => '5555', 'PAGINA' => 'local.test',
+                'LOGO' => 'assets/css/pdf/logo.png', 'PIE_PAGINA' => 'Sistema Prueba',
             ],
-            'datosestablecimiento' => ['logo' => 'assets/css/pdf/logo.png', 'piepagina' => 'Sistema Prueba'],
         ]);
 
         $html = view('layouts.reportes.inscripciones.pdf.encabezado', ['cantidad' => 1234])->render();

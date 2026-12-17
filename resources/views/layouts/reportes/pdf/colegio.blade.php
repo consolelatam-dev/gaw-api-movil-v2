@@ -1,8 +1,8 @@
 <table class="colegio">
   <tr>
     <td width="13%">
-      @if(!empty(Session::get('datosestablecimiento')['logo']))
-      <img src="{{ Session::get('datosestablecimiento')['logo'] }}" width="62">
+      @if(!empty(Session::get('PARAMETROS')['LOGO']))
+      <img src="{{ Session::get('PARAMETROS')['LOGO'] }}" width="62">
       @endif
     </td>
     <td width="50%">
