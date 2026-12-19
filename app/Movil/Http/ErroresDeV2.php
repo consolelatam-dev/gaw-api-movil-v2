@@ -28,6 +28,8 @@ class ErroresDeV2
         Rechazo::SECCION_NO_EXISTE => [404, 'Esa sección ya no existe. Vuelve a elegirla.'],
         Rechazo::NADIE_SIN_CODIGO => [409, 'En esta sección no hay códigos por generar.'],
         Rechazo::SIN_CODIGO_DE_COLEGIO => [409, 'Falta configurar el código del colegio. Avisa a soporte.'],
+        Rechazo::SIN_PERMISO => [403, 'Tu cuenta no puede ver esto.'],
+        Rechazo::ALUMNO_NO_ENCONTRADO => [404, 'No encontramos a ese alumno entre los tuyos.'],
     ];
 
     public function respuesta(Exception $excepcion)
