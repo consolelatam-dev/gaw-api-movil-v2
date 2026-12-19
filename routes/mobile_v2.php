@@ -15,6 +15,7 @@ Route::group(['middleware' => ExigirSesion::class], function () {
     Route::get('sesion', 'SesionController@ver');
     Route::delete('sesion', 'SesionController@cerrar');
     Route::post('sesion/llave-anterior', 'LlaveAnteriorController@crear');
+    Route::get('inicio', 'InicioController@ver');
     Route::get('alumnos', 'AlumnosController@listar');
     Route::get('alumnos/{alumno}/notas', 'AlumnosController@notas')->where('alumno', '[0-9]+');
     Route::get('alumnos/{alumno}/pagos', 'AlumnosController@pagos')->where('alumno', '[0-9]+');

@@ -27,6 +27,8 @@ class VerPagos
         }
         $this->alumnos->comprobar($usuario, $alumnoId, $hoy);
 
-        return new EstadoDePagos($this->pagos->cobros($alumnoId, (int) $hoy->format('Y')), $hoy);
+        $cobros = $this->pagos->cobrosDe([(int) $alumnoId], (int) $hoy->format('Y'));
+
+        return new EstadoDePagos($cobros[(int) $alumnoId], $hoy);
     }
 }
