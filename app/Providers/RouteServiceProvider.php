@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Movil\Http\SoloSecretaria;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 
@@ -48,6 +49,8 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapMobileRoutes();
 
         $this->mapMobileV2Routes();
+
+        $this->mapAccesoAppRoutes();
     }
 
     /**
@@ -166,6 +169,20 @@ class RouteServiceProvider extends ServiceProvider
             'prefix' => 'mobile/v2',
         ], function($router) {
             require base_path('routes/mobile_v2.php');
+        });
+    }
+
+    /**
+     * Pantalla web donde secretaría genera los códigos de la app.
+     */
+    protected function mapAccesoAppRoutes()
+    {
+        Route::group([
+            'middleware' => ['web', 'auth', SoloSecretaria::class],
+            'namespace' => 'App\Movil\Http',
+            'prefix' => 'acceso-app',
+        ], function($router) {
+            require base_path('routes/acceso_app.php');
         });
     }
 }

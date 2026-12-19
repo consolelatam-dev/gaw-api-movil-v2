@@ -22,14 +22,35 @@ class CodigosEnMySql implements Codigos
         ));
     }
 
-    public function guardar($usuarioId, $huella, DateTimeInterface $ahora, DateTimeInterface $venceEn)
+    public function guardar(array $huellas, $autorId, DateTimeInterface $ahora, DateTimeInterface $venceEn)
     {
-        DB::insert(
-            'INSERT INTO codigos_activacion (user_id, huella, creado_en, vence_en) VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE
-                huella = VALUES(huella), creado_en = VALUES(creado_en), vence_en = VALUES(vence_en), usado_en = NULL',
-            [$usuarioId, $huella, $ahora->format(self::FORMATO), $venceEn->format(self::FORMATO)]
-        );
+        $creado = $ahora->format(self::FORMATO);
+        $vence = $venceEn->format(self::FORMATO);
+        $codigos = $registro = [];
+        foreach ($huellas as $usuarioId => $huella) {
+            array_push($codigos, $usuarioId, $huella, $creado, $vence);
+            array_push($registro, $usuarioId, $autorId, $creado);
+        }
+
+        DB::transaction(function () use ($huellas, $codigos, $registro) {
+            DB::insert(
+                'INSERT INTO codigos_activacion (user_id, huella, creado_en, vence_en)
+                 VALUES ' . $this->filas('(?, ?, ?, ?)', $huellas) . '
+                 ON DUPLICATE KEY UPDATE
+                    huella = VALUES(huella), creado_en = VALUES(creado_en), vence_en = VALUES(vence_en), usado_en = NULL',
+                $codigos
+            );
+            DB::insert(
+                'INSERT INTO codigos_generados (user_id, generado_por, generado_en)
+                 VALUES ' . $this->filas('(?, ?, ?)', $huellas),
+                $registro
+            );
+        });
+    }
+
+    private function filas($fila, array $huellas)
+    {
+        return implode(', ', array_fill(0, count($huellas), $fila));
     }
 
     public function buscarDueno($huella, DateTimeInterface $ahora)

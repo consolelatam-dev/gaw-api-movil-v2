@@ -303,6 +303,12 @@ var sammy = $.sammy(function()
 	})
 
 
+	this.get('#/acceso_app',function(context){
+		context.app.swap('');
+		context.$element().load('acceso-app/pantalla',function(){});
+	})
+
+
 	//Graficas
 
 	this.get('#/graficacuadrodehonor',function(context){

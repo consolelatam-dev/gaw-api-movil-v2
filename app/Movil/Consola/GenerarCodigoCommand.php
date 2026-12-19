@@ -6,7 +6,7 @@ use App\Movil\Nucleo\Activacion\GenerarCodigo;
 use App\Movil\Nucleo\Rechazo;
 use Illuminate\Console\Command;
 
-/** Para probar en local mientras no exista la pantalla de secretaría (B-04). */
+/** Atajo para probar en local. En la web, los códigos salen de Gestión > Acceso a la app. */
 class GenerarCodigoCommand extends Command
 {
     protected $signature = 'movil:codigo {usuario : id de la persona en users}';

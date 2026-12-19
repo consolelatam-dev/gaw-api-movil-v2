@@ -148,6 +148,9 @@
                            <li>
                                 <a href="#/cobrossms">Cobranza</a>
                             </li>
+                            <li>
+                                <a href="#/acceso_app">Acceso a la app</a>
+                            </li>
                           @endcan
                          {{--  @can('content-usuariosregistradores')
                             <li>

@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use App\Movil\Http\ErroresDeV2;
+use App\Movil\Nucleo\Rechazo;
 use App\Traits\ResponseStandardization;
 use Exception;
 use Illuminate\Auth\AuthenticationException;
@@ -24,7 +25,7 @@ class Handler extends ExceptionHandler
         \Illuminate\Database\Eloquent\ModelNotFoundException::class,
         \Illuminate\Session\TokenMismatchException::class,
         \Illuminate\Validation\ValidationException::class,
-        \App\Movil\Nucleo\Rechazo::class,
+        Rechazo::class,
     ];
 
     /**
@@ -62,7 +63,7 @@ class Handler extends ExceptionHandler
 
     public function render($request, Exception $exception)
     {
-        if ($request->is('mobile/v2', 'mobile/v2/*')) {
+        if ($request->is('mobile/v2', 'mobile/v2/*') || $exception instanceof Rechazo) {
             return (new ErroresDeV2)->respuesta($exception);
         }
 

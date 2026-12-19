@@ -20,6 +20,9 @@ class Rechazo extends Exception
     const CORREO_OCUPADO = 'correo_ocupado';
     const CLAVE_CORTA = 'clave_corta';
     const SIN_DERECHO_A_CODIGO = 'sin_derecho_a_codigo';
+    const SECCION_NO_EXISTE = 'seccion_no_existe';
+    const NADIE_SIN_CODIGO = 'nadie_sin_codigo';
+    const SIN_CODIGO_DE_COLEGIO = 'sin_codigo_de_colegio';
 
     private $motivo;
     private $esperarSegundos;

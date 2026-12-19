@@ -10,8 +10,13 @@ interface Codigos
     /** @return \App\Movil\Nucleo\Sesiones\Usuario|null */
     public function buscarPersona($usuarioId);
 
-    /** Reemplaza el código anterior de esa persona, si tenía. */
-    public function guardar($usuarioId, $huella, DateTimeInterface $ahora, DateTimeInterface $venceEn);
+    /**
+     * Reemplaza el código anterior de cada persona, si tenía, y anota quién los generó: todo o nada.
+     *
+     * @param string[] $huellas la clave es el id de la persona
+     * @param int|null $autorId null si se generó desde la consola
+     */
+    public function guardar(array $huellas, $autorId, DateTimeInterface $ahora, DateTimeInterface $venceEn);
 
     /** @return \App\Movil\Nucleo\Sesiones\Usuario|null de quién es, si todavía sirve */
     public function buscarDueno($huella, DateTimeInterface $ahora);

@@ -21,9 +21,10 @@ class GenerarCodigo
     /**
      * El código solo se conoce aquí: después no se puede volver a ver.
      *
+     * @param int|null $autorId quién lo genera; null desde la consola
      * @return array ['codigo' => string, 'venceEn' => DateTimeImmutable, 'usuario' => Usuario]
      */
-    public function ejecutar($usuarioId)
+    public function ejecutar($usuarioId, $autorId = null)
     {
         $usuario = $this->codigos->buscarPersona($usuarioId);
         if (!$usuario || !$usuario->activaConCodigo()) {
@@ -33,7 +34,7 @@ class GenerarCodigo
         $ahora = new DateTimeImmutable();
         $venceEn = $ahora->modify('+' . self::DIAS . ' days');
         $codigo = Codigo::nuevo();
-        $this->codigos->guardar($usuario->id, $this->huella->de($codigo), $ahora, $venceEn);
+        $this->codigos->guardar([$usuario->id => $this->huella->de($codigo)], $autorId, $ahora, $venceEn);
 
         return ['codigo' => $codigo, 'venceEn' => $venceEn, 'usuario' => $usuario];
     }

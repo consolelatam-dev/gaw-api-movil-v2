@@ -25,6 +25,9 @@ class ErroresDeV2
         Rechazo::CORREO_OCUPADO => [409, 'Ese correo ya es de otra cuenta. Usa otro o pide ayuda en secretaría.'],
         Rechazo::CLAVE_CORTA => [422, 'Usa al menos 8 caracteres en tu contraseña.'],
         Rechazo::SIN_DERECHO_A_CODIGO => [422, 'Solo alumnos y encargados activan su cuenta con un código.'],
+        Rechazo::SECCION_NO_EXISTE => [404, 'Esa sección ya no existe. Vuelve a elegirla.'],
+        Rechazo::NADIE_SIN_CODIGO => [409, 'En esta sección no hay códigos por generar.'],
+        Rechazo::SIN_CODIGO_DE_COLEGIO => [409, 'Falta configurar el código del colegio. Avisa a soporte.'],
     ];
 
     public function respuesta(Exception $excepcion)
