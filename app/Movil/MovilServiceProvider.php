@@ -2,6 +2,7 @@
 
 namespace App\Movil;
 
+use App\Movil\Consola\EnviarAvisosCommand;
 use App\Movil\Consola\GenerarCodigoCommand;
 use App\Movil\Datos\AlumnosEnMySql;
 use App\Movil\Datos\AvisosEnMySql;
@@ -9,6 +10,7 @@ use App\Movil\Datos\CodigosEnMySql;
 use App\Movil\Datos\CuentasEnMySql;
 use App\Movil\Datos\DeudoresEnMySql;
 use App\Movil\Datos\DispositivosEnMySql;
+use App\Movil\Datos\EnviadorLocal;
 use App\Movil\Datos\InscritosEnMySql;
 use App\Movil\Datos\LimiteDeIntentosEnCache;
 use App\Movil\Datos\NotasEnMySql;
@@ -22,6 +24,7 @@ use App\Movil\Nucleo\Alumnos\Alumnos;
 use App\Movil\Nucleo\Avisos\Avisos;
 use App\Movil\Nucleo\Avisos\Deudores;
 use App\Movil\Nucleo\Avisos\Dispositivos;
+use App\Movil\Nucleo\Avisos\Enviador;
 use App\Movil\Nucleo\LimiteDeIntentos;
 use App\Movil\Nucleo\Notas\Notas;
 use App\Movil\Nucleo\Pagos\Pagos;
@@ -47,6 +50,9 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Dispositivos::class, DispositivosEnMySql::class);
         $this->app->bind(Deudores::class, DeudoresEnMySql::class);
         $this->app->bind(Avisos::class, AvisosEnMySql::class);
+        $this->app->bind(Enviador::class, function ($app) {
+            return $this->enviador($app);
+        });
         $this->app->bind(Huella::class, function ($app) {
             return new Huella($this->secreto($app));
         });
@@ -55,6 +61,7 @@ class MovilServiceProvider extends ServiceProvider
         $this->limitar(IniciarSesion::class, 'entrar', 5);
         $this->limitar(ActivarCuenta::class, 'activar', 30);
 
+        $this->commands([EnviarAvisosCommand::class]);
         if ($this->app->environment('local')) {
             $this->commands([GenerarCodigoCommand::class]);
         }
@@ -65,6 +72,16 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->when($casoDeUso)->needs(LimiteDeIntentos::class)->give(function ($app) use ($accion, $intentos) {
             return new LimiteDeIntentosEnCache($app->make(RateLimiter::class), $accion, $intentos);
         });
+    }
+
+    /** El local diría "enviado" sin enviar nada: en un servidor de verdad es mejor fallar. */
+    private function enviador($app)
+    {
+        if (!$app->environment('local')) {
+            throw new RuntimeException('Falta conectar Firebase: los avisos de pago no pueden salir.');
+        }
+
+        return new EnviadorLocal($app->storagePath() . '/app/avisos-locales.jsonl');
     }
 
     /** Sin secreto, las huellas de los códigos no protegerían nada: mejor fallar. */

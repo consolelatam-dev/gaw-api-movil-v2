@@ -51,7 +51,8 @@ class DeudoresEnMySql implements Deudores
                 $fila->estado === null ? null : new Aviso(
                     $fila->estado,
                     new DateTimeImmutable($fila->pedido_en),
-                    "$fila->autor_nombres $fila->autor_apellidos"
+                    "$fila->autor_nombres $fila->autor_apellidos",
+                    $fila->enviado_en === null ? null : new DateTimeImmutable($fila->enviado_en)
                 )
             );
         }
@@ -69,7 +70,8 @@ class DeudoresEnMySql implements Deudores
         return DB::select(
             'SELECT p.user_id AS alumno_id, e.id, e.first_name, e.last_name, e.telefonos,
                     EXISTS (SELECT 1 FROM dispositivos d WHERE d.user_id = e.id) AS le_llega,
-                    av.estado, av.pedido_en, autor.first_name AS autor_nombres, autor.last_name AS autor_apellidos
+                    av.estado, av.pedido_en, av.enviado_en,
+                    autor.first_name AS autor_nombres, autor.last_name AS autor_apellidos
                FROM user_parents p
                JOIN users e ON e.id = p.parent_id AND e.role = ? AND e.deleted_at IS NULL
                LEFT JOIN avisos av

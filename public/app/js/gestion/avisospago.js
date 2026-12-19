@@ -31,6 +31,7 @@ $(document).ready(function () {
 	});
 	$('#avisos-boton').on('click', confirmar);
 	$('#avisos-confirmar').on('click', avisar);
+	$('#avisos-actualizar').on('click', cargar);
 	cargar();
 
 	function cargar() {
@@ -150,10 +151,24 @@ $(document).ready(function () {
 			$('<span class="label">').addClass(estado.clase).text(estado.texto),
 			$('<div>').append($('<small class="text-muted">').text(aviso.fecha + (aviso.pedido_por ? ', ' + aviso.pedido_por : '')))
 		);
+		var detalle = detalleDe(aviso);
+		if (detalle) {
+			$celda.append($('<div>').append($('<small>').text(detalle)));
+		}
 		if (aviso.se_repite_desde && !familia.se_puede_avisar) {
 			$celda.append($('<small>').text('Se puede repetir desde el ' + aviso.se_repite_desde));
 		}
 		return $celda;
+	}
+
+	function detalleDe(aviso) {
+		switch (aviso.estado) {
+			case 'en_espera': return 'Sale en unos minutos, entre las 7:00 y las 19:00.';
+			case 'enviado': return aviso.enviado_en ? 'Salió el ' + aviso.enviado_en + '.' : '';
+			case 'fallo': return 'No le llegó.';
+			case 'cancelado': return 'Ya no debía nada cuando iba a salir.';
+			default: return '';
+		}
 	}
 
 	function contarMarcados() {

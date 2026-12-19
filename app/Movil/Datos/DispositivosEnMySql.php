@@ -19,6 +19,21 @@ class DispositivosEnMySql implements Dispositivos
         );
     }
 
+    public function direccionesDe(array $usuariosIds)
+    {
+        if (!$usuariosIds) {
+            return []; // "IN ()" no es SQL válido
+        }
+        $signos = implode(', ', array_fill(0, count($usuariosIds), '?'));
+
+        $direcciones = [];
+        foreach (DB::select("SELECT user_id, direccion FROM dispositivos WHERE user_id IN ($signos)", $usuariosIds) as $fila) {
+            $direcciones[$fila->user_id][] = $fila->direccion;
+        }
+
+        return $direcciones;
+    }
+
     public function quitar($direccion)
     {
         DB::delete('DELETE FROM dispositivos WHERE direccion = ?', [$direccion]);

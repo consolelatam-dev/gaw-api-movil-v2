@@ -18,6 +18,9 @@
         <div class="block-header bg-flat-dark">
             <ul class="block-options">
                 <li>
+                    <button type="button" id="avisos-actualizar" title="Actualizar" aria-label="Actualizar la lista"><i class="si si-refresh"></i></button>
+                </li>
+                <li>
                     <button type="button" onclick="App.blocks('#avisos-pago-block', 'fullscreen_toggle');" data-toggle="block-option" data-action="fullscreen_toggle"><i class="si si-size-fullscreen"></i></button>
                 </li>
             </ul>
@@ -88,6 +91,7 @@
                     <p>En su teléfono verán:</p>
                     <div class="well">Tienes un pago pendiente. Toca para ver el detalle</div>
                     <p>No dice el nombre del alumno ni cuánto debe. Después no se les puede volver a avisar en 7 días.</p>
+                    <p>Los avisos salen de 7:00 a 19:00. Si lo pides más tarde, salen a la mañana siguiente.</p>
                 </div>
             </div>
             <div class="modal-footer">

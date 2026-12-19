@@ -75,6 +75,7 @@ class AvisosDePagoController extends Controller
             'estado' => $aviso->estado,
             'fecha' => $aviso->pedidoEn->format('d/m/Y'),
             'pedido_por' => $aviso->pedidoPor,
+            'enviado_en' => $aviso->enviadoEn ? $aviso->enviadoEn->format('d/m/Y H:i') : null,
             'se_repite_desde' => $desde ? $desde->format('d/m/Y') : null,
         ];
     }

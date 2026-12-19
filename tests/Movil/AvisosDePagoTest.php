@@ -223,6 +223,20 @@ class AvisosDePagoTest extends TestCase
         }
     }
 
+    public function testMuestraCuandoSalioElAviso()
+    {
+        $marta = $this->encargadoQueDebe();
+        DB::table('avisos')->insert([
+            'user_id' => $marta, 'tipo' => 'pago_pendiente', 'estado' => 'enviado',
+            'pedido_en' => $this->dia('today') . ' 07:30:00', 'enviado_en' => $this->dia('today') . ' 07:31:20',
+        ]);
+
+        $aviso = $this->porEncargado()[$marta]['ultimo_aviso'];
+
+        $this->assertSame('enviado', $aviso['estado']);
+        $this->assertSame(date('d/m/Y') . ' 07:31', $aviso['enviado_en']);
+    }
+
     public function testRechazaUnaListaMalFormada()
     {
         $this->entrarComo(2);

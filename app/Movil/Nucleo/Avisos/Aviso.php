@@ -20,12 +20,15 @@ class Aviso
     public $pedidoEn;
     /** @var string nombre de quien lo pidió, o vacío si su cuenta ya no existe */
     public $pedidoPor;
+    /** @var DateTimeImmutable|null null si no ha salido */
+    public $enviadoEn;
 
-    public function __construct($estado, DateTimeImmutable $pedidoEn, $pedidoPor)
+    public function __construct($estado, DateTimeImmutable $pedidoEn, $pedidoPor, DateTimeImmutable $enviadoEn = null)
     {
         $this->estado = $estado;
         $this->pedidoEn = $pedidoEn;
         $this->pedidoPor = trim($pedidoPor);
+        $this->enviadoEn = $enviadoEn;
     }
 
     /**
