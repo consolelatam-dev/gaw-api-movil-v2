@@ -4,8 +4,10 @@ namespace App\Movil;
 
 use App\Movil\Consola\GenerarCodigoCommand;
 use App\Movil\Datos\AlumnosEnMySql;
+use App\Movil\Datos\AvisosEnMySql;
 use App\Movil\Datos\CodigosEnMySql;
 use App\Movil\Datos\CuentasEnMySql;
+use App\Movil\Datos\DeudoresEnMySql;
 use App\Movil\Datos\DispositivosEnMySql;
 use App\Movil\Datos\InscritosEnMySql;
 use App\Movil\Datos\LimiteDeIntentosEnCache;
@@ -17,6 +19,8 @@ use App\Movil\Nucleo\Activacion\Codigos;
 use App\Movil\Nucleo\Activacion\Huella;
 use App\Movil\Nucleo\Activacion\Inscritos;
 use App\Movil\Nucleo\Alumnos\Alumnos;
+use App\Movil\Nucleo\Avisos\Avisos;
+use App\Movil\Nucleo\Avisos\Deudores;
 use App\Movil\Nucleo\Avisos\Dispositivos;
 use App\Movil\Nucleo\LimiteDeIntentos;
 use App\Movil\Nucleo\Notas\Notas;
@@ -41,6 +45,8 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Notas::class, NotasEnMySql::class);
         $this->app->bind(Pagos::class, PagosEnMySql::class);
         $this->app->bind(Dispositivos::class, DispositivosEnMySql::class);
+        $this->app->bind(Deudores::class, DeudoresEnMySql::class);
+        $this->app->bind(Avisos::class, AvisosEnMySql::class);
         $this->app->bind(Huella::class, function ($app) {
             return new Huella($this->secreto($app));
         });

@@ -51,6 +51,8 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapMobileV2Routes();
 
         $this->mapAccesoAppRoutes();
+
+        $this->mapAvisosDePagoRoutes();
     }
 
     /**
@@ -183,6 +185,20 @@ class RouteServiceProvider extends ServiceProvider
             'prefix' => 'acceso-app',
         ], function($router) {
             require base_path('routes/acceso_app.php');
+        });
+    }
+
+    /**
+     * Pantalla web donde el colegio ve quién debe y le avisa a su app.
+     */
+    protected function mapAvisosDePagoRoutes()
+    {
+        Route::group([
+            'middleware' => ['web', 'auth', SoloSecretaria::class],
+            'namespace' => 'App\Movil\Http',
+            'prefix' => 'avisos-pago',
+        ], function($router) {
+            require base_path('routes/avisos_pago.php');
         });
     }
 }

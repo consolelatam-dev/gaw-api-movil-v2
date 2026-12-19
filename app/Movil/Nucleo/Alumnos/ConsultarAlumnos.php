@@ -19,8 +19,7 @@ class ConsultarAlumnos
     /** @return Alumno[] */
     public function ejecutar(Usuario $usuario, DateTimeInterface $hoy)
     {
-        // El ciclo anterior también cuenta: en enero se siguen viendo las notas finales
-        $desdeCiclo = (int) $hoy->format('Y') - 1;
+        $desdeCiclo = self::desdeCiclo($hoy);
 
         switch ($usuario->rol()) {
             case 'encargado':
@@ -30,6 +29,12 @@ class ConsultarAlumnos
             default:
                 throw new Rechazo(Rechazo::SIN_PERMISO);
         }
+    }
+
+    /** El ciclo anterior también cuenta: en enero se siguen viendo las notas finales. */
+    public static function desdeCiclo(DateTimeInterface $hoy)
+    {
+        return (int) $hoy->format('Y') - 1;
     }
 
     /** Si el alumno es de otra persona responde igual que si no existiera: así no se averigua quién estudia ahí. */

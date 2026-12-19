@@ -309,6 +309,12 @@ var sammy = $.sammy(function()
 	})
 
 
+	this.get('#/avisos_pago',function(context){
+		context.app.swap('');
+		context.$element().load('avisos-pago/pantalla',function(){});
+	})
+
+
 	//Graficas
 
 	this.get('#/graficacuadrodehonor',function(context){

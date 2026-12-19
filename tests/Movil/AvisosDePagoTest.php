@@ -1,0 +1,309 @@
+<?php
+
+use App\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+
+require_once __DIR__ . '/FamiliaDePrueba.php';
+
+/** Reglas 1 a 8 de la etapa 4: a quién se le puede avisar que debe, y qué pasa al hacerlo. */
+class AvisosDePagoTest extends TestCase
+{
+    use DatabaseTransactions;
+    use FamiliaDePrueba;
+
+    const AJAX = ['HTTP_X-Requested-With' => 'XMLHttpRequest', 'HTTP_ACCEPT' => 'application/json'];
+
+    public function testSoloEntranAdministracionYSecretaria()
+    {
+        $marta = $this->encargadoQueDebe();
+        $rutas = [['GET', 'pantalla'], ['GET', 'familias'], ['POST', '']];
+        foreach ($rutas as list($metodo, $ruta)) {
+            $this->pedirWeb($metodo, $ruta, ['encargados' => [$marta]]);
+            $this->assertResponseStatus(401);
+        }
+        foreach ([3, 4, 5, 6, 7] as $rol) {
+            $this->entrarComo($rol);
+            foreach ($rutas as list($metodo, $ruta)) {
+                $this->pedirWeb($metodo, $ruta, ['encargados' => [$marta]]);
+                $this->assertResponseStatus(403);
+            }
+        }
+        $this->assertSame(0, DB::table('avisos')->count());
+
+        foreach ([1, 2] as $rol) {
+            $this->entrarComo($rol);
+            foreach ($rutas as list($metodo, $ruta)) {
+                $this->pedirWeb($metodo, $ruta, ['encargados' => [$marta]]);
+                $this->assertResponseStatus(200);
+            }
+        }
+    }
+
+    public function testOtraPaginaNoPuedeAvisarEnNombreDeSecretaria()
+    {
+        $marta = $this->encargadoQueDebe();
+        $this->entrarComo(2);
+
+        $this->call('POST', '/avisos-pago', ['encargados' => [$marta]]);
+
+        $this->assertResponseStatus(403);
+        $this->assertSame(0, DB::table('avisos')->count());
+    }
+
+    public function testSaleUnaFilaPorEncargadoConSusHijosQueDeben()
+    {
+        list($marta, $ana, $ficha) = $this->familia('Ana');
+        $luis = $this->crearPersona('Luis', 5);
+        $this->vincular($luis, $marta);
+        $this->vincular($this->hermano('Al día'), $marta);
+        $this->cobrar($ficha, $this->dia('-5 days'), ['monto' => 650.10]);
+        $this->cobrar($this->inscribir($luis, $this->anio()), $this->dia('-35 days'), ['monto' => 650.20]);
+
+        $familias = $this->familias();
+
+        $this->assertCount(1, $familias);
+        $this->assertSame($marta, $familias[0]['encargado']['id']);
+        $this->assertSame('Pérez, Encargado de Ana', $familias[0]['encargado']['nombre']);
+        $this->assertSame(2, $familias[0]['cobros_vencidos']);
+        $this->assertSame(130030, $familias[0]['centavos_vencidos']);
+        $this->assertSame([
+            ['id' => $ana, 'nombre' => 'Pérez, Ana', 'cobros_vencidos' => 1, 'centavos_vencidos' => 65010,
+                'vencido_desde' => $this->dia('-5 days')],
+            ['id' => $luis, 'nombre' => 'Pérez, Luis', 'cobros_vencidos' => 1, 'centavos_vencidos' => 65020,
+                'vencido_desde' => $this->dia('-35 days')],
+        ], $familias[0]['hijos']);
+    }
+
+    public function testDaElMismoTotalQueLaApp()
+    {
+        list($marta, $ana, $ficha) = $this->familia();
+        $ayer = $this->dia('-1 day');
+        $this->cobrar($ficha, $ayer);
+        $this->cobrar($this->inscribir($ana, $this->anio() - 3), $this->dia('-1000 days'), ['monto' => 100]);
+        $this->cobrar($ficha, $ayer, ['estado' => 4, 'monto' => 195]);
+        // Nada de esto está vencido
+        $this->cobrar($ficha, $ayer, ['estado' => 1]);
+        $this->cobrar($ficha, $ayer, ['estado' => 2]);
+        $this->cobrar($ficha, $ayer, ['monto' => 0]);
+        $this->cobrar($ficha, $ayer, ['deleted_at' => '2026-01-01 00:00:00']);
+        $this->cobrar($ficha, null);
+        $this->cobrar($ficha, $this->dia('now'));
+
+        $web = $this->familias()[0]['hijos'][0];
+        $this->pedir($marta, 'inicio');
+        $app = $this->cuerpo()['hijos'][0];
+
+        $this->assertSame(94500, $web['centavos_vencidos']);
+        foreach (['id', 'cobros_vencidos', 'centavos_vencidos', 'vencido_desde'] as $campo) {
+            $this->assertSame($app[$campo], $web[$campo], $campo);
+        }
+    }
+
+    public function testNoSaleQuienNoDebeNiQuienYaNoSeVeEnLaApp()
+    {
+        list(, , $alDia) = $this->familia('Ana');
+        $this->cobrar($alDia, $this->dia('+5 days'));
+        $this->cobrar($alDia, $this->dia('now'));
+        // Se fue hace años: su encargado abriría la app y no encontraría esa deuda
+        list(, , $antigua) = $this->familia('Luis', $this->anio() - 2);
+        $this->cobrar($antigua, $this->dia('-800 days'));
+        list(, $carla) = $this->familia('Carla');
+        $this->cobrar($this->inscribir($carla, $this->anio(), 2), $this->dia('-5 days'));
+
+        $this->assertSame([], $this->familias());
+    }
+
+    public function testDistingueLaDeudaDeEsteAnioDeLaAnterior()
+    {
+        $actual = $this->encargadoQueDebe('Ana');
+        list($anterior, , $ficha) = $this->familia('Luis', $this->anio() - 1);
+        $this->cobrar($ficha, $this->dia('-400 days'));
+        // Un hijo debe de este año y el otro del anterior: la familia cuenta como de este año
+        list($mixta, , $deAntes) = $this->familia('Carla', $this->anio() - 1);
+        $this->cobrar($deAntes, $this->dia('-400 days'));
+        $hermano = $this->crearPersona('Diego', 5);
+        $this->vincular($hermano, $mixta);
+        $this->cobrar($this->inscribir($hermano, $this->anio()), $this->dia('-5 days'));
+
+        $deEsteAnio = [];
+        foreach ($this->familias() as $familia) {
+            $deEsteAnio[$familia['encargado']['id']] = $familia['de_este_anio'];
+        }
+
+        ksort($deEsteAnio);
+        $this->assertSame([$actual => true, $anterior => false, $mixta => true], $deEsteAnio);
+    }
+
+    public function testDiceAQuienLeLlegaYDaElTelefonoDelQueNo()
+    {
+        $sinApp = $this->encargadoQueDebe('Ana', false);
+        DB::table('users')->where('id', $sinApp)->update(['telefonos' => ' 5555-1234, 5555-9876 ']);
+        $conApp = $this->encargadoQueDebe('Luis');
+
+        $porId = $this->porEncargado();
+
+        $this->assertFalse($porId[$sinApp]['encargado']['le_llega']);
+        $this->assertSame('5555-1234, 5555-9876', $porId[$sinApp]['encargado']['telefonos']);
+        $this->assertFalse($porId[$sinApp]['se_puede_avisar']);
+        $this->assertTrue($porId[$conApp]['encargado']['le_llega']);
+        $this->assertTrue($porId[$conApp]['se_puede_avisar']);
+    }
+
+    public function testElAlumnoSinEncargadoSaleAlFinal()
+    {
+        $solo = $this->crearPersona('Solo', 5);
+        $this->cobrar($this->inscribir($solo, $this->anio()), $this->dia('-5 days'), ['monto' => 9000]);
+        // Tener un familiar que no está marcado como encargado es lo mismo que no tener
+        $this->vincular($solo, $this->crearPersona('Tío', 6), ['es_encargado' => 0]);
+        $poco = $this->encargadoQueDebe('Ana');
+        list($mucho, , $ficha) = $this->familia('Luis');
+        $this->cobrar($ficha, $this->dia('-5 days'), ['monto' => 2000]);
+
+        $familias = $this->familias();
+
+        $this->assertSame([$mucho, $poco], [$familias[0]['encargado']['id'], $familias[1]['encargado']['id']]);
+        $this->assertNull($familias[2]['encargado']);
+        $this->assertFalse($familias[2]['se_puede_avisar']);
+        $this->assertSame($solo, $familias[2]['hijos'][0]['id']);
+    }
+
+    public function testAvisarSoloGuardaUnAvisoEnEsperaAunqueDebanVariosHijos()
+    {
+        $marta = $this->encargadoQueDebe('Ana');
+        $hermano = $this->crearPersona('Luis', 5);
+        $this->vincular($hermano, $marta);
+        $this->cobrar($this->inscribir($hermano, $this->anio()), $this->dia('-5 days'));
+        $secretaria = $this->entrarComo(2);
+
+        // El mismo dos veces, como si la página lo mandara repetido
+        $this->assertSame(['avisados' => 1, 'omitidos' => 0], $this->avisar([$marta, $marta]));
+
+        $avisos = DB::table('avisos')->get();
+        $this->assertCount(1, $avisos);
+        $this->assertEquals(
+            [$marta, 'pago_pendiente', 'en_espera', $secretaria],
+            [$avisos[0]->user_id, $avisos[0]->tipo, $avisos[0]->estado, $avisos[0]->pedido_por]
+        );
+        $ultimo = $this->porEncargado()[$marta]['ultimo_aviso'];
+        $this->assertSame(['en_espera', date('d/m/Y'), 'Rol 2 Pérez'], [$ultimo['estado'], $ultimo['fecha'], $ultimo['pedido_por']]);
+        $this->assertSame(date('d/m/Y', strtotime('+7 days')), $ultimo['se_repite_desde']);
+    }
+
+    public function testSeRevisaOtraVezAQuienSeLePuedeAvisar()
+    {
+        $valida = $this->encargadoQueDebe('Ana');
+        $sinApp = $this->encargadoQueDebe('Luis', false);
+        list($alDia) = $this->familia('Carla');
+        $this->registrarTelefono($alDia);
+        $this->entrarComo(2);
+
+        $respuesta = $this->avisar([$valida, $sinApp, $alDia, 999999999]);
+
+        $this->assertSame(['avisados' => 1, 'omitidos' => 3], $respuesta);
+        $this->assertEquals([$valida], DB::table('avisos')->pluck('user_id')->all());
+    }
+
+    public function testNoSeRepiteEnSieteDiasSalvoQueHayaFallado()
+    {
+        $marta = $this->encargadoQueDebe();
+        $this->entrarComo(2);
+        $casos = [
+            ['en_espera', '-1 day', 0], ['enviado', '-6 days', 0], ['enviado', '-7 days', 1],
+            ['fallo', '-1 day', 1], ['cancelado', '-1 day', 1],
+        ];
+        foreach ($casos as list($estado, $cuando, $esperados)) {
+            DB::table('avisos')->delete();
+            DB::table('avisos')->insert([
+                'user_id' => $marta, 'tipo' => 'pago_pendiente', 'estado' => $estado,
+                'pedido_en' => $this->dia($cuando) . ' 23:59:00',
+            ]);
+
+            $this->assertSame($esperados === 1, $this->porEncargado()[$marta]['se_puede_avisar'], "$estado $cuando");
+            $this->assertSame($esperados, $this->avisar([$marta])['avisados'], "$estado $cuando");
+        }
+    }
+
+    public function testRechazaUnaListaMalFormada()
+    {
+        $this->entrarComo(2);
+        foreach ([null, [], 'todos', ['1 OR 1=1'], [[1]], [-1], [1.5]] as $encargados) {
+            $this->pedirWeb('POST', '', ['encargados' => $encargados]);
+            $this->comprobarError(422, 'datos_invalidos');
+        }
+    }
+
+    public function testNoUsaMasDeCincoConsultasAunqueDebanMuchos()
+    {
+        $encargados = [];
+        for ($i = 0; $i < 30; $i++) {
+            $encargados[] = $this->encargadoQueDebe("Alumno $i");
+        }
+        $this->entrarComo(2);
+        foreach ([['GET', 'familias'], ['POST', '']] as list($metodo, $ruta)) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->pedirWeb($metodo, $ruta, ['encargados' => $encargados]);
+            $this->assertResponseStatus(200);
+            $this->assertLessThanOrEqual(5, count(DB::getQueryLog()), $metodo);
+        }
+        $this->assertSame(30, DB::table('avisos')->count());
+    }
+
+    private function encargadoQueDebe($alumno = 'Ana', $conTelefono = true)
+    {
+        list($encargado, , $ficha) = $this->familia($alumno);
+        $this->cobrar($ficha, $this->dia('-5 days'));
+        if ($conTelefono) {
+            $this->registrarTelefono($encargado);
+        }
+
+        return $encargado;
+    }
+
+    private function registrarTelefono($usuarioId)
+    {
+        DB::table('dispositivos')->insert([
+            'user_id' => $usuarioId, 'direccion' => "direccion-de-prueba-$usuarioId",
+            'sesion_huella' => str_repeat('a', 64), 'visto_en' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    private function entrarComo($rol)
+    {
+        $id = $this->crearPersona("Rol $rol", $rol);
+        $this->actingAs(User::find($id));
+
+        return $id;
+    }
+
+    private function familias()
+    {
+        $this->entrarComo(2);
+        $this->pedirWeb('GET', 'familias');
+        $this->assertResponseStatus(200);
+
+        return $this->cuerpo();
+    }
+
+    private function porEncargado()
+    {
+        $familias = $this->familias();
+
+        return array_combine(array_column(array_column($familias, 'encargado'), 'id'), $familias);
+    }
+
+    private function avisar(array $encargados)
+    {
+        $this->pedirWeb('POST', '', ['encargados' => $encargados]);
+        $this->assertResponseStatus(200);
+
+        return $this->cuerpo();
+    }
+
+    /** El cuerpo va en JSON, como lo manda la pantalla. */
+    private function pedirWeb($metodo, $ruta, array $datos = [])
+    {
+        $this->call($metodo, rtrim("/avisos-pago/$ruta", '/'), [], [], [],
+            self::AJAX + ['CONTENT_TYPE' => 'application/json'], $metodo === 'GET' ? null : json_encode($datos));
+    }
+}
