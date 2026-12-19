@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Movil\Http\ErroresDeV2;
 use App\Traits\ResponseStandardization;
 use Exception;
 use Illuminate\Auth\AuthenticationException;
@@ -57,6 +58,15 @@ class Handler extends ExceptionHandler
     /*if ($exception->getStatusCode() === 403) {
             return response()->view('errors.403',[],403);
         }*/
+
+    public function render($request, Exception $exception)
+    {
+        if ($request->is('mobile/v2', 'mobile/v2/*')) {
+            return (new ErroresDeV2)->respuesta($exception);
+        }
+
+        return parent::render($request, $exception);
+    }
 
     /**
      * Convert an authentication exception into an unauthenticated response.

@@ -47,7 +47,7 @@ class RouteServiceProvider extends ServiceProvider
 
         $this->mapMobileRoutes();
 
-        //
+        $this->mapMobileV2Routes();
     }
 
     /**
@@ -153,6 +153,19 @@ class RouteServiceProvider extends ServiceProvider
             'prefix' => 'mobile',
         ], function($router) {
             require base_path('routes/mobile.php');
+        });
+    }
+
+    /**
+     * Rutas de la API nueva de la app móvil (v2).
+     */
+    protected function mapMobileV2Routes()
+    {
+        Route::group([
+            'namespace' => $this->namespace,
+            'prefix' => 'mobile/v2',
+        ], function($router) {
+            require base_path('routes/mobile_v2.php');
         });
     }
 }
