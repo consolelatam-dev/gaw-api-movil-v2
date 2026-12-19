@@ -3,8 +3,8 @@
 namespace App\Movil\Http;
 
 use App\Movil\Nucleo\Rechazo;
+use App\Movil\Nucleo\Sesiones\CerrarSesion;
 use App\Movil\Nucleo\Sesiones\IniciarSesion;
-use App\Movil\Nucleo\Sesiones\Sesiones;
 use App\Movil\Nucleo\Sesiones\Token;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
@@ -40,9 +40,9 @@ class SesionController
         ]);
     }
 
-    public function cerrar(Request $request, Sesiones $sesiones)
+    public function cerrar(Request $request, CerrarSesion $cerrarSesion)
     {
-        $sesiones->cerrar(Token::huella($request->bearerToken()));
+        $cerrarSesion->ejecutar(Token::huella($request->bearerToken()));
 
         return response('', 204);
     }
