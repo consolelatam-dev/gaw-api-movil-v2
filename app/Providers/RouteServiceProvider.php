@@ -162,7 +162,7 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapMobileV2Routes()
     {
         Route::group([
-            'namespace' => $this->namespace,
+            'namespace' => 'App\Movil\Http',
             'prefix' => 'mobile/v2',
         ], function($router) {
             require base_path('routes/mobile_v2.php');

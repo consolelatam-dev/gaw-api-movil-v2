@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Movil\Nucleo;
+
+use Exception;
+
+/**
+ * Una regla no dejó seguir. No es una falla: por eso no va al registro de errores.
+ * El motivo es el código que recibe la app; cómo se traduce a HTTP se decide en ErroresDeV2.
+ */
+class Rechazo extends Exception
+{
+    const DATOS_INVALIDOS = 'datos_invalidos';
+    const CREDENCIALES_INCORRECTAS = 'credenciales_incorrectas';
+    const ROL_SIN_ACCESO = 'rol_sin_acceso';
+    const DEMASIADOS_INTENTOS = 'demasiados_intentos';
+    const SESION_INVALIDA = 'sesion_invalida';
+
+    private $motivo;
+    private $esperarSegundos;
+
+    public function __construct($motivo, $esperarSegundos = null)
+    {
+        parent::__construct($motivo);
+        $this->motivo = $motivo;
+        $this->esperarSegundos = $esperarSegundos;
+    }
+
+    public function motivo()
+    {
+        return $this->motivo;
+    }
+
+    public function esperarSegundos()
+    {
+        return $this->esperarSegundos;
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Movil\Http;
 
+use App\Movil\Nucleo\Rechazo;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -13,8 +14,20 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 class ErroresDeV2
 {
+    const RECHAZOS = [
+        Rechazo::DATOS_INVALIDOS => [422, 'Revisa los datos e intenta de nuevo.'],
+        Rechazo::CREDENCIALES_INCORRECTAS => [401, 'Correo o contraseña incorrectos.'],
+        Rechazo::ROL_SIN_ACCESO => [403, 'Tu cuenta no usa esta app. Entra desde la página web.'],
+        Rechazo::DEMASIADOS_INTENTOS => [429, 'Demasiados intentos. Espera un minuto y prueba de nuevo.'],
+        Rechazo::SESION_INVALIDA => [401, 'Tu sesión terminó. Vuelve a entrar.'],
+    ];
+
     public function respuesta(Exception $excepcion)
     {
+        if ($excepcion instanceof Rechazo) {
+            return $this->rechazo($excepcion);
+        }
+
         if ($excepcion instanceof NotFoundHttpException) {
             return $this->error(404, 'ruta_no_encontrada', 'No encontramos lo que buscas.');
         }
@@ -30,6 +43,18 @@ class ErroresDeV2
         }
 
         return $this->errorInterno($excepcion);
+    }
+
+    private function rechazo(Rechazo $rechazo)
+    {
+        list($estado, $mensaje) = self::RECHAZOS[$rechazo->motivo()];
+        $respuesta = $this->error($estado, $rechazo->motivo(), $mensaje);
+
+        if ($rechazo->esperarSegundos() !== null) {
+            $respuesta->header('Retry-After', $rechazo->esperarSegundos());
+        }
+
+        return $respuesta;
     }
 
     /**
