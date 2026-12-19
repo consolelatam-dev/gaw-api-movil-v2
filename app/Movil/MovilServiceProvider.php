@@ -9,6 +9,7 @@ use App\Movil\Datos\CuentasEnMySql;
 use App\Movil\Datos\InscritosEnMySql;
 use App\Movil\Datos\LimiteDeIntentosEnCache;
 use App\Movil\Datos\NotasEnMySql;
+use App\Movil\Datos\PagosEnMySql;
 use App\Movil\Datos\SesionesEnMySql;
 use App\Movil\Nucleo\Activacion\ActivarCuenta;
 use App\Movil\Nucleo\Activacion\Codigos;
@@ -17,6 +18,7 @@ use App\Movil\Nucleo\Activacion\Inscritos;
 use App\Movil\Nucleo\Alumnos\Alumnos;
 use App\Movil\Nucleo\LimiteDeIntentos;
 use App\Movil\Nucleo\Notas\Notas;
+use App\Movil\Nucleo\Pagos\Pagos;
 use App\Movil\Nucleo\Sesiones\Cuentas;
 use App\Movil\Nucleo\Sesiones\IniciarSesion;
 use App\Movil\Nucleo\Sesiones\Sesiones;
@@ -35,6 +37,7 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Inscritos::class, InscritosEnMySql::class);
         $this->app->bind(Alumnos::class, AlumnosEnMySql::class);
         $this->app->bind(Notas::class, NotasEnMySql::class);
+        $this->app->bind(Pagos::class, PagosEnMySql::class);
         $this->app->bind(Huella::class, function ($app) {
             return new Huella($this->secreto($app));
         });

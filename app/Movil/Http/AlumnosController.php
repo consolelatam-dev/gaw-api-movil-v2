@@ -6,6 +6,8 @@ use App\Movil\Nucleo\Alumnos\Alumno;
 use App\Movil\Nucleo\Alumnos\ConsultarAlumnos;
 use App\Movil\Nucleo\Notas\CursoConNotas;
 use App\Movil\Nucleo\Notas\VerNotas;
+use App\Movil\Nucleo\Pagos\Cobro;
+use App\Movil\Nucleo\Pagos\VerPagos;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
@@ -34,6 +36,32 @@ class AlumnosController
                 return ['nombre' => $curso->nombre, 'notas' => $curso->notas, 'promedio' => $curso->promedio()];
             }, $resultado['cursos']),
         ]);
+    }
+
+    public function pagos(Request $request, VerPagos $verPagos, $alumnoId)
+    {
+        $pagos = $verPagos->ejecutar($this->usuario($request), $alumnoId, new DateTimeImmutable());
+
+        return response()->json([
+            'centavos_vencidos' => $pagos->centavosVencidos(),
+            'vencidos' => $this->cobros($pagos->vencidos),
+            'proximos' => $this->cobros($pagos->proximos),
+            'sin_fecha' => $this->cobros($pagos->sinFecha),
+            'pagados' => $this->cobros($pagos->pagados),
+        ]);
+    }
+
+    private function cobros(array $cobros)
+    {
+        return array_map(function (Cobro $cobro) {
+            return [
+                'nombre' => $cobro->nombre,
+                'centavos' => $cobro->centavos,
+                'vence' => $cobro->vence,
+                'con_abono' => $cobro->conAbono,
+                'puede_tener_recargo' => $cobro->puedeTenerRecargo,
+            ];
+        }, $cobros);
     }
 
     private function usuario(Request $request)
