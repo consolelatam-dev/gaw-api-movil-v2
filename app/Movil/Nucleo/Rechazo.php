@@ -15,6 +15,11 @@ class Rechazo extends Exception
     const ROL_SIN_ACCESO = 'rol_sin_acceso';
     const DEMASIADOS_INTENTOS = 'demasiados_intentos';
     const SESION_INVALIDA = 'sesion_invalida';
+    const CODIGO_NO_SIRVE = 'codigo_no_sirve';
+    const CORREO_INVALIDO = 'correo_invalido';
+    const CORREO_OCUPADO = 'correo_ocupado';
+    const CLAVE_CORTA = 'clave_corta';
+    const SIN_DERECHO_A_CODIGO = 'sin_derecho_a_codigo';
 
     private $motivo;
     private $esperarSegundos;

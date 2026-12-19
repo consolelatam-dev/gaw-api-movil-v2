@@ -20,6 +20,11 @@ class ErroresDeV2
         Rechazo::ROL_SIN_ACCESO => [403, 'Tu cuenta no usa esta app. Entra desde la página web.'],
         Rechazo::DEMASIADOS_INTENTOS => [429, 'Demasiados intentos. Espera un minuto y prueba de nuevo.'],
         Rechazo::SESION_INVALIDA => [401, 'Tu sesión terminó. Vuelve a entrar.'],
+        Rechazo::CODIGO_NO_SIRVE => [404, 'Ese código no sirve. Pide otro en secretaría.'],
+        Rechazo::CORREO_INVALIDO => [422, 'Escribe tu correo completo, con @.'],
+        Rechazo::CORREO_OCUPADO => [409, 'Ese correo ya es de otra cuenta. Usa otro o pide ayuda en secretaría.'],
+        Rechazo::CLAVE_CORTA => [422, 'Usa al menos 8 caracteres en tu contraseña.'],
+        Rechazo::SIN_DERECHO_A_CODIGO => [422, 'Solo alumnos y encargados activan su cuenta con un código.'],
     ];
 
     public function respuesta(Exception $excepcion)

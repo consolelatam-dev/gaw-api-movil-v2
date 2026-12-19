@@ -2,6 +2,7 @@
 
 namespace App\Movil\Nucleo\Sesiones;
 
+use App\Movil\Nucleo\LimiteDeIntentos;
 use App\Movil\Nucleo\Rechazo;
 use DateTimeImmutable;
 

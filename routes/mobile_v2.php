@@ -8,6 +8,8 @@ Route::get('estado', function () {
 });
 
 Route::post('sesiones', 'SesionController@entrar');
+Route::post('activaciones/consulta', 'ActivacionController@consultar');
+Route::post('activaciones', 'ActivacionController@activar');
 
 Route::group(['middleware' => ExigirSesion::class], function () {
     Route::get('sesion', 'SesionController@ver');

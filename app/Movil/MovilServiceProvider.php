@@ -2,13 +2,21 @@
 
 namespace App\Movil;
 
+use App\Movil\Consola\GenerarCodigoCommand;
+use App\Movil\Datos\CodigosEnMySql;
 use App\Movil\Datos\CuentasEnMySql;
 use App\Movil\Datos\LimiteDeIntentosEnCache;
 use App\Movil\Datos\SesionesEnMySql;
+use App\Movil\Nucleo\Activacion\ActivarCuenta;
+use App\Movil\Nucleo\Activacion\Codigos;
+use App\Movil\Nucleo\Activacion\Huella;
+use App\Movil\Nucleo\LimiteDeIntentos;
 use App\Movil\Nucleo\Sesiones\Cuentas;
-use App\Movil\Nucleo\Sesiones\LimiteDeIntentos;
+use App\Movil\Nucleo\Sesiones\IniciarSesion;
 use App\Movil\Nucleo\Sesiones\Sesiones;
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use RuntimeException;
 
 /** Une cada interfaz del núcleo con la clase que la cumple. */
 class MovilServiceProvider extends ServiceProvider
@@ -17,6 +25,35 @@ class MovilServiceProvider extends ServiceProvider
     {
         $this->app->bind(Cuentas::class, CuentasEnMySql::class);
         $this->app->bind(Sesiones::class, SesionesEnMySql::class);
-        $this->app->bind(LimiteDeIntentos::class, LimiteDeIntentosEnCache::class);
+        $this->app->bind(Codigos::class, CodigosEnMySql::class);
+        $this->app->bind(Huella::class, function ($app) {
+            return new Huella($this->secreto($app));
+        });
+
+        // Al entrar se cuenta por correo. Al activar, por conexión: ahí puede estar el colegio entero
+        $this->limitar(IniciarSesion::class, 'entrar', 5);
+        $this->limitar(ActivarCuenta::class, 'activar', 30);
+
+        if ($this->app->environment('local')) {
+            $this->commands([GenerarCodigoCommand::class]);
+        }
+    }
+
+    private function limitar($casoDeUso, $accion, $intentos)
+    {
+        $this->app->when($casoDeUso)->needs(LimiteDeIntentos::class)->give(function ($app) use ($accion, $intentos) {
+            return new LimiteDeIntentosEnCache($app->make(RateLimiter::class), $accion, $intentos);
+        });
+    }
+
+    /** Sin secreto, las huellas de los códigos no protegerían nada: mejor fallar. */
+    private function secreto($app)
+    {
+        $secreto = $app['config']->get('app.key');
+        if (!$secreto) {
+            throw new RuntimeException('Falta APP_KEY: sin ella no se pueden proteger los códigos.');
+        }
+
+        return $secreto;
     }
 }
