@@ -8,9 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Provisional: los cursos del alumno siguen en /mobile, que no acepta la sesión de v2. Con ella,
+ * Provisional: entregar una tarea sigue en /mobile, que no acepta la sesión de v2. Con ella,
  * la app pide aquí una llave de /mobile sin volver a preguntar la contraseña.
- * Se borra cuando los cursos pasen a v2.
+ * Se borra cuando entregar pase a v2.
  */
 class LlaveAnteriorController
 {

@@ -25,6 +25,7 @@ tags:
   - name: Activación
   - name: Sesión
   - name: Familia
+  - name: Cursos
   - name: Avisos
 
 paths:
@@ -187,8 +188,8 @@ paths:
       tags: [Sesión]
       summary: Provisional, pedir un token de /mobile
       description: |
-        Solo alumnos. Sus cursos siguen en /mobile, que no acepta la sesión de v2.
-        Se borra cuando los cursos pasen a v2: no usarla en nada nuevo.
+        Solo alumnos. Entregar una tarea sigue en /mobile, que no acepta la sesión de v2.
+        Se borra cuando entregar pase a v2: no usarla en nada nuevo.
       deprecated: true
       responses:
         '200':
@@ -314,6 +315,71 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /cursos:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verCursos
+      tags: [Cursos]
+      summary: Ver los cursos del alumno
+      description: |
+        Solo alumnos. Son los de este año o, si solo está inscrito en el siguiente, los de ese.
+        Sin inscripción, `ciclo` y `grado` son null y `cursos` llega vacío.
+      responses:
+        '200':
+          description: Los cursos activos, por nombre
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cursos' }
+              example:
+                ciclo: 2026
+                grado: { id: 7, nombre: Primero Básico A }
+                cursos:
+                  - { id: 21, nombre: Matemática, unidades: [{ id: 2658, nombre: Unidad 1 }] }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /unidades/{unidad}/temas:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Unidad'
+    get:
+      operationId: verTemas
+      tags: [Cursos]
+      summary: Ver los temas de una unidad con sus tareas
+      description: |
+        Solo alumnos. De cada tarea llega solo la entrega propia.
+      responses:
+        '200':
+          description: Los temas, en el orden en que se crearon
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Temas' }
+              example:
+                temas:
+                  - id: 301
+                    titulo: La célula
+                    descripcion: Partes y función
+                    puntos: 30
+                    tareas:
+                      - id: 401
+                        titulo: Ensayo
+                        instrucciones: Una página
+                        valor: 10
+                        abre: '2026-09-01T08:00:00-06:00'
+                        vence: '2026-09-08T23:59:59-06:00'
+                        acepta_atrasos: false
+                        entrega: { estado: calificada, nota: 8.5, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/UnidadNoEncontrada' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
   /dispositivo:
     parameters:
       - $ref: '#/components/parameters/VersionDeLaApp'
@@ -361,6 +427,14 @@ components:
       description: El id que da `GET /alumnos`.
       schema: { type: integer }
       example: 201
+
+    Unidad:
+      name: unidad
+      in: path
+      required: true
+      description: El id que da `GET /cursos`.
+      schema: { type: integer }
+      example: 2658
 
   responses:
     DatosInvalidos:
@@ -487,6 +561,18 @@ components:
                     properties:
                       codigo: { enum: [alumno_no_encontrado] }
           example: { error: { codigo: alumno_no_encontrado, mensaje: 'No encontramos a ese alumno entre los tuyos.' } }
+    UnidadNoEncontrada:
+      description: No existe o no es de sus cursos. Responde igual en los dos casos
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [unidad_no_encontrada] }
+          example: { error: { codigo: unidad_no_encontrada, mensaje: 'No encontramos esa unidad entre tus cursos.' } }
     VersionVieja:
       description: La app tiene que actualizarse
       content:
@@ -674,6 +760,75 @@ components:
           vence: { type: string, format: date, nullable: true, description: 'Null si el colegio no le puso fecha.' }
           con_abono: { type: boolean }
           puede_tener_recargo: { type: boolean }
+
+    Cursos:
+      type: object
+      required: [ciclo, grado, cursos]
+      properties:
+        ciclo: { type: integer, nullable: true }
+        grado:
+          type: object
+          nullable: true
+          required: [id, nombre]
+          properties:
+            id: { type: integer, description: 'Provisional: solo lo pide /mobile para entregar una tarea.' }
+            nombre: { type: string, description: 'Con la sección.' }
+        cursos:
+          type: array
+          items:
+            type: object
+            required: [id, nombre, unidades]
+            properties:
+              id: { type: integer }
+              nombre: { type: string }
+              unidades:
+                type: array
+                items:
+                  type: object
+                  required: [id, nombre]
+                  properties:
+                    id: { type: integer }
+                    nombre: { type: string }
+
+    Temas:
+      type: object
+      required: [temas]
+      properties:
+        temas:
+          type: array
+          items:
+            type: object
+            required: [id, titulo, descripcion, puntos, tareas]
+            properties:
+              id: { type: integer }
+              titulo: { type: string }
+              descripcion: { type: string }
+              puntos: { type: integer, description: 'Lo máximo que pueden sumar sus tareas.' }
+              tareas:
+                type: array
+                items: { $ref: '#/components/schemas/Tarea' }
+
+    Tarea:
+      type: object
+      required: [id, titulo, instrucciones, valor, abre, vence, acepta_atrasos, entrega]
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        instrucciones: { type: string }
+        valor: { type: number }
+        abre: { type: string, format: date-time, nullable: true }
+        vence: { type: string, format: date-time, nullable: true }
+        acepta_atrasos: { type: boolean }
+        entrega:
+          type: object
+          nullable: true
+          description: Null si el docente no se la asignó.
+          required: [estado, nota, entregada_el, archivo]
+          properties:
+            estado: { type: string, enum: [sin_entregar, entregada, calificada] }
+            nota: { type: number, nullable: true }
+            entregada_el: { type: string, format: date-time, nullable: true }
+            archivo: { type: string, nullable: true, description: 'El nombre que tenía en el teléfono.' }
 
     Dispositivo:
       type: object

@@ -178,6 +178,8 @@ class Contrato
                 return is_string($valor);
             case 'integer':
                 return is_int($valor);
+            case 'number':
+                return is_int($valor) || is_float($valor);
             case 'boolean':
                 return is_bool($valor);
             default:
