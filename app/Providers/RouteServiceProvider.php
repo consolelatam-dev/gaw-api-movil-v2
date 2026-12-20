@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Movil\Http\ExigirVersion;
 use App\Movil\Http\SoloSecretaria;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
@@ -167,6 +168,7 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapMobileV2Routes()
     {
         Route::group([
+            'middleware' => ExigirVersion::class,
             'namespace' => 'App\Movil\Http',
             'prefix' => 'mobile/v2',
         ], function($router) {
