@@ -1,0 +1,683 @@
+# El contrato entre la app y /mobile/v2: qué recibe y qué responde cada ruta.
+# Si cambia una respuesta, cambia este archivo en el mismo commit: las pruebas de tests/Movil los comparan.
+# Después de publicar se pueden agregar campos. Quitar, renombrar o cambiar el tipo de uno rompe los teléfonos
+# que no han actualizado: para eso se hace una ruta nueva.
+openapi: 3.0.3
+
+info:
+  title: GAM, API de la app móvil
+  version: '2.0'
+  description: |
+    - La app ignora los campos que no conoce.
+    - El mensaje de un error es para la persona y puede cambiar. La app decide por `codigo`.
+    - El dinero va en centavos, como entero. Los días van como `2026-09-05`.
+    - Una dirección que no existe responde 404 `ruta_no_encontrada`. Un método equivocado, 405 `metodo_no_permitido`.
+
+servers:
+  - url: http://127.0.0.1:8000/mobile/v2
+    description: Local
+
+security:
+  - sesion: []
+
+tags:
+  - name: Servidor
+  - name: Activación
+  - name: Sesión
+  - name: Familia
+  - name: Avisos
+
+paths:
+  /estado:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verEstado
+      tags: [Servidor]
+      summary: Saber si el servidor responde
+      description: |
+        Sin sesión. La app también la usa para saber si tiene que actualizarse (426).
+      security: []
+      responses:
+        '200':
+          description: Responde
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Estado' }
+              example:
+                { estado: ok }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /activaciones/consulta:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    post:
+      operationId: consultarCodigo
+      tags: [Activación]
+      summary: Ver de quién es un código
+      description: |
+        Sin sesión. Es POST para que el código no quede en los registros del servidor.
+        Con 30 códigos fallidos desde la misma conexión hay que esperar.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Codigo' }
+            example: { codigo: K7M4-2QXD }
+      responses:
+        '200':
+          description: El código sirve
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DuenoDelCodigo' }
+              example:
+                { nombre: Rosa P. }
+        '404': { $ref: '#/components/responses/CodigoNoSirve' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /activaciones:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    post:
+      operationId: activarCuenta
+      tags: [Activación]
+      summary: Poner correo y contraseña con un código
+      description: |
+        Sin sesión. Para alumnos y encargados. No abre la sesión: después hay que entrar.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Activacion' }
+            example: { codigo: K7M4-2QXD, correo: rosa@prueba.local, password: Clave-123 }
+      responses:
+        '204':
+          description: Cuenta activada
+        '404': { $ref: '#/components/responses/CodigoNoSirve' }
+        '409': { $ref: '#/components/responses/CorreoOcupado' }
+        '422': { $ref: '#/components/responses/ActivacionInvalida' }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /sesiones:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    post:
+      operationId: entrar
+      tags: [Sesión]
+      summary: Entrar
+      description: |
+        Para docentes, alumnos y encargados. Con 5 fallos del mismo correo hay que esperar.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credenciales' }
+            example: { correo: rosa@prueba.local, password: Clave-123 }
+      responses:
+        '201':
+          description: Sesión abierta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SesionNueva' }
+              example:
+                token: token-inventado
+                vence_en: '2027-01-19T08:30:00-06:00'
+                usuario: { id: 101, nombres: Rosa, apellidos: Prueba, correo: rosa@prueba.local, rol: encargado }
+        '401': { $ref: '#/components/responses/CredencialesIncorrectas' }
+        '403': { $ref: '#/components/responses/RolSinAcceso' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /sesion:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verSesion
+      tags: [Sesión]
+      summary: Ver de quién es la sesión
+      description: |
+        Cualquier rol. Usar la sesión la alarga: vence a los 30 días sin uso.
+      responses:
+        '200':
+          description: Sesión vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+              example:
+                vence_en: '2027-01-19T08:30:00-06:00'
+                usuario: { id: 101, nombres: Rosa, apellidos: Prueba, correo: rosa@prueba.local, rol: encargado }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+    delete:
+      operationId: salir
+      tags: [Sesión]
+      summary: Cerrar la sesión
+      description: |
+        Cualquier rol. Cierra solo la de este teléfono.
+      responses:
+        '204':
+          description: Sesión cerrada
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /sesion/llave-anterior:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    post:
+      operationId: pedirLlaveAnterior
+      tags: [Sesión]
+      summary: Provisional, pedir un token de /mobile
+      description: |
+        Solo alumnos. Sus cursos siguen en /mobile, que no acepta la sesión de v2.
+        Se borra cuando los cursos pasen a v2: no usarla en nada nuevo.
+      deprecated: true
+      responses:
+        '200':
+          description: Token para /mobile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LlaveAnterior' }
+              example:
+                { token: token-inventado }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /inicio:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verInicio
+      tags: [Familia]
+      summary: Ver lo vencido de cada hijo
+      description: |
+        Solo encargados. Primero los hijos con deuda y después por nombre.
+      responses:
+        '200':
+          description: Un resumen por hijo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Inicio' }
+              example:
+                hijos:
+                  - { id: 201, nombres: Luis, cobros_vencidos: 2, centavos_vencidos: 130000, vencido_desde: '2026-08-05' }
+                  - { id: 202, nombres: Ana, cobros_vencidos: 0, centavos_vencidos: 0, vencido_desde: null }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /alumnos:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: listarAlumnos
+      tags: [Familia]
+      summary: Ver de qué alumnos puede consultar datos
+      description: |
+        El encargado recibe a sus hijos. El alumno, solo a sí mismo.
+      responses:
+        '200':
+          description: Los alumnos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Alumnos' }
+              example:
+                alumnos:
+                  - { id: 201, nombres: Luis, apellidos: Prueba }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /alumnos/{alumno}/notas:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Alumno'
+    get:
+      operationId: verNotas
+      tags: [Familia]
+      summary: Ver las notas de un alumno
+      description: |
+        El encargado ve las de sus hijos, y el alumno las suyas.
+        Con un cobro vencido, `bloqueadas` es true y `cursos` llega vacío.
+      responses:
+        '200':
+          description: Las notas del ciclo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Notas' }
+              example:
+                ciclo: 2026
+                grado: Primero Básico
+                unidades: 4
+                bloqueadas: false
+                cursos:
+                  - { nombre: Matemática, notas: [80, 91, null, null], promedio: 86 }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/AlumnoNoEncontrado' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /alumnos/{alumno}/pagos:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Alumno'
+    get:
+      operationId: verPagos
+      tags: [Familia]
+      summary: Ver los pagos de un hijo
+      description: |
+        Solo encargados: el alumno no ve los montos.
+      responses:
+        '200':
+          description: Los cobros, separados por lo que significan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pagos' }
+              example:
+                centavos_vencidos: 65000
+                vencidos:
+                  - { nombre: Colegiatura de agosto, centavos: 65000, vence: '2026-08-05', con_abono: false, puede_tener_recargo: true }
+                proximos: []
+                sin_fecha: []
+                pagados: []
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/AlumnoNoEncontrado' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /dispositivo:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    put:
+      operationId: elegirAvisos
+      tags: [Avisos]
+      summary: Decir si este teléfono recibe avisos
+      description: |
+        Solo encargados. Repetirlo no cambia nada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Dispositivo' }
+            example: { direccion: local-telefono-inventado, recibe: true }
+      responses:
+        '204':
+          description: Guardado
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+components:
+  securitySchemes:
+    sesion:
+      type: http
+      scheme: bearer
+      description: El token que responde `POST /sesiones`.
+
+  parameters:
+    VersionDeLaApp:
+      name: App-Version
+      in: header
+      required: false
+      description: El número de versión de la app. Sin él no se bloquea a nadie.
+      schema: { type: integer }
+      example: 10
+    Alumno:
+      name: alumno
+      in: path
+      required: true
+      description: El id que da `GET /alumnos`.
+      schema: { type: integer }
+      example: 201
+
+  responses:
+    DatosInvalidos:
+      description: Falta un dato o tiene otra forma
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [datos_invalidos] }
+          example: { error: { codigo: datos_invalidos, mensaje: 'Revisa los datos e intenta de nuevo.' } }
+    ActivacionInvalida:
+      description: Falta un dato, el correo no es válido o la contraseña es corta
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [datos_invalidos, correo_invalido, clave_corta] }
+          example: { error: { codigo: datos_invalidos, mensaje: 'Revisa los datos e intenta de nuevo.' } }
+    CodigoNoSirve:
+      description: El código no existe, venció o ya se usó
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [codigo_no_sirve] }
+          example: { error: { codigo: codigo_no_sirve, mensaje: 'Ese código no sirve. Pide otro en secretaría.' } }
+    CorreoOcupado:
+      description: El correo ya es de otra cuenta
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [correo_ocupado] }
+          example: { error: { codigo: correo_ocupado, mensaje: 'Ese correo ya es de otra cuenta. Usa otro o pide ayuda en secretaría.' } }
+    CredencialesIncorrectas:
+      description: El correo o la contraseña no coinciden
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [credenciales_incorrectas] }
+          example: { error: { codigo: credenciales_incorrectas, mensaje: 'Correo o contraseña incorrectos.' } }
+    RolSinAcceso:
+      description: La cuenta es de alguien que no usa la app, como secretaría
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [rol_sin_acceso] }
+          example: { error: { codigo: rol_sin_acceso, mensaje: 'Tu cuenta no usa esta app. Entra desde la página web.' } }
+    DemasiadosIntentos:
+      description: Hay que esperar
+      headers:
+        Retry-After:
+          description: Segundos que hay que esperar.
+          schema: { type: integer }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [demasiados_intentos] }
+          example: { error: { codigo: demasiados_intentos, mensaje: 'Demasiados intentos. Espera un minuto y prueba de nuevo.' } }
+    SesionInvalida:
+      description: Falta el token, no existe o venció
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [sesion_invalida] }
+          example: { error: { codigo: sesion_invalida, mensaje: 'Tu sesión terminó. Vuelve a entrar.' } }
+    SinPermiso:
+      description: El rol no puede usar esta ruta
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [sin_permiso] }
+          example: { error: { codigo: sin_permiso, mensaje: 'Tu cuenta no puede ver esto.' } }
+    AlumnoNoEncontrado:
+      description: No existe o es de otra familia. Responde igual para no revelar quién estudia ahí
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [alumno_no_encontrado] }
+          example: { error: { codigo: alumno_no_encontrado, mensaje: 'No encontramos a ese alumno entre los tuyos.' } }
+    VersionVieja:
+      description: La app tiene que actualizarse
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [version_vieja] }
+          example: { error: { codigo: version_vieja, mensaje: 'Actualiza la app para seguir.' } }
+    EnMantenimiento:
+      description: El servidor está en mantenimiento
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [en_mantenimiento] }
+          example: { error: { codigo: en_mantenimiento, mensaje: 'Estamos en mantenimiento. Intenta de nuevo en unos minutos.' } }
+    ErrorInterno:
+      description: Falló el servidor. Con la referencia se busca la falla en el registro
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    required: [codigo, mensaje, referencia]
+                    properties:
+                      codigo: { enum: [error_interno] }
+                      referencia: { type: string }
+          example: { error: { codigo: error_interno, mensaje: 'Tuvimos un problema. Intenta de nuevo en unos minutos.', referencia: 0a1b2c3d } }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [codigo, mensaje]
+          properties:
+            codigo: { type: string }
+            mensaje: { type: string }
+
+    Estado:
+      type: object
+      required: [estado]
+      properties:
+        estado: { type: string, enum: [ok] }
+
+    Codigo:
+      type: object
+      required: [codigo]
+      properties:
+        codigo: { type: string, description: 'Dan igual las minúsculas, el guion y los espacios.' }
+
+    DuenoDelCodigo:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: { type: string, description: 'Nombre corto, para reconocerse.' }
+
+    Activacion:
+      type: object
+      required: [codigo, correo, password]
+      properties:
+        codigo: { type: string }
+        correo: { type: string, maxLength: 100 }
+        password: { type: string, minLength: 8 }
+
+    Credenciales:
+      type: object
+      required: [correo, password]
+      properties:
+        correo: { type: string }
+        password: { type: string }
+
+    Usuario:
+      type: object
+      required: [id, nombres, apellidos, correo, rol]
+      properties:
+        id: { type: integer }
+        nombres: { type: string }
+        apellidos: { type: string }
+        correo: { type: string }
+        rol: { type: string, enum: [docente, alumno, encargado] }
+
+    SesionNueva:
+      type: object
+      required: [token, vence_en, usuario]
+      properties:
+        token: { type: string, description: 'No se puede volver a pedir: el servidor solo guarda su huella.' }
+        vence_en: { type: string, format: date-time }
+        usuario: { $ref: '#/components/schemas/Usuario' }
+
+    Sesion:
+      type: object
+      required: [vence_en, usuario]
+      properties:
+        vence_en: { type: string, format: date-time }
+        usuario: { $ref: '#/components/schemas/Usuario' }
+
+    LlaveAnterior:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+
+    Inicio:
+      type: object
+      required: [hijos]
+      properties:
+        hijos:
+          type: array
+          items:
+            type: object
+            required: [id, nombres, cobros_vencidos, centavos_vencidos, vencido_desde]
+            properties:
+              id: { type: integer }
+              nombres: { type: string }
+              cobros_vencidos: { type: integer }
+              centavos_vencidos: { type: integer }
+              vencido_desde: { type: string, format: date, nullable: true, description: 'Null si no debe nada.' }
+
+    Alumnos:
+      type: object
+      required: [alumnos]
+      properties:
+        alumnos:
+          type: array
+          items:
+            type: object
+            required: [id, nombres, apellidos]
+            properties:
+              id: { type: integer }
+              nombres: { type: string }
+              apellidos: { type: string }
+
+    Notas:
+      type: object
+      required: [ciclo, grado, unidades, bloqueadas, cursos]
+      properties:
+        ciclo: { type: integer }
+        grado: { type: string }
+        unidades: { type: integer }
+        bloqueadas: { type: boolean }
+        cursos:
+          type: array
+          items:
+            type: object
+            required: [nombre, notas, promedio]
+            properties:
+              nombre: { type: string }
+              notas:
+                type: array
+                description: Una por unidad. Null si el docente todavía no la ha puesto.
+                items: { type: integer, nullable: true }
+              promedio: { type: integer, nullable: true, description: 'Solo cuenta las unidades con nota.' }
+
+    Pagos:
+      type: object
+      required: [centavos_vencidos, vencidos, proximos, sin_fecha, pagados]
+      properties:
+        centavos_vencidos: { type: integer }
+        vencidos: { $ref: '#/components/schemas/Cobros' }
+        proximos: { $ref: '#/components/schemas/Cobros' }
+        sin_fecha: { $ref: '#/components/schemas/Cobros' }
+        pagados: { $ref: '#/components/schemas/Cobros' }
+
+    Cobros:
+      type: array
+      items:
+        type: object
+        required: [nombre, centavos, vence, con_abono, puede_tener_recargo]
+        properties:
+          nombre: { type: string }
+          centavos: { type: integer, description: 'Lo que falta pagar.' }
+          vence: { type: string, format: date, nullable: true, description: 'Null si el colegio no le puso fecha.' }
+          con_abono: { type: boolean }
+          puede_tener_recargo: { type: boolean }
+
+    Dispositivo:
+      type: object
+      required: [direccion, recibe]
+      properties:
+        direccion: { type: string, minLength: 20, maxLength: 512 }
+        recibe: { type: boolean }

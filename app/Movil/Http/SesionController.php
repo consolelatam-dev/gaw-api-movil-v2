@@ -25,7 +25,7 @@ class SesionController
 
         return response()->json([
             'token' => $sesion['token'],
-            'venceEn' => $sesion['venceEn']->format(DateTimeInterface::ATOM),
+            'vence_en' => $sesion['venceEn']->format(DateTimeInterface::ATOM),
             'usuario' => $this->datosDe($sesion['usuario']),
         ], 201);
     }
@@ -35,7 +35,7 @@ class SesionController
         $sesion = $request->attributes->get(ExigirSesion::SESION);
 
         return response()->json([
-            'venceEn' => $sesion['venceEn']->format(DateTimeInterface::ATOM),
+            'vence_en' => $sesion['venceEn']->format(DateTimeInterface::ATOM),
             'usuario' => $this->datosDe($sesion['usuario']),
         ]);
     }

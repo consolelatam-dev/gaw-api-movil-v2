@@ -24,7 +24,7 @@ class SesionTest extends TestCase
             $respuesta = $this->entrar("$rol@prueba.local");
 
             $this->assertResponseStatus(201);
-            $this->assertEquals(['token', 'venceEn', 'usuario'], array_keys($respuesta));
+            $this->assertEquals(['token', 'vence_en', 'usuario'], array_keys($respuesta));
             $this->assertEquals([
                 'id' => $id, 'nombres' => 'Rosa', 'apellidos' => 'López', 'correo' => "$rol@prueba.local", 'rol' => $rol,
             ], $respuesta['usuario']);
@@ -124,6 +124,8 @@ class SesionTest extends TestCase
 
         $this->verSesion($uno);
         $this->comprobarError(401, 'sesion_invalida');
+        $this->delete('/mobile/v2/sesion', [], $this->llave($uno));
+        $this->comprobarError(401, 'sesion_invalida');
         $this->verSesion($otro);
         $this->assertResponseStatus(200);
     }
@@ -159,7 +161,7 @@ class SesionTest extends TestCase
         $token = $this->entrar('rosa@prueba.local')['token'];
         DB::table('sesiones_movil')->update(['vence_en' => date('Y-m-d H:i:s', strtotime('+5 days'))]);
 
-        $venceEn = strtotime($this->verSesion($token)['venceEn']);
+        $venceEn = strtotime($this->verSesion($token)['vence_en']);
 
         $this->assertGreaterThan(strtotime('+29 days'), $venceEn);
         $this->seeInDatabase('sesiones_movil', ['vence_en' => date('Y-m-d H:i:s', $venceEn)]);
