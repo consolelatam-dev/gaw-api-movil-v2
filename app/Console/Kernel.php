@@ -30,7 +30,9 @@ class Kernel extends ConsoleKernel
         $schedule->command('backup:run --only-db')->cron('1 */4 * * *');
         // Sin withoutOverlapping(): si el proceso muere, su candado queda puesto y no saldría ningún aviso más.
         // No hace falta: cada corrida aparta los suyos en la tabla avisos
-        $schedule->command('movil:enviar-avisos')->everyMinute();
+        $schedule->command('movil:enviar-avisos')->everyMinute()->when(function () {
+            return config('movil.avisos_de_pago');
+        });
         //$schedule->command('notification:app')->everyMinute();
         //$schedule->command('notification:app')->cron('59 05,21 * * *');
         //$schedule->command('backup:clean')->cron('*/20 06-22 * * *');

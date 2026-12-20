@@ -22,4 +22,10 @@ return [
     */
     'apagar_app_anterior' => env('MOVIL_APAGAR_APP_ANTERIOR'),
 
+    /*
+    | Los avisos de pago a la app. Vacío o false: Cobranza muestra quién debe, pero sin el botón de avisar, y el
+    | programador de tareas no envía. Encenderlo solo con Firebase conectado: sin él, el envío falla cada minuto.
+    */
+    'avisos_de_pago' => filter_var(env('MOVIL_AVISOS_DE_PAGO'), FILTER_VALIDATE_BOOLEAN),
+
 ];

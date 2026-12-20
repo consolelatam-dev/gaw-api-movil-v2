@@ -206,6 +206,21 @@ class EnviarAvisosTest extends TestCase
         $this->assertFalse($eventos[0]->withoutOverlapping);
     }
 
+    /** Sin Firebase el comando falla siempre: apagado no debe correr, o llenaría el registro cada minuto. */
+    public function testElProgramadorSoloLoCorreConLosAvisosEncendidos()
+    {
+        $this->app->make(Kernel::class);
+        $eventos = array_values(array_filter($this->app->make(Schedule::class)->events(), function ($evento) {
+            return strpos($evento->command, 'movil:enviar-avisos') !== false;
+        }));
+
+        config(['movil.avisos_de_pago' => false]);
+        $this->assertFalse($eventos[0]->filtersPass($this->app));
+
+        config(['movil.avisos_de_pago' => true]);
+        $this->assertTrue($eventos[0]->filtersPass($this->app));
+    }
+
     public function testElComandoEnviaYLaHoraInventadaNoSirveEnProduccion()
     {
         $marta = $this->conAviso('Ana', ['casa']);

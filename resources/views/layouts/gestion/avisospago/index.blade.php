@@ -49,11 +49,13 @@
                         Incluir a quienes solo deben de años anteriores
                     </label>
                 </div>
+                @if(config('movil.avisos_de_pago'))
                 <div class="col-sm-2">
                     <button class="btn btn-success btn-block push-10" type="button" id="avisos-boton" disabled>
                         <i class="fa fa-bell"></i> Avisar a <span id="avisos-marcados">0</span>
                     </button>
                 </div>
+                @endif
             </div>
             <p id="avisos-resumen">Cargando...</p>
             <div class="table-responsive">

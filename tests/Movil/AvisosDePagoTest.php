@@ -13,6 +13,31 @@ class AvisosDePagoTest extends TestCase
 
     const AJAX = ['HTTP_X-Requested-With' => 'XMLHttpRequest', 'HTTP_ACCEPT' => 'application/json'];
 
+    /** @before */
+    public function encenderAvisos()
+    {
+        config(['movil.avisos_de_pago' => true]);
+    }
+
+    /** Sin Firebase el colegio igual ve quién debe y a qué teléfono llamar, pero no puede pedir avisos. */
+    public function testConLosAvisosApagadosSeVeQuienDebePeroNoSePuedeAvisar()
+    {
+        $marta = $this->encargadoQueDebe();
+        $this->assertTrue($this->familias()[0]['se_puede_avisar']);
+        $this->pedirWeb('GET', 'pantalla');
+        $this->assertContains('id="avisos-boton"', $this->response->getContent());
+
+        config(['movil.avisos_de_pago' => false]);
+
+        $this->assertFalse($this->familias()[0]['se_puede_avisar']);
+        $this->pedirWeb('GET', 'pantalla');
+        $this->assertResponseStatus(200);
+        $this->assertNotContains('id="avisos-boton"', $this->response->getContent());
+        $this->pedirWeb('POST', '', ['encargados' => [$marta]]);
+        $this->assertResponseStatus(404);
+        $this->assertSame(0, DB::table('avisos')->count());
+    }
+
     public function testSoloEntranAdministracionYSecretaria()
     {
         $marta = $this->encargadoQueDebe();

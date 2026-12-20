@@ -31,7 +31,7 @@ class AvisosDePagoController extends Controller
                 'cobros_vencidos' => $familia->cobrosVencidos(),
                 'centavos_vencidos' => $familia->centavosVencidos(),
                 'de_este_anio' => $familia->deEsteAnio,
-                'se_puede_avisar' => $familia->sePuedeAvisar($ahora),
+                'se_puede_avisar' => config('movil.avisos_de_pago') && $familia->sePuedeAvisar($ahora),
                 'ultimo_aviso' => $familia->encargado && $familia->encargado->ultimoAviso
                     ? $this->aviso($familia->encargado->ultimoAviso)
                     : null,
