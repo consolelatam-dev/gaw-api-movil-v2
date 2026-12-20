@@ -38,6 +38,21 @@ class AvisosDePagoTest extends TestCase
         $this->assertSame(0, DB::table('avisos')->count());
     }
 
+    public function testReemplazaALaCobranzaPorSms()
+    {
+        $this->entrarComo(2);
+        $menu = view('sidebar')->render();
+        $this->assertSame(1, substr_count($menu, '>Cobranza<'));
+        $this->assertContains('<a href="#/cobranza">Cobranza</a>', $menu);
+
+        // Las rutas de antes no revisaban el rol: un alumno podía pedir la lista de quienes deben
+        $this->entrarComo(5);
+        foreach (['/message/consultaralumnosinsolventespormes?meslimite=12', '/layouts/cobrossms'] as $ruta) {
+            $this->call('GET', $ruta);
+            $this->assertResponseStatus(404);
+        }
+    }
+
     public function testSoloEntranAdministracionYSecretaria()
     {
         $marta = $this->encargadoQueDebe();

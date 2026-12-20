@@ -194,7 +194,7 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Pantalla web donde el colegio ve quién debe y le avisa a su app.
+     * Pantalla Cobranza: el colegio ve quién debe y le avisa a su app.
      */
     protected function mapAvisosDePagoRoutes()
     {

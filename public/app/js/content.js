@@ -297,9 +297,9 @@ var sammy = $.sammy(function()
 		context.$element().load('layouts/reporteconsolidadopago',function(){});
 	});
 
-	this.get('#/cobrossms',function(context){
+	this.get('#/cobranza',function(context){
 		context.app.swap('');
-		context.$element().load('layouts/cobrossms',function(){});	
+		context.$element().load('avisos-pago/pantalla',function(){});
 	})
 
 
@@ -308,11 +308,6 @@ var sammy = $.sammy(function()
 		context.$element().load('acceso-app/pantalla',function(){});
 	})
 
-
-	this.get('#/avisos_pago',function(context){
-		context.app.swap('');
-		context.$element().load('avisos-pago/pantalla',function(){});
-	})
 
 
 	//Graficas

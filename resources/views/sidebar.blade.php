@@ -146,13 +146,10 @@
                                 <a href="#/solvencia">Solvencia</a>
                             </li>
                            <li>
-                                <a href="#/cobrossms">Cobranza</a>
+                                <a href="#/cobranza">Cobranza</a>
                             </li>
                             <li>
                                 <a href="#/acceso_app">Acceso a la app</a>
-                            </li>
-                            <li>
-                                <a href="#/avisos_pago">Avisos de pago</a>
                             </li>
                           @endcan
                          {{--  @can('content-usuariosregistradores')

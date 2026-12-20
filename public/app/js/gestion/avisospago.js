@@ -91,8 +91,18 @@ $(document).ready(function () {
 		var conEncargado = $.grep(visibles, function (familia) { return familia.encargado; });
 		var leLlega = $.grep(conEncargado, function (familia) { return familia.encargado.le_llega; }).length;
 		var solos = visibles.length - conEncargado.length;
-		return 'Encargados: ' + conEncargado.length + '. Les llega el aviso: ' + leLlega + '.'
+		return 'Encargados: ' + conEncargado.length + '. Total vencido: ' + quetzales(totalVencido(visibles))
+			+ '. Les llega el aviso: ' + leLlega + '.'
 			+ (solos ? ' Alumnos sin encargado: ' + solos + ', al final de la lista.' : '');
+	}
+
+	// Un alumno con dos encargados sale en dos filas: su deuda se cuenta una vez
+	function totalVencido(visibles) {
+		var porAlumno = {};
+		$.each(visibles, function (i, familia) {
+			$.each(familia.hijos, function (j, alumno) { porAlumno[alumno.id] = alumno.centavos_vencidos; });
+		});
+		return Object.keys(porAlumno).reduce(function (total, id) { return total + porAlumno[id]; }, 0);
 	}
 
 	// Siempre con text(): un nombre nunca se interpreta como HTML

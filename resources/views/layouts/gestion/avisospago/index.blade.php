@@ -2,12 +2,12 @@
     <div class="row items-push">
         <div class="col-sm-7">
             <h1 class="page-heading">
-                Gestión <small>Avisos de pago</small>
+                Gestión <small>Cobranza</small>
             </h1>
         </div>
         <div class="col-sm-5 text-right hidden-xs">
             <ol class="breadcrumb push-10-t">
-                <li>Avisos de pago</li>
+                <li>Cobranza</li>
                 <li><a class="link-effect" href="#/dashboard">Dashboard</a></li>
             </ol>
         </div>

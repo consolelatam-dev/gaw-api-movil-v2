@@ -12,7 +12,7 @@ use App\Movil\Nucleo\Inicio\ResumenDeHijo;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** La pantalla Gestión > Avisos de pago. Es parte de la web de gaw, no de la API. */
+/** La pantalla Gestión > Cobranza. Es parte de la web de gaw, no de la API. */
 class AvisosDePagoController extends Controller
 {
     public function pantalla()

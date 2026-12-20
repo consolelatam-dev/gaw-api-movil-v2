@@ -117,12 +117,6 @@ Route::group(['middleware' => 'auth'], function () {
         });
     });
 
-    Route::group(['prefix' => 'message'], function () {
-        Route::get('consultaralumnosinsolventespormes', 'CobrosMensajeriaController@ConsultarAlumnosDeudoresPorMesPago');
-        Route::post('enviarsmscobranzaencargados', 'CobrosMensajeriaController@EnviarMensajesAEncargados');
-        //Route::post("sendsmsinsolventes",'ApiMessagesController@smsCobranza');
-    });
-
     Route::group(['prefix' => 'ws/web'], function () {
         Route::group(['middleware' => ['admin']], function () {
             Route::get('estadocaja', 'CajasController@estadoCaja');
@@ -322,7 +316,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get("inscripcion", function () {return view("layouts.gestion.inscripcion.index");});
             Route::get("caja", function () {return view("layouts.gestion.caja.index");});
             Route::get('solvencia', function () {return view('layouts.gestion.solvencia.index');});
-            Route::get('cobrossms', function () {return view('layouts.gestion.cobrosmensajeria.index');});
             Route::get('solicitudescredencial', function () {return view('layouts.gestion.solicitudescredencial.index');});
 
             Route::get('cuadrodehonor', function () {return view('layouts.graficas.cuadrodehonor.index');});
