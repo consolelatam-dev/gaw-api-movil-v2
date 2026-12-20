@@ -23,9 +23,15 @@ class InscritosEnMySql implements Inscritos
        WHERE cg.deleted_at IS NULL';
 
     /** Para los selectores de la pantalla. No es una regla: por eso no está en la interfaz. */
-    public function ciclos()
+    /** El ciclo de ese año y el siguiente, si ya existen. Los anteriores no: sus secciones ya terminaron. */
+    public function ciclos($anio)
     {
-        return DB::select('SELECT id, ciclo FROM ciclos WHERE activo = 1 AND deleted_at IS NULL ORDER BY ciclo DESC');
+        return DB::select(
+            'SELECT id, ciclo FROM ciclos
+              WHERE activo = 1 AND deleted_at IS NULL AND ciclo IN (?, ?)
+              ORDER BY ciclo',
+            [$anio, $anio + 1]
+        );
     }
 
     /** @return Seccion[] */

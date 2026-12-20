@@ -9,20 +9,25 @@ use App\Movil\Nucleo\Avisos\Encargado;
 use App\Movil\Nucleo\Avisos\FamiliaQueDebe;
 use App\Movil\Nucleo\Avisos\VerQuienDebe;
 use App\Movil\Nucleo\Inicio\ResumenDeHijo;
+use App\Movil\Nucleo\Rechazo;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
 /** La pantalla Gestión > Cobranza. Es parte de la web de gaw, no de la API. */
 class AvisosDePagoController extends Controller
 {
-    public function pantalla()
+    public function pantalla(VerQuienDebe $verQuienDebe)
     {
-        return view('layouts.gestion.avisospago.index');
+        return view('layouts.gestion.avisospago.index', [
+            'ciclos' => $verQuienDebe->ciclos(new DateTimeImmutable()),
+            'cicloActual' => (int) date('Y'),
+        ]);
     }
 
-    public function familias(VerQuienDebe $verQuienDebe)
+    public function familias(Request $request, VerQuienDebe $verQuienDebe)
     {
         $ahora = new DateTimeImmutable();
+        $ciclo = $this->ciclo($request->query('ciclo', date('Y')));
 
         return response()->json(array_map(function (FamiliaQueDebe $familia) use ($ahora) {
             return [
@@ -30,13 +35,12 @@ class AvisosDePagoController extends Controller
                 'hijos' => array_map([$this, 'hijo'], $familia->hijos),
                 'cobros_vencidos' => $familia->cobrosVencidos(),
                 'centavos_vencidos' => $familia->centavosVencidos(),
-                'de_este_anio' => $familia->deEsteAnio,
                 'se_puede_avisar' => config('movil.avisos_de_pago') && $familia->sePuedeAvisar($ahora),
                 'ultimo_aviso' => $familia->encargado && $familia->encargado->ultimoAviso
                     ? $this->aviso($familia->encargado->ultimoAviso)
                     : null,
             ];
-        }, $verQuienDebe->ejecutar($ahora)));
+        }, $verQuienDebe->ejecutar($ahora, $ciclo)));
     }
 
     public function avisar(Request $request, AvisarPagos $avisarPagos)
@@ -44,6 +48,19 @@ class AvisosDePagoController extends Controller
         return response()->json(
             $avisarPagos->ejecutar($request->input('encargados'), $request->user()->id, new DateTimeImmutable())
         );
+    }
+
+    /** @return int|null null: todos los ciclos */
+    private function ciclo($elegido)
+    {
+        if ($elegido === 'todos') {
+            return null;
+        }
+        if (!is_string($elegido) || !preg_match('/^\d{4}\z/', $elegido)) {
+            throw new Rechazo(Rechazo::DATOS_INVALIDOS);
+        }
+
+        return (int) $elegido;
     }
 
     private function encargado(Encargado $encargado)

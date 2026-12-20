@@ -7,13 +7,18 @@ $(document).ready(function () {
 	var $tabla = $('#acceso-tabla');
 	var $botonHoja = $('#acceso-boton-hoja');
 	var configurado = $botonHoja.data('configurado') == 1;
+	var paginador = crearPaginador($tabla, $('#acceso-paginas'));
+	var paginaPendiente = 1; // a cuál volver después de generar un código
 	var personas = [];
 	var consulta = 0; // para descartar una respuesta vieja si llega después de otra nueva
 	var recargar = function () {};
 	var alConfirmar = null;
 
 	$('#acceso-ciclo').on('change', cargarSecciones);
-	$('#acceso-seccion').on('change', cargarFamilias);
+	$('#acceso-seccion').on('change', function () {
+		paginaPendiente = 1;
+		cargarFamilias();
+	});
 	$('#acceso-form-buscar').on('submit', function (e) {
 		e.preventDefault();
 		buscar($.trim($('#acceso-texto').val()));
@@ -29,8 +34,12 @@ $(document).ready(function () {
 
 	function cargarSecciones() {
 		var $secciones = $('#acceso-seccion').empty().append($('<option>').val('').text('Seleccione una sección'));
-		limpiar('Elige una sección o busca a una persona.');
-		pedir('acceso-app/ciclos/' + $('#acceso-ciclo').val() + '/secciones', {}, function (secciones) {
+		var ciclo = $('#acceso-ciclo').val();
+		limpiar(ciclo ? 'Elige una sección o busca a una persona.' : 'Busca a una persona.');
+		if (!ciclo) {
+			return; // el ciclo de este año todavía no existe
+		}
+		pedir('acceso-app/ciclos/' + ciclo + '/secciones', {}, function (secciones) {
 			$.each(secciones, function (i, seccion) {
 				$secciones.append($('<option>').val(seccion.id).text(seccion.nombre));
 			});
@@ -76,40 +85,52 @@ $(document).ready(function () {
 	function limpiar(resumen) {
 		consulta++;
 		personas = [];
-		$tabla.find('thead, tbody').empty();
+		$tabla.find('thead').empty();
+		paginador.mostrar([]);
 		$botonHoja.prop('disabled', true);
-		$('#acceso-resumen').text(resumen);
+		$('#acceso-cifras').addClass('hidden');
+		$('#acceso-resumen').text(resumen).show();
 	}
 
 	function dibujarFamilias(familias) {
 		var vistas = {};
 		encabezado(['#', 'Alumno', 'Encargado']);
 		$.each(familias, function (i, familia) {
-			var $encargados = $('<td>');
 			$.each([familia.alumno].concat(familia.encargados), function (j, persona) {
 				if (!vistas[persona.id]) {
 					vistas[persona.id] = true;
 					personas.push(persona);
 				}
 			});
-			$.each(familia.encargados, function (j, encargado) {
-				$encargados.append(ficha(encargado));
-			});
-			if (!familia.encargados.length) {
-				$encargados.append($('<span class="text-danger">').text('Sin encargado marcado. Márcalo en la ficha del alumno.'));
-			}
-			fila([$('<td>').text(i + 1), $('<td>').append(ficha(familia.alumno)), $encargados]);
 		});
-		$('#acceso-resumen').text(familias.length
-			? 'Sin código: ' + contar('sin_codigo') + '. Con código vigente: ' + contar('codigo_vigente') + '. Con cuenta activa: ' + contar('cuenta_activa') + '.'
-			: 'Esta sección no tiene alumnos activos.');
+		paginador.mostrar(familias, filaDeFamilia, paginaPendiente);
+		paginaPendiente = 1;
+		$('#acceso-sin-codigo').text(contar('sin_codigo'));
+		$('#acceso-vigentes').text(contar('codigo_vigente'));
+		$('#acceso-activas').text(contar('cuenta_activa'));
+		$('#acceso-cifras').toggleClass('hidden', !familias.length);
+		$('#acceso-resumen').text('Esta sección no tiene alumnos activos.').toggle(!familias.length);
 		$botonHoja.prop('disabled', !configurado || contar('sin_codigo') + contar('codigo_vigente') === 0);
+	}
+
+	function filaDeFamilia(familia, posicion) {
+		var $encargados = $('<td data-titulo="Encargado">').append($.map(familia.encargados, function (encargado) {
+			return ficha(encargado)[0];
+		}));
+		if (!familia.encargados.length) {
+			$encargados.append($('<span class="text-danger">').text('Sin encargado marcado. Márcalo en la ficha del alumno.'));
+		}
+		return $('<tr>').append(
+			$('<td class="hidden-xs">').text(posicion + 1),
+			$('<td data-titulo="Alumno">').append(ficha(familia.alumno)),
+			$encargados
+		);
 	}
 
 	function dibujarPersonas(encontradas) {
 		encabezado(['Persona', 'Quién es']);
-		$.each(encontradas, function (i, persona) {
-			fila([$('<td>').append(ficha(persona)), $('<td>').text(persona.detalle)]);
+		paginador.mostrar(encontradas, function (persona) {
+			return $('<tr>').append($('<td>').append(ficha(persona)), $('<td data-titulo="Quién es">').text(persona.detalle));
 		});
 		$('#acceso-resumen').text(encontradas.length === 20
 			? 'Se muestran las primeras 20 personas. Escribe más letras para acercarte.'
@@ -124,23 +145,21 @@ $(document).ready(function () {
 		$tabla.find('thead').html($fila);
 	}
 
-	function fila(celdas) {
-		$('<tr>').append(celdas).appendTo($tabla.find('tbody'));
-	}
-
 	// Siempre con text(): un nombre nunca se interpreta como HTML
 	function ficha(persona) {
 		var estado = ESTADOS[persona.estado];
 		var texto = estado.texto + (persona.estado === 'codigo_vigente' ? persona.vence : '');
-		var $boton = $('<button type="button" class="btn btn-xs btn-default pull-right acceso-generar">')
+		var $boton = $('<button type="button" class="btn btn-xs btn-default acceso-generar">')
 			.text(persona.estado === 'sin_codigo' ? 'Generar código' : 'Generar otro')
 			.prop('disabled', !configurado)
 			.data('persona', persona);
 
-		return $('<div class="clearfix push-5">').append(
-			$boton,
-			$('<div class="font-w600">').text(persona.nombre),
-			$('<span class="label">').addClass(estado.clase).text(texto)
+		return $('<div class="app-persona">').append(
+			$('<div>').append(
+				$('<div class="font-w600">').text(persona.nombre),
+				$('<span class="label">').addClass(estado.clase).text(texto)
+			),
+			$boton
 		);
 	}
 
@@ -207,6 +226,7 @@ $(document).ready(function () {
 		}).then(function () {
 			$confirmar.button('reset');
 			$('#acceso-modal').modal('hide');
+			paginaPendiente = paginador.pagina();
 			recargar();
 		});
 	}

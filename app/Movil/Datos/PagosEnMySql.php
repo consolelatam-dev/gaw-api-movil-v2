@@ -25,7 +25,8 @@ class PagosEnMySql implements Pagos
                 $fila->fecha_limite_pago,
                 $fila->pagado,
                 (int) $fila->estado === 4,
-                $fila->aplicar_moratoria
+                $fila->aplicar_moratoria,
+                $fila->ciclo
             );
         }
 
@@ -41,7 +42,7 @@ class PagosEnMySql implements Pagos
 
         return DB::select(
             'SELECT f.estudiante_id, ca.descripcion, fc.monto, fc.fecha_limite_pago, fc.estado, ca.aplicar_moratoria,
-                    ' . self::PAGADO . ' AS pagado
+                    ' . self::PAGADO . ' AS pagado, c.ciclo
                FROM ficha_inscripciones f
                JOIN ciclo_grados cg ON cg.id = f.ciclo_grado_id
                JOIN ciclos c ON c.id = cg.ciclo_id

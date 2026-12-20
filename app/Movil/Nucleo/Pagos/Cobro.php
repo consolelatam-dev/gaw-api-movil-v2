@@ -16,8 +16,10 @@ class Cobro
     public $pagado;
     public $conAbono;
     public $puedeTenerRecargo;
+    /** Año del ciclo al que pertenece, aunque venza en otro. */
+    public $ciclo;
 
-    public function __construct($nombre, $centavos, $vence, $pagado, $conAbono, $puedeTenerRecargo)
+    public function __construct($nombre, $centavos, $vence, $pagado, $conAbono, $puedeTenerRecargo, $ciclo)
     {
         $this->nombre = $this->legible($nombre);
         $this->centavos = (int) $centavos;
@@ -25,6 +27,7 @@ class Cobro
         $this->pagado = (bool) $pagado;
         $this->conAbono = (bool) $conAbono;
         $this->puedeTenerRecargo = (bool) $puedeTenerRecargo;
+        $this->ciclo = (int) $ciclo;
     }
 
     /** El día del vencimiento todavía se puede pagar a tiempo. */

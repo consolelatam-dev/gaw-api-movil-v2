@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="{{ asset('assets/css/pantallas-app.css') }}?version={{ config('version.numero') }}">
 <div class="content bg-gray-lighter">
     <div class="row items-push">
         <div class="col-sm-7">
@@ -29,50 +30,65 @@
                     Falta configurar el código del colegio. Mientras tanto no se pueden generar códigos: avisa a soporte.
                 </div>
             @endif
-            <div class="block block-bordered">
-                <div class="block-header">
+            @if (!$ciclos)
+                <div class="alert alert-warning">
+                    Falta crear el ciclo {{ $cicloActual }} y sus secciones. Mientras tanto solo puedes generar códigos por persona.
+                </div>
+            @endif
+            <div class="row">
+                <div class="col-sm-8">
+                    <h4 class="font-w600 push-10">Hoja para una sección{{ count($ciclos) === 1 ? ' de ' . $ciclos[0]->ciclo : '' }}</h4>
                     <div class="row">
-                        <div class="col-sm-2">
-                            <div class="form-group input-group-lg has-success">
+                        <div class="col-sm-3{{ count($ciclos) < 2 ? ' hidden' : '' }}" id="acceso-elegir-ciclo">
+                            <div class="form-group">
                                 <select class="form-control" id="acceso-ciclo" aria-label="Ciclo">
                                     @foreach ($ciclos as $ciclo)
-                                        <option value="{{ $ciclo->id }}" @if ($ciclo->ciclo == date('Y')) selected @endif>{{ $ciclo->ciclo }}</option>
+                                        <option value="{{ $ciclo->id }}">{{ $ciclo->ciclo }}{{ $ciclo->ciclo == $cicloActual ? ' (actual)' : '' }}</option>
                                     @endforeach
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-4">
-                            <div class="form-group input-group-lg has-success">
+                        <div class="{{ count($ciclos) < 2 ? 'col-sm-8' : 'col-sm-5' }}">
+                            <div class="form-group">
                                 <select class="form-control" id="acceso-seccion" aria-label="Sección"></select>
                             </div>
                         </div>
-                        <div class="col-sm-3">
-                            <button class="btn btn-lg btn-success btn-block push-10" type="button" id="acceso-boton-hoja" data-configurado="{{ $faltaCodigoDelColegio ? 0 : 1 }}" disabled>
-                                <i class="si si-printer"></i> Generar hoja
-                            </button>
-                        </div>
-                        <div class="col-sm-3">
-                            <form id="acceso-form-buscar">
-                                <div class="input-group input-group-lg has-success">
-                                    <input class="form-control" type="text" id="acceso-texto" placeholder="Buscar persona" aria-label="Nombre o carnet">
-                                    <span class="input-group-btn">
-                                        <button class="btn btn-success" type="submit" aria-label="Buscar"><i class="fa fa-search"></i></button>
-                                    </span>
-                                </div>
-                            </form>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <button class="btn btn-success btn-block" type="button" id="acceso-boton-hoja" data-configurado="{{ $faltaCodigoDelColegio ? 0 : 1 }}" disabled>
+                                    <i class="si si-printer"></i> Generar hoja
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="block-content">
-                    <p id="acceso-resumen">Elige una sección o busca a una persona.</p>
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-striped table-hover" id="acceso-tabla">
-                            <thead></thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
+                <div class="col-sm-4">
+                    <h4 class="font-w600 push-10">Código para una persona</h4>
+                    <form id="acceso-form-buscar">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input class="form-control" type="search" id="acceso-texto" placeholder="Nombre o carnet" aria-label="Nombre o carnet">
+                                <span class="input-group-btn">
+                                    <button class="btn btn-default" type="submit"><i class="fa fa-search"></i> Buscar</button>
+                                </span>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
+            <div class="app-cifras hidden" id="acceso-cifras">
+                <div><strong id="acceso-sin-codigo"></strong><span>Sin código</span></div>
+                <div><strong id="acceso-vigentes"></strong><span>Con código vigente</span></div>
+                <div><strong id="acceso-activas"></strong><span>Con cuenta activa</span></div>
+            </div>
+            <p id="acceso-resumen">Elige una sección o busca a una persona.</p>
+            <div class="table-responsive app-marco">
+                <table class="table table-bordered table-striped table-hover app-tabla" id="acceso-tabla">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="app-paginas hidden" id="acceso-paginas"></div>
         </div>
     </div>
 </div>
@@ -107,4 +123,5 @@
         </div>
     </div>
 </div>
+<script src="{{ asset('app/js/gestion/paginador.js') }}?version={{ config('version.numero') }}"></script>
 <script src="{{ asset('app/js/gestion/accesoapp.js') }}?version={{ config('version.numero') }}"></script>

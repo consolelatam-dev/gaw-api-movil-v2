@@ -14,28 +14,32 @@ class DeudoresEnMySql implements Deudores
 {
     const ENCARGADO = 6;
 
-    public function conAlgoVencido($desdeCiclo, DateTimeInterface $hoy)
-    {
-        $filas = DB::select(
-            'SELECT a.id, a.first_name, a.last_name, MAX(c.ciclo) AS ciclo
+    const COBROS_VENCIDOS = '
                FROM ficha_inscripcion_cargos fc
                JOIN ficha_inscripciones f ON f.id = fc.ficha_inscripcion_id AND f.estado = 1 AND f.deleted_at IS NULL
                JOIN ciclo_grados cg ON cg.id = f.ciclo_grado_id
                JOIN ciclos c ON c.id = cg.ciclo_id
                JOIN users a ON a.id = f.estudiante_id
               WHERE fc.deleted_at IS NULL AND fc.fecha_limite_pago < ? AND ' . PagosEnMySql::PENDIENTE . '
-                AND ' . AlumnosEnMySql::CON_INSCRIPCION . '
-              GROUP BY a.id, a.first_name, a.last_name
-              ORDER BY a.first_name, a.id',
+                AND ' . AlumnosEnMySql::CON_INSCRIPCION;
+
+    public function conAlgoVencido($desdeCiclo, DateTimeInterface $hoy)
+    {
+        $filas = DB::select(
+            'SELECT DISTINCT a.id, a.first_name, a.last_name' . self::COBROS_VENCIDOS . ' ORDER BY a.first_name, a.id',
             [$hoy->format('Y-m-d'), $desdeCiclo]
         );
 
         return array_map(function ($fila) {
-            return [
-                'alumno' => new Alumno($fila->id, $fila->first_name, $fila->last_name),
-                'ciclo' => (int) $fila->ciclo,
-            ];
+            return new Alumno($fila->id, $fila->first_name, $fila->last_name);
         }, $filas);
+    }
+
+    public function ciclosConAlgoVencido($desdeCiclo, DateTimeInterface $hoy)
+    {
+        $filas = DB::select('SELECT DISTINCT c.ciclo' . self::COBROS_VENCIDOS, [$hoy->format('Y-m-d'), $desdeCiclo]);
+
+        return array_map('intval', array_column($filas, 'ciclo'));
     }
 
     public function encargadosDe(array $alumnosIds)

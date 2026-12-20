@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="{{ asset('assets/css/pantallas-app.css') }}?version={{ config('version.numero') }}">
 <div class="content bg-gray-lighter">
     <div class="row items-push">
         <div class="col-sm-7">
@@ -28,6 +29,30 @@
         </div>
         <div class="block-content">
             <div class="row">
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <select class="form-control" id="avisos-ciclo" aria-label="Ciclo">
+                            @foreach ($ciclos as $ciclo)
+                            <option value="{{ $ciclo }}"@if ($ciclo === $cicloActual) selected @endif>{{ $ciclo }}</option>
+                            @endforeach
+                            <option value="todos">Todos los ciclos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <input class="form-control" type="search" id="avisos-texto" placeholder="Buscar encargado o alumno" aria-label="Buscar encargado o alumno">
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <select class="form-control" id="avisos-llega" aria-label="Si recibe avisos en la app">
+                            <option value="">Con y sin avisos en la app</option>
+                            <option value="si">Reciben avisos en la app</option>
+                            <option value="no">No reciben: hay que llamar</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="col-sm-3">
                     <div class="form-group">
                         <select class="form-control" id="avisos-cobros" aria-label="Cantidad de cobros vencidos">
@@ -38,41 +63,42 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-sm-3">
-                    <div class="form-group">
-                        <input class="form-control" type="search" id="avisos-texto" placeholder="Buscar encargado o alumno" aria-label="Buscar encargado o alumno">
-                    </div>
-                </div>
-                <div class="col-sm-4">
-                    <label class="css-input css-checkbox css-checkbox-success">
-                        <input type="checkbox" id="avisos-anteriores"><span></span>
-                        Incluir a quienes solo deben de años anteriores
-                    </label>
-                </div>
-                @if(config('movil.avisos_de_pago'))
-                <div class="col-sm-2">
-                    <button class="btn btn-success btn-block push-10" type="button" id="avisos-boton" disabled>
-                        <i class="fa fa-bell"></i> Avisar a <span id="avisos-marcados">0</span>
-                    </button>
-                </div>
-                @endif
+            </div>
+            <div class="app-cifras hidden" id="avisos-cifras">
+                <div><strong id="avisos-total"></strong><span id="avisos-total-texto"></span></div>
+                <div><strong id="avisos-encargados"></strong><span>Encargados que deben</span></div>
+                <div><strong id="avisos-reciben"></strong><span>Reciben avisos en la app</span></div>
             </div>
             <p id="avisos-resumen">Cargando...</p>
-            <div class="table-responsive">
-                <table class="table table-bordered table-striped table-hover" id="avisos-tabla">
+            @if(config('movil.avisos_de_pago'))
+            <div class="app-acciones">
+                <label class="css-input css-checkbox css-checkbox-success">
+                    <input type="checkbox" id="avisos-todos" disabled><span></span>
+                    <span id="avisos-todos-texto"></span>
+                </label>
+                <button class="btn btn-success" type="button" id="avisos-boton" disabled>
+                    <i class="fa fa-bell"></i> Avisar a <span id="avisos-marcados">0</span>
+                </button>
+            </div>
+            @endif
+            <div class="table-responsive app-marco">
+                <table class="table table-bordered table-striped table-hover app-tabla" id="avisos-tabla">
                     <thead>
                         <tr>
-                            <th><input type="checkbox" id="avisos-todos" aria-label="Marcar a todos los que se les puede avisar" disabled></th>
+                            @if(config('movil.avisos_de_pago'))
+                            <th>Avisar</th>
+                            @endif
                             <th>Encargado</th>
                             <th>Alumnos que deben</th>
                             <th class="text-right">Total vencido</th>
-                            <th>¿Le llega?</th>
+                            <th>Contacto</th>
                             <th>Último aviso</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
             </div>
+            <div class="app-paginas hidden" id="avisos-paginas"></div>
         </div>
     </div>
 </div>
@@ -103,4 +129,5 @@
         </div>
     </div>
 </div>
+<script src="{{ asset('app/js/gestion/paginador.js') }}?version={{ config('version.numero') }}"></script>
 <script src="{{ asset('app/js/gestion/avisospago.js') }}?version={{ config('version.numero') }}"></script>

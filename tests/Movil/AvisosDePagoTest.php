@@ -129,7 +129,7 @@ class AvisosDePagoTest extends TestCase
         $this->cobrar($ficha, null);
         $this->cobrar($ficha, $this->dia('now'));
 
-        $web = $this->familias()[0]['hijos'][0];
+        $web = $this->familias('?ciclo=todos')[0]['hijos'][0];
         $this->pedir($marta, 'inicio');
         $app = $this->cuerpo()['hijos'][0];
 
@@ -153,25 +153,63 @@ class AvisosDePagoTest extends TestCase
         $this->assertSame([], $this->familias());
     }
 
-    public function testDistingueLaDeudaDeEsteAnioDeLaAnterior()
+    public function testSumaSoloElCicloElegidoYAbreConElActual()
     {
-        $actual = $this->encargadoQueDebe('Ana');
-        list($anterior, , $ficha) = $this->familia('Luis', $this->anio() - 1);
-        $this->cobrar($ficha, $this->dia('-400 days'));
-        // Un hijo debe de este año y el otro del anterior: la familia cuenta como de este año
-        list($mixta, , $deAntes) = $this->familia('Carla', $this->anio() - 1);
-        $this->cobrar($deAntes, $this->dia('-400 days'));
+        $actual = $this->anio();
+        $anterior = $actual - 1;
+        list($soloAntes, , $ficha) = $this->familia('Luis', $anterior);
+        $this->cobrar($ficha, $this->dia('-400 days'), ['monto' => 100]);
+        // Carla debe de tres ciclos, uno ya abierto para el año siguiente, y su hermano solo del anterior
+        list($mixta, $carla, $fichaActual) = $this->familia('Carla');
+        $this->cobrar($fichaActual, $this->dia('-5 days'), ['monto' => 20]);
+        $this->cobrar($this->inscribir($carla, $anterior), $this->dia('-400 days'), ['monto' => 3]);
+        $this->cobrar($this->inscribir($carla, $actual + 1), $this->dia('-1 day'), ['monto' => 5]);
         $hermano = $this->crearPersona('Diego', 5);
         $this->vincular($hermano, $mixta);
-        $this->cobrar($this->inscribir($hermano, $this->anio()), $this->dia('-5 days'));
+        $this->cobrar($this->inscribir($hermano, $anterior), $this->dia('-380 days'), ['monto' => 4]);
 
-        $deEsteAnio = [];
-        foreach ($this->familias() as $familia) {
-            $deEsteAnio[$familia['encargado']['id']] = $familia['de_este_anio'];
+        $esperado = [
+            '' => [$mixta => [2000, 1, [$carla]]],
+            "?ciclo=$actual" => [$mixta => [2000, 1, [$carla]]],
+            "?ciclo=$anterior" => [$soloAntes => [10000, 1, null], $mixta => [700, 2, [$carla, $hermano]]],
+            '?ciclo=' . ($actual + 1) => [$mixta => [500, 1, [$carla]]],
+            '?ciclo=' . ($actual - 9) => [],
+            '?ciclo=todos' => [$soloAntes => [10000, 1, null], $mixta => [3200, 4, [$carla, $hermano]]],
+        ];
+        foreach ($esperado as $filtro => $familias) {
+            $recibidas = $this->familias($filtro);
+            $this->assertSame(array_keys($familias), array_column(array_column($recibidas, 'encargado'), 'id'), $filtro);
+            foreach (array_values($familias) as $i => list($centavos, $cobros, $hijos)) {
+                $this->assertSame($centavos, $recibidas[$i]['centavos_vencidos'], $filtro);
+                $this->assertSame($cobros, $recibidas[$i]['cobros_vencidos'], $filtro);
+                if ($hijos) {
+                    $this->assertSame($hijos, array_column($recibidas[$i]['hijos'], 'id'), $filtro);
+                }
+            }
         }
+    }
 
-        ksort($deEsteAnio);
-        $this->assertSame([$actual => true, $anterior => false, $mixta => true], $deEsteAnio);
+    public function testElFiltroOfreceElCicloActualYLosQueTienenAlgoVencido()
+    {
+        $actual = $this->anio();
+        $this->assertSame([[$actual, 'todos'], (string) $actual], $this->filtroDeCiclo());
+
+        list(, $ana, $ficha) = $this->familia('Ana', $actual - 1);
+        $this->cobrar($ficha, $this->dia('-400 days'));
+        $this->cobrar($this->inscribir($ana, $actual - 3), $this->dia('-1000 days'));
+        $this->cobrar($this->inscribir($ana, $actual - 2), $this->dia('-700 days'), ['estado' => 1]); // pagado
+        $this->cobrar($this->inscribir($ana, $actual + 1), $this->dia('+30 days')); // sin vencer
+
+        $this->assertSame([[$actual, $actual - 1, $actual - 3, 'todos'], (string) $actual], $this->filtroDeCiclo());
+    }
+
+    public function testRechazaUnCicloMalEscrito()
+    {
+        $this->entrarComo(2);
+        foreach (['?ciclo=abc', '?ciclo=2026x', '?ciclo=-1', '?ciclo=', '?ciclo[]=2026'] as $filtro) {
+            $this->pedirWeb('GET', "familias$filtro");
+            $this->comprobarError(422, 'datos_invalidos');
+        }
     }
 
     public function testDiceAQuienLeLlegaYDaElTelefonoDelQueNo()
@@ -330,13 +368,28 @@ class AvisosDePagoTest extends TestCase
         return $id;
     }
 
-    private function familias()
+    private function familias($filtro = '')
     {
         $this->entrarComo(2);
-        $this->pedirWeb('GET', 'familias');
+        $this->pedirWeb('GET', "familias$filtro");
         $this->assertResponseStatus(200);
 
         return $this->cuerpo();
+    }
+
+    /** @return array las opciones, de arriba abajo, y la que viene elegida */
+    private function filtroDeCiclo()
+    {
+        $this->entrarComo(2);
+        $this->pedirWeb('GET', 'pantalla');
+        $html = $this->response->getContent();
+        $this->assertSame(1, preg_match('~<select[^>]*id="avisos-ciclo".*?</select>~s', $html, $filtro));
+        preg_match_all('~<option value="(\w+)"~', $filtro[0], $opciones);
+        preg_match('~<option value="(\w+)" selected~', $filtro[0], $elegida);
+
+        return [array_map(function ($valor) {
+            return $valor === 'todos' ? $valor : (int) $valor;
+        }, $opciones[1]), $elegida[1]];
     }
 
     private function porEncargado()

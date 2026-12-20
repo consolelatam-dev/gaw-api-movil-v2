@@ -1,0 +1,113 @@
+/* Cobranza y Acceso a la app (Gestión) */
+
+.app-cifras {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 5px 0 20px;
+}
+.app-cifras > div {
+    margin: 0 45px 10px 0;
+}
+.app-cifras strong {
+    display: block;
+    font-size: 24px;
+    line-height: 1.2;
+}
+.app-cifras span {
+    color: #777;
+}
+
+.app-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.app-paginas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+.app-paginas-texto {
+    margin: 0 15px;
+}
+
+/* Al cambiar de página, la tabla no queda debajo de la barra fija de arriba */
+.app-marco {
+    scroll-margin-top: 80px;
+}
+
+/* El nombre a la izquierda y su botón a la derecha, sin taparse */
+.app-persona {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+.app-persona + .app-persona {
+    margin-top: 10px;
+}
+.app-persona > button {
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+/* En el teléfono cada fila es una tarjeta, y cada dato lleva su título (data-titulo) */
+@media (max-width: 767px) {
+    .app-cifras > div {
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: baseline;
+        justify-content: space-between;
+        width: 100%;
+        margin: 0;
+        padding: 6px 0;
+        border-bottom: 1px solid #eee;
+    }
+    .app-cifras strong {
+        font-size: 18px;
+    }
+    .app-acciones .btn {
+        width: 100%;
+    }
+    .table.app-tabla,
+    .table.app-tabla > tbody,
+    .table.app-tabla > tbody > tr,
+    .table.app-tabla > tbody > tr > td {
+        display: block;
+        width: 100%;
+    }
+    .table.app-tabla {
+        border: 0;
+    }
+    .app-marco.table-responsive {
+        border: 0;
+    }
+    .table.app-tabla > thead {
+        display: none;
+    }
+    .table.app-tabla > tbody > tr {
+        margin-bottom: 15px;
+        padding: 6px 0;
+        border: 1px solid #ddd;
+        border-radius: 3px;
+    }
+    .table.app-tabla > tbody > tr > td {
+        padding: 6px 12px;
+        border: 0;
+        text-align: left;
+        white-space: normal;
+    }
+    .table.app-tabla > tbody > tr > td:empty {
+        display: none;
+    }
+    .table.app-tabla > tbody > tr > td[data-titulo]:before {
+        content: attr(data-titulo);
+        display: block;
+        color: #777;
+        font-size: 12px;
+        font-weight: normal;
+    }
+}

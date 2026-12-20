@@ -12,18 +12,15 @@ class FamiliaQueDebe
     public $encargado;
     /** @var ResumenDeHijo[] */
     public $hijos = [];
-    /** Debe algo del ciclo de este año, y no solo de años anteriores. */
-    public $deEsteAnio = false;
 
     public function __construct(Encargado $encargado = null)
     {
         $this->encargado = $encargado;
     }
 
-    public function agregar(ResumenDeHijo $hijo, $deEsteAnio)
+    public function agregar(ResumenDeHijo $hijo)
     {
         $this->hijos[] = $hijo;
-        $this->deEsteAnio = $this->deEsteAnio || $deEsteAnio;
     }
 
     public function cobrosVencidos()

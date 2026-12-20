@@ -31,7 +31,8 @@ class AccesoController extends Controller
     public function pantalla()
     {
         return view('layouts.gestion.accesoapp.index', [
-            'ciclos' => $this->inscritos->ciclos(),
+            'ciclos' => $this->inscritos->ciclos((int) date('Y')),
+            'cicloActual' => (int) date('Y'),
             'faltaCodigoDelColegio' => !config('movil.codigo_colegio'),
         ]);
     }

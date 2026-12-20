@@ -10,9 +10,12 @@ interface Deudores
     /**
      * Alumnos con algo vencido, que tienen una inscripción activa en el ciclo $desdeCiclo o en uno posterior.
      *
-     * @return array cada uno con 'alumno' => Alumno y 'ciclo' => int, el más nuevo en el que debe algo vencido
+     * @return Alumno[]
      */
     public function conAlgoVencido($desdeCiclo, DateTimeInterface $hoy);
+
+    /** @return int[] los ciclos en los que esos mismos alumnos deben algo vencido */
+    public function ciclosConAlgoVencido($desdeCiclo, DateTimeInterface $hoy);
 
     /**
      * @param int[] $alumnosIds

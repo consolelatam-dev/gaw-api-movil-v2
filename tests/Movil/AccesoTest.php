@@ -59,6 +59,33 @@ class AccesoTest extends TestCase
         }
     }
 
+    public function testSoloOfreceElCicloActualYElSiguiente()
+    {
+        $actual = (int) date('Y');
+        $casos = [
+            // ciclos que existen => opciones que salen, y si hay algo que elegir
+            [[$actual - 1, $actual, $actual + 1, $actual + 2], ["$actual (actual)", (string) ($actual + 1)], true],
+            [[$actual - 1, $actual], ["$actual (actual)"], false],
+            [[$actual - 1], [], false],
+        ];
+        $this->entrarComo(2);
+        foreach ($casos as list($existen, $opciones, $hayQueElegir)) {
+            DB::table('ciclos')->update(['activo' => 0]);
+            foreach ($existen as $ciclo) {
+                DB::table('ciclos')->insert(['ciclo' => $ciclo, 'activo' => 1]);
+            }
+
+            $this->call('GET', '/acceso-app/pantalla', [], [], [], self::AJAX);
+            $html = $this->response->getContent();
+
+            $this->assertSame(1, preg_match('~<select[^>]*id="acceso-ciclo".*?</select>~s', $html, $filtro));
+            preg_match_all('~<option[^>]*>([^<]*)</option>~', $filtro[0], $textos);
+            $this->assertSame($opciones, $textos[1]);
+            $this->assertSame(!$hayQueElegir, strpos($html, 'hidden" id="acceso-elegir-ciclo"') !== false);
+            $this->assertSame(!$opciones, strpos($html, "Falta crear el ciclo $actual") !== false);
+        }
+    }
+
     public function testOtraPaginaNoPuedeGenerarCodigosEnNombreDeSecretaria()
     {
         $alumno = $this->inscribir($this->crearSeccion(), 'Ana');
