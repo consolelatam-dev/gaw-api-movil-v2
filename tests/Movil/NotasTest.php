@@ -169,6 +169,18 @@ class NotasTest extends TestCase
         $this->assertTrue($ver('2027-03-01')['inscripcion']->bloqueada);
     }
 
+    public function testQuienVuelveAlColegioNoVeLasNotasDeHaceAnios()
+    {
+        list($marta, $ana) = $this->familia('Ana', $this->anio() + 1);
+        $vieja = $this->inscribir($ana, $this->anio() - 7);
+        $this->calificar($vieja, 'Lectura', [90, 90, 90, 90]);
+
+        $this->pedir($marta, "alumnos/$ana/notas");
+
+        $this->assertResponseStatus(200);
+        $this->assertEquals([$this->anio() + 1, []], [$this->cuerpo()['ciclo'], $this->cuerpo()['cursos']]);
+    }
+
     public function testSoloSalenLasUnidadesDelGradoYLosCursosActivos()
     {
         list($marta, $ana, $ficha) = $this->familia('Ana', null, 3);
