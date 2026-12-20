@@ -150,9 +150,9 @@ $(document).ready(function(){
 
 
 
-	/*Accion botones , consultar, borrar, exportar a excel y pdf*/
 
 	$('#BotonConsultarReporte').on('click',function(){
+		paginatornumeroseleccionado = 1;
 		ConsultarReportes($('#formulariodatosconsultareportes').serialize());
 	});
 
@@ -179,14 +179,14 @@ $(document).ready(function(){
 				}else{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 				}
+				CalcularTotalDeregistrosEnConsulta();
+			}).fail(avisarErrorDeReporte).always(function(){
 				generandoreporteconsulta = false;
 				botonloading.button("reset");
 				$('#BotonBorrardatosconsulta').removeAttr("disabled");
 				$('#Botonexportarreporteinscripcionessexcel').removeAttr("disabled");
 				$('#Botonexportarreporteinscripcionespdf').removeAttr("disabled");
-
-				CalcularTotalDeregistrosEnConsulta();
-			})
+			});
 		}
 		else{
 			 $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando el reporte.."},{type: "info", z_index: 10000, delay: 5000});   

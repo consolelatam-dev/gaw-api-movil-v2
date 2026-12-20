@@ -155,17 +155,15 @@ $("#input-buscar-cursos-asignados-grado").on("keyup", function() {
 	});
 });
 
-// drag and drop cursos asignados a un grado
 dragula([document.getElementById("listado-cursos-asignados-grado")], {
 	moves: function(el, container, handle) {
 		return handle.classList.contains('ordenar-curso');
 	},
 });
 
-//Accion botones , consultar, borrar, exportar a excel y pdf
 
 $('#consolidado-BotonConsultarReporte').on('click',function(){
-	//var json = {ciclo: $('#consolidado-reportefiltroporciclo').val() , nivel : $('#consolidado-reportefiltropornivel').val(), grado : $('#consolidado-reportefiltroporgrado').val(), notas : $('#consolidado-reportefiltropornota').val() , semestre : $('#consolidado-resportefiltrosemestre').val()}
+	paginatornumeroseleccionado = 1;
 	ConsultarReportes($('#consolidado-formulariodatosconsultareportes').serialize());
 });
 
@@ -267,6 +265,8 @@ function consultarReportesConOrdenamientoPorCursos(datos) {
 			data: payload,
 			success: function(response) {
 				if(!response.result) {
+					generandoreporteconsulta = false;
+					botonloading.button("reset");
 					$.notify({
 						icon: "fa fa-times",
 						message: response.message,
@@ -358,14 +358,14 @@ function consultarReportesSinOrdenamientoPorCursos(datos) {
 			}else{
 				$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 			}
+			CalcularTotalDeregistrosEnConsulta();
+		}).fail(avisarErrorDeReporte).always(function(){
 			generandoreporteconsulta = false;
 			botonloading.button("reset");
 			$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
 			$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
 			$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
-
-			CalcularTotalDeregistrosEnConsulta();
-		})
+		});
 	}
 	else{
 		 $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando el reporte.."},{type: "info", z_index: 10000, delay: 5000});   
@@ -432,7 +432,8 @@ function DibujarTablaReporte(notascursogrado)
 					   innrecibo += '<tr>';
 						   innrecibo += '<td>'+estudiante.nombre+'</td>';
 						   $.each(estudiante.notas,function(indicen, nota){
-							innrecibo += '<td style="color: '+((FormatearValoresnull(nota.nota) < 60) ? "#d26a5c" : "#46c37b")+'">'+FormatearValoresnull(nota.nota)+'</td>';
+							var valor = notaParaMostrar(nota.nota);
+							innrecibo += '<td style="color: '+(valor < 60 ? "#d26a5c" : "#46c37b")+'">'+valor+'</td>';
 						   });
 					   innrecibo += '</tr>';
 			   })
@@ -455,12 +456,13 @@ function verificarGradoConMasCursos(grados){
 	return cantidadalta;
 }
 
-function FormatearValoresnull(valornull)
+// Misma regla que app/Reportes/NotaDeReporte.php (Excel y PDF): redondea, pero 59.75 se muestra como 59, no como 60.
+function notaParaMostrar(nota)
 {
-	if(valornull === null || valornull === "null")
-		return 0;
-	else
-		return parseInt(valornull);
+	var conDecimales = $('#consolidado-Block-filtros-reportes [data-decimalesreportenotas]').data('decimalesreportenotas') === "TRUE";
+	var factor = conDecimales ? 100 : 1;
+	var redondeada = Math.round(nota * factor) / factor;
+	return nota < 60 && redondeada >= 60 ? Math.floor(nota * factor) / factor : redondeada;
 }
 
 $('#consolidado-BotonBorrardatosconsulta').on('click',function(){

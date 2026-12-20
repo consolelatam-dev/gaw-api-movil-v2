@@ -73,7 +73,6 @@ $(document).ready(function(){
 	}
 
 
-	//CalcularTotalDeregistrosEnConsulta();
 	function CalcularTotalDeregistrosEnConsulta(){
 		TotalRegistrosEnTablaReporte = $('#consolidado-tabla-reportes tbody tr.filas').length;
 		if(TotalRegistrosEnTablaReporte >= 1){
@@ -101,12 +100,8 @@ $(document).ready(function(){
 
 		if(!generandoreporteconsulta)
 		{
-			//$('#consolidado-tabla-reportes tbody').html("");
 			generandoreporteconsulta = true;
 			var botonloading = $("#consolidado-BotonConsultarReporte").button("loading");
-			//$('#consolidado-BotonBorrardatosconsulta').attr("disabled","");
-			//$('#consolidado-Botonexportarreporteexcel').attr("disabled","");
-			//$('#consolidado-Botonexportarreportepdf').attr("disabled","");
 			$.getJSON('graficas/graficacuadrodehonor', datos,function(result) {
 				if(result.result){
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
@@ -114,14 +109,10 @@ $(document).ready(function(){
 				}else{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 				}
-
+			}).fail(avisarErrorDeReporte).always(function(){
 				generandoreporteconsulta = false;
 				botonloading.button("reset");
 				$('#consolidado-BotonBorrardatosconsulta').removeAttr("disabled");
-				//$('#consolidado-Botonexportarreporteexcel').removeAttr("disabled");
-				//$('#consolidado-Botonexportarreportepdf').removeAttr("disabled");
-
-				//CalcularTotalDeregistrosEnConsulta();
 			});
 		}
 		else{
@@ -163,8 +154,6 @@ $(document).ready(function(){
 			    var options = {
 			    	physics:{
 			           stabilization: true,
-			           //enabled : false,
-			           // solver : "repulsion"
 			       },
 			       layout : {
 			       	randomSeed : 2
@@ -195,56 +184,6 @@ $(document).ready(function(){
 	})
 
 
-	/*var grados = [{
-		nombre : "Primero Basico",
-		alumnos :[{
-			nombre:"andres"
-		},{
-			nombre :"Julio"
-		},{
-			nombre : "Alexander"
-		}]
-	},{
-		nombre:"Bachiller en computación",
-		alumnos : [{
-			nombre : "Santiago"
-		},{
-			nombre : "Alejandro" 
-		}]
-	}]*/
 	
-	/*$.getJSON('graficas/graficacuadrodehonor', {ciclo: '3eg1285g8476'},function(result) {
-			if(result.result){
-				var nodes = [];
-				var edges = [];
-				$.each(result.records,function(index,value){
-					nod++;
-					nodes.push({id:value.id,label:value.nombre,shapes:'box',color : "#7BE141"});
-					$.each(value.alumnos,function(indice,valor){
-						nodes.push({id:valor.id,label:valor.nombre});
-						edges.push({from:value.id, to:valor.id});
-					})
-				})
-
-			    var container = document.getElementById('grafica-cuadro-de-honor');
-			    var data = {
-			        nodes: nodes,
-			        edges: edges
-			    };
-			    var options = {
-			    	physics:{
-			           stabilization: true,
-			       },
-			       layout : {
-			       	randomSeed : 2
-			       }
-			    };
-
-			    var network = new vis.Network(container, data, options);
-
-			}else{
-
-			}
-	});*/
 
 });

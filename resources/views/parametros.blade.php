@@ -227,7 +227,7 @@
                             <div class="col-xs-4">
                                 <select class="form-control input-sm cambiarformatosolvencia">
                                     <option value="INDIVIDUAL" {{ $formatoSolvencia === 'INDIVIDUAL' ? 'selected' : '' }}>Individual (1 por hoja)</option>
-                                    <option value="MULTIPLE" {{ $formatoSolvencia === 'MULTIPLE' ? 'selected' : '' }}>Múltiple (3 por hoja)</option>
+                                    <option value="MULTIPLE" {{ $formatoSolvencia === 'MULTIPLE' ? 'selected' : '' }}>Múltiple (4 por hoja)</option>
                                 </select>
                             </div>
                         </div>

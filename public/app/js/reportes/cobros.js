@@ -141,7 +141,6 @@ $(document).ready(function(){
 
 
 
-	/*Accion botones , consultar, borrar, exportar a excel y pdf*/
 
 	$('#btn-search-data').on('click',function(){
 		searchDataReport($('#frm-data-report-payments').serialize());
@@ -165,10 +164,11 @@ $(document).ready(function(){
 				}else{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 				}
+			}).fail(avisarErrorDeReporte).always(function(){
 				inProcess = false;
 				btnLoading.button("reset");
 				enableBtn();
-			})
+			});
 		}
 		else{
 			 $.notify({icon: "fa fa-times" , message : "Informacion: procesando reporte.."},{type: "info", z_index: 10000, delay: 5000});   

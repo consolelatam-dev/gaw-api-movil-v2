@@ -58,6 +58,14 @@ class ReciboDetalles extends Model
         return '';
     }
 
+    public function getFullDescriptionAttribute()
+    {
+        $origen = $this->ficha_cargo->cargo_grado ?: $this->ficha_cargo;
+        $descripcion = $origen->cargo ? $origen->cargo->descripcion : '';
+
+        return trim(preg_replace('/\s+/u', ' ', $descripcion));
+    }
+
     public function getSubTotalAttribute(){
         return ( ($this->monto * $this->cantidad) + $this->monto_mora);
     }

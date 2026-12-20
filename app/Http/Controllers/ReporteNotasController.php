@@ -7,12 +7,15 @@ use App\Notas;
 use App\DocenteCursos;
 use App\CicloGrados;
 use App\FichaInscripciones;
+use App\Reportes\ReportePdf;
 use Excel;
 use Hashids;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Support\Jsonable;
 class ReporteNotasController extends Controller
 {
+	const VISTAS_PDF = 'layouts.reportes.notas.pdfboletas.';
+
 	protected $message = "";
 	protected $result = false;
 	protected $statusCode = 200;
@@ -23,16 +26,28 @@ class ReporteNotasController extends Controller
 		return "excel";
 	}
 	public function ReportePDFNotasAlumnosYBimestres(Request $request){
-		  /*ini_set('memory_limit', '256M');
-		  ini_set("max_execution_time", 70);*/
-		  $arraynotasalumnos = array();
-		  $arraynotasalumnos  = $this->PaginarColecciones($request,$this->FiltrosNotasAlumnoYBimestres($request))->toArray();
-		  $arraynew =  $arraynotasalumnos['data'];
-		  $view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynew'))->render();
-	      $pdf = \App::make('dompdf.wrapper');
-		  $pdf->loadHTML($view);
-		  $pdf->setPaper('legal', 'portrait');
-	      return $pdf->stream('reportenotas');
+		return $this->pdfDeBoletas(function () use ($request) {
+			return $this->FiltrosNotasAlumnoYBimestres($request);
+		});
+	}
+
+	/** Recibe una función para que la consulta también corra con los límites ya ampliados. */
+	private function pdfDeBoletas(callable $consultar){
+		ini_set('memory_limit', '256M');
+		ini_set('max_execution_time', 70);
+
+		return (new ReportePdf('Legal'))->respuesta($this->partesDelPdf($consultar()), 'reportenotas');
+	}
+
+	private function partesDelPdf($estudiantes){
+		yield view(self::VISTAS_PDF . 'encabezado')->render();
+		foreach (array_values($estudiantes) as $i => $estudiante) {
+			if ($i > 0) {
+				yield '<pagebreak />';
+			}
+			yield view(self::VISTAS_PDF . 'boleta', ['estudiante' => $estudiante, 'numero' => $i + 1])->render();
+		}
+		yield view(self::VISTAS_PDF . 'pie')->render();
 	}
 
 	public function ConsultaNotasAlumnosYBimestres(Request $request){
@@ -68,7 +83,7 @@ class ReporteNotasController extends Controller
 
 	public function PaginarColecciones($request,$colleccion){
 		$page =  (!empty($request['page']) ? $request['page'] : 1);
-		$perPage = 20; //numero de pagina
+		$perPage = 20;
 		$offset = ($page * $perPage) - $perPage; 
 
 		return new LengthAwarePaginator(
@@ -153,10 +168,6 @@ class ReporteNotasController extends Controller
 					foreach ($consulta as  $grado){
 						 if($grado->estado == 1){
 
-							/*$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
-								'nivel' => $grado->grado->nivel,
-								'es_semestral' => $grado->grado->es_semestral,
-								'estudiantes' => array());*/
 
 							if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
 								foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
@@ -244,6 +255,7 @@ class ReporteNotasController extends Controller
 											array_push($arraynotas, array(
 												'grado' => array(
 													'nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
+													'ciclo' => $grado->ciclo->ciclo,
 													'nivel' => $grado->grado->nivel,
 													'es_semestral' => $grado->grado->es_semestral,
 													'semestre' => $semestre,
@@ -274,10 +286,6 @@ class ReporteNotasController extends Controller
 					foreach ($consulta as  $grado){
 					   	if($grado->grado->nivel == $nivel){	 
 							 if($grado->estado == 1){
-								/*$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
-									'nivel' => $grado->grado->nivel,
-									'es_semestral' => $grado->grado->es_semestral,
-									'estudiantes' => array());*/
 								if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
 									foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
 												if($ficha->estado == 1){
@@ -317,9 +325,6 @@ class ReporteNotasController extends Controller
 												}
 									}
 								}
-								/*if(count($arraygrados['estudiantes']) > 0){
-									array_push($arraynotas,$arraygrados);
-								}*/
 							}
 						}
 					}
@@ -369,6 +374,7 @@ class ReporteNotasController extends Controller
 												array_push($arraynotas, array(
 													'grado' => array(
 														'nombre'=> $ficha->ciclogrado_reporte->grado->nombre ." ".$ficha->ciclogrado_reporte->seccion->letra." ".$ficha->ciclogrado_reporte->grado->descripcion_nivel." ".$ficha->ciclogrado_reporte->ciclo->ciclo,
+														'ciclo' => $ficha->ciclogrado_reporte->ciclo->ciclo,
 														'nivel' => $ficha->ciclogrado_reporte->grado->nivel,
 														'es_semestral' => $ficha->ciclogrado_reporte->grado->es_semestral,
 														'semestre' => $semestre,
@@ -397,10 +403,6 @@ class ReporteNotasController extends Controller
 					   	if($grado->grado->nivel == $nivel){	 
 							 if($grado->estado == 1){
 
-								/*$arraygrados = array('nombre'=> $grado->grado->nombre ." ".$grado->seccion->letra." ".$grado->grado->descripcion_nivel." ".$grado->ciclo->ciclo,
-									'nivel' => $grado->grado->nivel,
-									'es_semestral' => $grado->grado->es_semestral,
-									'estudiantes' => array());*/
 								if(!empty($grado->reportenotasconsolidadosfichaestudiantes) && count($grado->reportenotasconsolidadosfichaestudiantes) > 0){
 									foreach ($grado->reportenotasconsolidadosfichaestudiantes as $ficha){
 										if($ficha->estado == 1){
@@ -438,9 +440,6 @@ class ReporteNotasController extends Controller
 												}
 									}
 								}
-								/*if(count($arraygrados['estudiantes']) > 0){
-									array_push($arraynotas,$arraygrados);
-								}*/
 							}
 						}
 					}
@@ -460,7 +459,6 @@ class ReporteNotasController extends Controller
         array_multisort($arrAux, $order, $arrIni);
     }
 
-	// MODIFICACION DE METODOS UTILIZADOS PARA GENERAR BOLETAS DE CALIFICACIONES
 	public function consultaNotasAlumnosYBimestresWeb(Request $request) {
 		try {
 			$payload = json_decode($request->input("parametros"), true);
@@ -569,28 +567,10 @@ class ReporteNotasController extends Controller
 	}
 
 	public function ReportePDFNotasAlumnosYBimestresWeb(Request $request) {
-		/*ini_set('memory_limit', '256M');
-		ini_set("max_execution_time", 70);*/
-		$parametros = json_decode($request->input("parametros"), true);
-		$cursosOrdenadosHashId = $parametros["cursosOrdenados"];
-		$datosPaginacion = [
-			"ciclo" => $parametros["ciclo"],
-			"nivel" => $parametros["nivel"],
-			"grado" => $parametros["grado"],
-			"ficha" => $parametros["ficha"],
-			"semestre" => $parametros["semestre"],
-			"page" => $parametros["page"],
-			"url" => $request->url(),
-		];
+		return $this->pdfDeBoletas(function () use ($request) {
+			$parametros = json_decode($request->input("parametros"), true);
 
-		$resultadoFiltrosNotasAlumnoYBimestresWeb = $this->filtrosNotasAlumnoYBimestresWeb($parametros);
-		$notasAlumnoYBimestreOrdenadas = $this->ordenarReporteNotasAlumnosYBimestresPorCurso($cursosOrdenadosHashId, $resultadoFiltrosNotasAlumnoYBimestresWeb);
-		$arraynotasalumnos = $this->paginarColeccionesWeb($datosPaginacion, $notasAlumnoYBimestreOrdenadas)->toArray();
-		$arraynew = $arraynotasalumnos['data'];
-		$view =  \View::make('layouts.reportes.notas.pdfreportenotasalumnosybimestres', compact('arraynew'))->render();
-		$pdf = \App::make('dompdf.wrapper');
-		$pdf->loadHTML($view);
-		$pdf->setPaper('legal', 'portrait');
-		return $pdf->stream('reportenotas');
-  }
+			return $this->ordenarReporteNotasAlumnosYBimestresPorCurso($parametros["cursosOrdenados"], $this->filtrosNotasAlumnoYBimestresWeb($parametros));
+		});
+	}
 }

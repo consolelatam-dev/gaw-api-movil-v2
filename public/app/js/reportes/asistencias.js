@@ -43,9 +43,7 @@ $(document).ready(function(){
 
 	function consultarTodosLosEmpleadosXTipo () {
 		$('#reporteasistenciasfiltroporusuarios').html('<option value="0">Todos</option>').trigger("change");
-		//$('#resportecobrosfiltroporficha').html('<option value="0">Todos</option>').trigger("change");
 		var tipousuario = $('#reporteasistenciasfiltrotipousuario').val();
-		//var nivelaplica = $('#reportecobrosfiltropornivel').val();
 
 		$.getJSON("ws/web/usuariosporrol/"+tipousuario,function(result){
 			if(result.result) {
@@ -80,8 +78,7 @@ $(document).ready(function(){
 			{
 				$(result.records)
 				{
-					//var opt = '<option value="0">Todos</option>';
-					var opt = '';// '<option value="'+result.records[0].id+'">'+result.records[0].ciclo+'</option>';
+					var opt = '';
 					$.each(result.records,function(indice,valor){
 						opt += '<option value='+valor.id+'>'+valor.ciclo+'</option>';
 					});
@@ -182,7 +179,6 @@ $(document).ready(function(){
 	
     $('#formulariodatosconsultareportes').on('change','#fecha_fin, #fecha_inicio',function(){
        
-        //ValidarFechasCrearCargo();
     })
 
     function ValidarFechasCrearCargo()
@@ -221,9 +217,17 @@ $(document).ready(function(){
 
 
 
-	/*Accion botones , consultar, borrar, exportar a excel y pdf*/
+
+	function faltanFechas() {
+		if ($('#fecha_inicio').val() != "" && $('#fecha_fin').val() != "") {
+			return false;
+		}
+		$.notify({icon: "fa fa-times", message: "Debe elegir la fecha de inicio y la fecha de fin."}, {type: "danger", z_index: 10000, delay: 5000});
+		return true;
+	}
 
 	$('#BotonConsultarReporte').on('click',function(){
+		if (faltanFechas()) return;
 		ConsultarReportes($('#formulariodatosconsultareportes').serialize());
 	});
 
@@ -245,21 +249,21 @@ $(document).ready(function(){
 				if(result.result)
 				{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "success", z_index: 10000, delay: 5000});		
-					//DibujarTablaReporte(result.records)
 					datosReporteConsultado = result.records;
 				}else{
 					$.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
 
 					datosReporteConsultado = [];
 				}
+				CalcularTotalDeregistrosEnConsulta();
+			}).fail(avisarErrorDeReporte).always(function(){
 				generandoreporteconsulta = false;
 				botonloading.button("reset");
 				$('#BotonBorrardatosconsulta').removeAttr("disabled");
 				$('#Botonexportarreporterecibosexcel').removeAttr("disabled");
 				$('#Botonexportarreporterecibospdf').removeAttr("disabled");
 				$('#BotonVistaPreviaReportes').removeAttr("disabled");
-				CalcularTotalDeregistrosEnConsulta();
-			})
+			});
 		}
 		else{
 			 $.notify({icon: "fa fa-times" , message : "Informacion : Aun se esta procesando el reporte.."},{type: "info", z_index: 10000, delay: 5000});   
@@ -396,10 +400,12 @@ $(document).ready(function(){
 
 
 	$('#Botonexportarreporterecibosexcel').on('click',function(){
+		if (faltanFechas()) return;
 		window.location.href = "reporte/reporteexcelasistencias?"+$('#formulariodatosconsultareportes').serialize();
 	})
 
 	$('#Botonexportarreporterecibospdf').on('click',function(e){
+		if (faltanFechas()) return;
 		var urlreporte = "reporte/reportepdfasistencias?"+$('#formulariodatosconsultareportes').serialize();
 		window.open(urlreporte,'_blank');
 	})
