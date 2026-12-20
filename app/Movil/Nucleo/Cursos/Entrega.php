@@ -17,6 +17,8 @@ class Entrega
     public $entregadaEl;
     /** El nombre que tenía el archivo en el teléfono. */
     public $archivo;
+    /** De dónde se descarga. El alumno no la recibe todavía. */
+    public $direccion;
 
     public function __construct($numeroDeEstado, $nota, DateTimeInterface $entregadaEl = null, $direccion = null)
     {
@@ -25,6 +27,7 @@ class Entrega
         $this->nota = $nota === null ? null : (float) $nota;
         $this->entregadaEl = $entregadaEl;
         $this->archivo = $this->nombreDeArchivo((string) $direccion);
+        $this->direccion = (string) $direccion === '' ? null : $direccion;
     }
 
     /** gaw guarda "cuaderno.pdf" como ".../cuaderno__1797189815.pdf" para que no se repita. */

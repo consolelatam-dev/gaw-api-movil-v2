@@ -2,7 +2,7 @@
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 
-/** El alumno entra por v2 y pide una llave de /mobile para sus cursos. */
+/** Quien entra por v2 pide una llave de /mobile para lo que todavía se guarda ahí. */
 class LlaveAnteriorTest extends TestCase
 {
     use DatabaseTransactions;
@@ -17,10 +17,13 @@ class LlaveAnteriorTest extends TestCase
         }
     }
 
-    public function testLaLlaveDelAlumnoAbreMobileConSuPropiaCuenta()
+    /** @dataProvider rolesConLlave */
+    public function testLaLlaveAbreMobileConSuPropiaCuenta($rol)
     {
-        $this->crearUsuario('luis@prueba.local', 5);
-        $ana = $this->crearUsuario('ana@prueba.local', 5);
+        DB::table('ciclos')->where('ciclo', date('Y'))->exists()
+            ?: DB::table('ciclos')->insert(['ciclo' => date('Y'), 'activo' => 1]);
+        $this->crearUsuario('luis@prueba.local', $rol);
+        $ana = $this->crearUsuario('ana@prueba.local', $rol);
 
         $llave = $this->pedirLlave($this->entrar('ana@prueba.local'))['token'];
         $this->assertResponseStatus(200);
@@ -30,6 +33,11 @@ class LlaveAnteriorTest extends TestCase
         $this->assertEquals($ana, $this->cuerpo()['records']['usuario']['id']);
     }
 
+    public function rolesConLlave()
+    {
+        return ['alumno' => [5], 'docente' => [3]];
+    }
+
     public function testPedirLaLlaveNoCambiaElTelefonoDeLosAvisos()
     {
         $id = $this->crearUsuario('ana@prueba.local', 5, ['token_device' => 'telefono']);
@@ -37,14 +45,12 @@ class LlaveAnteriorTest extends TestCase
         $this->seeInDatabase('users', ['id' => $id, 'token_device' => 'telefono']);
     }
 
-    public function testSoloElAlumnoLaRecibe()
+    public function testElEncargadoNoLaRecibe()
     {
-        foreach ([3, 6] as $rol) {
-            $id = $this->crearUsuario("rol$rol@prueba.local", $rol);
-            $this->pedirLlave($this->entrar("rol$rol@prueba.local"));
-            $this->comprobarError(403, 'sin_permiso');
-            $this->seeInDatabase('users', ['id' => $id, 'remember_token' => null]);
-        }
+        $id = $this->crearUsuario('rosa@prueba.local', 6);
+        $this->pedirLlave($this->entrar('rosa@prueba.local'));
+        $this->comprobarError(403, 'sin_permiso');
+        $this->seeInDatabase('users', ['id' => $id, 'remember_token' => null]);
     }
 
     public function testSinSesionVigenteNoHayLlave()

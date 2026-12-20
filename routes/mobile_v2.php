@@ -22,4 +22,7 @@ Route::group(['middleware' => ExigirSesion::class], function () {
     Route::get('alumnos/{alumno}/pagos', 'AlumnosController@pagos')->where('alumno', '[0-9]+');
     Route::get('cursos', 'CursosController@listar');
     Route::get('unidades/{unidad}/temas', 'CursosController@temas')->where('unidad', '[0-9]+');
+    Route::get('docente/cursos', 'DocenteController@cursosQueDa');
+    Route::get('docente/unidades/{unidad}/temas', 'DocenteController@temas')->where('unidad', '[0-9]+');
+    Route::get('docente/tareas/{tarea}/entregas', 'DocenteController@entregas')->where('tarea', '[0-9]+');
 });

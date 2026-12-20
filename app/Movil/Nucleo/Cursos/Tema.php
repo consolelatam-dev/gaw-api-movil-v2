@@ -9,7 +9,7 @@ class Tema
     public $descripcion;
     /** Lo máximo que pueden sumar sus tareas. */
     public $puntos;
-    /** @var Tarea[] */
+    /** @var array Tarea para el alumno, TareaConResumen para el docente */
     public $tareas = [];
 
     public function __construct($id, $titulo, $descripcion, $puntos)

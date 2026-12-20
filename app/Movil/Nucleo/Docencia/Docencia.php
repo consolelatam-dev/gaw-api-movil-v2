@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Movil\Nucleo\Docencia;
+
+use App\Movil\Nucleo\Cursos\Tema;
+
+/** Lo que da un docente. Un curso suyo es uno activo que tiene a su nombre, en ese año. */
+interface Docencia
+{
+    /** @return int|null el primero de esos años en que da algún curso */
+    public function primerCiclo($docenteId, $desdeCiclo, $hastaCiclo);
+
+    /** @return Grado[] sus cursos con las unidades abiertas, del grado más bajo al más alto */
+    public function grados($docenteId, $ciclo);
+
+    /** Si es una unidad abierta de un curso suyo. */
+    public function tieneUnidad($docenteId, $ciclo, $unidadId);
+
+    /** Si es una tarea de una unidad abierta de un curso suyo. */
+    public function tieneTarea($docenteId, $ciclo, $tareaId);
+
+    /** @return Tema[] con sus tareas como TareaConResumen */
+    public function temas($unidadId);
+
+    /** @return EntregaDeAlumno[] una por alumno activo en la sección que tiene la tarea, por nombre */
+    public function entregas($tareaId);
+}

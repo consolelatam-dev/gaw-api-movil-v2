@@ -26,6 +26,7 @@ tags:
   - name: Sesión
   - name: Familia
   - name: Cursos
+  - name: Docente
   - name: Avisos
 
 paths:
@@ -188,8 +189,8 @@ paths:
       tags: [Sesión]
       summary: Provisional, pedir un token de /mobile
       description: |
-        Solo alumnos. Entregar una tarea sigue en /mobile, que no acepta la sesión de v2.
-        Se borra cuando entregar pase a v2: no usarla en nada nuevo.
+        Solo alumnos y docentes. Lo que guardan (entregas, temas, tareas y notas) sigue en /mobile,
+        que no acepta la sesión de v2. Se borra cuando pase a v2: no usarla en nada nuevo.
       deprecated: true
       responses:
         '200':
@@ -380,6 +381,107 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /docente/cursos:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verCursosDelDocente
+      tags: [Docente]
+      summary: Ver los cursos que da el docente
+      description: |
+        Solo docentes. Son los de este año o, si en este no da ninguno, los del siguiente.
+        Sin cursos, `ciclo` es null y `grados` llega vacío.
+      responses:
+        '200':
+          description: Los cursos activos, del grado más bajo al más alto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CursosDelDocente' }
+              example:
+                ciclo: 2026
+                grados:
+                  - id: 593
+                    nombre: Primero Básico A
+                    cursos:
+                      - { id: 21, nombre: Matemática, unidades: [{ id: 2658, nombre: Unidad 1 }] }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/unidades/{unidad}/temas:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Unidad'
+    get:
+      operationId: verTemasDelDocente
+      tags: [Docente]
+      summary: Ver los temas de una unidad con el resumen de sus tareas
+      description: |
+        Solo docentes. Las entregas de cada alumno se piden aparte, por tarea.
+        Solo cuenta a los alumnos con inscripción activa en la sección.
+      responses:
+        '200':
+          description: Los temas, en el orden en que se crearon
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TemasDelDocente' }
+              example:
+                temas:
+                  - id: 301
+                    titulo: La célula
+                    descripcion: Partes y función
+                    puntos: 30
+                    tareas:
+                      - id: 401
+                        titulo: Ensayo
+                        instrucciones: Una página
+                        valor: 10
+                        abre: '2026-09-01T08:00:00-06:00'
+                        vence: '2026-09-08T23:59:59-06:00'
+                        acepta_atrasos: false
+                        asignados: 35
+                        entregaron: 31
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/UnidadNoEncontrada' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/tareas/{tarea}/entregas:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Tarea'
+    get:
+      operationId: verEntregas
+      tags: [Docente]
+      summary: Ver las entregas de una tarea
+      description: |
+        Solo docentes. Una por alumno con inscripción activa en la sección que tiene la tarea asignada.
+      responses:
+        '200':
+          description: Las entregas, por nombre del alumno
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Entregas' }
+              example:
+                entregas:
+                  - alumno: { id: 201, nombres: Luis, apellidos: Prueba }
+                    entrega:
+                      estado: entregada
+                      nota: null
+                      entregada_el: '2026-09-07T16:20:00-06:00'
+                      archivo: ensayo.pdf
+                      direccion: https://archivos.invalid/ensayo__1797189815.pdf
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
   /dispositivo:
     parameters:
       - $ref: '#/components/parameters/VersionDeLaApp'
@@ -432,9 +534,17 @@ components:
       name: unidad
       in: path
       required: true
-      description: El id que da `GET /cursos`.
+      description: El id que da `GET /cursos` o `GET /docente/cursos`.
       schema: { type: integer }
       example: 2658
+
+    Tarea:
+      name: tarea
+      in: path
+      required: true
+      description: El id que da `GET /docente/unidades/{unidad}/temas`.
+      schema: { type: integer }
+      example: 401
 
   responses:
     DatosInvalidos:
@@ -573,6 +683,18 @@ components:
                     properties:
                       codigo: { enum: [unidad_no_encontrada] }
           example: { error: { codigo: unidad_no_encontrada, mensaje: 'No encontramos esa unidad entre tus cursos.' } }
+    TareaNoEncontrada:
+      description: No existe o no es de sus cursos. Responde igual en los dos casos
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [tarea_no_encontrada] }
+          example: { error: { codigo: tarea_no_encontrada, mensaje: 'No encontramos esa tarea entre tus cursos.' } }
     VersionVieja:
       description: La app tiene que actualizarse
       content:
@@ -775,20 +897,22 @@ components:
             nombre: { type: string, description: 'Con la sección.' }
         cursos:
           type: array
+          items: { $ref: '#/components/schemas/Curso' }
+
+    Curso:
+      type: object
+      required: [id, nombre, unidades]
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        unidades:
+          type: array
           items:
             type: object
-            required: [id, nombre, unidades]
+            required: [id, nombre]
             properties:
               id: { type: integer }
               nombre: { type: string }
-              unidades:
-                type: array
-                items:
-                  type: object
-                  required: [id, nombre]
-                  properties:
-                    id: { type: integer }
-                    nombre: { type: string }
 
     Temas:
       type: object
@@ -829,6 +953,82 @@ components:
             nota: { type: number, nullable: true }
             entregada_el: { type: string, format: date-time, nullable: true }
             archivo: { type: string, nullable: true, description: 'El nombre que tenía en el teléfono.' }
+
+    CursosDelDocente:
+      type: object
+      required: [ciclo, grados]
+      properties:
+        ciclo: { type: integer, nullable: true }
+        grados:
+          type: array
+          items:
+            type: object
+            required: [id, nombre, cursos]
+            properties:
+              id: { type: integer, description: 'De la sección: "Primero A" y "Primero B" tienen distinto id.' }
+              nombre: { type: string, description: 'Con la sección.' }
+              cursos:
+                type: array
+                items: { $ref: '#/components/schemas/Curso' }
+
+    TemasDelDocente:
+      type: object
+      required: [temas]
+      properties:
+        temas:
+          type: array
+          items:
+            type: object
+            required: [id, titulo, descripcion, puntos, tareas]
+            properties:
+              id: { type: integer }
+              titulo: { type: string }
+              descripcion: { type: string }
+              puntos: { type: integer, description: 'Lo máximo que pueden sumar sus tareas.' }
+              tareas:
+                type: array
+                items: { $ref: '#/components/schemas/TareaConResumen' }
+
+    TareaConResumen:
+      type: object
+      required: [id, titulo, instrucciones, valor, abre, vence, acepta_atrasos, asignados, entregaron]
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        instrucciones: { type: string }
+        valor: { type: number }
+        abre: { type: string, format: date-time, nullable: true }
+        vence: { type: string, format: date-time, nullable: true }
+        acepta_atrasos: { type: boolean }
+        asignados: { type: integer }
+        entregaron: { type: integer, description: 'Calificados o no.' }
+
+    Entregas:
+      type: object
+      required: [entregas]
+      properties:
+        entregas:
+          type: array
+          items:
+            type: object
+            required: [alumno, entrega]
+            properties:
+              alumno:
+                type: object
+                required: [id, nombres, apellidos]
+                properties:
+                  id: { type: integer }
+                  nombres: { type: string }
+                  apellidos: { type: string }
+              entrega:
+                type: object
+                required: [estado, nota, entregada_el, archivo, direccion]
+                properties:
+                  estado: { type: string, enum: [sin_entregar, entregada, calificada] }
+                  nota: { type: number, nullable: true }
+                  entregada_el: { type: string, format: date-time, nullable: true }
+                  archivo: { type: string, nullable: true, description: 'El nombre que tenía en el teléfono.' }
+                  direccion: { type: string, nullable: true, description: 'De dónde se descarga.' }
 
     Dispositivo:
       type: object

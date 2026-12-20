@@ -31,6 +31,7 @@ class ErroresDeV2
         Rechazo::SIN_PERMISO => [403, 'Tu cuenta no puede ver esto.'],
         Rechazo::ALUMNO_NO_ENCONTRADO => [404, 'No encontramos a ese alumno entre los tuyos.'],
         Rechazo::UNIDAD_NO_ENCONTRADA => [404, 'No encontramos esa unidad entre tus cursos.'],
+        Rechazo::TAREA_NO_ENCONTRADA => [404, 'No encontramos esa tarea entre tus cursos.'],
         Rechazo::VERSION_VIEJA => [426, 'Actualiza la app para seguir.'],
     ];
 

@@ -4,16 +4,14 @@ namespace App\Movil\Datos;
 
 use App\Movil\Nucleo\Cursos\Curso;
 use App\Movil\Nucleo\Cursos\Cursos;
-use App\Movil\Nucleo\Cursos\Entrega;
 use App\Movil\Nucleo\Cursos\Inscripcion;
-use App\Movil\Nucleo\Cursos\Tarea;
-use App\Movil\Nucleo\Cursos\Tema;
 use App\Movil\Nucleo\Cursos\Unidad;
-use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 
 class CursosEnMySql implements Cursos
 {
+    use ArmaTemas;
+
     const UNIDAD_ABIERTA = 'u.teacher_course_id = dc.id AND u.open = 1 AND u.deleted_at IS NULL';
 
     public function inscripciones($alumnoId, $desdeCiclo, $hastaCiclo)
@@ -76,7 +74,6 @@ class CursosEnMySql implements Cursos
         );
     }
 
-    /** Cada fila es una tarea. Un tema sin tareas trae una sola fila, con la tarea en null. */
     public function temas($unidadId, $alumnoId)
     {
         $filas = DB::select(
@@ -91,38 +88,8 @@ class CursosEnMySql implements Cursos
             [$alumnoId, $unidadId]
         );
 
-        $temas = [];
-        foreach ($filas as $fila) {
-            if (!isset($temas[$fila->tema_id])) {
-                $temas[$fila->tema_id] = new Tema($fila->tema_id, $fila->tema, $fila->tema_descripcion, $fila->credits);
-            }
-            if ($fila->id !== null) {
-                $temas[$fila->tema_id]->tareas[$fila->id] = $this->tarea($fila);
-            }
-        }
-
-        return array_values($temas);
-    }
-
-    private function tarea($fila)
-    {
-        return new Tarea(
-            $fila->id,
-            $fila->title,
-            $fila->description,
-            $fila->value,
-            $fila->accept_delays,
-            $this->fecha($fila->active_since),
-            $this->fecha($fila->active_until),
-            $fila->entrega_id === null
-                ? null
-                : new Entrega($fila->status, $fila->score, $this->fecha($fila->delivered_at), $fila->path)
-        );
-    }
-
-    /** MySQL puede guardar "0000-00-00 00:00:00": es lo mismo que no tener fecha. */
-    private function fecha($texto)
-    {
-        return $texto === null || strpos($texto, '0000-00-00') === 0 ? null : new DateTimeImmutable($texto);
+        return $this->armarTemas($filas, function ($fila) {
+            return $this->armarTarea($fila, $fila->entrega_id === null ? null : $this->armarEntrega($fila));
+        });
     }
 }

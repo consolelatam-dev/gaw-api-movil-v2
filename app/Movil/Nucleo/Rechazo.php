@@ -26,6 +26,7 @@ class Rechazo extends Exception
     const SIN_PERMISO = 'sin_permiso';
     const ALUMNO_NO_ENCONTRADO = 'alumno_no_encontrado';
     const UNIDAD_NO_ENCONTRADA = 'unidad_no_encontrada';
+    const TAREA_NO_ENCONTRADA = 'tarea_no_encontrada';
     const VERSION_VIEJA = 'version_vieja';
 
     private $motivo;
