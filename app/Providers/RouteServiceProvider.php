@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Movil\Http\ApagarAppAnterior;
 use App\Movil\Http\ExigirVersion;
 use App\Movil\Http\SoloSecretaria;
 use Illuminate\Support\Facades\Route;
@@ -155,6 +156,7 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapMobileRoutes()
     {
         Route::group([
+            'middleware' => ApagarAppAnterior::class,
             'namespace' => $this->namespace,
             'prefix' => 'mobile',
         ], function($router) {
