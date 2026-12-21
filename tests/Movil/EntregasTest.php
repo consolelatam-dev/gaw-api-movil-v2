@@ -46,7 +46,7 @@ class EntregasTest extends TestCase
         $seccion = DB::table('ciclo_grados')->where('id', $this->seccionDe($ficha))->first();
         $carpeta = "tasks/ciclo-{$this->anio()}/grado-{$seccion->grado_id}/seccion-{$seccion->seccion_id}/curso-{$this->cursoDe($curso)}";
         $cuerpo = $this->cuerpo();
-        $this->assertRegExp('#\Ahttp://archivos/gam/' . $carpeta . '/mi_tarea__\d+\.pdf\z#', $cuerpo['direccion']);
+        $this->assertRegExp('#\Ahttp://archivos/gam/' . $carpeta . '/mi_tarea__\d{10}' . DB::table('assigned_tasks')->where('task_id', $tarea)->value('id') . '\d{4}\.pdf\z#', $cuerpo['direccion']);
         // El nombre sale de la dirección, donde los espacios ya son guiones bajos, como en /mobile
         $this->assertEquals(['entregada', null, 'mi_tarea.pdf'], [$cuerpo['estado'], $cuerpo['nota'], $cuerpo['archivo']]);
         $guardada = DB::table('assigned_tasks')->where('task_id', $tarea)->first();

@@ -13,10 +13,16 @@ class ArchivoDeEntrega
     const EXTENSIONES = ['jpg', 'jpeg', 'png', 'bmp', 'gif', 'pdf', 'doc', 'docx', 'txt', 'xls', 'xlsx'];
 
     private $almacen;
+    /** @var callable devuelve un número de 0 a 9999 */
+    private $azar;
 
-    public function __construct(Almacen $almacen)
+    /** @param callable|null $azar solo las pruebas lo cambian, para saber qué número sale */
+    public function __construct(Almacen $almacen, callable $azar = null)
     {
         $this->almacen = $almacen;
+        $this->azar = $azar ?: function () {
+            return random_int(0, 9999);
+        };
     }
 
     /**
@@ -40,7 +46,7 @@ class ArchivoDeEntrega
     /** @return string la dirección desde la que se descarga */
     public function subir(TareaPorEntregar $tarea, ArchivoRecibido $archivo, DateTimeInterface $ahora)
     {
-        return $this->almacen->guardar($tarea->carpeta(), $this->nombreEnElAlmacen($archivo, $ahora), $archivo);
+        return $this->almacen->guardar($tarea->carpeta(), $this->nombreEnElAlmacen($tarea, $archivo, $ahora), $archivo);
     }
 
     public function borrar($direccion)
@@ -48,8 +54,13 @@ class ArchivoDeEntrega
         $this->almacen->borrar($direccion);
     }
 
-    /** "mi tarea.pdf" queda "mi_tarea__1797189815.pdf", como en /mobile: así no se pisa con otro del mismo nombre. */
-    private function nombreEnElAlmacen(ArchivoRecibido $archivo, DateTimeInterface $ahora)
+    /**
+     * "mi tarea.pdf" queda "mi_tarea__1797189815" + asignación + 4 cifras al azar + ".pdf" (reglas 98 y 99).
+     * La asignación es distinta para cada alumno: dos compañeros nunca chocan, aunque lleguen en el mismo segundo.
+     * El azar cubre dos cambios del mismo alumno en el mismo segundo. Después de "__" van solo cifras, como en
+     * /mobile, para que Entrega saque el nombre original igual que antes.
+     */
+    private function nombreEnElAlmacen(TareaPorEntregar $tarea, ArchivoRecibido $archivo, DateTimeInterface $ahora)
     {
         $nombre = basename(str_replace('\\', '/', $archivo->nombre));
         $punto = strrpos($nombre, '.');
@@ -57,6 +68,8 @@ class ArchivoDeEntrega
         $extension = $punto === false ? '.' . $archivo->extensionReal : substr($nombre, $punto);
         $base = str_replace(' ', '_', $base === '' ? 'entrega' : $base);
 
-        return $base . '__' . $ahora->getTimestamp() . $extension;
+        $unico = $ahora->getTimestamp() . $tarea->asignacionId . sprintf('%04d', call_user_func($this->azar));
+
+        return $base . '__' . $unico . $extension;
     }
 }
