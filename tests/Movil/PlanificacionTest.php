@@ -141,12 +141,12 @@ class PlanificacionTest extends TestCase
     public function testLosTextosCabenEnLaBase()
     {
         list($mario, $unidad) = $this->docenteConUnidad();
-        $largo = str_repeat('á', 64);
+        $largo = str_repeat('á', 128);
         $casos = [
             [['titulo' => '  '], 'titulo_vacio', 'titulo'],
             [['titulo' => $largo . 'b'], 'texto_largo', 'titulo'],
             [['titulo' => 'Feliz 😀'], 'texto_con_emoji', 'titulo'],
-            [['descripcion' => str_repeat('a', 256)], 'texto_largo', 'descripcion'],
+            [['descripcion' => str_repeat('a', 2001)], 'texto_largo', 'descripcion'],
             [['descripcion' => '🌎'], 'texto_con_emoji', 'descripcion'],
             [['puntos' => 0], 'puntos_invalidos', 'puntos'],
         ];
@@ -163,7 +163,7 @@ class PlanificacionTest extends TestCase
         $tema = $this->tema($unidad, 'Tema');
         $casos = [
             [['titulo' => ''], 'titulo_vacio', 'titulo'],
-            [['instrucciones' => str_repeat('a', 256)], 'texto_largo', 'instrucciones'],
+            [['instrucciones' => str_repeat('a', 2001)], 'texto_largo', 'instrucciones'],
             [['valor' => 0], 'puntos_invalidos', 'valor'],
             [['valor' => 1.005], 'puntos_invalidos', 'valor'],
         ];
@@ -179,6 +179,30 @@ class PlanificacionTest extends TestCase
 
         $this->enviar($mario, 'POST', "docente/unidades/$unidad/temas", ['titulo' => $largo] + $this->temaNuevo());
         $this->assertResponseStatus(201);
+    }
+
+    /** B-21b: 128 en el título y 2000 en la descripción, con tildes y saltos de línea, llegan completos a la base. */
+    public function testLosTextosLargosSeGuardanCompletos()
+    {
+        list($mario, $unidad) = $this->docenteConUnidad();
+        $titulo = str_repeat('á', 128);
+        $texto = str_repeat("ñ\n", 1000);
+        $esperado = rtrim($texto);
+
+        $this->enviar($mario, 'POST', "docente/unidades/$unidad/temas", ['titulo' => $titulo, 'descripcion' => $texto, 'puntos' => 10]);
+        $this->assertResponseStatus(201);
+        $tema = $this->cuerpo()['id'];
+        $this->assertEquals(
+            ['title' => $titulo, 'description' => $esperado],
+            (array) DB::table('topics')->where('id', $tema)->first(['title', 'description'])
+        );
+
+        $this->enviar($mario, 'POST', "docente/temas/$tema/tareas", $this->tareaNueva(['titulo' => $titulo, 'instrucciones' => $texto]));
+        $this->assertResponseStatus(201);
+        $this->assertEquals(
+            ['title' => $titulo, 'description' => $esperado],
+            (array) DB::table('tasks')->where('id', $this->cuerpo()['id'])->first(['title', 'description'])
+        );
     }
 
     public function testElTituloNoSeRepiteEnLaUnidad()

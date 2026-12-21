@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CourseUnit;
 use App\Topic;
+use App\Movil\Nucleo\Planificacion\Textos;
 use App\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
@@ -114,8 +115,8 @@ class TopicController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'course_unit_id' => 'required|numeric',
-                'title'          => 'required|max:64',
-                'description'    => 'nullable|string|max:255',
+                'title'          => 'required|max:' . Textos::TITULO,
+                'description'    => 'nullable|string|max:' . Textos::DESCRIPCION,
                 'credits'        => 'required|numeric',
             ]);
 
@@ -256,6 +257,8 @@ class TopicController extends Controller
             $validator = Validator::make($request->all(), [
                 'user_id' => 'required|numeric',
                 'topic' => 'required|array',
+                'topic.title' => 'max:' . Textos::TITULO,
+                'topic.description' => 'nullable|string|max:' . Textos::DESCRIPCION,
             ]);
 
             if($validator->fails()) {
@@ -549,8 +552,8 @@ class TopicController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'course_unit_id' => 'required|numeric',
-                'title'          => 'required|max:64',
-                'description'    => 'nullable|string|max:255',
+                'title'          => 'required|max:' . Textos::TITULO,
+                'description'    => 'nullable|string|max:' . Textos::DESCRIPCION,
                 'credits'        => 'required|numeric',
             ]);
 
@@ -627,6 +630,8 @@ class TopicController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'topic' => 'required|array',
+                'topic.title' => 'max:' . Textos::TITULO,
+                'topic.description' => 'nullable|string|max:' . Textos::DESCRIPCION,
             ]);
 
             if($validator->fails()) {

@@ -29,8 +29,8 @@ class TaskRequest extends FormRequest
     {
         return [
             'topic_id' => 'required',
-            'title' => 'max:64|required',
-            'description' => 'max:255|nullable|string',
+            'title' => 'max:128|required',
+            'description' => 'max:2000|nullable|string',
             'value' => 'numeric|required',
             'active_since' => 'date|nullable',
             'active_until' => 'date|required',

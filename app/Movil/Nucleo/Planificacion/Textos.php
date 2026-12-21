@@ -4,11 +4,14 @@ namespace App\Movil\Nucleo\Planificacion;
 
 use App\Movil\Nucleo\Rechazo;
 
-/** Reglas 26 y 31: lo que cabe en las columnas de temas y tareas. */
+/**
+ * Reglas 26 y 31: lo que cabe en las columnas de temas y tareas. Desde la B-21b, la web y /mobile usan los mismos
+ * topes: si cambian aquí, cambian en todos lados.
+ */
 class Textos
 {
-    const TITULO = 64;
-    const DESCRIPCION = 255;
+    const TITULO = 128;
+    const DESCRIPCION = 2000;
     /** La base es utf8 de 3 bytes: un carácter de 4 bytes, como un emoji, no cabe. */
     const CUATRO_BYTES = '/[\x{10000}-\x{10FFFF}]/u';
 

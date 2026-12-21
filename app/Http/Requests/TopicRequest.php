@@ -30,7 +30,7 @@ class TopicRequest extends FormRequest
         return [
             'course_unit_id' => 'required',
             'title' => 'required|max:128',
-            'description' => 'max:255',
+            'description' => 'max:2000',
             'credits' => 'nullable',
         ];
     }

@@ -1352,16 +1352,16 @@ components:
       type: object
       required: [titulo, descripcion, puntos]
       properties:
-        titulo: { type: string, maxLength: 64, description: 'Sin emojis.' }
-        descripcion: { type: string, nullable: true, maxLength: 255 }
+        titulo: { type: string, maxLength: 128, description: 'Sin emojis.' }
+        descripcion: { type: string, nullable: true, maxLength: 2000 }
         puntos: { type: integer, description: 'Entero de 1 o más.' }
 
     TareaNueva:
       type: object
       required: [titulo, instrucciones, valor, abre, vence, acepta_atrasos]
       properties:
-        titulo: { type: string, maxLength: 64, description: 'Sin emojis.' }
-        instrucciones: { type: string, nullable: true, maxLength: 255 }
+        titulo: { type: string, maxLength: 128, description: 'Sin emojis.' }
+        instrucciones: { type: string, nullable: true, maxLength: 2000 }
         valor: { type: number, description: 'Mayor que 0, con dos decimales como máximo.' }
         abre: { type: string, nullable: true, minLength: 19, maxLength: 19, description: 'Hora del colegio, sin zona. Null: abre al guardar.' }
         vence: { type: string, minLength: 19, maxLength: 19, description: 'Hora del colegio, sin zona, como 2026-09-08T23:59:59.' }
@@ -1372,8 +1372,8 @@ components:
       required: [tema_id, titulo, instrucciones, valor, abre, vence, acepta_atrasos]
       properties:
         tema_id: { type: integer, description: 'Un tema de la misma unidad.' }
-        titulo: { type: string, maxLength: 64, description: 'Sin emojis.' }
-        instrucciones: { type: string, nullable: true, maxLength: 255 }
+        titulo: { type: string, maxLength: 128, description: 'Sin emojis.' }
+        instrucciones: { type: string, nullable: true, maxLength: 2000 }
         valor: { type: number, description: 'Mayor que 0, con dos decimales como máximo.' }
         abre: { type: string, nullable: true, minLength: 19, maxLength: 19, description: 'Hora del colegio, sin zona. Null: abre al guardar.' }
         vence: { type: string, minLength: 19, maxLength: 19, description: 'Hora del colegio, sin zona, como 2026-09-08T23:59:59.' }

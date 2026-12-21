@@ -1,4 +1,10 @@
 $(function() {
+    // B-21b: el formulario manda cada salto de línea como \r\n, y el servidor lo contaría como 2 caracteres.
+    // Con un solo \n, lo que el contador del formulario acepta también lo acepta el servidor.
+    function unSaltoPorLinea(texto) {
+        return texto.replace(/\r\n/g, "\n");
+    }
+
     function obtenerFechaFormatoISO8601(fechaHoraString) {
         let fechaHora = new Date(fechaHoraString);
         let year = fechaHora.getFullYear();
@@ -399,7 +405,7 @@ $(function() {
                         text: "Descripción",
                     });
                     const contenedorTemaDescripcion = $("<p></p>", {
-                        "style": "overflow-x: auto;",
+                        "style": "overflow-x: auto; white-space: pre-line;",
                         text: val.description,
                     })
                     const contenedorTemaEtiquetaCreditos = $("<h4></h4>", {
@@ -463,7 +469,7 @@ $(function() {
         const camposFormulario = $("#form-editar-tema").serializeArray();
         $(camposFormulario).each(function(i, val) {
             if(val.name != "_token") {
-                tema[val.name] = val.value;
+                tema[val.name] = unSaltoPorLinea(val.value);
             }
         });
         const payload = { "topic": tema };
@@ -521,12 +527,12 @@ $(function() {
             'title' : {
                 required : true,
                 minlength : 4,
-                maxlength : 100
+                maxlength : 128
             },
             'description': {
                 required: true,
                 minlength : 4,
-                maxlength : 250,
+                maxlength : 2000,
             },
             'credits': {
                 required: true,
@@ -536,12 +542,12 @@ $(function() {
             'title' : {
                 required : 'El campo título es obligatorio',
                 minlength : 'El nombre debe contener mas de 4 letras',
-                maxlength : 'El nombre debe contener menos de 100 letras',
+                maxlength : 'El título admite hasta 128 letras',
             },
             'description': {
                 required : 'El campo descripción es obligatorio',
                 minlength : 'La descripción debe contener mas de 4 letras',
-                maxlength : 'La descripción debe contener menos de 250 letras'
+                maxlength : 'La descripción admite hasta 2000 letras'
             },
             'credits': {
                 required : 'El campo créditos es obligatorio',
@@ -1100,7 +1106,7 @@ $(function() {
 
         $.each(camposFormulario, function(i, val) {
             if(val.name != "_token") {
-                tarea[val.name] = val.value;
+                tarea[val.name] = unSaltoPorLinea(val.value);
             }
         });
 
@@ -1166,12 +1172,12 @@ $(function() {
             'title' : {
                 required : true,
                 minlength : 4,
-                maxlength : 100
+                maxlength : 128
             },
             'description': {
                 required: true,
                 minlength : 4,
-                maxlength : 250,
+                maxlength : 2000,
             },
             'value': {
                 required: true,
@@ -1191,12 +1197,12 @@ $(function() {
             'title' : {
                 required : 'El campo título es obligatorio',
                 minlength : 'El nombre debe contener mas de 4 letras',
-                maxlength : 'El nombre debe contener menos de 100 letras',
+                maxlength : 'El título admite hasta 128 letras',
             },
             'description': {
                 required : 'El campo descripción es obligatorio',
                 minlength : 'La descripción debe contener mas de 4 letras',
-                maxlength : 'La descripción debe contener menos de 250 letras'
+                maxlength : 'La descripción admite hasta 2000 letras'
             },
             'value': {
                 required : 'Debe asignar un valor a la tarea',
@@ -1361,7 +1367,7 @@ $(function() {
         const camposFormulario = $("#form-nuevo-tema").serializeArray();
         $(camposFormulario).each(function(i, val) {
             if(val.name != "_token") {
-                payload[val.name] = val.value;
+                payload[val.name] = unSaltoPorLinea(val.value);
             }
         });
 
@@ -1420,12 +1426,12 @@ $(function() {
             'title' : {
                 required : true,
                 minlength : 4,
-                maxlength : 100
+                maxlength : 128
             },
             'description': {
                 required: true,
                 minlength : 4,
-                maxlength : 250,
+                maxlength : 2000,
             },
             'credits': {
                 required: true,
@@ -1435,12 +1441,12 @@ $(function() {
             'title' : {
                 required : 'El campo título es obligatorio',
                 minlength : 'El nombre debe contener mas de 4 letras',
-                maxlength : 'El nombre debe contener menos de 100 letras',
+                maxlength : 'El título admite hasta 128 letras',
             },
             'description': {
                 required : 'El campo descripción es obligatorio',
                 minlength : 'La descripción debe contener mas de 4 letras',
-                maxlength : 'La descripción debe contener menos de 250 letras'
+                maxlength : 'La descripción admite hasta 2000 letras'
             },
             'credits': {
                 required : 'El campo créditos es obligatorio',
@@ -1532,7 +1538,7 @@ $(function() {
 
         $(camposFormulario).each(function(i, val) {
             if(val.name != "_token") {
-                payload[val.name] = val.value;
+                payload[val.name] = unSaltoPorLinea(val.value);
             }
         });
 
@@ -1603,12 +1609,12 @@ $(function() {
             'title' : {
                 required : true,
                 minlength : 4,
-                maxlength : 100
+                maxlength : 128
             },
             'description': {
                 required: true,
                 minlength : 4,
-                maxlength : 250,
+                maxlength : 2000,
             },
             'value': {
                 required: true,
@@ -1628,12 +1634,12 @@ $(function() {
             'title' : {
                 required : 'El campo título es obligatorio',
                 minlength : 'El nombre debe contener mas de 4 letras',
-                maxlength : 'El nombre debe contener menos de 100 letras',
+                maxlength : 'El título admite hasta 128 letras',
             },
             'description': {
                 required : 'El campo descripción es obligatorio',
                 minlength : 'La descripción debe contener mas de 4 letras',
-                maxlength : 'La descripción debe contener menos de 250 letras'
+                maxlength : 'La descripción admite hasta 2000 letras'
             },
             'value': {
                 required : 'Debe asignar un valor a la tarea',

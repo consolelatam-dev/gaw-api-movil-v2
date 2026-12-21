@@ -133,7 +133,7 @@
                             <div style="height: 1px; background-color: #ddd; margin: 10px 0;"></div>
                             <div id="contenido-maestro-detalle-tarea-seccion-descripcion">
                                 <h5>Descripción</h5>
-                                <p></p>
+                                <p style="white-space: pre-line;"></p>
                             </div>
                             <div style="height: 1px; background-color: #ddd; margin: 10px 0;"></div>
                             <div id="contenido-maestro-detalle-tarea-seccion-valor">

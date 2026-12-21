@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\AssignedTask;
 use App\Task;
+use App\Movil\Nucleo\Planificacion\Textos;
 use App\TaskDTO;
 use App\User;
 use Illuminate\Support\Facades\Validator;
@@ -139,8 +140,8 @@ class TaskController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'topic_id'      => 'required',
-                'title'         => 'required|max:64',
-                'description'   => 'nullable|string|max:255',
+                'title'         => 'required|max:' . Textos::TITULO,
+                'description'   => 'nullable|string|max:' . Textos::DESCRIPCION,
                 'value'         => 'required|numeric',
                 'active_since'  => 'date|nullable',
                 'active_until'  => 'required|date',
@@ -356,6 +357,8 @@ class TaskController extends Controller
             $validator = Validator::make($request->all(), [
                 'user_id' => 'required|numeric',
                 'task' => 'required|array',
+                'task.title' => 'max:' . Textos::TITULO,
+                'task.description' => 'nullable|string|max:' . Textos::DESCRIPCION,
             ]);
 
             if($validator->fails()) {
@@ -742,8 +745,8 @@ class TaskController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'topic_id'      => 'required',
-                'title'         => 'required|max:64',
-                'description'   => 'nullable|string|max:255',
+                'title'         => 'required|max:' . Textos::TITULO,
+                'description'   => 'nullable|string|max:' . Textos::DESCRIPCION,
                 'value'         => 'required|numeric',
                 'active_since'  => 'date|nullable',
                 'active_until'  => 'required|date',
@@ -857,6 +860,8 @@ class TaskController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'task' => 'required|array',
+                'task.title' => 'max:' . Textos::TITULO,
+                'task.description' => 'nullable|string|max:' . Textos::DESCRIPCION,
             ]);
 
             if($validator->fails()) {
