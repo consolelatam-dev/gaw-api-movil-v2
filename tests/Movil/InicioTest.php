@@ -24,11 +24,11 @@ class InicioTest extends TestCase
         $this->pedir($marta, 'inicio');
 
         $this->assertResponseStatus(200);
-        $this->assertSame(['hijos' => [
+        $this->assertSame([
             $this->hijo($luis, 'Luis', 2, 130030, $this->dia('-35 days')),
             $this->hijo($ana, 'Ana', 0, 0, null),
             $this->hijo($carla, 'Carla', 0, 0, null),
-        ]], $this->cuerpo());
+        ], $this->cuerpo()['hijos']);
     }
 
     public function testDaElMismoTotalQuePagos()
@@ -64,11 +64,11 @@ class InicioTest extends TestCase
         $this->cobrar($fichaDeLuis, $this->dia('-5 days'));
 
         $this->pedir($marta, 'inicio');
-        $this->assertSame(['hijos' => [$this->hijo($ana, 'Ana', 0, 0, null)]], $this->cuerpo());
+        $this->assertSame([$this->hijo($ana, 'Ana', 0, 0, null)], $this->cuerpo()['hijos']);
 
         $this->pedir($this->crearPersona('Sin hijos', 6), 'inicio');
         $this->assertResponseStatus(200);
-        $this->assertSame(['hijos' => []], $this->cuerpo());
+        $this->assertSame(['hijos' => [], 'avisos_sin_leer' => 0], $this->cuerpo());
     }
 
     public function testSoloEntraElEncargado()

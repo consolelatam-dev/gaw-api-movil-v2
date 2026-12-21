@@ -258,6 +258,7 @@ paths:
                 hijos:
                   - { id: 201, nombres: Luis, cobros_vencidos: 2, centavos_vencidos: 130000, vencido_desde: '2026-08-05' }
                   - { id: 202, nombres: Ana, cobros_vencidos: 0, centavos_vencidos: 0, vencido_desde: null }
+                avisos_sin_leer: 1
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '426': { $ref: '#/components/responses/VersionVieja' }
@@ -1030,6 +1031,62 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /avisos:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verBandeja
+      tags: [Avisos]
+      summary: Ver los avisos que ya le llegaron
+      description: |
+        Solo encargados. Los 50 más nuevos primero, y solo los enviados: ni los que esperan, ni los que fallaron,
+        ni los cancelados. No marca nada como leído.
+      responses:
+        '200':
+          description: La bandeja
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Bandeja' }
+              example:
+                avisos:
+                  - id: 12
+                    tipo: pago_pendiente
+                    titulo: Tienes un pago pendiente
+                    texto: Toca para ver el detalle
+                    enviado_en: '2026-12-21T10:00:00-06:00'
+                    leido: false
+                sin_leer: 1
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /avisos/leidos:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    post:
+      operationId: marcarAvisosLeidos
+      tags: [Avisos]
+      summary: Marcar como leídos los avisos que se mostraron
+      description: |
+        Solo encargados. Marca los suyos con id hasta `hasta`, el más alto que mostró la app. Repetirlo no cambia nada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AvisosLeidos' }
+            example: { hasta: 12 }
+      responses:
+        '204':
+          description: Marcados
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
 components:
   securitySchemes:
     sesion:
@@ -1673,8 +1730,9 @@ components:
 
     Inicio:
       type: object
-      required: [hijos]
+      required: [hijos, avisos_sin_leer]
       properties:
+        avisos_sin_leer: { type: integer, description: 'El número de la campana. Lo mismo que sin_leer de GET /avisos.' }
         hijos:
           type: array
           items:
@@ -1686,6 +1744,30 @@ components:
               cobros_vencidos: { type: integer }
               centavos_vencidos: { type: integer }
               vencido_desde: { type: string, format: date, nullable: true, description: 'Null si no debe nada.' }
+
+    Bandeja:
+      type: object
+      required: [avisos, sin_leer]
+      properties:
+        avisos:
+          type: array
+          items:
+            type: object
+            required: [id, tipo, titulo, texto, enviado_en, leido]
+            properties:
+              id: { type: integer }
+              tipo: { type: string, enum: [pago_pendiente] }
+              titulo: { type: string, description: 'Sin nombres ni montos, como la notificación.' }
+              texto: { type: string }
+              enviado_en: { type: string, format: date-time }
+              leido: { type: boolean }
+        sin_leer: { type: integer, description: 'Todos los enviados sin leer, aunque sean más de 50.' }
+
+    AvisosLeidos:
+      type: object
+      required: [hasta]
+      properties:
+        hasta: { type: integer, description: 'El id más alto de la bandeja que vio la persona.' }
 
     Alumnos:
       type: object

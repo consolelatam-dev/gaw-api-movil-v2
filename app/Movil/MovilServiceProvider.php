@@ -7,6 +7,7 @@ use App\Movil\Consola\GenerarCodigoCommand;
 use App\Movil\Datos\AlmacenEnSpaces;
 use App\Movil\Datos\AlumnosEnMySql;
 use App\Movil\Datos\AvisosEnMySql;
+use App\Movil\Datos\BandejaEnMySql;
 use App\Movil\Datos\CodigosEnMySql;
 use App\Movil\Datos\ComentariosEnMySql;
 use App\Movil\Datos\CuentasEnMySql;
@@ -30,6 +31,7 @@ use App\Movil\Nucleo\Activacion\Huella;
 use App\Movil\Nucleo\Activacion\Inscritos;
 use App\Movil\Nucleo\Alumnos\Alumnos;
 use App\Movil\Nucleo\Avisos\Avisos;
+use App\Movil\Nucleo\Avisos\Bandeja;
 use App\Movil\Nucleo\Avisos\Deudores;
 use App\Movil\Nucleo\Avisos\Dispositivos;
 use App\Movil\Nucleo\Avisos\Enviador;
@@ -75,6 +77,7 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Dispositivos::class, DispositivosEnMySql::class);
         $this->app->bind(Deudores::class, DeudoresEnMySql::class);
         $this->app->bind(Avisos::class, AvisosEnMySql::class);
+        $this->app->bind(Bandeja::class, BandejaEnMySql::class);
         $this->app->bind(Enviador::class, function ($app) {
             return $this->enviador($app);
         });

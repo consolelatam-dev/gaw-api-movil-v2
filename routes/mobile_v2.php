@@ -18,6 +18,8 @@ Route::group(['middleware' => ExigirSesion::class], function () {
     Route::put('perfil/clave', 'PerfilController@cambiarClave');
     Route::put('dispositivo', 'DispositivoController@elegir');
     Route::get('inicio', 'InicioController@ver');
+    Route::get('avisos', 'BandejaController@ver');
+    Route::post('avisos/leidos', 'BandejaController@marcarLeidos');
     Route::get('alumnos', 'AlumnosController@listar');
     Route::get('alumnos/{alumno}/notas', 'AlumnosController@notas')->where('alumno', '[0-9]+');
     Route::get('alumnos/{alumno}/pagos', 'AlumnosController@pagos')->where('alumno', '[0-9]+');
