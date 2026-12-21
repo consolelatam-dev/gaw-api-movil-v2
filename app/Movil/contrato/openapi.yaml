@@ -450,6 +450,35 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+    post:
+      operationId: crearTema
+      tags: [Docente]
+      summary: Crear un tema en una unidad
+      description: |
+        Solo docentes, en una unidad abierta de un curso suyo. Los temas de la unidad no suman más que su valor.
+        El título no se repite en la unidad, sin distinguir mayúsculas.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TemaPorGuardar' }
+            example: { titulo: La célula, descripcion: Partes y función, puntos: 30 }
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Creado' }
+              example: { id: 301 }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/UnidadNoEncontrada' }
+        '409': { $ref: '#/components/responses/TemaNoCabe' }
+        '422': { $ref: '#/components/responses/TemaInvalido' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
   /docente/tareas/{tarea}/entregas:
     parameters:
       - $ref: '#/components/parameters/VersionDeLaApp'
@@ -478,6 +507,157 @@ paths:
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/temas/{tema}:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Tema'
+    put:
+      operationId: editarTema
+      tags: [Docente]
+      summary: Cambiar un tema
+      description: |
+        El tema se queda en su unidad. No puede valer menos de lo que ya suman sus tareas.
+        Si el título ya estaba repetido de antes, se puede guardar sin cambiarlo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TemaPorGuardar' }
+            example: { titulo: La célula, descripcion: null, puntos: 40 }
+      responses:
+        '204':
+          description: Guardado
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TemaNoEncontrado' }
+        '409': { $ref: '#/components/responses/TemaEditadoNoCabe' }
+        '422': { $ref: '#/components/responses/TemaInvalido' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/temas/{tema}/tareas:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Tema'
+    post:
+      operationId: crearTarea
+      tags: [Docente]
+      summary: Crear una tarea y asignarla a la sección
+      description: |
+        Se asigna a los alumnos con inscripción activa en la sección, todo junto o nada.
+        Sin `abre`, abre al guardar. Tiene que vencer en el futuro y después de abrir.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TareaNueva' }
+            example:
+              titulo: Ensayo
+              instrucciones: Una página
+              valor: 10.5
+              abre: null
+              vence: '2026-09-08T23:59:59'
+              acepta_atrasos: false
+      responses:
+        '201':
+          description: Creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Creado' }
+              example: { id: 401 }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TemaNoEncontrado' }
+        '409': { $ref: '#/components/responses/TareaNoCabe' }
+        '422': { $ref: '#/components/responses/TareaInvalida' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/tareas/{tarea}:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Tarea'
+    put:
+      operationId: editarTarea
+      tags: [Docente]
+      summary: Cambiar una tarea
+      description: |
+        `tema_id` puede ser otro tema de la misma unidad. No puede valer menos que la nota más alta ya puesta.
+        Si no cambia `vence`, puede quedar en el pasado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TareaEditada' }
+            example:
+              tema_id: 301
+              titulo: Ensayo
+              instrucciones: null
+              valor: 10
+              abre: '2026-09-01T08:00:00'
+              vence: '2026-09-08T23:59:59'
+              acepta_atrasos: true
+      responses:
+        '204':
+          description: Guardada
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaOTemaNoEncontrado' }
+        '409': { $ref: '#/components/responses/TareaEditadaNoCabe' }
+        '422': { $ref: '#/components/responses/TareaInvalida' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/tareas/{tarea}/alumnos:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Tarea'
+    get:
+      operationId: verAlumnosDeLaTarea
+      tags: [Docente]
+      summary: Ver a quiénes se puede asignar la tarea
+      description: |
+        Los alumnos con inscripción activa en la sección, la tengan asignada o no. Solo id y nombre.
+      responses:
+        '200':
+          description: Por nombre
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Alumnos' }
+              example:
+                alumnos:
+                  - { id: 201, nombres: Luis, apellidos: Prueba }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/tareas/{tarea}/alumnos/{alumno}:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Tarea'
+      - $ref: '#/components/parameters/AlumnoDeLaSeccion'
+    put:
+      operationId: asignarTarea
+      tags: [Docente]
+      summary: Asignar la tarea a un alumno
+      description: |
+        Solo a un alumno con inscripción activa en la sección. Si ya la tenía, no cambia nada.
+      responses:
+        '204':
+          description: Asignada
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaOAlumnoNoEncontrado' }
         '426': { $ref: '#/components/responses/VersionVieja' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
@@ -545,6 +725,22 @@ components:
       description: El id que da `GET /docente/unidades/{unidad}/temas`.
       schema: { type: integer }
       example: 401
+
+    Tema:
+      name: tema
+      in: path
+      required: true
+      description: El id que da `GET /docente/unidades/{unidad}/temas`.
+      schema: { type: integer }
+      example: 301
+
+    AlumnoDeLaSeccion:
+      name: alumno
+      in: path
+      required: true
+      description: El id que da `GET /docente/tareas/{tarea}/alumnos`.
+      schema: { type: integer }
+      example: 201
 
   responses:
     DatosInvalidos:
@@ -695,6 +891,114 @@ components:
                     properties:
                       codigo: { enum: [tarea_no_encontrada] }
           example: { error: { codigo: tarea_no_encontrada, mensaje: 'No encontramos esa tarea entre tus cursos.' } }
+    TemaInvalido:
+      description: Falta un dato, sobra texto o los puntos no son un entero de 1 o más. `campo` dice cuál
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [datos_invalidos, titulo_vacio, texto_largo, texto_con_emoji, puntos_invalidos] }
+          example: { error: { codigo: titulo_vacio, mensaje: 'Escribe un título.', campo: titulo } }
+    TareaInvalida:
+      description: Falta un dato, sobra texto, los puntos o las fechas no sirven. `campo` dice cuál
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [datos_invalidos, titulo_vacio, texto_largo, texto_con_emoji, puntos_invalidos, vence_en_el_pasado, vence_antes_de_abrir] }
+          example: { error: { codigo: vence_antes_de_abrir, mensaje: 'Debe vencer después de abrir.', campo: vence } }
+    TemaNoCabe:
+      description: El título ya existe en la unidad, o los temas sumarían más que la unidad
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [titulo_repetido, unidad_sin_espacio] }
+          example: { error: { codigo: unidad_sin_espacio, mensaje: 'Los temas de esta unidad sumarían más de lo permitido.', campo: puntos } }
+    TemaEditadoNoCabe:
+      description: Como al crear, o sus tareas ya suman más que los puntos nuevos
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [titulo_repetido, unidad_sin_espacio, menos_que_sus_tareas] }
+          example: { error: { codigo: menos_que_sus_tareas, mensaje: 'Sus tareas ya suman más que eso.', campo: puntos } }
+    TareaNoCabe:
+      description: Las tareas del tema sumarían más que el tema
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [tema_sin_espacio] }
+          example: { error: { codigo: tema_sin_espacio, mensaje: 'Las tareas de este tema sumarían más de lo que vale el tema.', campo: valor } }
+    TareaEditadaNoCabe:
+      description: Como al crear, o ya hay una nota más alta que el valor nuevo
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [tema_sin_espacio, menos_que_una_nota] }
+          example: { error: { codigo: menos_que_una_nota, mensaje: 'Ya hay una nota más alta que eso.', campo: valor } }
+    TemaNoEncontrado:
+      description: No existe, o no es de un curso suyo
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [tema_no_encontrado] }
+          example: { error: { codigo: tema_no_encontrado, mensaje: 'No encontramos ese tema entre tus cursos.' } }
+    TareaOTemaNoEncontrado:
+      description: La tarea, o el tema nuevo, no existe o no es de esa unidad
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [tarea_no_encontrada, tema_no_encontrado] }
+          example: { error: { codigo: tarea_no_encontrada, mensaje: 'No encontramos esa tarea entre tus cursos.' } }
+    TareaOAlumnoNoEncontrado:
+      description: La tarea no es suya, o el alumno no está activo en la sección
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [tarea_no_encontrada, alumno_no_encontrado] }
+          example: { error: { codigo: alumno_no_encontrado, mensaje: 'No encontramos a ese alumno entre los tuyos.' } }
     VersionVieja:
       description: La app tiene que actualizarse
       content:
@@ -745,6 +1049,7 @@ components:
           properties:
             codigo: { type: string }
             mensaje: { type: string }
+            campo: { type: string, description: 'Solo en algunos rechazos: el dato del pedido que hay que corregir.' }
 
     Estado:
       type: object
@@ -1036,3 +1341,40 @@ components:
       properties:
         direccion: { type: string, minLength: 20, maxLength: 512 }
         recibe: { type: boolean }
+
+    Creado:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
+
+    TemaPorGuardar:
+      type: object
+      required: [titulo, descripcion, puntos]
+      properties:
+        titulo: { type: string, maxLength: 64, description: 'Sin emojis.' }
+        descripcion: { type: string, nullable: true, maxLength: 255 }
+        puntos: { type: integer, description: 'Entero de 1 o más.' }
+
+    TareaNueva:
+      type: object
+      required: [titulo, instrucciones, valor, abre, vence, acepta_atrasos]
+      properties:
+        titulo: { type: string, maxLength: 64, description: 'Sin emojis.' }
+        instrucciones: { type: string, nullable: true, maxLength: 255 }
+        valor: { type: number, description: 'Mayor que 0, con dos decimales como máximo.' }
+        abre: { type: string, nullable: true, minLength: 19, maxLength: 19, description: 'Hora del colegio, sin zona. Null: abre al guardar.' }
+        vence: { type: string, minLength: 19, maxLength: 19, description: 'Hora del colegio, sin zona, como 2026-09-08T23:59:59.' }
+        acepta_atrasos: { type: boolean }
+
+    TareaEditada:
+      type: object
+      required: [tema_id, titulo, instrucciones, valor, abre, vence, acepta_atrasos]
+      properties:
+        tema_id: { type: integer, description: 'Un tema de la misma unidad.' }
+        titulo: { type: string, maxLength: 64, description: 'Sin emojis.' }
+        instrucciones: { type: string, nullable: true, maxLength: 255 }
+        valor: { type: number, description: 'Mayor que 0, con dos decimales como máximo.' }
+        abre: { type: string, nullable: true, minLength: 19, maxLength: 19, description: 'Hora del colegio, sin zona. Null: abre al guardar.' }
+        vence: { type: string, minLength: 19, maxLength: 19, description: 'Hora del colegio, sin zona, como 2026-09-08T23:59:59.' }
+        acepta_atrasos: { type: boolean }

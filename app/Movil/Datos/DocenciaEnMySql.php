@@ -83,15 +83,32 @@ class DocenciaEnMySql implements Docencia
 
     public function tieneTarea($docenteId, $ciclo, $tareaId)
     {
-        return (bool) DB::select(
-            'SELECT 1 FROM ' . self::CURSOS . '
+        return $this->unidadDeTarea($docenteId, $ciclo, $tareaId) !== null;
+    }
+
+    public function unidadDeTema($docenteId, $ciclo, $temaId)
+    {
+        return $this->unidadDonde('t.id = ?', $temaId, $docenteId, $ciclo);
+    }
+
+    public function unidadDeTarea($docenteId, $ciclo, $tareaId)
+    {
+        return $this->unidadDonde('k.id = ?', $tareaId, $docenteId, $ciclo, 'JOIN tasks k ON k.topic_id = t.id AND k.deleted_at IS NULL');
+    }
+
+    private function unidadDonde($condicion, $id, $docenteId, $ciclo, $union = '')
+    {
+        $filas = DB::select(
+            'SELECT u.id FROM ' . self::CURSOS . '
                JOIN course_units u ON ' . CursosEnMySql::UNIDAD_ABIERTA . '
                JOIN topics t ON t.course_unit_id = u.id AND t.deleted_at IS NULL
-               JOIN tasks k ON k.topic_id = t.id AND k.deleted_at IS NULL
-              WHERE k.id = ? AND ' . self::ES_SUYO . ' AND c.ciclo = ?
+               ' . $union . '
+              WHERE ' . $condicion . ' AND ' . self::ES_SUYO . ' AND c.ciclo = ?
               LIMIT 1',
-            [$tareaId, $docenteId, $ciclo]
+            [$id, $docenteId, $ciclo]
         );
+
+        return $filas ? (int) $filas[0]->id : null;
     }
 
     public function temas($unidadId)

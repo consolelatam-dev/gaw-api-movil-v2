@@ -33,6 +33,18 @@ class ErroresDeV2
         Rechazo::UNIDAD_NO_ENCONTRADA => [404, 'No encontramos esa unidad entre tus cursos.'],
         Rechazo::TAREA_NO_ENCONTRADA => [404, 'No encontramos esa tarea entre tus cursos.'],
         Rechazo::VERSION_VIEJA => [426, 'Actualiza la app para seguir.'],
+        Rechazo::TEMA_NO_ENCONTRADO => [404, 'No encontramos ese tema entre tus cursos.'],
+        Rechazo::TITULO_VACIO => [422, 'Escribe un título.'],
+        Rechazo::TEXTO_LARGO => [422, 'El texto es más largo de lo permitido.'],
+        Rechazo::TEXTO_CON_EMOJI => [422, 'Quita los emojis: el sistema del colegio no los acepta.'],
+        Rechazo::TITULO_REPETIDO => [409, 'Ya existe un tema con ese título en esta unidad.'],
+        Rechazo::PUNTOS_INVALIDOS => [422, 'Revisa los puntos.'],
+        Rechazo::UNIDAD_SIN_ESPACIO => [409, 'Los temas de esta unidad sumarían más de lo permitido.'],
+        Rechazo::TEMA_SIN_ESPACIO => [409, 'Las tareas de este tema sumarían más de lo que vale el tema.'],
+        Rechazo::MENOS_QUE_SUS_TAREAS => [409, 'Sus tareas ya suman más que eso.'],
+        Rechazo::MENOS_QUE_UNA_NOTA => [409, 'Ya hay una nota más alta que eso.'],
+        Rechazo::VENCE_EN_EL_PASADO => [422, 'Esa fecha ya pasó. Elige una futura.'],
+        Rechazo::VENCE_ANTES_DE_ABRIR => [422, 'Debe vencer después de abrir.'],
     ];
 
     public function respuesta(Exception $excepcion)
@@ -61,7 +73,8 @@ class ErroresDeV2
     private function rechazo(Rechazo $rechazo)
     {
         list($estado, $mensaje) = self::RECHAZOS[$rechazo->motivo()];
-        $respuesta = $this->error($estado, $rechazo->motivo(), $mensaje);
+        $extra = $rechazo->campo() === null ? [] : ['campo' => $rechazo->campo()];
+        $respuesta = $this->error($estado, $rechazo->motivo(), $mensaje, $extra);
 
         if ($rechazo->esperarSegundos() !== null) {
             $respuesta->header('Retry-After', $rechazo->esperarSegundos());

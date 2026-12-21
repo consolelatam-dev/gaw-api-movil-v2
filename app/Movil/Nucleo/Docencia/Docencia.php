@@ -19,6 +19,12 @@ interface Docencia
     /** Si es una tarea de una unidad abierta de un curso suyo. */
     public function tieneTarea($docenteId, $ciclo, $tareaId);
 
+    /** @return int|null la unidad del tema, si es de una unidad abierta de un curso suyo */
+    public function unidadDeTema($docenteId, $ciclo, $temaId);
+
+    /** @return int|null la unidad de la tarea, si es de una unidad abierta de un curso suyo */
+    public function unidadDeTarea($docenteId, $ciclo, $tareaId);
+
     /** @return Tema[] con sus tareas como TareaConResumen */
     public function temas($unidadId);
 
