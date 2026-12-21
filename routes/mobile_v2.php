@@ -14,6 +14,8 @@ Route::post('activaciones', 'ActivacionController@activar');
 Route::group(['middleware' => ExigirSesion::class], function () {
     Route::get('sesion', 'SesionController@ver');
     Route::delete('sesion', 'SesionController@cerrar');
+    Route::get('perfil', 'PerfilController@ver');
+    Route::put('perfil/clave', 'PerfilController@cambiarClave');
     Route::put('dispositivo', 'DispositivoController@elegir');
     Route::get('inicio', 'InicioController@ver');
     Route::get('alumnos', 'AlumnosController@listar');

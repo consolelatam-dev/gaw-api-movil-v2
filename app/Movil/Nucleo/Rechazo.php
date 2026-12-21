@@ -55,6 +55,9 @@ class Rechazo extends Exception
     const CLASE_NO_ENCONTRADA = 'clase_no_encontrada';
     const NOTAS_CERRADAS = 'notas_cerradas';
     const COMENTARIO_VACIO = 'comentario_vacio';
+    const CLAVE_LARGA = 'clave_larga';
+    const CLAVE_ACTUAL_INCORRECTA = 'clave_actual_incorrecta';
+    const CLAVE_REPETIDA = 'clave_repetida';
 
     private $motivo;
     private $esperarSegundos;

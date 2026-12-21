@@ -24,6 +24,7 @@ tags:
   - name: Servidor
   - name: Activación
   - name: Sesión
+  - name: Perfil
   - name: Familia
   - name: Cursos
   - name: Docente
@@ -179,6 +180,62 @@ paths:
           description: Sesión cerrada
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /perfil:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verPerfil
+      tags: [Perfil]
+      summary: Ver mi perfil
+      description: |
+        Cualquier rol. Solo lectura: el nombre y el correo se corrigen en secretaría.
+        `grado` solo para alumnos: el del ciclo de este año, o el del siguiente si solo está inscrito ahí.
+        `hijos` solo para encargados. Sin teléfono ni carnet a propósito.
+      responses:
+        '200':
+          description: Perfil
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Perfil' }
+              example:
+                nombres: Rosa
+                apellidos: Prueba
+                correo: rosa@prueba.local
+                rol: encargado
+                grado: null
+                hijos: [{ nombres: Ana, apellidos: Prueba }]
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /perfil/clave:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    put:
+      operationId: cambiarClave
+      tags: [Perfil]
+      summary: Cambiar la contraseña
+      description: |
+        Cualquier rol. Los espacios de los extremos cuentan: no se recortan.
+        Un fallo con la actual cuenta para el mismo límite que entrar (5 por correo, 1 minuto).
+        Cierra las demás sesiones de la persona en v2 y la de la app anterior. La de este teléfono sigue abierta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioDeClave' }
+            example: { clave_actual: Clave-123, clave_nueva: Otra-Clave-456 }
+      responses:
+        '204':
+          description: Cambiada
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '422': { $ref: '#/components/responses/ClaveInvalida' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
@@ -1161,6 +1218,18 @@ components:
                     properties:
                       codigo: { enum: [sesion_invalida] }
           example: { error: { codigo: sesion_invalida, mensaje: 'Tu sesión terminó. Vuelve a entrar.' } }
+    ClaveInvalida:
+      description: La actual no es la correcta, o la nueva no sirve. `campo` dice cuál
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [datos_invalidos, clave_actual_incorrecta, clave_corta, clave_larga, clave_repetida] }
+          example: { error: { codigo: clave_actual_incorrecta, mensaje: 'La contraseña actual no es correcta.', campo: clave_actual } }
     SinPermiso:
       description: El rol no puede usar esta ruta
       content:
@@ -1576,6 +1645,31 @@ components:
       properties:
         vence_en: { type: string, format: date-time }
         usuario: { $ref: '#/components/schemas/Usuario' }
+
+    Perfil:
+      type: object
+      required: [nombres, apellidos, correo, rol, grado, hijos]
+      properties:
+        nombres: { type: string }
+        apellidos: { type: string }
+        correo: { type: string }
+        rol: { type: string, enum: [docente, alumno, encargado] }
+        grado: { type: string, nullable: true, description: 'Como "Primero Básico A". Null si no es alumno o no tiene inscripción.' }
+        hijos:
+          type: array
+          items:
+            type: object
+            required: [nombres, apellidos]
+            properties:
+              nombres: { type: string }
+              apellidos: { type: string }
+
+    CambioDeClave:
+      type: object
+      required: [clave_actual, clave_nueva]
+      properties:
+        clave_actual: { type: string }
+        clave_nueva: { type: string, minLength: 8, maxLength: 64, description: 'Hasta 72 bytes: con letras como la ñ caben menos.' }
 
     Inicio:
       type: object

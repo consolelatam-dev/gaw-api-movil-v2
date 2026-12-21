@@ -4,12 +4,12 @@ namespace App\Movil\Nucleo\Activacion;
 
 use App\Movil\Nucleo\LimiteDeIntentos;
 use App\Movil\Nucleo\Rechazo;
+use App\Movil\Nucleo\Sesiones\Clave;
 use DateTimeImmutable;
 
 /** Alumnos y encargados ponen su correo y su clave con el código que les dio el colegio. */
 class ActivarCuenta
 {
-    const CLAVE_MINIMA = 8;
     const CORREO_MAXIMO = 100;
 
     private $codigos;
@@ -50,7 +50,7 @@ class ActivarCuenta
         if (strlen($correo) > self::CORREO_MAXIMO || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
             throw new Rechazo(Rechazo::CORREO_INVALIDO);
         }
-        if (mb_strlen($clave, 'UTF-8') < self::CLAVE_MINIMA) {
+        if (mb_strlen($clave, 'UTF-8') < Clave::MINIMA) {
             throw new Rechazo(Rechazo::CLAVE_CORTA);
         }
     }

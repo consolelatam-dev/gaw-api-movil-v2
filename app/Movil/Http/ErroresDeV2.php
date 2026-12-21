@@ -60,6 +60,10 @@ class ErroresDeV2
         Rechazo::CLASE_NO_ENCONTRADA => [404, 'No encontramos esa clase entre tus cursos.'],
         Rechazo::NOTAS_CERRADAS => [409, 'Las notas de esta clase ya se cerraron en la web: no se pueden cambiar.'],
         Rechazo::COMENTARIO_VACIO => [422, 'Escribe tu comentario.'],
+        Rechazo::CLAVE_LARGA => [422, 'Usa como máximo 64 caracteres en tu contraseña.'],
+        // 422 y no 401: para la app, un 401 quiere decir que la sesión terminó
+        Rechazo::CLAVE_ACTUAL_INCORRECTA => [422, 'La contraseña actual no es correcta.'],
+        Rechazo::CLAVE_REPETIDA => [422, 'La contraseña nueva debe ser distinta de la actual.'],
     ];
 
     public function respuesta(Exception $excepcion)

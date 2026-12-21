@@ -44,6 +44,7 @@ use App\Movil\Nucleo\LimiteDeIntentos;
 use App\Movil\Nucleo\Notas\Notas;
 use App\Movil\Nucleo\Pagos\Pagos;
 use App\Movil\Nucleo\Planificacion\Planificacion;
+use App\Movil\Nucleo\Sesiones\CambiarClave;
 use App\Movil\Nucleo\Sesiones\Cuentas;
 use App\Movil\Nucleo\Sesiones\IniciarSesion;
 use App\Movil\Nucleo\Sesiones\Sesiones;
@@ -81,8 +82,10 @@ class MovilServiceProvider extends ServiceProvider
             return new Huella($this->secreto($app));
         });
 
-        // Al entrar se cuenta por correo. Al activar, por conexión: ahí puede estar el colegio entero
+        // Al entrar se cuenta por correo. Al activar, por conexión: ahí puede estar el colegio entero.
+        // Cambiar la clave usa el contador de entrar: los fallos de uno cuentan para el otro (B-27, regla 8)
         $this->limitar(IniciarSesion::class, 'entrar', 5);
+        $this->limitar(CambiarClave::class, 'entrar', 5);
         $this->limitar(ActivarCuenta::class, 'activar', 30);
 
         $this->commands([EnviarAvisosCommand::class]);
