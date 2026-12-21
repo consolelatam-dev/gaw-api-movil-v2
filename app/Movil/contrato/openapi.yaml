@@ -181,31 +181,6 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
-  /sesion/llave-anterior:
-    parameters:
-      - $ref: '#/components/parameters/VersionDeLaApp'
-    post:
-      operationId: pedirLlaveAnterior
-      tags: [Sesión]
-      summary: Provisional, pedir un token de /mobile
-      description: |
-        Solo alumnos y docentes. Lo que guardan (entregas, temas, tareas y notas) sigue en /mobile,
-        que no acepta la sesión de v2. Se borra cuando pase a v2: no usarla en nada nuevo.
-      deprecated: true
-      responses:
-        '200':
-          description: Token para /mobile
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/LlaveAnterior' }
-              example:
-                { token: token-inventado }
-        '401': { $ref: '#/components/responses/SesionInvalida' }
-        '403': { $ref: '#/components/responses/SinPermiso' }
-        '426': { $ref: '#/components/responses/VersionVieja' }
-        '500': { $ref: '#/components/responses/ErrorInterno' }
-        '503': { $ref: '#/components/responses/EnMantenimiento' }
-
   /inicio:
     parameters:
       - $ref: '#/components/parameters/VersionDeLaApp'
@@ -583,6 +558,41 @@ paths:
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/tareas/{tarea}/entregas/{alumno}/nota:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Tarea'
+      - $ref: '#/components/parameters/AlumnoDeLaSeccion'
+    put:
+      operationId: calificarEntrega
+      tags: [Docente]
+      summary: Calificar una entrega o corregir su nota
+      description: |
+        Solo el docente del curso, y solo una entrega hecha. La nota va de 0 al valor de la tarea, con 2 decimales como máximo.
+        `nota_anterior` es la que veía el docente (null si no tenía): si mientras tanto cambió, responde nota_cambiada.
+        Si la nota ya era esa, responde 200 sin cambiar nada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NotaPorPoner' }
+            example: { nota: 8.5, nota_anterior: null }
+      responses:
+        '200':
+          description: Cómo quedó la entrega
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EntregaPropia' }
+              example: { estado: calificada, nota: 8.5, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf, direccion: 'https://archivos.invalid/ensayo__1797189815.pdf' }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaOAlumnoNoEncontrado' }
+        '409': { $ref: '#/components/responses/NoSePuedeCalificar' }
+        '422': { $ref: '#/components/responses/NotaInvalida' }
         '426': { $ref: '#/components/responses/VersionVieja' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
@@ -1109,6 +1119,32 @@ components:
                     properties:
                       codigo: { enum: [sin_entrega, ya_calificada, ya_vencio, entrega_cambiada] }
           example: { error: { codigo: ya_calificada, mensaje: 'Tu docente ya calificó esta tarea: la entrega ya no se puede cambiar.' } }
+    NoSePuedeCalificar:
+      description: |
+        El alumno no ha entregado, o la nota cambió mientras el docente escribía. En nota_cambiada, `nota_actual` es la que quedó
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [alumno_sin_entrega, nota_cambiada] }
+                      nota_actual: { type: number, nullable: true }
+          example: { error: { codigo: nota_cambiada, mensaje: 'Alguien cambió esta nota mientras escribías. Revisa la que quedó.', nota_actual: 7 } }
+    NotaInvalida:
+      description: La nota no es un número de 0 al valor de la tarea con 2 decimales, o nota_anterior no es un número. `campo` dice cuál
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [nota_invalida, datos_invalidos] }
+          example: { error: { codigo: nota_invalida, mensaje: 'Escribe una nota de 0 al valor de la tarea, con dos decimales como máximo.', campo: nota } }
     ArchivoMuyGrande:
       description: Pasa de 10 MB o de lo que deja pasar el servidor. `maximo_bytes` dice cuánto es el máximo
       content:
@@ -1244,12 +1280,6 @@ components:
       properties:
         vence_en: { type: string, format: date-time }
         usuario: { $ref: '#/components/schemas/Usuario' }
-
-    LlaveAnterior:
-      type: object
-      required: [token]
-      properties:
-        token: { type: string }
 
     Inicio:
       type: object
@@ -1389,6 +1419,13 @@ components:
             - $ref: '#/components/schemas/EntregaPropia'
             - nullable: true
               description: Null si el docente no se la asignó.
+
+    NotaPorPoner:
+      type: object
+      required: [nota]
+      properties:
+        nota: { type: number, description: 'De 0 al valor de la tarea, con 2 decimales como máximo.' }
+        nota_anterior: { type: number, nullable: true, description: 'La que veía el docente. Null o sin mandar: no tenía.' }
 
     EntregaPropia:
       type: object

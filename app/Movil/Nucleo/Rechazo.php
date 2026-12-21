@@ -49,6 +49,9 @@ class Rechazo extends Exception
     const YA_CALIFICADA = 'ya_calificada';
     const YA_VENCIO = 'ya_vencio';
     const ENTREGA_CAMBIADA = 'entrega_cambiada';
+    const ALUMNO_SIN_ENTREGA = 'alumno_sin_entrega';
+    const NOTA_INVALIDA = 'nota_invalida';
+    const NOTA_CAMBIADA = 'nota_cambiada';
 
     private $motivo;
     private $esperarSegundos;
