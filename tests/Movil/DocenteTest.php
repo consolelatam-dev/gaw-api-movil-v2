@@ -35,13 +35,13 @@ class DocenteTest extends TestCase
             'ciclo' => $this->anio(),
             'grados' => [
                 ['id' => $this->seccionDe($tercero), 'nombre' => 'Tercero A', 'cursos' => [
-                    ['id' => $this->cursoDe($lectura), 'nombre' => 'Lectura', 'unidades' => []],
+                    ['id' => $this->cursoDe($lectura), 'nombre' => 'Lectura', 'unidades' => [], 'clase' => $lectura],
                     ['id' => $this->cursoDe($mate), 'nombre' => 'Matemática', 'unidades' => [
                         ['id' => $unidad, 'nombre' => 'Unidad 1'],
-                    ]],
+                    ], 'clase' => $mate],
                 ]],
                 ['id' => $this->seccionDe($otraSeccion), 'nombre' => 'Tercero A', 'cursos' => [
-                    ['id' => $this->cursoDe($arte), 'nombre' => 'Arte', 'unidades' => []],
+                    ['id' => $this->cursoDe($arte), 'nombre' => 'Arte', 'unidades' => [], 'clase' => $arte],
                 ]],
             ],
         ], $this->cuerpo());

@@ -5,10 +5,13 @@ namespace App\Movil\Datos;
 use App\Movil\Nucleo\Alumnos\Alumno;
 use App\Movil\Nucleo\Cursos\Curso;
 use App\Movil\Nucleo\Cursos\Unidad;
+use App\Movil\Nucleo\Docencia\AlumnoConNotas;
+use App\Movil\Nucleo\Docencia\ClaseConNotas;
 use App\Movil\Nucleo\Docencia\Docencia;
 use App\Movil\Nucleo\Docencia\EntregaDeAlumno;
 use App\Movil\Nucleo\Docencia\Grado;
 use App\Movil\Nucleo\Docencia\TareaConResumen;
+use App\Movil\Nucleo\Notas\NotasPorUnidad;
 use Illuminate\Support\Facades\DB;
 
 class DocenciaEnMySql implements Docencia
@@ -61,6 +64,7 @@ class DocenciaEnMySql implements Docencia
             $cursos = &$grados[$fila->seccion_id]->cursos;
             if (!isset($cursos[$fila->grupo])) {
                 $cursos[$fila->grupo] = new Curso($fila->id, $fila->nombre);
+                $cursos[$fila->grupo]->clase = (int) $fila->grupo;
             }
             if ($fila->unidad_id !== null) {
                 $cursos[$fila->grupo]->unidades[] = new Unidad($fila->unidad_id, $fila->unidad);
@@ -157,5 +161,49 @@ class DocenciaEnMySql implements Docencia
         }
 
         return array_values($entregas);
+    }
+
+    public function clase($docenteId, $ciclo, $claseId)
+    {
+        $filas = DB::select(
+            'SELECT dc.id, c.ciclo, cu.nombre AS curso, g.nombre AS grado, s.letra, g.cantidad_ingreso_notas AS unidades
+               FROM ' . self::CURSOS . '
+               JOIN grados g ON g.id = cg.grado_id
+               JOIN secciones s ON s.id = cg.seccion_id
+               JOIN cursos cu ON cu.id = dc.curso_id
+              WHERE dc.id = ? AND ' . self::ES_SUYO . ' AND c.ciclo = ?',
+            [$claseId, $docenteId, $ciclo]
+        );
+        if (!$filas) {
+            return null;
+        }
+        $fila = $filas[0];
+
+        return new ClaseConNotas($fila->id, $fila->ciclo, $fila->curso, trim($fila->grado) . ' ' . $fila->letra, $fila->unidades);
+    }
+
+    public function notasDeClase(ClaseConNotas $clase)
+    {
+        // Empieza por las inscripciones y no por las notas: así no salen los retirados, y quien no tenga fila sale con guiones
+        $filas = DB::select(
+            'SELECT al.id, al.first_name, al.last_name, n.id AS nota_id, n.nota1, n.nota2, n.nota3, n.nota4
+               FROM docente_cursos dc
+               JOIN ficha_inscripciones f ON f.ciclo_grado_id = dc.ciclo_grado_id AND f.estado = 1 AND f.deleted_at IS NULL
+               JOIN users al ON al.id = f.estudiante_id
+               LEFT JOIN notas n ON n.ficha_inscripcion_id = f.id AND n.docente_curso_id = dc.id AND n.deleted_at IS NULL
+              WHERE dc.id = ?
+              ORDER BY TRIM(al.first_name), TRIM(al.last_name), al.id, n.id IS NOT NULL, f.id',
+            [$clase->id]
+        );
+
+        $alumnos = [];
+        foreach ($filas as $fila) {
+            // Con dos inscripciones activas en la sección, queda la última que tiene fila de notas
+            $notas = array_slice([$fila->nota1, $fila->nota2, $fila->nota3, $fila->nota4], 0, $clase->unidades);
+            $alumno = new Alumno($fila->id, $fila->first_name, $fila->last_name);
+            $alumnos[$fila->id] = new AlumnoConNotas($alumno, new NotasPorUnidad($notas));
+        }
+
+        return array_values($alumnos);
     }
 }

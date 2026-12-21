@@ -26,6 +26,7 @@ Route::group(['middleware' => ExigirSesion::class], function () {
     Route::get('docente/cursos', 'DocenteController@cursosQueDa');
     Route::get('docente/unidades/{unidad}/temas', 'DocenteController@temas')->where('unidad', '[0-9]+');
     Route::get('docente/tareas/{tarea}/entregas', 'DocenteController@entregas')->where('tarea', '[0-9]+');
+    Route::get('docente/clases/{clase}/notas', 'DocenteController@notas')->where('clase', '[0-9]+');
     Route::put('docente/tareas/{tarea}/entregas/{alumno}/nota', 'CalificacionController@poner')
         ->where(['tarea' => '[0-9]+', 'alumno' => '[0-9]+']);
     Route::post('docente/unidades/{unidad}/temas', 'PlanificacionController@crearTema')->where('unidad', '[0-9]+');

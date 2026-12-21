@@ -30,4 +30,10 @@ interface Docencia
 
     /** @return EntregaDeAlumno[] una por alumno activo en la sección que tiene la tarea, por nombre */
     public function entregas($tareaId);
+
+    /** @return ClaseConNotas|null sin alumnos todavía; null si no es una clase activa suya de ese año */
+    public function clase($docenteId, $ciclo, $claseId);
+
+    /** @return AlumnoConNotas[] uno por alumno activo en la sección, por nombre, con tantas notas como unidades */
+    public function notasDeClase(ClaseConNotas $clase);
 }

@@ -11,18 +11,11 @@ class CursoConNotas
     public function __construct($nombre, array $notas)
     {
         $this->nombre = trim($nombre);
-        $this->notas = array_map(function ($nota) {
-            return $nota === null ? null : (int) $nota;
-        }, $notas);
+        $this->notas = (new NotasPorUnidad($notas))->notas;
     }
 
-    /** Solo cuentan las unidades que ya tienen nota. Sin ninguna, no hay promedio. */
     public function promedio()
     {
-        $puestas = array_filter($this->notas, function ($nota) {
-            return $nota !== null;
-        });
-
-        return $puestas ? (int) round(array_sum($puestas) / count($puestas)) : null;
+        return (new NotasPorUnidad($this->notas))->promedio();
     }
 }

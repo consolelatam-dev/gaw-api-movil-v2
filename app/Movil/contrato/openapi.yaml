@@ -454,9 +454,41 @@ paths:
                   - id: 593
                     nombre: Primero Básico A
                     cursos:
-                      - { id: 21, nombre: Matemática, unidades: [{ id: 2658, nombre: Unidad 1 }] }
+                      - { id: 21, nombre: Matemática, unidades: [{ id: 2658, nombre: Unidad 1 }], clase: 5120 }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/clases/{clase}/notas:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Clase'
+    get:
+      operationId: verNotasDeClase
+      tags: [Docente]
+      summary: Ver las notas de unidad de una clase
+      description: |
+        Solo docentes, y solo en una clase suya. Salen los alumnos con inscripción activa en la sección, por nombre.
+        No hay bloqueo por deuda. Solo lectura: cargar notas es otra ruta.
+      responses:
+        '200':
+          description: Un alumno por fila, con una nota por unidad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotasDeClase' }
+              example:
+                clase: 5120
+                ciclo: 2026
+                curso: Matemática
+                grado: Primero Básico A
+                unidades: 4
+                alumnos:
+                  - { id: 4179, nombres: Óscar, apellidos: Paz, notas: [80, 91, null, null], promedio: 86 }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/ClaseNoEncontrada' }
         '426': { $ref: '#/components/responses/VersionVieja' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
@@ -804,6 +836,14 @@ components:
       schema: { type: integer }
       example: 2658
 
+    Clase:
+      name: clase
+      in: path
+      required: true
+      description: El campo `clase` que da `GET /docente/cursos`.
+      schema: { type: integer }
+      example: 5120
+
     Tarea:
       name: tarea
       in: path
@@ -961,6 +1001,18 @@ components:
                     properties:
                       codigo: { enum: [alumno_no_encontrado] }
           example: { error: { codigo: alumno_no_encontrado, mensaje: 'No encontramos a ese alumno entre los tuyos.' } }
+    ClaseNoEncontrada:
+      description: No existe o no es de sus cursos. Responde igual en los dos casos
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [clase_no_encontrada] }
+          example: { error: { codigo: clase_no_encontrada, mensaje: 'No encontramos esa clase entre tus cursos.' } }
     UnidadNoEncontrada:
       description: No existe o no es de sus cursos. Responde igual en los dos casos
       content:
@@ -1452,7 +1504,47 @@ components:
               nombre: { type: string, description: 'Con la sección.' }
               cursos:
                 type: array
-                items: { $ref: '#/components/schemas/Curso' }
+                items: { $ref: '#/components/schemas/CursoDelDocente' }
+
+    CursoDelDocente:
+      type: object
+      required: [id, nombre, unidades, clase]
+      properties:
+        id: { type: integer, description: 'De la materia: se repite si da la misma en dos secciones.' }
+        nombre: { type: string }
+        unidades:
+          type: array
+          items:
+            type: object
+            required: [id, nombre]
+            properties:
+              id: { type: integer }
+              nombre: { type: string }
+        clase: { type: integer, description: 'El curso en esa sección. Con él se piden las notas (desde la B-24).' }
+
+    NotasDeClase:
+      type: object
+      required: [clase, ciclo, curso, grado, unidades, alumnos]
+      properties:
+        clase: { type: integer }
+        ciclo: { type: integer }
+        curso: { type: string }
+        grado: { type: string, description: 'Con la sección.' }
+        unidades: { type: integer, description: 'Las que tiene el grado: 3 o 4.' }
+        alumnos:
+          type: array
+          items:
+            type: object
+            required: [id, nombres, apellidos, notas, promedio]
+            properties:
+              id: { type: integer }
+              nombres: { type: string }
+              apellidos: { type: string }
+              notas:
+                type: array
+                description: Una por unidad. Null si el docente todavía no la ha puesto.
+                items: { type: integer, nullable: true }
+              promedio: { type: integer, nullable: true, description: 'Solo cuenta las unidades con nota.' }
 
     TemasDelDocente:
       type: object

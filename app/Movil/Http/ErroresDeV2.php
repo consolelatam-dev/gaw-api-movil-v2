@@ -57,6 +57,7 @@ class ErroresDeV2
         Rechazo::ALUMNO_SIN_ENTREGA => [409, 'Este alumno todavía no entrega esta tarea.'],
         Rechazo::NOTA_INVALIDA => [422, 'Escribe una nota de 0 al valor de la tarea, con dos decimales como máximo.'],
         Rechazo::NOTA_CAMBIADA => [409, 'Alguien cambió esta nota mientras escribías. Revisa la que quedó.'],
+        Rechazo::CLASE_NO_ENCONTRADA => [404, 'No encontramos esa clase entre tus cursos.'],
     ];
 
     public function respuesta(Exception $excepcion)
