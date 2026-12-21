@@ -124,7 +124,7 @@ class CursosTest extends TestCase
             ['id' => $tema, 'titulo' => 'La célula', 'descripcion' => 'Partes', 'puntos' => 30, 'tareas' => [
                 $comun + ['id' => $ensayo, 'titulo' => 'Ensayo', 'valor' => 10, 'acepta_atrasos' => false, 'entrega' => [
                     'estado' => 'calificada', 'nota' => 8.5, 'entregada_el' => $this->fecha('2026-12-10 09:06:00'),
-                    'archivo' => 'mi_cuaderno.pdf',
+                    'archivo' => 'mi_cuaderno.pdf', 'direccion' => 'http://archivos/gam/mi_cuaderno__1797189815.pdf',
                 ]],
                 $comun + ['id' => $mapa, 'titulo' => 'Mapa', 'valor' => 10, 'acepta_atrasos' => true, 'entrega' => null],
             ]],
@@ -144,7 +144,7 @@ class CursosTest extends TestCase
 
         $this->pedir($ana, "unidades/$unidad/temas");
 
-        $vacia = ['nota' => null, 'entregada_el' => null, 'archivo' => null];
+        $vacia = ['nota' => null, 'entregada_el' => null, 'archivo' => null, 'direccion' => null];
         $this->assertEquals(
             [['estado' => 'sin_entregar'] + $vacia, ['estado' => 'entregada'] + $vacia, ['estado' => 'calificada'] + $vacia],
             array_column($this->cuerpo()['temas'][0]['tareas'], 'entrega')

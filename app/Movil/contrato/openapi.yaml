@@ -373,10 +373,48 @@ paths:
                         abre: '2026-09-01T08:00:00-06:00'
                         vence: '2026-09-08T23:59:59-06:00'
                         acepta_atrasos: false
-                        entrega: { estado: calificada, nota: 8.5, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf }
+                        entrega: { estado: calificada, nota: 8.5, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf, direccion: 'https://archivos.colegio.edu.gt/tasks/ciclo-2026/grado-3/seccion-1/curso-21/ensayo__1788820800.pdf' }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/UnidadNoEncontrada' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /tareas/{tarea}/entrega:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/TareaDelAlumno'
+    post:
+      operationId: entregarTarea
+      tags: [Cursos]
+      summary: Entregar una tarea
+      description: |
+        Solo alumnos, y solo una tarea suya que ve en `GET /unidades/{unidad}/temas`. Se entrega una vez.
+        Si vence y acepta atrasos, entra igual. El tipo se revisa por el contenido, no por el nombre.
+        El tamaño máximo es el menor entre 10 MB y lo que deja pasar el servidor: si lo pasa, el rechazo dice cuánto es.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo: { type: string, format: binary, description: 'Imagen, PDF, Word, Excel o texto.' }
+      responses:
+        '201':
+          description: Entregada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EntregaPropia' }
+              example: { estado: entregada, nota: null, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf, direccion: 'https://archivos.colegio.edu.gt/tasks/ciclo-2026/grado-3/seccion-1/curso-21/ensayo__1788820800.pdf' }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '409': { $ref: '#/components/responses/NoSePuedeEntregar' }
+        '413': { $ref: '#/components/responses/ArchivoMuyGrande' }
+        '422': { $ref: '#/components/responses/ArchivoInvalido' }
         '426': { $ref: '#/components/responses/VersionVieja' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
@@ -726,6 +764,14 @@ components:
       schema: { type: integer }
       example: 401
 
+    TareaDelAlumno:
+      name: tarea
+      in: path
+      required: true
+      description: El id que da `GET /unidades/{unidad}/temas`.
+      schema: { type: integer }
+      example: 401
+
     Tema:
       name: tema
       in: path
@@ -999,6 +1045,44 @@ components:
                     properties:
                       codigo: { enum: [tarea_no_encontrada, alumno_no_encontrado] }
           example: { error: { codigo: alumno_no_encontrado, mensaje: 'No encontramos a ese alumno entre los tuyos.' } }
+    NoSePuedeEntregar:
+      description: Todavía no abre, ya venció sin aceptar atrasos, o ya está entregada (también si llegaron dos envíos a la vez)
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [todavia_no_abre, fuera_de_fecha, ya_entregada] }
+          example: { error: { codigo: fuera_de_fecha, mensaje: 'Ya pasó la fecha límite y no se aceptan atrasos. Habla con tu docente.' } }
+    ArchivoMuyGrande:
+      description: Pasa de 10 MB o de lo que deja pasar el servidor. `maximo_bytes` dice cuánto es el máximo
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    required: [codigo, mensaje, maximo_bytes]
+                    properties:
+                      codigo: { enum: [archivo_muy_grande] }
+                      maximo_bytes: { type: integer }
+          example: { error: { codigo: archivo_muy_grande, mensaje: 'El archivo pesa más de lo permitido. Elige uno más liviano.', maximo_bytes: 2088960 } }
+    ArchivoInvalido:
+      description: No vino el archivo, está vacío o su contenido no es de un tipo aceptado
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [datos_invalidos, archivo_no_aceptado] }
+          example: { error: { codigo: archivo_no_aceptado, mensaje: 'Ese tipo de archivo no se acepta. Puede ser imagen, PDF, Word, Excel o texto.' } }
     VersionVieja:
       description: La app tiene que actualizarse
       content:
@@ -1198,7 +1282,7 @@ components:
           nullable: true
           required: [id, nombre]
           properties:
-            id: { type: integer, description: 'Provisional: solo lo pide /mobile para entregar una tarea.' }
+            id: { type: integer, description: 'Ya no se usa para entregar (desde la B-22). Se mantiene por la regla 28.' }
             nombre: { type: string, description: 'Con la sección.' }
         cursos:
           type: array
@@ -1249,15 +1333,20 @@ components:
         vence: { type: string, format: date-time, nullable: true }
         acepta_atrasos: { type: boolean }
         entrega:
-          type: object
-          nullable: true
-          description: Null si el docente no se la asignó.
-          required: [estado, nota, entregada_el, archivo]
-          properties:
-            estado: { type: string, enum: [sin_entregar, entregada, calificada] }
-            nota: { type: number, nullable: true }
-            entregada_el: { type: string, format: date-time, nullable: true }
-            archivo: { type: string, nullable: true, description: 'El nombre que tenía en el teléfono.' }
+          allOf:
+            - $ref: '#/components/schemas/EntregaPropia'
+            - nullable: true
+              description: Null si el docente no se la asignó.
+
+    EntregaPropia:
+      type: object
+      required: [estado, nota, entregada_el, archivo, direccion]
+      properties:
+        estado: { type: string, enum: [sin_entregar, entregada, calificada] }
+        nota: { type: number, nullable: true }
+        entregada_el: { type: string, format: date-time, nullable: true }
+        archivo: { type: string, nullable: true, description: 'El nombre que tenía en el teléfono.' }
+        direccion: { type: string, nullable: true, description: 'De dónde se descarga su archivo.' }
 
     CursosDelDocente:
       type: object

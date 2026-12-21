@@ -95,7 +95,10 @@ class Contrato
             return [];
         }
 
-        return $this->comparar($this->esquemaDe($ruta['requestBody']), json_decode($contenido), 'pedido');
+        // Un formulario por partes (multipart), como el de entregar, no se compara: lleva un archivo y no JSON
+        $esquema = $this->esquemaDe($ruta['requestBody']);
+
+        return $esquema === null ? [] : $this->comparar($esquema, json_decode($contenido), 'pedido');
     }
 
     /** @return string[] */
@@ -200,10 +203,10 @@ class Contrato
         return null;
     }
 
-    /** @return array|null null si no lleva contenido */
+    /** @return array|null null si no lleva contenido JSON */
     public function esquemaDe(array $descripcion)
     {
-        return isset($descripcion['content']) ? $descripcion['content']['application/json']['schema'] : null;
+        return isset($descripcion['content']['application/json']) ? $descripcion['content']['application/json']['schema'] : null;
     }
 
     /** Reemplaza los "$ref" y junta los "allOf" en un solo esquema. */

@@ -45,6 +45,11 @@ class ErroresDeV2
         Rechazo::MENOS_QUE_UNA_NOTA => [409, 'Ya hay una nota más alta que eso.'],
         Rechazo::VENCE_EN_EL_PASADO => [422, 'Esa fecha ya pasó. Elige una futura.'],
         Rechazo::VENCE_ANTES_DE_ABRIR => [422, 'Debe vencer después de abrir.'],
+        Rechazo::TODAVIA_NO_ABRE => [409, 'Esta tarea todavía no abre.'],
+        Rechazo::FUERA_DE_FECHA => [409, 'Ya pasó la fecha límite y no se aceptan atrasos. Habla con tu docente.'],
+        Rechazo::YA_ENTREGADA => [409, 'Esta tarea ya está entregada.'],
+        Rechazo::ARCHIVO_MUY_GRANDE => [413, 'El archivo pesa más de lo permitido. Elige uno más liviano.'],
+        Rechazo::ARCHIVO_NO_ACEPTADO => [422, 'Ese tipo de archivo no se acepta. Puede ser imagen, PDF, Word, Excel o texto.'],
     ];
 
     public function respuesta(Exception $excepcion)
@@ -73,7 +78,7 @@ class ErroresDeV2
     private function rechazo(Rechazo $rechazo)
     {
         list($estado, $mensaje) = self::RECHAZOS[$rechazo->motivo()];
-        $extra = $rechazo->campo() === null ? [] : ['campo' => $rechazo->campo()];
+        $extra = ($rechazo->campo() === null ? [] : ['campo' => $rechazo->campo()]) + $rechazo->datos();
         $respuesta = $this->error($estado, $rechazo->motivo(), $mensaje, $extra);
 
         if ($rechazo->esperarSegundos() !== null) {

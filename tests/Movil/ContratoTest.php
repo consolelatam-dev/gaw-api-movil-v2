@@ -48,7 +48,7 @@ class ContratoTest extends TestCase
             }
         }
         foreach ($this->contrato()->rutas() as $nombre => $ruta) {
-            if (isset($ruta['requestBody'])) {
+            if (isset($ruta['requestBody']['content']['application/json'])) {
                 $this->comprobarEjemplo($ruta['requestBody'], $nombre);
             }
         }

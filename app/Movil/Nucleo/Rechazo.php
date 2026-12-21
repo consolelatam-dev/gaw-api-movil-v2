@@ -40,10 +40,16 @@ class Rechazo extends Exception
     const MENOS_QUE_UNA_NOTA = 'menos_que_una_nota';
     const VENCE_EN_EL_PASADO = 'vence_en_el_pasado';
     const VENCE_ANTES_DE_ABRIR = 'vence_antes_de_abrir';
+    const TODAVIA_NO_ABRE = 'todavia_no_abre';
+    const FUERA_DE_FECHA = 'fuera_de_fecha';
+    const YA_ENTREGADA = 'ya_entregada';
+    const ARCHIVO_MUY_GRANDE = 'archivo_muy_grande';
+    const ARCHIVO_NO_ACEPTADO = 'archivo_no_aceptado';
 
     private $motivo;
     private $esperarSegundos;
     private $campo;
+    private $datos = [];
 
     /** @param string|null $campo el dato del pedido que hay que corregir, para que la app marque ese campo */
     public function __construct($motivo, $esperarSegundos = null, $campo = null)
@@ -57,6 +63,20 @@ class Rechazo extends Exception
     public static function enCampo($motivo, $campo)
     {
         return new self($motivo, null, $campo);
+    }
+
+    /** @param array $datos lo que la app necesita para explicar el rechazo, como el tamaño máximo */
+    public static function conDatos($motivo, array $datos)
+    {
+        $rechazo = new self($motivo);
+        $rechazo->datos = $datos;
+
+        return $rechazo;
+    }
+
+    public function datos()
+    {
+        return $this->datos;
     }
 
     public function campo()
