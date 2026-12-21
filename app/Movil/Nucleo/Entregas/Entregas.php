@@ -20,4 +20,12 @@ interface Entregas
      * @return bool false si ya estaba entregada
      */
     public function marcarEntregada($asignacionId, $direccion, $tipo, DateTimeInterface $ahora);
+
+    /**
+     * Cambia el archivo solo si sigue entregada sin calificar y con el mismo archivo, en un solo paso (regla 66).
+     *
+     * @param string|null $direccionAnterior el archivo que tenía al leerla
+     * @return bool false si mientras tanto la calificaron o entró otro cambio
+     */
+    public function reemplazarEntrega($asignacionId, $direccionAnterior, $direccionNueva, $tipo, DateTimeInterface $ahora);
 }

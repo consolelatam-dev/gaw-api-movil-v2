@@ -7,6 +7,8 @@ use DateTimeInterface;
 /** Una tarea asignada al alumno, con lo que hace falta para decidir si puede entregarla y dónde guardar el archivo. */
 class TareaPorEntregar
 {
+    /** El id de la tarea (tasks). */
+    public $id;
     /** El id de la asignación (assigned_tasks), no el de la tarea. */
     public $asignacionId;
     public $numeroDeEstado;
@@ -20,8 +22,11 @@ class TareaPorEntregar
     public $gradoId;
     public $seccionId;
     public $cursoId;
+    /** De dónde se descarga lo entregado. Null si no hay archivo. */
+    public $direccion;
 
     public function __construct(
+        $id,
         $asignacionId,
         $numeroDeEstado,
         $aceptaAtrasos,
@@ -30,8 +35,10 @@ class TareaPorEntregar
         $seccionId,
         $cursoId,
         DateTimeInterface $abre = null,
-        DateTimeInterface $vence = null
+        DateTimeInterface $vence = null,
+        $direccion = null
     ) {
+        $this->id = (int) $id;
         $this->asignacionId = (int) $asignacionId;
         $this->numeroDeEstado = (int) $numeroDeEstado;
         $this->aceptaAtrasos = (bool) $aceptaAtrasos;
@@ -41,12 +48,18 @@ class TareaPorEntregar
         $this->cursoId = (int) $cursoId;
         $this->abre = $abre;
         $this->vence = $vence;
+        $this->direccion = (string) $direccion === '' ? null : $direccion;
     }
 
     /** gaw guarda 2 (entregada) y 3 (calificada). */
     public function yaEntregada()
     {
         return in_array($this->numeroDeEstado, [2, 3], true);
+    }
+
+    public function calificada()
+    {
+        return $this->numeroDeEstado === 3;
     }
 
     /** La misma carpeta que usa /mobile, para que la web la encuentre igual (regla 54). */

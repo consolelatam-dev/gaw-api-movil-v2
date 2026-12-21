@@ -50,6 +50,10 @@ class ErroresDeV2
         Rechazo::YA_ENTREGADA => [409, 'Esta tarea ya está entregada.'],
         Rechazo::ARCHIVO_MUY_GRANDE => [413, 'El archivo pesa más de lo permitido. Elige uno más liviano.'],
         Rechazo::ARCHIVO_NO_ACEPTADO => [422, 'Ese tipo de archivo no se acepta. Puede ser imagen, PDF, Word, Excel o texto.'],
+        Rechazo::SIN_ENTREGA => [409, 'Todavía no entregaste esta tarea.'],
+        Rechazo::YA_CALIFICADA => [409, 'Tu docente ya calificó esta tarea: la entrega ya no se puede cambiar.'],
+        Rechazo::YA_VENCIO => [409, 'Ya pasó la fecha límite: la entrega ya no se puede cambiar.'],
+        Rechazo::ENTREGA_CAMBIADA => [409, 'Tu entrega cambió mientras enviabas. Vuelve a abrir la tarea.'],
     ];
 
     public function respuesta(Exception $excepcion)

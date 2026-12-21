@@ -2,64 +2,33 @@
 
 use App\Movil\Datos\EntregasEnMySql;
 use App\Movil\Http\TopeDeSubida;
-use App\Movil\Nucleo\Entregas\Almacen;
-use App\Movil\Nucleo\Entregas\ArchivoRecibido;
 use App\Movil\Nucleo\Entregas\Entregas;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 
 require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
-
-/** Anota lo que se guardaría en Spaces, sin guardar nada. */
-class AlmacenDePrueba implements Almacen
-{
-    public $guardados = [];
-    public $borrados = [];
-    /** @var callable|null corre mientras "sube" el archivo, para imitar a otro pedido que llega a la vez */
-    public $mientrasSube;
-
-    public function guardar($carpeta, $nombre, ArchivoRecibido $archivo)
-    {
-        $this->guardados[] = "$carpeta/$nombre";
-        if ($this->mientrasSube) {
-            call_user_func($this->mientrasSube);
-        }
-
-        return "http://archivos/gam/$carpeta/$nombre";
-    }
-
-    public function borrar($direccion)
-    {
-        $this->borrados[] = $direccion;
-    }
-}
+require_once __DIR__ . '/EntregasDePrueba.php';
 
 /** Reglas 47 a 57 de la etapa 7: el alumno entrega una tarea. */
 class EntregasTest extends TestCase
 {
     use DatabaseTransactions;
     use CursosDePrueba;
+    use EntregasDePrueba;
     use FamiliaDePrueba {
         setUp as prepararFamilia;
     }
 
-    const PDF = "%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n";
-
-    /** @var AlmacenDePrueba */
-    private $almacen;
-    private $temporales = [];
-
     protected function setUp()
     {
         $this->prepararFamilia();
-        $this->almacen = new AlmacenDePrueba();
-        $this->app->instance(Almacen::class, $this->almacen);
+        $this->usarAlmacenDePrueba();
     }
 
     protected function tearDown()
     {
-        array_map('unlink', array_filter($this->temporales, 'file_exists'));
+        $this->borrarTemporales();
         parent::tearDown();
     }
 
@@ -71,7 +40,7 @@ class EntregasTest extends TestCase
         $tarea = $this->tareaAbierta($this->tema($unidad, 'Tema'));
         $this->asignar($tarea, $ana);
 
-        $this->entregar($ana, $tarea, $this->archivo('mi tarea.pdf', self::PDF));
+        $this->entregar($ana, $tarea, $this->archivo('mi tarea.pdf', $this->pdf()));
 
         $this->assertResponseStatus(201);
         $seccion = DB::table('ciclo_grados')->where('id', $this->seccionDe($ficha))->first();
@@ -94,7 +63,7 @@ class EntregasTest extends TestCase
         $tarea = $this->tareaAbierta($this->tema($this->unidad($this->curso($ficha, 'Lectura')), 'Tema'));
         $this->asignar($tarea, $ana);
 
-        $this->entregar($ana, $tarea, $this->archivo('ensayo.pdf', self::PDF));
+        $this->entregar($ana, $tarea, $this->archivo('ensayo.pdf', $this->pdf()));
 
         $this->assertResponseStatus(201);
         $this->assertStringStartsWith("tasks/ciclo-$siguiente/", $this->almacen->guardados[0]);
@@ -115,11 +84,11 @@ class EntregasTest extends TestCase
             $this->asignar($tarea, $ana);
         }
 
-        $this->entregar($ana, 999999999, $this->archivo('a.pdf', self::PDF));
+        $this->entregar($ana, 999999999, $this->archivo('a.pdf', $this->pdf()));
         $this->comprobarError(404, 'tarea_no_encontrada');
         $esperada = $this->response->getContent();
         foreach ([$deLuis, $sinAsignar, $borrada, $cerrada, $desactivada] as $tarea) {
-            $this->entregar($ana, $tarea, $this->archivo('a.pdf', self::PDF));
+            $this->entregar($ana, $tarea, $this->archivo('a.pdf', $this->pdf()));
             $this->assertResponseStatus(404);
             $this->assertEquals($esperada, $this->response->getContent());
         }
@@ -134,7 +103,7 @@ class EntregasTest extends TestCase
         $this->call('POST', "/mobile/v2/tareas/$tarea/entrega", [], [], [], ['HTTP_ACCEPT' => 'application/json']);
         $this->comprobarError(401, 'sesion_invalida');
         foreach ([$encargado, $this->crearPersona('Mario', 3)] as $otro) {
-            $this->entregar($otro, $tarea, $this->archivo('a.pdf', self::PDF));
+            $this->entregar($otro, $tarea, $this->archivo('a.pdf', $this->pdf()));
             $this->comprobarError(403, 'sin_permiso');
         }
     }
@@ -152,7 +121,7 @@ class EntregasTest extends TestCase
         foreach ($casos as list($cambios, $estado, $codigo)) {
             $tarea = $this->tareaAbierta($tema, $cambios);
             $this->asignar($tarea, $ana);
-            $this->entregar($ana, $tarea, $this->archivo('a.pdf', self::PDF));
+            $this->entregar($ana, $tarea, $this->archivo('a.pdf', $this->pdf()));
             $codigo ? $this->comprobarError($estado, $codigo) : $this->assertResponseStatus($estado);
         }
         $this->assertCount(1, $this->almacen->guardados);
@@ -166,7 +135,7 @@ class EntregasTest extends TestCase
         foreach ([2, 3] as $numero) {
             $tarea = $this->tareaAbierta($tema);
             $this->asignar($tarea, $ana, ['status' => $numero, 'path' => 'http://archivos/gam/viejo.pdf']);
-            $this->entregar($ana, $tarea, $this->archivo('nuevo.pdf', self::PDF));
+            $this->entregar($ana, $tarea, $this->archivo('nuevo.pdf', $this->pdf()));
             $this->comprobarError(409, 'ya_entregada');
             $this->assertEquals('http://archivos/gam/viejo.pdf', DB::table('assigned_tasks')->where('task_id', $tarea)->value('path'));
         }
@@ -210,7 +179,7 @@ class EntregasTest extends TestCase
         list(, $ana, $ficha) = $this->familia();
         $tarea = $this->tareaAbierta($this->tema($this->unidad($this->curso($ficha, 'Lectura')), 'Tema'));
         $this->asignar($tarea, $ana);
-        $grande = $this->archivo('grande.pdf', self::PDF . str_repeat('x', 5000));
+        $grande = $this->archivo('grande.pdf', $this->pdf() . str_repeat('x', 5000));
         $descartadoPorPhp = new UploadedFile($this->temporal(''), 'foto.jpg', null, null, UPLOAD_ERR_INI_SIZE, true);
 
         foreach ([$grande, $descartadoPorPhp] as $archivo) {
@@ -235,7 +204,7 @@ class EntregasTest extends TestCase
         $tarea = $this->tareaAbierta($this->tema($this->unidad($this->curso($ficha, 'Lectura')), 'Tema'));
         $this->asignar($tarea, $ana);
 
-        $this->entregar($ana, $tarea, $this->archivo('a.pdf', self::PDF));
+        $this->entregar($ana, $tarea, $this->archivo('a.pdf', $this->pdf()));
 
         $this->comprobarError(500, 'error_interno');
         $this->assertCount(1, $this->almacen->borrados);
@@ -251,43 +220,10 @@ class EntregasTest extends TestCase
             DB::table('assigned_tasks')->where('task_id', $tarea)->update(['status' => 2, 'path' => 'http://archivos/gam/primero.pdf']);
         };
 
-        $this->entregar($ana, $tarea, $this->archivo('segundo.pdf', self::PDF));
+        $this->entregar($ana, $tarea, $this->archivo('segundo.pdf', $this->pdf()));
 
         $this->comprobarError(409, 'ya_entregada');
         $this->assertEquals($this->almacen->borrados, ['http://archivos/gam/' . $this->almacen->guardados[0]]);
         $this->assertEquals('http://archivos/gam/primero.pdf', DB::table('assigned_tasks')->where('task_id', $tarea)->value('path'));
-    }
-
-    private function entregar($usuarioId, $tareaId, UploadedFile $archivo = null, array $server = [])
-    {
-        $this->call('POST', "/mobile/v2/tareas/$tareaId/entrega", [], [], $archivo ? ['archivo' => $archivo] : [], $server + [
-            'HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer ' . $this->token($usuarioId),
-        ]);
-    }
-
-    private function archivo($nombre, $contenido)
-    {
-        return new UploadedFile($this->temporal($contenido), $nombre, null, strlen($contenido), UPLOAD_ERR_OK, true);
-    }
-
-    private function temporal($contenido)
-    {
-        $ruta = tempnam(sys_get_temp_dir(), 'entrega');
-        file_put_contents($ruta, $contenido);
-        $this->temporales[] = $ruta;
-
-        return $ruta;
-    }
-
-    private function tareaAbierta($temaId, array $cambios = [])
-    {
-        return $this->tarea($temaId, 'Tarea', $cambios + [
-            'active_since' => $this->hora('-1 day'), 'active_until' => $this->hora('+1 day'),
-        ]);
-    }
-
-    private function hora($cuando)
-    {
-        return (new DateTimeImmutable($cuando))->format('Y-m-d H:i:s');
     }
 }

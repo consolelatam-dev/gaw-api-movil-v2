@@ -419,6 +419,44 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /tareas/{tarea}/entrega/cambio:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/TareaDelAlumno'
+    post:
+      operationId: cambiarEntrega
+      tags: [Cursos]
+      summary: Cambiar el archivo de una entrega
+      description: |
+        Solo alumnos, en una tarea suya ya entregada, mientras no esté calificada ni haya vencido (aunque acepte atrasos).
+        El archivo se revisa igual que al entregar. La fecha de entrega pasa a ser la del cambio.
+        El archivo anterior se borra solo después de guardar el nuevo.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo: { type: string, format: binary, description: 'Imagen, PDF, Word, Excel o texto.' }
+      responses:
+        '200':
+          description: Cambiada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EntregaPropia' }
+              example: { estado: entregada, nota: null, entregada_el: '2026-09-08T10:05:00-06:00', archivo: ensayo-final.pdf, direccion: 'https://archivos.colegio.edu.gt/tasks/ciclo-2026/grado-3/seccion-1/curso-21/ensayo-final__1788883500.pdf' }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '409': { $ref: '#/components/responses/NoSePuedeCambiar' }
+        '413': { $ref: '#/components/responses/ArchivoMuyGrande' }
+        '422': { $ref: '#/components/responses/ArchivoInvalido' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
   /docente/cursos:
     parameters:
       - $ref: '#/components/parameters/VersionDeLaApp'
@@ -1057,6 +1095,20 @@ components:
                     properties:
                       codigo: { enum: [todavia_no_abre, fuera_de_fecha, ya_entregada] }
           example: { error: { codigo: fuera_de_fecha, mensaje: 'Ya pasó la fecha límite y no se aceptan atrasos. Habla con tu docente.' } }
+    NoSePuedeCambiar:
+      description: |
+        No la ha entregado, ya está calificada, ya venció, o entró otro cambio mientras se subía el archivo
+        (si la calificaron en ese momento, también responde ya_calificada)
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [sin_entrega, ya_calificada, ya_vencio, entrega_cambiada] }
+          example: { error: { codigo: ya_calificada, mensaje: 'Tu docente ya calificó esta tarea: la entrega ya no se puede cambiar.' } }
     ArchivoMuyGrande:
       description: Pasa de 10 MB o de lo que deja pasar el servidor. `maximo_bytes` dice cuánto es el máximo
       content:

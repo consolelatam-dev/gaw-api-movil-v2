@@ -14,7 +14,7 @@ class EntregasEnMySql implements Entregas
     public function tareaDelAlumno($tareaId, $alumnoId, Inscripcion $inscripcion)
     {
         $fila = DB::selectOne(
-            'SELECT a.id AS asignacion_id, a.status, k.active_since, k.active_until, k.accept_delays,
+            'SELECT k.id AS tarea_id, a.id AS asignacion_id, a.status, a.path, k.active_since, k.active_until, k.accept_delays,
                     c.ciclo, cg.grado_id, cg.seccion_id, dc.curso_id
                FROM tasks k
                JOIN topics t ON t.id = k.topic_id AND t.deleted_at IS NULL
@@ -33,6 +33,7 @@ class EntregasEnMySql implements Entregas
         }
 
         return new TareaPorEntregar(
+            $fila->tarea_id,
             $fila->asignacion_id,
             $fila->status,
             $fila->accept_delays,
@@ -41,7 +42,8 @@ class EntregasEnMySql implements Entregas
             $fila->seccion_id,
             $fila->curso_id,
             $this->fecha($fila->active_since),
-            $this->fecha($fila->active_until)
+            $this->fecha($fila->active_until),
+            $fila->path
         );
     }
 
@@ -52,6 +54,21 @@ class EntregasEnMySql implements Entregas
             'UPDATE assigned_tasks SET status = 2, path = ?, mime = ?, delivered_at = ?, updated_at = ?
               WHERE id = ? AND status NOT IN (2, 3)',
             [$direccion, mb_substr($tipo, 0, 128), $ahora->format('Y-m-d H:i:s'), $ahora->format('Y-m-d H:i:s'), $asignacionId]
+        );
+
+        return $cambiadas === 1;
+    }
+
+    public function reemplazarEntrega($asignacionId, $direccionAnterior, $direccionNueva, $tipo, DateTimeInterface $ahora)
+    {
+        // <=> compara también NULL con NULL. Si la calificaron (3) o cambió el archivo, no encuentra la fila
+        $cambiadas = DB::update(
+            'UPDATE assigned_tasks SET path = ?, mime = ?, delivered_at = ?, updated_at = ?
+              WHERE id = ? AND status = 2 AND path <=> ?',
+            [
+                $direccionNueva, mb_substr($tipo, 0, 128), $ahora->format('Y-m-d H:i:s'), $ahora->format('Y-m-d H:i:s'),
+                $asignacionId, $direccionAnterior,
+            ]
         );
 
         return $cambiadas === 1;

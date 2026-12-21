@@ -45,6 +45,10 @@ class Rechazo extends Exception
     const YA_ENTREGADA = 'ya_entregada';
     const ARCHIVO_MUY_GRANDE = 'archivo_muy_grande';
     const ARCHIVO_NO_ACEPTADO = 'archivo_no_aceptado';
+    const SIN_ENTREGA = 'sin_entrega';
+    const YA_CALIFICADA = 'ya_calificada';
+    const YA_VENCIO = 'ya_vencio';
+    const ENTREGA_CAMBIADA = 'entrega_cambiada';
 
     private $motivo;
     private $esperarSegundos;
