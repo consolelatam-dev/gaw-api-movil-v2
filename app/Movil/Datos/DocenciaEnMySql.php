@@ -29,6 +29,18 @@ class DocenciaEnMySql implements Docencia
         SELECT f.estudiante_id FROM ficha_inscripciones f
          WHERE f.ciclo_grado_id = dc.ciclo_grado_id AND f.estado = 1 AND f.deleted_at IS NULL)';
 
+    /**
+     * Las notas de la clase empiezan por las inscripciones y no por las notas: así no salen los retirados,
+     * y quien no tenga fila sale con guiones. Lo usan ver (B-24) y cargar (B-25), para que hablen de los mismos alumnos.
+     */
+    const COLUMNAS_DE_NOTAS = 'al.id, al.first_name, al.last_name, f.id AS ficha_id,
+        n.id AS nota_id, n.nota1, n.nota2, n.nota3, n.nota4, n.finalizar_ingreso_bimestres AS cerrada';
+    const INSCRITOS_CON_NOTAS = 'JOIN ficha_inscripciones f
+            ON f.ciclo_grado_id = dc.ciclo_grado_id AND f.estado = 1 AND f.deleted_at IS NULL
+        JOIN users al ON al.id = f.estudiante_id
+        LEFT JOIN notas n ON n.ficha_inscripcion_id = f.id AND n.docente_curso_id = dc.id AND n.deleted_at IS NULL';
+    const ORDEN_DE_ALUMNOS = 'ORDER BY TRIM(al.first_name), TRIM(al.last_name), al.id, n.id IS NOT NULL, f.id';
+
     public function primerCiclo($docenteId, $desdeCiclo, $hastaCiclo)
     {
         $filas = DB::select(
@@ -184,24 +196,28 @@ class DocenciaEnMySql implements Docencia
 
     public function notasDeClase(ClaseConNotas $clase)
     {
-        // Empieza por las inscripciones y no por las notas: así no salen los retirados, y quien no tenga fila sale con guiones
         $filas = DB::select(
-            'SELECT al.id, al.first_name, al.last_name, n.id AS nota_id, n.nota1, n.nota2, n.nota3, n.nota4
+            'SELECT ' . self::COLUMNAS_DE_NOTAS . '
                FROM docente_cursos dc
-               JOIN ficha_inscripciones f ON f.ciclo_grado_id = dc.ciclo_grado_id AND f.estado = 1 AND f.deleted_at IS NULL
-               JOIN users al ON al.id = f.estudiante_id
-               LEFT JOIN notas n ON n.ficha_inscripcion_id = f.id AND n.docente_curso_id = dc.id AND n.deleted_at IS NULL
+               ' . self::INSCRITOS_CON_NOTAS . '
               WHERE dc.id = ?
-              ORDER BY TRIM(al.first_name), TRIM(al.last_name), al.id, n.id IS NOT NULL, f.id',
+              ' . self::ORDEN_DE_ALUMNOS,
             [$clase->id]
         );
 
+        return self::alumnosConNotas($filas, $clase->unidades);
+    }
+
+    /** Con dos inscripciones activas en la sección, queda la última que tiene fila de notas (por ORDEN_DE_ALUMNOS). */
+    public static function alumnosConNotas(array $filas, $unidades)
+    {
         $alumnos = [];
         foreach ($filas as $fila) {
-            // Con dos inscripciones activas en la sección, queda la última que tiene fila de notas
-            $notas = array_slice([$fila->nota1, $fila->nota2, $fila->nota3, $fila->nota4], 0, $clase->unidades);
+            $notas = array_slice([$fila->nota1, $fila->nota2, $fila->nota3, $fila->nota4], 0, $unidades);
             $alumno = new Alumno($fila->id, $fila->first_name, $fila->last_name);
-            $alumnos[$fila->id] = new AlumnoConNotas($alumno, new NotasPorUnidad($notas));
+            $alumnos[$fila->id] = new AlumnoConNotas(
+                $alumno, new NotasPorUnidad($notas), $fila->ficha_id, $fila->nota_id, $fila->cerrada
+            );
         }
 
         return array_values($alumnos);

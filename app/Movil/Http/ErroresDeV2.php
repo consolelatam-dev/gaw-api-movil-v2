@@ -55,9 +55,10 @@ class ErroresDeV2
         Rechazo::YA_VENCIO => [409, 'Ya pasó la fecha límite: la entrega ya no se puede cambiar.'],
         Rechazo::ENTREGA_CAMBIADA => [409, 'Tu entrega cambió mientras enviabas. Vuelve a abrir la tarea.'],
         Rechazo::ALUMNO_SIN_ENTREGA => [409, 'Este alumno todavía no entrega esta tarea.'],
-        Rechazo::NOTA_INVALIDA => [422, 'Escribe una nota de 0 al valor de la tarea, con dos decimales como máximo.'],
+        Rechazo::NOTA_INVALIDA => [422, 'Revisa la nota: está fuera de lo permitido.'],
         Rechazo::NOTA_CAMBIADA => [409, 'Alguien cambió esta nota mientras escribías. Revisa la que quedó.'],
         Rechazo::CLASE_NO_ENCONTRADA => [404, 'No encontramos esa clase entre tus cursos.'],
+        Rechazo::NOTAS_CERRADAS => [409, 'Las notas de esta clase ya se cerraron en la web: no se pueden cambiar.'],
     ];
 
     public function respuesta(Exception $excepcion)

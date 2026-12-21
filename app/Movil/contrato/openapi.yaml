@@ -471,7 +471,7 @@ paths:
       summary: Ver las notas de unidad de una clase
       description: |
         Solo docentes, y solo en una clase suya. Salen los alumnos con inscripción activa en la sección, por nombre.
-        No hay bloqueo por deuda. Solo lectura: cargar notas es otra ruta.
+        No hay bloqueo por deuda. `cerrada` dice si la web ya cerró las notas: entonces no se pueden cargar.
       responses:
         '200':
           description: Un alumno por fila, con una nota por unidad
@@ -484,11 +484,56 @@ paths:
                 curso: Matemática
                 grado: Primero Básico A
                 unidades: 4
+                cerrada: false
                 alumnos:
                   - { id: 4179, nombres: Óscar, apellidos: Paz, notas: [80, 91, null, null], promedio: 86 }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/ClaseNoEncontrada' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/clases/{clase}/notas/{unidad}:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Clase'
+      - $ref: '#/components/parameters/UnidadDelGrado'
+    put:
+      operationId: cargarNotasDeUnidad
+      tags: [Docente]
+      summary: Cargar o corregir las notas de una unidad
+      description: |
+        Solo el docente, en una clase suya que la web no haya cerrado. Se mandan solo las notas que cambiaron.
+        Todo o nada: si una falla, no se guarda ninguna. Una nota null borra la que había.
+        `nota_anterior` es la que veía el docente (null si no tenía): si alguna cambió mientras tanto, responde nota_cambiada
+        con la lista `cambiadas`. Mandar la nota que ya tiene no es un choque.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NotasPorCargar' }
+            example: { notas: [{ alumno: 4179, nota: 85, nota_anterior: null }, { alumno: 4180, nota: null, nota_anterior: 70 }] }
+      responses:
+        '200':
+          description: La clase completa, como quedó
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotasDeClase' }
+              example:
+                clase: 5120
+                ciclo: 2026
+                curso: Matemática
+                grado: Primero Básico A
+                unidades: 4
+                cerrada: false
+                alumnos:
+                  - { id: 4179, nombres: Óscar, apellidos: Paz, notas: [85, 91, null, null], promedio: 88 }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/ClaseUnidadOAlumnoNoEncontrado' }
+        '409': { $ref: '#/components/responses/NoSePuedenCargarNotas' }
+        '422': { $ref: '#/components/responses/NotaDeUnidadInvalida' }
         '426': { $ref: '#/components/responses/VersionVieja' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
@@ -844,6 +889,14 @@ components:
       schema: { type: integer }
       example: 5120
 
+    UnidadDelGrado:
+      name: unidad
+      in: path
+      required: true
+      description: 'El número de la unidad: de 1 a `unidades` de la clase (3 o 4). No es el id de GET /docente/cursos.'
+      schema: { type: integer }
+      example: 2
+
     Tarea:
       name: tarea
       in: path
@@ -1185,6 +1238,54 @@ components:
                       codigo: { enum: [alumno_sin_entrega, nota_cambiada] }
                       nota_actual: { type: number, nullable: true }
           example: { error: { codigo: nota_cambiada, mensaje: 'Alguien cambió esta nota mientras escribías. Revisa la que quedó.', nota_actual: 7 } }
+    ClaseUnidadOAlumnoNoEncontrado:
+      description: La clase no es suya, el grado no tiene esa unidad, o el alumno no está activo en la sección. En alumno_no_encontrado, `alumno` dice cuál
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [clase_no_encontrada, unidad_no_encontrada, alumno_no_encontrado] }
+                      alumno: { type: integer }
+          example: { error: { codigo: alumno_no_encontrado, mensaje: 'No encontramos a ese alumno entre los tuyos.', alumno: 4179 } }
+    NoSePuedenCargarNotas:
+      description: |
+        La web ya cerró las notas de la clase, o alguna cambió mientras el docente escribía.
+        En nota_cambiada, `cambiadas` dice qué alumnos y qué nota quedó
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [notas_cerradas, nota_cambiada] }
+                      cambiadas:
+                        type: array
+                        items:
+                          type: object
+                          required: [alumno, nota_actual]
+                          properties:
+                            alumno: { type: integer }
+                            nota_actual: { type: integer, nullable: true }
+          example: { error: { codigo: nota_cambiada, mensaje: 'Alguien cambió esta nota mientras escribías. Revisa la que quedó.', cambiadas: [{ alumno: 4179, nota_actual: 70 }] } }
+    NotaDeUnidadInvalida:
+      description: Falta la lista, un alumno está mal o repetido, o una nota no es un entero de 0 a 100. En nota_invalida, `alumno` dice de quién
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [nota_invalida, datos_invalidos] }
+                      alumno: { type: integer }
+          example: { error: { codigo: nota_invalida, mensaje: 'Revisa la nota: está fuera de lo permitido.', campo: nota, alumno: 4179 } }
     NotaInvalida:
       description: La nota no es un número de 0 al valor de la tarea con 2 decimales, o nota_anterior no es un número. `campo` dice cuál
       content:
@@ -1196,7 +1297,7 @@ components:
                   error:
                     properties:
                       codigo: { enum: [nota_invalida, datos_invalidos] }
-          example: { error: { codigo: nota_invalida, mensaje: 'Escribe una nota de 0 al valor de la tarea, con dos decimales como máximo.', campo: nota } }
+          example: { error: { codigo: nota_invalida, mensaje: 'Revisa la nota: está fuera de lo permitido.', campo: nota } }
     ArchivoMuyGrande:
       description: Pasa de 10 MB o de lo que deja pasar el servidor. `maximo_bytes` dice cuánto es el máximo
       content:
@@ -1524,13 +1625,14 @@ components:
 
     NotasDeClase:
       type: object
-      required: [clase, ciclo, curso, grado, unidades, alumnos]
+      required: [clase, ciclo, curso, grado, unidades, cerrada, alumnos]
       properties:
         clase: { type: integer }
         ciclo: { type: integer }
         curso: { type: string }
         grado: { type: string, description: 'Con la sección.' }
         unidades: { type: integer, description: 'Las que tiene el grado: 3 o 4.' }
+        cerrada: { type: boolean, description: 'La web cerró las notas (Finalizar): ya no se pueden cargar.' }
         alumnos:
           type: array
           items:
@@ -1545,6 +1647,21 @@ components:
                 description: Una por unidad. Null si el docente todavía no la ha puesto.
                 items: { type: integer, nullable: true }
               promedio: { type: integer, nullable: true, description: 'Solo cuenta las unidades con nota.' }
+
+    NotasPorCargar:
+      type: object
+      required: [notas]
+      properties:
+        notas:
+          type: array
+          description: De 1 a 200, sin repetir alumno. Solo las que cambiaron.
+          items:
+            type: object
+            required: [alumno, nota]
+            properties:
+              alumno: { type: integer, description: 'El id que da GET /docente/clases/{clase}/notas.' }
+              nota: { type: integer, nullable: true, description: 'Entera de 0 a 100. Null borra la que había.' }
+              nota_anterior: { type: integer, nullable: true, description: 'La que veía el docente. Null o sin mandar: no tenía.' }
 
     TemasDelDocente:
       type: object
