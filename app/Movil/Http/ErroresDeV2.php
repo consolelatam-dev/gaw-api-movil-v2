@@ -59,6 +59,7 @@ class ErroresDeV2
         Rechazo::NOTA_CAMBIADA => [409, 'Alguien cambió esta nota mientras escribías. Revisa la que quedó.'],
         Rechazo::CLASE_NO_ENCONTRADA => [404, 'No encontramos esa clase entre tus cursos.'],
         Rechazo::NOTAS_CERRADAS => [409, 'Las notas de esta clase ya se cerraron en la web: no se pueden cambiar.'],
+        Rechazo::COMENTARIO_VACIO => [422, 'Escribe tu comentario.'],
     ];
 
     public function respuesta(Exception $excepcion)

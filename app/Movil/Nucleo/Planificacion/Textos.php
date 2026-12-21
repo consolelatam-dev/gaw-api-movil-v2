@@ -18,7 +18,7 @@ class Textos
     /** @return string el título sin espacios al principio ni al final */
     public static function titulo($valor)
     {
-        $titulo = self::texto($valor, 'titulo', self::TITULO);
+        $titulo = self::revisado($valor, 'titulo', self::TITULO);
         if ($titulo === '') {
             throw Rechazo::enCampo(Rechazo::TITULO_VACIO, 'titulo');
         }
@@ -32,12 +32,17 @@ class Textos
         if ($valor === null) {
             return null;
         }
-        $texto = self::texto($valor, $campo, self::DESCRIPCION);
+        $texto = self::revisado($valor, $campo, self::DESCRIPCION);
 
         return $texto === '' ? null : $texto;
     }
 
-    private static function texto($valor, $campo, $maximo)
+    /**
+     * Lo comparten los comentarios (regla 90 de la etapa 7): la misma base, los mismos límites.
+     *
+     * @return string sin espacios al principio ni al final; puede quedar vacío
+     */
+    public static function revisado($valor, $campo, $maximo)
     {
         if (!is_string($valor) || !mb_check_encoding($valor, 'UTF-8')) {
             throw new Rechazo(Rechazo::DATOS_INVALIDOS);

@@ -27,6 +27,7 @@ tags:
   - name: Familia
   - name: Cursos
   - name: Docente
+  - name: Comentarios
   - name: Avisos
 
 paths:
@@ -432,6 +433,67 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /tareas/{tarea}/comentarios:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/TareaDelAlumno'
+    get:
+      operationId: verComentarios
+      tags: [Comentarios]
+      summary: Ver los comentarios de una tarea
+      description: |
+        Solo alumnos, en una tarea suya. Son de la tarea: los ve toda la clase y el docente. Sin los ocultos ni los borrados desde la web.
+        Llegan de a 30, del más viejo al más nuevo. Si `hay_mas` es true, los anteriores se piden con `antes_de`, el id del
+        primero que se tiene.
+      parameters:
+        - $ref: '#/components/parameters/AntesDe'
+      responses:
+        '200':
+          description: Una página, del más viejo al más nuevo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComentariosDeTarea' }
+              example:
+                comentarios:
+                  - { id: 310, texto: '¿El dibujo puede ser a color?', fecha: '2026-09-07T14:10:00-06:00', autor: { nombre: Ana López, es_docente: false } }
+                  - { id: 311, texto: 'Sí, como prefieran.', fecha: '2026-09-07T14:32:00-06:00', autor: { nombre: Mario Ruiz, es_docente: true } }
+                hay_mas: false
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+    post:
+      operationId: comentar
+      tags: [Comentarios]
+      summary: Comentar en una tarea
+      description: |
+        Solo alumnos, en una tarea suya. El autor es quien tiene la sesión. Se puede aunque la tarea esté vencida o calificada.
+        De 1 a 255 caracteres sin contar los espacios de los extremos, y sin emojis. No avisa a nadie.
+        Repetirlo guarda otro comentario igual.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComentarioPorGuardar' }
+            example: { texto: '¿El dibujo puede ser a color?' }
+      responses:
+        '201':
+          description: Guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comentario' }
+              example: { id: 312, texto: '¿El dibujo puede ser a color?', fecha: '2026-09-07T14:10:00-06:00', autor: { nombre: Ana López, es_docente: false } }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '422': { $ref: '#/components/responses/ComentarioInvalido' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
   /docente/cursos:
     parameters:
       - $ref: '#/components/parameters/VersionDeLaApp'
@@ -635,6 +697,67 @@ paths:
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /docente/tareas/{tarea}/comentarios:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Tarea'
+    get:
+      operationId: verComentariosComoDocente
+      tags: [Comentarios]
+      summary: Ver los comentarios de una tarea
+      description: |
+        Solo docentes, en una tarea de sus cursos. Son de la tarea: los ve toda la clase y el docente. Sin los ocultos ni los borrados desde la web.
+        Llegan de a 30, del más viejo al más nuevo. Si `hay_mas` es true, los anteriores se piden con `antes_de`, el id del
+        primero que se tiene.
+      parameters:
+        - $ref: '#/components/parameters/AntesDe'
+      responses:
+        '200':
+          description: Una página, del más viejo al más nuevo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComentariosDeTarea' }
+              example:
+                comentarios:
+                  - { id: 310, texto: '¿El dibujo puede ser a color?', fecha: '2026-09-07T14:10:00-06:00', autor: { nombre: Ana López, es_docente: false } }
+                  - { id: 311, texto: 'Sí, como prefieran.', fecha: '2026-09-07T14:32:00-06:00', autor: { nombre: Mario Ruiz, es_docente: true } }
+                hay_mas: false
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+    post:
+      operationId: comentarComoDocente
+      tags: [Comentarios]
+      summary: Comentar en una tarea
+      description: |
+        Solo docentes, en una tarea de sus cursos. El autor es quien tiene la sesión. Se puede aunque la tarea esté vencida o calificada.
+        De 1 a 255 caracteres sin contar los espacios de los extremos, y sin emojis. No avisa a nadie.
+        Repetirlo guarda otro comentario igual.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComentarioPorGuardar' }
+            example: { texto: '¿El dibujo puede ser a color?' }
+      responses:
+        '201':
+          description: Guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comentario' }
+              example: { id: 312, texto: '¿El dibujo puede ser a color?', fecha: '2026-09-07T14:10:00-06:00', autor: { nombre: Ana López, es_docente: false } }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '422': { $ref: '#/components/responses/ComentarioInvalido' }
         '426': { $ref: '#/components/responses/VersionVieja' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
@@ -905,6 +1028,14 @@ components:
       schema: { type: integer }
       example: 401
 
+    AntesDe:
+      name: antes_de
+      in: query
+      required: false
+      description: Para pedir los comentarios anteriores. Sin él, llegan los más nuevos.
+      schema: { type: integer }
+      example: 310
+
     TareaDelAlumno:
       name: tarea
       in: path
@@ -1102,6 +1233,18 @@ components:
                     properties:
                       codigo: { enum: [datos_invalidos, titulo_vacio, texto_largo, texto_con_emoji, puntos_invalidos] }
           example: { error: { codigo: titulo_vacio, mensaje: 'Escribe un título.', campo: titulo } }
+    ComentarioInvalido:
+      description: El texto falta, queda vacío, pasa de 255 caracteres o lleva emojis. `campo` dice cuál
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [datos_invalidos, comentario_vacio, texto_largo, texto_con_emoji] }
+          example: { error: { codigo: comentario_vacio, mensaje: 'Escribe tu comentario.', campo: texto } }
     TareaInvalida:
       description: Falta un dato, sobra texto, los puntos o las fechas no sirven. `campo` dice cuál
       content:
@@ -1734,6 +1877,35 @@ components:
       required: [id]
       properties:
         id: { type: integer }
+
+    ComentariosDeTarea:
+      type: object
+      required: [comentarios, hay_mas]
+      properties:
+        comentarios:
+          type: array
+          items: { $ref: '#/components/schemas/Comentario' }
+        hay_mas: { type: boolean, description: 'Quedan comentarios más viejos que el primero de la lista.' }
+
+    Comentario:
+      type: object
+      required: [id, texto, fecha, autor]
+      properties:
+        id: { type: integer }
+        texto: { type: string }
+        fecha: { type: string, format: date-time }
+        autor:
+          type: object
+          required: [nombre, es_docente]
+          properties:
+            nombre: { type: string, description: 'Nombres y apellidos.' }
+            es_docente: { type: boolean }
+
+    ComentarioPorGuardar:
+      type: object
+      required: [texto]
+      properties:
+        texto: { type: string, maxLength: 255, description: 'Sin emojis.' }
 
     TemaPorGuardar:
       type: object

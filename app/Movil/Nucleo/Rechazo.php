@@ -54,6 +54,7 @@ class Rechazo extends Exception
     const NOTA_CAMBIADA = 'nota_cambiada';
     const CLASE_NO_ENCONTRADA = 'clase_no_encontrada';
     const NOTAS_CERRADAS = 'notas_cerradas';
+    const COMENTARIO_VACIO = 'comentario_vacio';
 
     private $motivo;
     private $esperarSegundos;
