@@ -2,7 +2,7 @@
 
 namespace App\Movil\Nucleo\Avisos;
 
-/** Quien lleva el aviso hasta el teléfono. En producción será Firebase. */
+/** Quien lleva el aviso hasta el teléfono. En un servidor es Firebase. */
 interface Enviador
 {
     /** Lo recibió quien lo entrega. No quiere decir que la persona lo vio. */

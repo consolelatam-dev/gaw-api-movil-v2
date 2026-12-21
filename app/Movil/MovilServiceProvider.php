@@ -10,6 +10,7 @@ use App\Movil\Datos\AvisosEnMySql;
 use App\Movil\Datos\BandejaEnMySql;
 use App\Movil\Datos\CodigosEnMySql;
 use App\Movil\Datos\ComentariosEnMySql;
+use App\Movil\Datos\CredencialDeFirebase;
 use App\Movil\Datos\CuentasEnMySql;
 use App\Movil\Datos\CursosEnMySql;
 use App\Movil\Datos\DeudoresEnMySql;
@@ -18,6 +19,7 @@ use App\Movil\Datos\CalificacionesEnMySql;
 use App\Movil\Datos\CargaDeNotasEnMySql;
 use App\Movil\Datos\DocenciaEnMySql;
 use App\Movil\Datos\EntregasEnMySql;
+use App\Movil\Datos\EnviadorFirebase;
 use App\Movil\Datos\EnviadorLocal;
 use App\Movil\Datos\InscritosEnMySql;
 use App\Movil\Datos\LimiteDeIntentosEnCache;
@@ -50,8 +52,14 @@ use App\Movil\Nucleo\Sesiones\CambiarClave;
 use App\Movil\Nucleo\Sesiones\Cuentas;
 use App\Movil\Nucleo\Sesiones\IniciarSesion;
 use App\Movil\Nucleo\Sesiones\Sesiones;
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Uri;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Psr\Http\Message\RequestInterface;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /** Une cada interfaz del núcleo con la clase que la cumple. */
@@ -104,14 +112,38 @@ class MovilServiceProvider extends ServiceProvider
         });
     }
 
-    /** El local diría "enviado" sin enviar nada: en un servidor de verdad es mejor fallar. */
+    /**
+     * En local nunca se llega a Google: va el enviador falso, o el de Firebase hacia uno simulado. El falso diría
+     * "enviado" sin enviar nada: en un servidor, sin credencial, es mejor fallar.
+     */
     private function enviador($app)
     {
-        if (!$app->environment('local')) {
-            throw new RuntimeException('Falta conectar Firebase: los avisos de pago no pueden salir.');
+        $local = $app->environment('local');
+        $simulado = $app['config']->get('movil.firebase_simulado');
+        if ($simulado && !$local) {
+            throw new RuntimeException('MOVIL_FIREBASE_SIMULADO solo se usa en local: con él, los avisos no llegan a nadie.');
+        }
+        if ($local && !$simulado) {
+            return new EnviadorLocal($app->storagePath() . '/app/avisos-locales.jsonl');
         }
 
-        return new EnviadorLocal($app->storagePath() . '/app/avisos-locales.jsonl');
+        return new EnviadorFirebase(
+            CredencialDeFirebase::leer($app['config']->get('movil.firebase_credencial')),
+            $simulado ? $this->clienteHacia($simulado) : new Client(),
+            $app->make(LoggerInterface::class)
+        );
+    }
+
+    /** Todo lo que iría a Google va a esta dirección, con la misma ruta. */
+    private function clienteHacia($simulado)
+    {
+        $destino = new Uri($simulado);
+        $pasos = HandlerStack::create();
+        $pasos->push(Middleware::mapRequest(function (RequestInterface $pedido) use ($destino) {
+            return $pedido->withUri($destino->withPath($pedido->getUri()->getPath()));
+        }));
+
+        return new Client(['handler' => $pasos]);
     }
 
     /** Sin secreto, las huellas de los códigos no protegerían nada: mejor fallar. */

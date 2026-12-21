@@ -28,4 +28,13 @@ return [
     */
     'avisos_de_pago' => filter_var(env('MOVIL_AVISOS_DE_PAGO'), FILTER_VALIDATE_BOOLEAN),
 
+    /*
+    | Dónde está la credencial de Firebase de este colegio: la ruta completa de un archivo JSON, fuera de la carpeta
+    | de gaw. El archivo es secreto: con él se pueden enviar avisos. Nunca va en el repositorio.
+    */
+    'firebase_credencial' => env('MOVIL_FIREBASE_CREDENCIAL'),
+
+    /* Solo en local: la dirección de un Google simulado. En un servidor va vacío, o los avisos no salen. */
+    'firebase_simulado' => env('MOVIL_FIREBASE_SIMULADO'),
+
 ];
