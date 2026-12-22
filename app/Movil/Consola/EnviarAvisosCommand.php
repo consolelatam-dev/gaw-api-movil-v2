@@ -2,6 +2,7 @@
 
 namespace App\Movil\Consola;
 
+use App\Movil\Nucleo\Avisos\Corridas;
 use App\Movil\Nucleo\Avisos\EnviarAvisosDePago;
 use DateTimeImmutable;
 use Illuminate\Console\Command;
@@ -13,7 +14,7 @@ class EnviarAvisosCommand extends Command
         {--a-las= : solo en local, para probar como si fuera otra hora: "20:00" o "tomorrow 10:00"}';
     protected $description = 'Envía un grupo de los avisos de pago que están en espera';
 
-    public function handle(EnviarAvisosDePago $enviarAvisos)
+    public function handle(EnviarAvisosDePago $enviarAvisos, Corridas $corridas)
     {
         $hora = $this->option('a-las');
         if ($hora && !$this->laravel->environment('local', 'testing')) {
@@ -23,6 +24,8 @@ class EnviarAvisosCommand extends Command
         }
 
         $cuenta = $enviarAvisos->ejecutar(new DateTimeImmutable($hora ?: 'now'));
+        // Al final: si algo falla antes, no se anota y Cobranza alerta. La hora real, no la inventada con --a-las
+        $corridas->anotar(new DateTimeImmutable());
         foreach ($cuenta as $resultado => $cantidad) {
             $this->line(str_replace('_', ' ', $resultado) . ": $cantidad");
         }

@@ -7,6 +7,7 @@ use App\Movil\Nucleo\Avisos\AvisarPagos;
 use App\Movil\Nucleo\Avisos\Aviso;
 use App\Movil\Nucleo\Avisos\Encargado;
 use App\Movil\Nucleo\Avisos\FamiliaQueDebe;
+use App\Movil\Nucleo\Avisos\RevisarEnvio;
 use App\Movil\Nucleo\Avisos\VerQuienDebe;
 use App\Movil\Nucleo\Inicio\ResumenDeHijo;
 use App\Movil\Nucleo\Rechazo;
@@ -48,6 +49,17 @@ class AvisosDePagoController extends Controller
         return response()->json(
             $avisarPagos->ejecutar($request->input('encargados'), $request->user()->id, new DateTimeImmutable())
         );
+    }
+
+    /** Si los avisos están saliendo. Con ellos apagados no hay nada que alertar (ConAvisosDePago). */
+    public function envio(RevisarEnvio $revisarEnvio)
+    {
+        $estado = $revisarEnvio->ejecutar(new DateTimeImmutable());
+
+        return response()->json([
+            'detenido' => $estado->detenido,
+            'ultima_corrida' => $estado->ultimaCorrida ? $estado->ultimaCorrida->format('d/m/Y H:i') : null,
+        ]);
     }
 
     /** @return int|null null: todos los ciclos */

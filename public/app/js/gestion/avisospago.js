@@ -40,6 +40,7 @@ $(document).ready(function () {
 
 	function cargar() {
 		var esta = ++consulta;
+		revisarEnvio();
 		familias = [];
 		filtrar();
 		$('#avisos-cifras').addClass('hidden');
@@ -56,6 +57,20 @@ $(document).ready(function () {
 			}
 			$('#avisos-resumen').text('No se pudo consultar.').show();
 			notificar(mensajeDe(xhr), 'danger');
+		});
+	}
+
+	// Si no se puede consultar no se dice nada: la lista ya muestra ese error
+	function revisarEnvio() {
+		if (!sePuedeAvisar) {
+			return;
+		}
+		$.getJSON('avisos-pago/envio').done(function (envio) {
+			var partes = (envio.ultima_corrida || '').split(' ');
+			$('#avisos-ultima-corrida').text(envio.ultima_corrida
+				? 'El último envío automático corrió el ' + partes[0] + ' a las ' + partes[1] + '.'
+				: 'El envío automático todavía no ha corrido.');
+			$('#avisos-detenido').toggleClass('hidden', !envio.detenido);
 		});
 	}
 

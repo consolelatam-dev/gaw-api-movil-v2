@@ -56,7 +56,7 @@ class AvisosDePagoTest extends TestCase
     public function testSoloEntranAdministracionYSecretaria()
     {
         $marta = $this->encargadoQueDebe();
-        $rutas = [['GET', 'pantalla'], ['GET', 'familias'], ['POST', '']];
+        $rutas = [['GET', 'pantalla'], ['GET', 'familias'], ['GET', 'envio'], ['POST', '']];
         foreach ($rutas as list($metodo, $ruta)) {
             $this->pedirWeb($metodo, $ruta, ['encargados' => [$marta]]);
             $this->assertResponseStatus(401);

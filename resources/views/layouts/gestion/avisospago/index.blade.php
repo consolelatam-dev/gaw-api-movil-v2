@@ -28,6 +28,12 @@
             <h3 class="block-title">Encargados con pagos vencidos</h3>
         </div>
         <div class="block-content">
+            @if(config('movil.avisos_de_pago'))
+            <div class="alert alert-warning hidden" id="avisos-detenido" role="alert">
+                <strong>Los avisos no están saliendo.</strong> <span id="avisos-ultima-corrida"></span>
+                Los que pidas quedan en espera y, si pasan 24 horas, ya no salen. Avisa al encargado del sistema.
+            </div>
+            @endif
             <div class="row">
                 <div class="col-sm-2">
                     <div class="form-group">
