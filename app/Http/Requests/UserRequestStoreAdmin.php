@@ -37,7 +37,6 @@ class UserRequestStoreAdmin extends FormRequest
             'direccion' => 'string|between:4,75',
             'cui' => 'digits_between:13,13',
             'no_igss' => 'digits_between:12,13',
-            'foto' => 'image|mimes:jpeg,png|between:10,1000',
             'genero' => 'required|numeric|between:0,1',
             'religion' => 'alpha_spaces|min:2|max:100',
             'role' => 'required|numeric|between:1,4'

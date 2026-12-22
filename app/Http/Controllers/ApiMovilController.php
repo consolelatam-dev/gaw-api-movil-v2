@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Faltas;
 use App\FaltaDetalles;
 use App\FichaInscripciones;
+use App\Fotos\FotoRechazada;
+use App\Fotos\Fotos;
 use App\User;
 use App\Ciclos;
 use App\CicloGrados;
@@ -205,15 +207,16 @@ class ApiMovilController extends Controller
     }
 
 
-    public function CrearFalta(Request $request)
+    public function CrearFalta(Request $request, Fotos $archivoDeFotos)
     {
+        $guardadas = [];
         try{
+            $fotos = $archivoDeFotos->recibir($request, 'archivos', 2);
             \DB::beginTransaction();
             $validator = Validator::make($request->all(),[
                 'carnet' => 'required',
                 'user_id' => 'required',
                 'descripcion' => 'required',
-                'archivos' => 'image'
             ]);
 
             $fichainscripciones = array();
@@ -249,31 +252,10 @@ class ApiMovilController extends Controller
                             //'fechahora' => Carbon::createFromFormat('d-m-Y', $request->fechahora)->format('Y-m-d'),
                         ]);
                         if($nuevafalta){
-                            /*if(count($request->archivos) > 0 ){
-                                $cantidadsubidos = 0;
-                                foreach ($request->archivos as $value) {
-                                    if($cantidadsubidos <=2){
-                                        ++$cantidadsubidos;
-                                        $temp = $value;
-                                        $destino = public_path().'/disciplina';
-                                        $nombre = str_random(6).$temp->getClientOriginalName();
-                                        $subio = $temp->move($destino, $nombre);
-                                        $detalles = FaltaDetalles::create([
-                                            'falta_id' => $nuevafalta->id,
-                                            'archivo' => $nombre
-                                        ]);
-                                    }
-                                }
-                            }*/
-                            if($request->hasFile('archivos')){
-                                $temp = $request->archivos;
-                                $destino = public_path().'/disciplina';
-                                $nombre = str_random(6).$temp->getClientOriginalName();
-                                $subio = $temp->move($destino, $nombre);
-                                $detalles = FaltaDetalles::create([
-                                    'falta_id' => $nuevafalta->id,
-                                    'archivo' => $nombre
-                                ]);
+                            foreach ($fotos as $foto) {
+                                $nombre = $archivoDeFotos->guardar(Fotos::FALTAS, $foto);
+                                $guardadas[] = $nombre;
+                                FaltaDetalles::create(['falta_id' => $nuevafalta->id, 'archivo' => $nombre]);
                             }
                             $faltacreada = Faltas::with('detalles')->find($nuevafalta->id);
                             \DB::commit();
@@ -309,9 +291,16 @@ class ApiMovilController extends Controller
                 $this->message = implode(', ', $validator->errors()->all());
                 $this->statusCode = 200;
             }
-        } 
+        }
+        catch (FotoRechazada $e) {
+            $this->message = $e->getMessage();
+            $this->result = false;
+        }
         catch (\Exception $e){
             \DB::rollback();
+            foreach ($guardadas as $nombre) {
+                $archivoDeFotos->borrar(Fotos::FALTAS, $nombre);
+            }
             $this->statusCode = 200;
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
             $this->result = false;

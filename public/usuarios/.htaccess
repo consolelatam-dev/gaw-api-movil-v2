@@ -1,0 +1,6 @@
+# En esta carpeta solo hay fotos subidas por usuarios: nada se ejecuta (S-20).
+# Usa las mismas reglas de Apache (mod_rewrite) que public/.htaccess. Con nginx o IIS se configura en el servidor.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule \.(php\d*|phtml|phar|pht|phps)(\.|$) - [F,NC]
+</IfModule>

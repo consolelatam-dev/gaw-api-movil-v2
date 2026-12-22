@@ -7,7 +7,7 @@ require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 require_once __DIR__ . '/FotosDePrueba.php';
 
-/** Los siete lugares que guardan fotos (S-20). "Defecto" en el nombre: hoy está mal, y lo cambia la W-03. */
+/** Los siete lugares que guardan fotos (S-20, reglas de la W-03 en R-64). */
 class FotosTest extends TestCase
 {
     use DatabaseTransactions;
@@ -57,12 +57,94 @@ class FotosTest extends TestCase
         $this->assertSame($this->guardadas($carpeta)[0], $this->anotada($carpeta));
     }
 
-    /** @dataProvider lugares */
-    public function testDefectoS20GuardaUnArchivoQueElServidorEjecutaria($lugar, $carpeta)
+    /** El contenido es una imagen, así que se acepta, pero queda con un nombre que el servidor no ejecuta. @dataProvider lugares */
+    public function testElNombreYLaExtensionLosPoneGaw($lugar, $carpeta)
     {
         $this->$lugar($this->imagenConPhp());
 
-        $this->assertStringEndsWith('.php', $this->guardadas($carpeta)[0]);
+        $this->assertCount(1, $this->guardadas($carpeta));
+        $this->assertRegExp('/^[A-Za-z0-9]{40}\.png$/', $this->guardadas($carpeta)[0]);
+    }
+
+    /** @dataProvider lugares */
+    public function testLoQueNoEsUnaFotoSeRechazaYNoGuardaNada($lugar, $carpeta)
+    {
+        $this->$lugar($this->archivo('foto.jpg', '<?php echo "ejecutado";'));
+
+        $this->rechazada('Solo se aceptan fotos JPG o PNG.', $carpeta);
+        $this->assertSame(0, DB::table('faltas')->count());
+        $this->dontSeeInDatabase('users', ['first_name' => 'Nueva']);
+    }
+
+    /** Mi cuenta manda "Ana" y el usuario se llama "Antes": si se rechaza la foto, tampoco cambia el nombre. @dataProvider lugaresQueCambianLaFoto */
+    public function testSiLaFotoSeRechazaQuedaTodoComoEstaba($lugar)
+    {
+        file_put_contents('usuarios/vieja.jpg', 'x');
+
+        $this->$lugar($this->archivo('foto.gif', $this->dibujo('imagegif')), 'vieja.jpg');
+
+        $this->assertFalse($this->cuerpo()['result']);
+        $this->assertSame(['vieja.jpg'], $this->guardadas('usuarios'));
+        $this->seeInDatabase('users', ['foto' => 'vieja.jpg', 'first_name' => 'Antes']);
+    }
+
+    public function testLaExtensionSaleDelContenido()
+    {
+        $this->enMiCuenta($this->jpg('foto.png'));
+
+        $this->assertStringEndsWith('.jpg', $this->anotada('usuarios'));
+    }
+
+    public function testUnaFotoDeMasDeCincoMegasSeRechaza()
+    {
+        $this->topeDelServidor(10485760);
+        $this->enMiCuenta($this->png('foto.png', 5242881));
+        $this->rechazada('La foto es muy grande. El máximo es 5 MB.');
+
+        $this->enMiCuenta($this->png('foto.png', 5242880));
+        $this->assertTrue($this->cuerpo()['result']);
+    }
+
+    public function testElTopeDelServidorMandaSiEsMenor()
+    {
+        $this->topeDelServidor(2097152);
+
+        $this->enMiCuenta($this->archivo('foto.png', '', UPLOAD_ERR_INI_SIZE));
+
+        $this->rechazada('La foto es muy grande. El máximo es 2 MB.');
+    }
+
+    /** PHP vacía el pedido entero: sin esto, Mi cuenta diría "se actualizó" sin haber cambiado nada. */
+    public function testSiElPedidoPasaElTopeTambienAvisa()
+    {
+        $this->topeDelServidor(2097152, true);
+
+        $this->enMiCuenta(null);
+
+        $this->rechazada('La foto es muy grande. El máximo es 2 MB.');
+    }
+
+    public function testSiLaBaseFallaLaFotoNuevaNoQuedaSuelta()
+    {
+        file_put_contents('usuarios/vieja.jpg', 'x');
+        App\User::updating(function () {
+            throw new Exception('falla a propósito');
+        });
+
+        $this->enMiCuenta($this->png(), 'vieja.jpg');
+        App\User::flushEventListeners();
+
+        $this->assertFalse($this->cuerpo()['result']);
+        $this->assertSame(['vieja.jpg'], $this->guardadas('usuarios'));
+    }
+
+    public function testBorrarSoloTocaFotosDeSuCarpeta()
+    {
+        file_put_contents('index.php', 'x');
+
+        $this->app->make(App\Fotos\Fotos::class)->borrar('usuarios', '../index.php');
+
+        $this->assertFileExists('index.php');
     }
 
     /** @dataProvider lugaresQueCambianLaFoto */
@@ -96,11 +178,16 @@ class FotosTest extends TestCase
         $this->assertCount(1, $this->guardadas('usuarios'));
     }
 
-    public function testDefectoUnaFaltaGuardaTresFotos()
+    public function testUnaFaltaGuardaDosFotosComoMaximo()
     {
         $this->alCrearFalta([$this->png(), $this->png(), $this->png()]);
+        $this->rechazada('Se pueden subir 2 fotos como máximo.', 'disciplina');
+        $this->assertSame(0, DB::table('faltas')->count());
 
-        $this->assertCount(3, $this->guardadas('disciplina'));
+        $this->alCrearFalta([$this->png(), $this->jpg()]);
+        $this->assertTrue($this->cuerpo()['result']);
+        $this->assertCount(2, $this->guardadas('disciplina'));
+        $this->assertSame(2, DB::table('faltadetalles')->count());
     }
 
     public function testUnaFaltaSinElCampoDeFotosSeGuarda()
@@ -118,12 +205,12 @@ class FotosTest extends TestCase
         $this->assertTrue($this->cuerpo()['result']);
     }
 
-    public function testDefectoLaFotoSePuedeEscribirComoTexto()
+    public function testUnTextoNoEsUnaFoto()
     {
         $this->comoRol(2)->call('POST', 'ws/web/registrarestudiante', $this->datos() + ['foto' => '../index.php']);
 
         $this->assertTrue($this->cuerpo()['result'], $this->response->getContent());
-        $this->assertSame('../index.php', $this->anotada('usuarios'));
+        $this->assertNull($this->anotada('usuarios'));
     }
 
     // Cada lugar, como lo pide su pantalla. $vieja es la foto que ya tenía el usuario
@@ -180,7 +267,7 @@ class FotosTest extends TestCase
 
     private function conFoto($rol, $foto)
     {
-        $id = $this->crearPersona('Ana', $rol);
+        $id = $this->crearPersona('Antes', $rol);
         DB::table('users')->where('id', $id)->update(['foto' => $foto, 'email' => "ana$id@demo.test"]);
 
         return $id;
@@ -197,6 +284,22 @@ class FotosTest extends TestCase
             'telefonos' => '55555555', 'direccion' => 'Zona 1', 'cui' => '1234567890123', 'no_igss' => '1234567890123',
             'genero' => 0, 'religion' => 'Ninguna', 'role' => 3,
         ];
+    }
+
+    private function rechazada($mensaje, $carpeta = 'usuarios')
+    {
+        $this->assertFalse($this->cuerpo()['result']);
+        $this->assertSame($mensaje, $this->cuerpo()['message']);
+        $this->assertSame([], $this->guardadas($carpeta));
+    }
+
+    /** Para no depender de la configuración de PHP del contenedor. */
+    private function topeDelServidor($bytes, $descartado = false)
+    {
+        $tope = $this->getMockBuilder(App\Movil\Http\TopeDeSubida::class)->setMethods(['bytes', 'pedidoDescartado'])->getMock();
+        $tope->method('bytes')->willReturn($bytes);
+        $tope->method('pedidoDescartado')->willReturn($descartado);
+        $this->app->instance(App\Movil\Http\TopeDeSubida::class, $tope);
     }
 
     /** El nombre que quedó en la base, para el usuario o la falta de esta prueba. */

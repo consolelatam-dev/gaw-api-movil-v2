@@ -9,6 +9,8 @@ use App\Faltas;
 use App\TipoFaltas;
 use App\FaltaSanciones;
 use App\FaltaDetalles;
+use App\Fotos\FotoRechazada;
+use App\Fotos\Fotos;
 use App\CicloGrados;
 use Datatables;
 use Hashids;
@@ -20,6 +22,12 @@ class FaltasController extends Controller
     private $result = false;
     private $records = array();
     private $statusCode = 200;
+    private $fotos;
+
+    public function __construct(Fotos $fotos)
+    {
+        $this->fotos = $fotos;
+    }
 
     public function getFaltas(Request $request){
 		$ciclogrados = CicloGrados::with('fichas')->where('ciclo_id',session()->get('ciclosesiondisciplina')->id)->get();
@@ -216,7 +224,9 @@ class FaltasController extends Controller
 
 
     public function store(Request $request){
+        $guardadas = [];
         try{
+            $fotos = $this->fotos->recibir($request, 'archivos', 2);
 
             \DB::beginTransaction();
         	$ficha_inscripcion_id = Hashids::decode($request->ficha_inscripcion_id)[0];
@@ -229,21 +239,10 @@ class FaltasController extends Controller
 				'descripcion' => $request->descripcion,
 			]);
 			if($nuevafalta){
-				if(count($request->archivos) > 0 ){
-					$cantidadsubidos = 0;
-					foreach ($request->archivos as $value) {
-       					if($cantidadsubidos <=2){
-	       					++$cantidadsubidos;
-	       					$temp = $value;
-				            $destino = public_path().'/disciplina';
-				            $nombre = str_random(6).$temp->getClientOriginalName();
-				            $subio = $temp->move($destino, $nombre);
-							$detalles = FaltaDetalles::create([
-								'falta_id' => $nuevafalta->id,
-								'archivo' => $nombre
-							]);
-						}
-					}
+				foreach ($fotos as $foto) {
+					$nombre = $this->fotos->guardar(Fotos::FALTAS, $foto);
+					$guardadas[] = $nombre;
+					FaltaDetalles::create(['falta_id' => $nuevafalta->id, 'archivo' => $nombre]);
 				}
 				\DB::commit();
 				$this->result = true;
@@ -256,9 +255,16 @@ class FaltasController extends Controller
 				$this->message = "No se pudo crear la falta";
 				$this->statusCode = 200;
 			}
-        } 
+        }
+        catch (FotoRechazada $e) {
+            $this->message = $e->getMessage();
+            $this->result = false;
+        }
         catch (\Exception $e){
         	\DB::rollback();
+        	foreach ($guardadas as $nombre) {
+        		$this->fotos->borrar(Fotos::FALTAS, $nombre);
+        	}
             $this->statusCode = 200;
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
             $this->result = false;

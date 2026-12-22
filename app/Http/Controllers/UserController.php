@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Establecimiento\ParametrosDePantalla;
 use App\FichaInscripciones;
+use App\Fotos\FotoRechazada;
+use App\Fotos\Fotos;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\UserRequestStore;
 use App\Http\Requests\UserRequestStoreAdmin;
@@ -36,10 +38,28 @@ class UserController extends Controller
     private $records    = array();
     private $statusCode = 500;
     private $RecuperacionesRepository;
+    private $fotos;
 
-    public function __construct(RecuperacionesRepository $recuperaciones)
+    public function __construct(RecuperacionesRepository $recuperaciones, Fotos $fotos)
     {
         $this->RecuperacionesRepository = $recuperaciones;
+        $this->fotos = $fotos;
+    }
+
+    /** @return string|null el nombre con el que quedó, o null si no se eligió ninguna */
+    private function guardarFotoDePerfil(Request $request)
+    {
+        $fotos = $this->fotos->recibir($request, 'foto');
+
+        return $fotos ? $this->fotos->guardar(Fotos::PERFIL, $fotos[0]) : null;
+    }
+
+    private function rechazarFoto(FotoRechazada $e)
+    {
+        \DB::rollback();
+        $this->message    = $e->getMessage();
+        $this->result     = false;
+        $this->statusCode = 200;
     }
 
     public function index()
@@ -107,24 +127,17 @@ class UserController extends Controller
      */
     public function store(UserRequestStore $request)
     {
+        $nueva = null;
         try {
             \DB::beginTransaction();
 
-            $subio  = false;
-            $nombre = '';
-
-            if (!(empty($request->foto))) {
-                $temp    = $request->foto;
-                $destino = public_path() . '/usuarios';
-                $nombre  = str_random(6) . $temp->getClientOriginalName();
-                $subio   = $temp->move($destino, $nombre);
-            }
+            $nueva = $this->guardarFotoDePerfil($request);
 
             $nuevoRegistro = new User();
-            $nuevoRegistro->fill($request->all());
+            $nuevoRegistro->fill($request->except('foto'));
             $nuevoRegistro->password         = \Hash::make($request->password);
             $nuevoRegistro->fecha_nacimiento = Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
-            $nuevoRegistro->foto             = $subio ? $nombre : $nombre;
+            $nuevoRegistro->foto             = $nueva ?: '';
             $nuevoRegistro->save();
 
             if (!$nuevoRegistro) {
@@ -136,8 +149,11 @@ class UserController extends Controller
                 $this->result     = true;
                 $this->statusCode = 200;
             }
+        } catch (FotoRechazada $e) {
+            $this->rechazarFoto($e);
         } catch (\Exception $e) {
             \DB::rollback();
+            $this->fotos->borrar(Fotos::PERFIL, $nueva);
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
             $this->statusCode = 500;
@@ -160,26 +176,15 @@ class UserController extends Controller
      */
     public function update(UserRequestUpdate $request, $id)
     {
+        $nueva = null;
         try {
             \DB::beginTransaction();
 
             $registro = User::find(Hashids::decode($id))[0];
 
             if ($registro) {
-                $subio  = false;
-                $nombre = '';
-
-                if (!(empty($request->foto))) {
-                    $temp    = $request->foto;
-                    $destino = public_path() . '/usuarios';
-                    $nombre  = str_random(6) . $temp->getClientOriginalName();
-                    $subio   = $temp->move($destino, $nombre);
-
-                    $foto = 'usuarios/' . $registro->foto;
-                    if (is_file($foto)) {
-                        unlink($foto);
-                    }
-                }
+                $anterior = $registro->foto;
+                $nueva    = $this->guardarFotoDePerfil($request);
 
                 $fecha_nacimiento = empty($request->fecha_nacimiento) ? $registro->fecha_nacimiento : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
 
@@ -196,7 +201,7 @@ class UserController extends Controller
                 $registro->direccion        = $request->input('direccion', $registro->direccion);
                 $registro->cui              = $request->input('cui', $registro->cui);
                 $registro->no_igss          = $request->input('no_igss', $registro->no_igss);
-                $registro->foto             = $subio ? $nombre : $registro->foto;
+                $registro->foto             = $nueva ?: $anterior;
                 $registro->genero           = $request->input('genero', $registro->genero);
                 $registro->religion         = $request->input('religion', $registro->religion);
                 $registro->role             = $request->input('role', $registro->role);
@@ -208,6 +213,9 @@ class UserController extends Controller
                     throw new \Exception("No fue posible editar el registro.");
                 } else {
                     \DB::commit();
+                    if ($nueva) {
+                        $this->fotos->borrar(Fotos::PERFIL, $anterior);
+                    }
                     $this->records    = $registro;
                     $this->message    = 'El registro se edito correctamente.';
                     $this->result     = true;
@@ -219,8 +227,11 @@ class UserController extends Controller
                 $this->message    = 'No existe el registro consultado';
                 $this->result     = false;
             }
+        } catch (FotoRechazada $e) {
+            $this->rechazarFoto($e);
         } catch (\Exception $e) {
             \DB::rollback();
+            $this->fotos->borrar(Fotos::PERFIL, $nueva);
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
             $this->statusCode = 500;
@@ -246,10 +257,7 @@ class UserController extends Controller
                 //administradores y secretarias
                 $consregistrado = User::with('cajas_usuario', 'reportefichasextendidasporusuario')->find($idusuario);
                 if (empty($consregistrado->cajas_usuario) && count($consregistrado->reportefichasextendidasporusuario) <= 0) {
-                    $foto = 'usuarios/' . $consregistrado->foto;
-                    if (is_file($foto)) {
-                        unlink($foto);
-                    }
+                    $this->fotos->borrar(Fotos::PERFIL, $consregistrado->foto);
 
                     $consregistrado->delete();
                     \DB::commit();
@@ -273,10 +281,7 @@ class UserController extends Controller
             } else if ($registro->role == 5) {
                 $consregistrado = User::with('fichas')->find($idusuario);
                 if (count($consregistrado->fichas) <= 0) {
-                    $foto = 'usuarios/' . $consregistrado->foto;
-                    if (is_file($foto)) {
-                        unlink($foto);
-                    }
+                    $this->fotos->borrar(Fotos::PERFIL, $consregistrado->foto);
 
                     $consregistrado->delete();
                     \DB::commit();
@@ -293,10 +298,7 @@ class UserController extends Controller
                 $consregistrado = UserParents::where('parent_id', $registro->id)->get();
                 if ($consregistrado->count() <= 0) {
 
-                    $foto = 'usuarios/' . $registro->foto;
-                    if (is_file($foto)) {
-                        unlink($foto);
-                    }
+                    $this->fotos->borrar(Fotos::PERFIL, $registro->foto);
 
                     $registro->delete();
                     \DB::commit();
@@ -352,27 +354,20 @@ class UserController extends Controller
      */
     public function storeUserSystem(UserRequestStoreAdmin $request)
     {
+        $nueva = null;
         try {
             \DB::beginTransaction();
 
-            $subio  = false;
-            $nombre = '';
-
-            if (!(empty($request->foto))) {
-                $temp    = $request->foto;
-                $destino = public_path() . '/usuarios';
-                $nombre  = str_random(6) . $temp->getClientOriginalName();
-                $subio   = $temp->move($destino, $nombre);
-            }
+            $nueva = $this->guardarFotoDePerfil($request);
 
             $nuevoRegistro = new User();
-            $nuevoRegistro->fill($request->all());
+            $nuevoRegistro->fill($request->except('foto'));
             if ($request->has('password') && $request->password != "") {
                 $nuevoRegistro->password = \Hash::make($request->password);
             }
 
             $nuevoRegistro->fecha_nacimiento = Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
-            $nuevoRegistro->foto             = $subio ? $nombre : $nombre;
+            $nuevoRegistro->foto             = $nueva ?: '';
             $nuevoRegistro->generarCarnetUsuario();
             $nuevoRegistro->save();
 
@@ -385,8 +380,11 @@ class UserController extends Controller
                 $this->result     = true;
                 $this->statusCode = 200;
             }
+        } catch (FotoRechazada $e) {
+            $this->rechazarFoto($e);
         } catch (\Exception $e) {
             \DB::rollback();
+            $this->fotos->borrar(Fotos::PERFIL, $nueva);
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
             $this->statusCode = 500;
@@ -405,7 +403,7 @@ class UserController extends Controller
         try {
             \DB::beginTransaction();
             $nuevoRegistro = new User();
-            $nuevoRegistro->fill($request->all());
+            $nuevoRegistro->fill($request->except('foto'));
             $nuevoRegistro->email            = (empty($request->email) || $request->email == "") ? null : $request->email;
             $nuevoRegistro->fecha_nacimiento = Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
             $nuevoRegistro->generarCarnetUsuario();
@@ -444,7 +442,7 @@ class UserController extends Controller
             $fecha_nacimiento = empty($request->fecha_nacimiento) ? '1969-12-01' : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
 
             $nuevoRegistro = new User();
-            $nuevoRegistro->fill($request->all());
+            $nuevoRegistro->fill($request->except('foto'));
             $nuevoRegistro->email            = (empty($request->email) || $request->email == "") ? null : $request->email;
             $nuevoRegistro->fecha_nacimiento = $fecha_nacimiento;
             $nuevoRegistro->role             = 6;
@@ -476,26 +474,14 @@ class UserController extends Controller
 
     public function actualizarInformacionPorusuarios(Request $request, $id)
     {
+        $nueva = null;
         try {
             \DB::beginTransaction();
             $user             = User::find(Hashids::decode($id)[0]);
             $fecha_nacimiento = empty($request->fecha_nacimiento) ? $user->fecha_nacimiento : Carbon::createFromFormat('d-m-Y', $request->fecha_nacimiento)->format('Y-m-d');
             if ($user) {
-                $subio = false;
-                $foto  = "";
-                if (!is_null($request->foto)) {
-
-                    if (!empty($user->foto)) {
-                        if (file_exists(public_path() . "/usuarios/" . $user->foto)) {
-                            unlink(public_path() . "/usuarios/" . $user->foto);
-                        }
-                    }
-
-                    $temp    = $request->foto;
-                    $destino = public_path() . '/usuarios';
-                    $foto    = str_random(6) . $temp->getClientOriginalName();
-                    $subio   = $temp->move($destino, $foto);
-                }
+                $anterior = $user->foto;
+                $nueva    = $this->guardarFotoDePerfil($request);
                 $actualizado = $user->update([
                     'municipio_id'     => $request->input('municipio_id', $user->municipio_id),
                     'first_name'       => $request->input('first_name', $user->first_name),
@@ -506,13 +492,16 @@ class UserController extends Controller
                     'direccion'        => $request->input('direccion', $user->direccion),
                     'cui'              => $request->input('cui', $user->genero),
                     'no_iggs'          => $request->input('no_iggs', $user->no_iggs),
-                    'foto'             => $subio ? $foto : $user->foto,
+                    'foto'             => $nueva ?: $anterior,
                     'genero'           => $request->input('genero', $user->genero),
                     'disciplina_tempt' => $request->input('disciplina_tempt', $user->disciplina_tempt),
                     /* 'carnet'           => (($user->role < 6) && (is_null($user->carnet) || empty($user->carnet) || $user->carnet == '')) ? $this->generarCarnetUsuario() : $user->carnet, */
                 ]);
                 if ($actualizado) {
                     \DB::commit();
+                    if ($nueva) {
+                        $this->fotos->borrar(Fotos::PERFIL, $anterior);
+                    }
                     $this->result     = true;
                     $this->message    = "Su información se actualizo correctamente";
                     $this->records    = $user;
@@ -529,8 +518,11 @@ class UserController extends Controller
                 $this->message    = "No existe el usuario";
                 $this->statusCode = 200;
             }
+        } catch (FotoRechazada $e) {
+            $this->rechazarFoto($e);
         } catch (\Exception $e) {
             \DB::rollback();
+            $this->fotos->borrar(Fotos::PERFIL, $nueva);
             $this->result  = false;
             $this->message = env('APP_DEBUG') ? $e->getMessage() : "Ocurrio un error !";
         } finally {
@@ -1173,23 +1165,14 @@ class UserController extends Controller
 
     public function EditarDatosUsuario(Request $request)
     {
+        $nueva = null;
         try {
             \DB::beginTransaction();
             $user = User::find($request->user()->id);
 
             if ($user) {
-                $foto = "";
-                if (!is_null($request->foto)) {
-
-                    if (!empty($user->foto)) {
-                        unlink(public_path() . "/usuarios/" . $user->foto);
-                    }
-
-                    $temp    = $request->foto;
-                    $destino = public_path() . '/usuarios';
-                    $foto    = str_random(6) . $temp->getClientOriginalName();
-                    $subio   = $temp->move($destino, $foto);
-                }
+                $anterior = $user->foto;
+                $nueva    = $this->guardarFotoDePerfil($request);
 
                 $actualizado = $user->update([
                     'first_name' => $request->input("first_name", $user->first_name),
@@ -1197,11 +1180,14 @@ class UserController extends Controller
                     'email'      => $request->input("email", $user->email),
                     'telefonos'  => $request->input("telefonos", $user->telefonos),
                     'direccion'  => $request->input("direccion", $user->direccion),
-                    'foto'       => (empty($foto) || $foto == "" ? $user->foto : $foto),
+                    'foto'       => $nueva ?: $anterior,
                 ]);
 
                 if ($actualizado) {
                     \DB::commit();
+                    if ($nueva) {
+                        $this->fotos->borrar(Fotos::PERFIL, $anterior);
+                    }
                     $this->result     = true;
                     $this->message    = "Su información se actualizo correctamente";
                     $this->records    = $user;
@@ -1218,7 +1204,11 @@ class UserController extends Controller
                 $this->message    = "No existe el usuario";
                 $this->statusCode = 200;
             }
+        } catch (FotoRechazada $e) {
+            $this->rechazarFoto($e);
         } catch (\Exception $e) {
+            \DB::rollback();
+            $this->fotos->borrar(Fotos::PERFIL, $nueva);
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
             $this->statusCode = 200;

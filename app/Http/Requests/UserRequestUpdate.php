@@ -36,7 +36,6 @@ class UserRequestUpdate extends FormRequest
             'direccion'        => 'sometimes|string|between:4,75',
             'cui'              => 'sometimes|digits_between:13,13|required_with:role,1,2,3,6',
             'no_igss'          => 'sometimes|digits_between:12,13',
-            'foto'             => 'sometimes|image|mimes:jpeg,png|between:10,1000',
             'genero'           => 'sometimes|required|numeric|between:0,1',
             'religion'         => 'sometimes|alpha_spaces|min:2|max:100',
             'role'             => 'sometimes|numeric|between:1,5',
