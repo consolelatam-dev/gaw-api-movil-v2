@@ -89,15 +89,12 @@ class NotasDeOtraClaseTest extends TestCase
         $this->assertEquals(1, $this->fila($nota)->finalizar_ingreso_recuperaciones);
     }
 
-    public function testDefectoS19CualquierDocenteCierraUnaRecuperacionAjenaPorSuNumero()
+    public function testLasDosRutasSinUsoYaNoExisten()
     {
-        list(, $clase, , $ficha) = $this->docenteConClase();
-        $nota = $this->notaDe($ficha, $clase);
-
-        $this->actingAs($this->usuario(3))->get("ws/web/finalizarrecuperacion/$nota");
-
-        $this->assertTrue($this->cuerpo()['result']);
-        $this->assertEquals(1, $this->fila($nota)->finalizar_ingreso_recuperaciones);
+        foreach (['finalizarrecuperacion', 'formatoexcelnotas'] as $ruta) {
+            $this->comoRol(3)->get("ws/web/$ruta/1");
+            $this->assertResponseStatus(404);
+        }
     }
 
     public function testDefectoS19CualquierDocenteVeQuienPerdioEnOtraClase()

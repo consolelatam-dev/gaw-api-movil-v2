@@ -211,13 +211,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('teacher-coures-ciclo-grado/{id}', 'CicloGradosController@docenteCursosByCicloGrado');
         });
 
-        Route::group(['middleware' => ['docente']], function () {
-
-            Route::get('formatoexcelnotas/{id}', 'NotasController@FormatoExcelNotas');
-
-            Route::get('finalizarrecuperacion/{id}', 'RecuperacionesController@FinalizarRecuperacionXId');
-        });
-
         Route::group(['middleware' => [SoloSecretaria::class]], function () {
             Route::get('buscarestudiante', 'FichaInscripcionesController@BuscarFichasPorCiclosGrado');
             Route::post('parametros-ajustes', 'ParametrosController@ajustes');

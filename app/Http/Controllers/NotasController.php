@@ -7,7 +7,6 @@ use App\Notas;
 use App\DocenteCursos;
 use App\CicloGrados;
 use Hashids;
-use Excel;
 use Auth;
 use Illuminate\Support\Collection;
 use App\Http\Requests\AsignarNotasRequest;
@@ -20,52 +19,6 @@ class NotasController extends Controller
 	private $result = false;
 	private $records = array();
 	private $statusCode = 500;
-
-	public function FormatoExcelNotas($iddocentecurso)
-	{
-		$notas = array();
-		$id = Hashids::decode($iddocentecurso)[0];
-		$consulta = Notas::with('fichaestudiante')->where('docente_curso_id', $id)->get();
-
-		if ($consulta->count() > 0) {
-			foreach ($consulta as $key => $value) {
-				if ($value->fichaestudiante->estado == 1) {
-					$estudiante = $value->fichaestudiante->solo_estudiante;
-
-					if ($value->fichaestudiante->ciclogrado_reporte->grado->nivel != 9 && $value->fichaestudiante->ciclogrado_reporte->grado->nivel != 10 && $value->fichaestudiante->ciclogrado_reporte->grado->es_semestral == 0) {
-						array_push($notas, array(
-							//'ficha_inscripcion_id' => Hashids::encode($value->fichaestudiante->id),
-							'nombresestudiante' => $estudiante->first_name . " " . $estudiante->last_name,
-							//'carnetestudiante' => $value->fichaestudiante->carnet,
-							'nota1' => ($value->nota1 == NULL || $value->nota1 == " ") ? "0" : $value->nota1,
-							'nota2' => ($value->nota2 == NULL || $value->nota2 == " ") ? "0" : $value->nota2,
-							'nota3' => ($value->nota3 == NULL || $value->nota3 == " ") ? "0" : $value->nota3,
-							'nota4' => ($value->nota4 == NULL || $value->nota4 == " ") ? "0" : $value->nota4
-						));
-					} else if ($value->fichaestudiante->ciclogrado_reporte->grado->nivel == 9 || $value->fichaestudiante->ciclogrado_reporte->grado->nivel == 10 && $value->fichaestudiante->ciclogrado_reporte->grado->es_semestral == 1) {
-						array_push($notas, array(
-							//'ficha_inscripcion_id' => Hashids::encode($value->fichaestudiante->id),
-							'nombresestudiante' => $estudiante->first_name . " " . $estudiante->last_name,
-							//'carnetestudiante' => $value->fichaestudiante->carnet,
-							'nota1' => ($value->nota1 == NULL || $value->nota1 == " ") ? "0" : $value->nota1,
-							'nota2' => ($value->nota2 == NULL || $value->nota2 == " ") ? "0" : $value->nota2,
-						));
-					}
-				}
-			}
-
-
-			Excel::create('formatonotas', function ($excel) use ($notas) {
-
-				$excel->sheet('formatonotas', function ($sheet) use ($notas) {
-					//$sheet->loadView('layouts.catalogos.gestiongrados.formatonotasexcel', array('notas' => $notas));
-					$sheet->fromArray($notas);
-				});
-			})->export('xlsx');
-		}
-	}
-
-
 
 	public function ConsultarNotasXCurso($id)
 	{
