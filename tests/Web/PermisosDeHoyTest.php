@@ -11,7 +11,7 @@ require_once __DIR__ . '/UsuariosDePrueba.php';
 
 /**
  * Fijan quién entra a cada ruta de la web. "Defecto" en el nombre: hoy está mal, y lo cambia una rebanada
- * junto con su prueba. Las demás no se tocan. La W-02 cerró las rutas de administración.
+ * junto con su prueba. Las demás no se tocan. La W-02 cerró las rutas de administración. Las de Disciplina están en DisciplinaTest.
  */
 class PermisosDeHoyTest extends TestCase
 {
@@ -185,22 +185,6 @@ class PermisosDeHoyTest extends TestCase
         $this->comoRol($rol)->desdeLaPantalla('POST', "ws/web/load-course-unit/$ciclo");
 
         $this->assertSame(4, DB::table('course_units')->where('teacher_course_id', $clase)->count());
-    }
-
-    /** @dataProvider roles */
-    public function testDefectoS21TodosLeenYResuelvenCualquierFalta($rol)
-    {
-        list(, , $ficha) = $this->familia();
-        $falta = DB::table('faltas')->insertGetId([
-            'ficha_inscripcion_id' => $ficha, 'user_id' => $this->crearPersona('Otra docente', 3), 'descripcion' => 'Llegó tarde',
-        ]);
-        $this->comoRol($rol);
-
-        $this->get('crud/faltas/' . Hashids::encode($falta));
-        $this->assertSame('Llegó tarde', $this->cuerpo()['records']['informacionfalta']['descripcion']);
-
-        $this->post('ws/web/resolverfalta/' . Hashids::encode($falta), ['sanciones' => '[]', 'resolucion' => 'Aviso', 'estado' => 2]);
-        $this->seeInDatabase('faltas', ['id' => $falta, 'estado' => 2, 'resolucion' => 'Aviso']);
     }
 
     /** @dataProvider rolesConPermiso */

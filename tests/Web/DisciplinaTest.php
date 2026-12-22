@@ -132,21 +132,63 @@ class DisciplinaTest extends TestCase
     }
 
     /** @dataProvider quienesNoEntran */
-    public function testDefectoAlumnoEncargadoYAsistenteEntranATodo($rol, $comision)
+    public function testAlumnoEncargadoYAsistenteNoEntranANada($rol, $comision)
     {
         $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
         $ficha = DB::table('faltas')->where('id', $falta)->value('ficha_inscripcion_id');
-        $this->entrar($rol, $comision)->get('layouts/disciplina');
-        $this->assertResponseOk();
+        $this->entrar($rol, $comision)->withSession(['ciclosesiondisciplina' => $this->cicloActual()]);
 
-        $this->get('ws/web/fichasinscripcionesporciclodisciplina');
-        $this->assertCount(1, $this->cuerpo()['records']);
+        foreach ([
+            ['GET', 'layouts/disciplina'],
+            ['GET', 'paginate/getfaltas?estado=1'],
+            ['GET', 'ws/web/fichasinscripcionesporciclodisciplina'],
+            ['POST', 'ws/web/cambiarciclosesiondisciplina/' . $this->cicloActual()->id],
+            ['GET', 'crud/faltas/' . Hashids::encode($falta)],
+            ['POST', 'crud/faltas', ['ficha_inscripcion_id' => Hashids::encode($ficha), 'descripcion' => 'Inventada']],
+            ['POST', 'ws/web/resolverfalta/' . Hashids::encode($falta), ['sanciones' => '[]', 'resolucion' => 'Aviso', 'estado' => 2]],
+        ] as $pedido) {
+            $this->call($pedido[0], $pedido[1], isset($pedido[2]) ? $pedido[2] : []);
+            $this->assertSame(403, $this->response->getStatusCode(), "$pedido[0] $pedido[1]");
+        }
 
-        $this->crear($ficha);
-        $this->seeInDatabase('faltas', ['ficha_inscripcion_id' => $ficha, 'user_id' => Auth::id()]);
+        $this->dontSeeInDatabase('faltas', ['descripcion' => 'Inventada']);
+        $this->seeInDatabase('faltas', ['id' => $falta, 'estado' => 1, 'resolucion' => null]);
     }
 
-    public function testDefectoElDocenteRecibeElEncargadoYElHistorialDeSuFalta()
+    /** Tampoco un alumno con una falta anotada a su nombre: el autor solo cuenta si es docente. */
+    public function testSerElAutorNoAlcanzaSiNoEsDocente()
+    {
+        $alumno = $this->crearPersona('Alumno', 5);
+        $falta = $this->faltaDe($alumno);
+
+        $this->actingAs(User::find($alumno))->abrir($falta);
+
+        $this->assertResponseStatus(403);
+    }
+
+    public function testElDocenteNoAbreLaFaltaDeOtro()
+    {
+        $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
+
+        $this->entrar(3)->abrir($falta);
+
+        $this->assertResponseStatus(403);
+        $this->assertNotContains('Llegó tarde', $this->response->getContent());
+    }
+
+    public function testElDocenteNoResuelveNiLasSuyas()
+    {
+        $yo = $this->crearPersona('Docente', 3);
+        $falta = $this->faltaDe($yo);
+
+        $this->actingAs(User::find($yo))->resolver($falta, ['sanciones' => $this->sanciones($this->sancion())]);
+
+        $this->assertResponseStatus(403);
+        $this->seeInDatabase('faltas', ['id' => $falta, 'estado' => 1, 'resolucion' => null]);
+        $this->dontSeeInDatabase('falta_sanciones', ['falta_id' => $falta]);
+    }
+
+    public function testElDocenteNoRecibeElEncargadoNiElHistorialDeSuFalta()
     {
         $yo = $this->crearPersona('Docente', 3);
         $falta = $this->faltaConHistorial($yo);
@@ -154,8 +196,17 @@ class DisciplinaTest extends TestCase
         $this->actingAs(User::find($yo))->abrir($falta);
 
         $datos = $this->cuerpo()['records']['informacionestudiante'];
-        $this->assertContains('Encargado de Ana', $datos['encargado']['nombres']);
-        $this->assertCount(1, $datos['historialfaltas']);
+        $this->assertSame(['nombres' => '', 'direccion' => '', 'telefonos' => '', 'email' => ''], $datos['encargado']);
+        $this->assertSame([], $datos['historialfaltas']);
+        $this->assertNotContains('Encargado de Ana', $this->response->getContent());
+    }
+
+    /** Igual que una ajena: así no se puede averiguar cuáles existen. */
+    public function testAlDocenteUnaFaltaQueNoExisteTambienLeDa403()
+    {
+        $this->entrar(3)->abrir(999999999);
+
+        $this->assertResponseStatus(403);
     }
 
     public function testDefectoResolverDosVecesRepiteLasSancionesYPisaLaResolucion()

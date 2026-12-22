@@ -9,6 +9,7 @@ use App\Faltas;
 use App\TipoFaltas;
 use App\FaltaSanciones;
 use App\FaltaDetalles;
+use App\Disciplina\PermisoDeDisciplina;
 use App\Fotos\FotoRechazada;
 use App\Fotos\Fotos;
 use App\CicloGrados;
@@ -23,10 +24,12 @@ class FaltasController extends Controller
     private $records = array();
     private $statusCode = 200;
     private $fotos;
+    private $permiso;
 
-    public function __construct(Fotos $fotos)
+    public function __construct(Fotos $fotos, PermisoDeDisciplina $permiso)
     {
         $this->fotos = $fotos;
+        $this->permiso = $permiso;
     }
 
     public function getFaltas(Request $request){
@@ -63,7 +66,7 @@ class FaltasController extends Controller
 									'estado' => $falta->estado,
 									//'created_at' => $falta->created_at 
 								];
-								if((($falta->user_id == Auth::user()->id && Auth::user()->role == 3) || (Auth::user()->role <3) || (Auth::user()->role == 3 && Auth::user()->disciplina_tempt == 1))){
+								if($this->permiso->ve(Auth::user(), $falta)){
 									array_push($collectionfaltas,$arr);
 								}
 							}
@@ -79,7 +82,7 @@ class FaltasController extends Controller
                 $uuid = Hashids::encode($falta['id']);
                 switch($falta['estado']){
                 	case 1 :
-                	if(Auth::user()->role <3 || (Auth::user()->role == 3 && Auth::user()->disciplina_tempt == 1)){
+                	if($this->permiso->resuelve(Auth::user())){
                 		$asignar = '<a class="btn btn-success push-5-r push-10 btn-darseguimieno" title="Resolver la falta" data-idregistro="'.$uuid.'"><i class="fa fa-eye"></i></a>';
                 	}else{
                 		$asignar = '<h3><label class="label label-info ">En espera a seguimiento</label></h3>';
@@ -100,6 +103,9 @@ class FaltasController extends Controller
 
 
     public function show($idfalta){
+		$this->exigirQueLaVea($idfalta);
+		$veTodo = $this->permiso->resuelve(Auth::user());
+
 		try{
         		$id = Hashids::decode($idfalta)[0];
 
@@ -111,8 +117,12 @@ class FaltasController extends Controller
 
 				$estudiante = $falta->ficha->estudiante;
 
+				// La boleta del docente no muestra el historial ni al encargado: tampoco se le mandan
+				$historial = $veTodo ? $falta->ficha->faltas : [];
+				$encargado = $veTodo ? $estudiante->manager() : null;
+
 				$faltas = array();
-				foreach($falta->ficha->faltas as $foul){
+				foreach($historial as $foul){
 					if($foul->id != $falta->id){
 						$uuid = Hashids::encode($foul->id);
 						$item = [
@@ -135,10 +145,10 @@ class FaltasController extends Controller
 						'email'    => $estudiante->email ?: ''
 					],
 					'encargado' => [
-						'nombres' => $estudiante->manager() ? $estudiante->manager()->nombre_completo : '',
-						'direccion' => $estudiante->manager() ? $estudiante->manager()->direccion : '',
-						'telefonos' => $estudiante->manager() ? $estudiante->manager()->phones : '',
-						'email' => $estudiante->manager() ? $estudiante->manager()->email : ''
+						'nombres' => $encargado ? $encargado->nombre_completo : '',
+						'direccion' => $encargado ? $encargado->direccion : '',
+						'telefonos' => $encargado ? $encargado->phones : '',
+						'email' => $encargado ? $encargado->email : ''
 					],
 					'historialfaltas' => $faltas
 				];
@@ -280,7 +290,24 @@ class FaltasController extends Controller
     }
 
 
+    /** Va fuera del try de cada método: adentro, el catch convertiría el 403 en un mensaje con estado 200. */
+    private function exigirQueLaVea($idfalta){
+        if ($this->permiso->resuelve(Auth::user())) {
+            return;
+        }
+
+        $id = Hashids::decode($idfalta);
+        $falta = $id ? Faltas::find($id[0]) : null;
+        if (!$falta || !$this->permiso->ve(Auth::user(), $falta)) {
+            abort(403);
+        }
+    }
+
     public function ResolverFalta(Request $request,$idfalta){
+		if (!$this->permiso->resuelve(Auth::user())) {
+			abort(403);
+		}
+
 		try{
         	$id = Hashids::decode($idfalta)[0]; 
         	$falta = Faltas::find($id);

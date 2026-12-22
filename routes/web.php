@@ -3,6 +3,7 @@ if (version_compare(PHP_VERSION, '7.2.0', '>=')) {
     error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED);
 }
 
+use App\Http\Middleware\SoloDisciplina;
 use App\Movil\Http\SoloSecretaria;
 
 /*
@@ -73,7 +74,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('getsolicitudescredencial', 'SolicitudCredencialesController@getSolicitudes');
         });
         Route::get('getfrases', 'FrasesController@getFrases')->middleware(SoloSecretaria::class);
-        Route::get('getfaltas', 'FaltasController@getFaltas');
+        Route::get('getfaltas', 'FaltasController@getFaltas')->middleware(SoloDisciplina::class);
 
     });
 
@@ -228,10 +229,11 @@ Route::group(['middleware' => 'auth'], function () {
 
         Route::get('consultarnotasxcurso/{id}', 'NotasController@ConsultarNotasXCurso');
 
-        Route::post('cambiarciclosesiondisciplina/{id}', 'CiclosController@cambiarCicloSesionDisciplina');
-        Route::post('resolverfalta/{id}', 'FaltasController@ResolverFalta');
-
-        Route::get('fichasinscripcionesporciclodisciplina', 'FichaInscripcionesController@getFichasinscripcionesXCicloDisciplina');
+        Route::group(['middleware' => [SoloDisciplina::class]], function () {
+            Route::post('cambiarciclosesiondisciplina/{id}', 'CiclosController@cambiarCicloSesionDisciplina');
+            Route::post('resolverfalta/{id}', 'FaltasController@ResolverFalta');
+            Route::get('fichasinscripcionesporciclodisciplina', 'FichaInscripcionesController@getFichasinscripcionesXCicloDisciplina');
+        });
 
         Route::post('obtenersesiondatosestablecimiento', 'ConfiguracionSistemaController@obtenerSesionDatosEstablecimiento');
 
@@ -296,7 +298,9 @@ Route::group(['middleware' => 'auth'], function () {
 
             Route::resource('solicitudcredenciales', 'SolicitudCredencialesController');
         });
-        Route::resource('faltas', 'FaltasController');
+        Route::group(['middleware' => [SoloDisciplina::class]], function () {
+            Route::resource('faltas', 'FaltasController', ['only' => ['store', 'show']]);
+        });
         // La lista de ciclos la usan los paneles de todos los roles
         Route::resource('ciclos', 'CiclosController', ['only' => ['index']]);
         Route::group(['middleware' => [SoloSecretaria::class]], function () {
@@ -346,7 +350,7 @@ Route::group(['middleware' => 'auth'], function () {
         });
         Route::get('frases', function () {return view('layouts.gestion.frases.index');
         })->middleware(SoloSecretaria::class);
-        Route::get('disciplina', function () {return view('layouts.gestion.disciplina.index');});
+        Route::get('disciplina', function () {return view('layouts.gestion.disciplina.index');})->middleware(SoloDisciplina::class);
         Route::get("dashboard", function () {
             $role = Auth::user()->role;
             if ($role == 1 || $role == 2) {
