@@ -11,10 +11,13 @@ use Auth;
 use Illuminate\Support\Collection;
 use App\Http\Requests\AsignarNotasRequest;
 use App\Http\Requests\FinIngresoNotasRequest;
+use App\Traits\ExigePermisoDeClase;
 use Carbon\Carbon;
 
 class NotasController extends Controller
 {
+	use ExigePermisoDeClase;
+
 	private $message = '';
 	private $result = false;
 	private $records = array();
@@ -22,8 +25,9 @@ class NotasController extends Controller
 
 	public function ConsultarNotasXCurso($id)
 	{
+		$idDocenteCurso = $this->exigirClase($id)->id;
+
 		try {
-			$idDocenteCurso = Hashids::decode($id)[0];
 			$notas = new Collection();
 			$nota1 = new Collection();
 			$nota2 = new Collection();
@@ -67,14 +71,13 @@ class NotasController extends Controller
 			}])->find($idDocenteCurso);
 
 			
-			$isManage = ( DocenteCursos::isTeacherCourse(Auth::user()->id, $docenteCurso->curso_id) || Auth::user()->isAdmin() );
 			$addedNota2 = Notas::canBeAdded($nota1->values()->all());
 			$addedNota3 = Notas::canBeAdded($nota2->values()->all());
 			$addedNota4 = Notas::canBeAdded($nota3->values()->all()); 
 			$closeNotas = Notas::canBeAdded($nota4->values()->all());
 			$isClosedInNotas = Notas::closeInNotas($closedNotas->values()->all());
 
-			if ($docenteCurso && $isManage ) {
+			if ($docenteCurso) {
 				$registro->grado = $docenteCurso->ciclogrado->gradocompleto;
 				$registro->semestral = $docenteCurso->ciclogrado->grado->es_semestral;
 				$registro->min_cursos_perder = $docenteCurso->ciclogrado->grado->min_cursos_perder;
@@ -82,7 +85,7 @@ class NotasController extends Controller
 				$registro->curso = $docenteCurso->curso->nombre;
 				$registro->teacher = $docenteCurso->docente->nombre_completo;
 				$registro->count_notas = $notas->count();
-				$registro->manage = $isManage;
+				$registro->manage = true;
 				$registro->can_added_nota_1 = !$isClosedInNotas ? true : false;
 				$registro->can_added_nota_2 = ( $addedNota2 && !$isClosedInNotas ) ? true: false;
 				$registro->can_added_nota_3 = ( $addedNota3 && !$isClosedInNotas ) ? true: false;
@@ -112,24 +115,10 @@ class NotasController extends Controller
 
 	public function AsignarNotas(AsignarNotasRequest $request)
 	{
+		$this->exigirNotasDeLaClase($this->exigirClase($request->docente_curso_id), $request->notas);
+
 		try {
 			\DB::beginTransaction();
-			$idDocenteCurso = Hashids::decode($request->docente_curso_id)[0];
-			
-
-			$idCourse = DocenteCursos::find($idDocenteCurso)->curso_id;
-
-			if(!$idCourse){
-				throw new \Exception("No existe el curso que desea ingresar / editar notas.");
-			}
-
-			$isTeacher = DocenteCursos::isTeacherCourse(Auth::user()->id, $idCourse );
-			
-			$authorizedAddEditNota = ( Auth::user()->isAdmin() || $isTeacher );
-
-			if(!$authorizedAddEditNota){
-				throw new \Exception("No tiene permisos para registro / edición de notas.");
-			}
 
 			$notas = json_decode($request->notas, true);
 
@@ -179,24 +168,11 @@ class NotasController extends Controller
 	
 	public function FinalizarIngresoBimestres(FinIngresoNotasRequest $request)
 	{
+		$docenteCurso = $this->exigirClase($request->docente_curso_id);
+		$this->exigirNotasDeLaClase($docenteCurso, $request->notas);
+
 		try {
 			\DB::beginTransaction();
-
-			$idDocenteCurso = Hashids::decode($request->docente_curso_id)[0];
-			
-			$docenteCurso = DocenteCursos::with('ciclogrado')->find($idDocenteCurso);
-			
-			if(!$docenteCurso){
-				throw new \Exception("No existe el curso que desea finalizar.");
-			}
-		
-			$isTeacher = DocenteCursos::isTeacherCourse(Auth::user()->id, $docenteCurso->curso_id );
-			
-			$authorizedAddEditNota = ( Auth::user()->isAdmin() || $isTeacher );
-
-			if(!$authorizedAddEditNota){
-				throw new \Exception("No tiene permisos para finalizar el ingreso de notas.");
-			}
 
 			$cantNotasGrado = $docenteCurso->ciclogrado->grado->cantidad_ingreso_notas;
 			

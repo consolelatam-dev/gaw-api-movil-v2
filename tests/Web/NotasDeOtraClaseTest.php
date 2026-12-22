@@ -10,8 +10,7 @@ require_once __DIR__ . '/../Movil/ClasesDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
 /**
- * Pruebas de caracterización: qué puede hacer HOY un docente con las notas de una clase, propia o ajena.
- * Las que dicen "Defecto" fijan algo que está mal: cambian en la W-05.
+ * "Esta clase es mía" (W-05): el docente toca notas solo en sus clases, y administración en todas.
  */
 class NotasDeOtraClaseTest extends TestCase
 {
@@ -54,39 +53,116 @@ class NotasDeOtraClaseTest extends TestCase
         $this->assertNull($this->fila($nota)->nota1);
     }
 
-    public function testDefectoS09QuienDaLaMismaMateriaCargaYFinalizaEnOtraClase()
+    public function testDarLaMismaMateriaNoAlcanzaParaCargarNiFinalizar()
     {
         list(, $clase, , $ficha) = $this->docenteConClase();
         $nota = $this->notaDe($ficha, $clase);
         $otro = $this->docenteDeLaMismaMateria($clase, $ficha);
 
-        $this->assertTrue($this->cargar($otro, $clase, $nota, 80));
-        $this->assertTrue($this->finalizar($otro, $clase, $nota));
-        $this->assertEquals(80, $this->fila($nota)->nota1);
-        $this->assertEquals(1, $this->fila($nota)->finalizar_ingreso_bimestres);
+        $this->assertFalse($this->cargar($otro, $clase, $nota, 80));
+        $this->assertResponseStatus(403);
+        $this->assertFalse($this->finalizar($otro, $clase, $nota));
+        $this->assertResponseStatus(403);
+        $this->comprobarIntacta($nota);
     }
 
-    public function testDefectoS09ConSuClaseSeCargaYFinalizaUnaNotaDeOtra()
+    public function testSiCambiaElDocenteEntraElNuevoYNoElAnterior()
+    {
+        list($mario, $clase, , $ficha) = $this->docenteConClase();
+        $nota = $this->notaDe($ficha, $clase);
+        $nuevo = $this->usuario(3);
+        DB::table('docente_cursos')->where('id', $clase)->update(['user_id' => $nuevo->id]);
+
+        $this->assertFalse($this->cargar(User::find($mario), $clase, $nota, 80));
+        $this->comprobarIntacta($nota);
+        $this->comprobarQuePuedeTodo($nuevo, $clase, $ficha);
+    }
+
+    public function testConUnaNotaDeOtraClaseNoSeGuardaNinguna()
     {
         list(, $clase, , $ficha) = $this->docenteConClase();
-        $nota = $this->notaDe($ficha, $clase);
+        $ajena = $this->notaDe($ficha, $clase);
         $otro = $this->usuario(3);
         $suya = $this->curso($ficha, 'Ciencias', ['user_id' => $otro->id]);
+        $propia = $this->notaDe($ficha, $suya);
 
-        $this->assertTrue($this->cargar($otro, $suya, $nota, 15));
-        $this->assertTrue($this->finalizar($otro, $suya, $nota));
-        $this->assertEquals(15, $this->fila($nota)->nota1);
-        $this->assertEquals(1, $this->fila($nota)->finalizar_ingreso_bimestres);
+        foreach ([$otro, $this->usuario(1)] as $usuario) {
+            $this->assertFalse($this->cargar($usuario, $suya, [$propia, $ajena], 15));
+            $this->assertResponseStatus(403);
+            $this->assertFalse($this->finalizar($usuario, $suya, [$propia, $ajena]));
+            $this->assertResponseStatus(403);
+        }
+        $this->comprobarIntacta($propia);
+        $this->comprobarIntacta($ajena);
     }
 
-    public function testDefectoS19CualquierDocentePoneYCierraUnaRecuperacionAjena()
+    public function testConUnaRecuperacionAjenaNoSeGuardaNinguna()
     {
         list(, $clase, , $ficha) = $this->docenteConClase();
-        $nota = $this->notaDe($ficha, $clase);
+        $ajena = $this->notaDe($ficha, $clase);
+        $otro = $this->usuario(3);
+        $propia = $this->notaDe($ficha, $this->curso($ficha, 'Ciencias', ['user_id' => $otro->id]));
 
-        $this->assertTrue($this->recuperar($this->usuario(3), $nota, 95));
-        $this->assertEquals(95, $this->fila($nota)->nota_recuperacion);
-        $this->assertEquals(1, $this->fila($nota)->finalizar_ingreso_recuperaciones);
+        $this->assertFalse($this->recuperar($otro, [$propia, $ajena], 95));
+        $this->assertResponseStatus(403);
+        $this->comprobarIntacta($propia);
+        $this->comprobarIntacta($ajena);
+        $this->assertTrue($this->recuperar($otro, $propia, 95));
+    }
+
+    public function testNoSeGuardaUnaNotaSinIdOInventada()
+    {
+        list($mario, $clase) = $this->docenteConClase();
+
+        foreach (['[{"nota":50}]', '[{"idnota":"inventada","nota":50}]', '["x"]'] as $notas) {
+            $this->assertFalse($this->mandar(User::find($mario), 'asignar-notas-recuperaciones', ['notas' => $notas]));
+            $this->assertResponseStatus(403);
+            $this->assertFalse($this->mandar(User::find($mario), 'asignarnotas', [
+                'docente_curso_id' => Hashids::encode($clase), 'nota' => 1, 'notas' => $notas,
+            ]));
+            $this->assertResponseStatus(403);
+        }
+    }
+
+    public function testUnaClaseQueNoExiste()
+    {
+        $this->actingAs($this->usuario(3))->get('ws/web/consultarnotasxcurso/inventada');
+        $this->assertResponseStatus(403);
+        $this->actingAs($this->usuario(1))->get('ws/web/consultarnotasxcurso/inventada');
+        $this->assertResponseStatus(404);
+    }
+
+    public function testSoloElDocenteDeLaClaseVeQuienPerdio()
+    {
+        list($mario, $clase, , $ficha) = $this->docenteConClase();
+        $this->reprobar($this->notaDe($ficha, $clase));
+        $ruta = 'ws/web/students-reproach-course/' . Hashids::encode($clase);
+
+        $this->actingAs($this->docenteDeLaMismaMateria($clase, $ficha))->get($ruta);
+        $this->assertResponseStatus(403);
+
+        foreach ([User::find($mario), $this->usuario(1)] as $usuario) {
+            $this->actingAs($usuario)->get($ruta);
+            $registro = $this->cuerpo()['records'];
+            $this->assertCount(1, array_merge($registro['recuperacion'], $registro['perdieron']));
+        }
+    }
+
+    public function testVeTodosLosCursosPerdidosSoloQuienLeDaClase()
+    {
+        list($mario, $clase, , $ficha) = $this->docenteConClase();
+        $ajeno = $this->usuario(3);
+        $this->reprobar($this->notaDe($ficha, $clase));
+        $this->reprobar($this->notaDe($ficha, $this->curso($ficha, 'Ciencias')));
+        $ruta = 'ws/web/courses-reproach-student/' . Hashids::encode($ficha);
+
+        $this->actingAs($ajeno)->get($ruta);
+        $this->assertResponseStatus(403);
+
+        foreach ([User::find($mario), $this->usuario(1)] as $usuario) {
+            $this->actingAs($usuario)->get($ruta);
+            $this->assertEquals([['curso' => 'Lectura'], ['curso' => 'Ciencias']], $this->cuerpo()['records']);
+        }
     }
 
     public function testLasDosRutasSinUsoYaNoExisten()
@@ -97,26 +173,13 @@ class NotasDeOtraClaseTest extends TestCase
         }
     }
 
-    public function testDefectoS19CualquierDocenteVeQuienPerdioEnOtraClase()
+    private function comprobarIntacta($nota)
     {
-        list(, $clase, , $ficha) = $this->docenteConClase();
-        $this->reprobar($this->notaDe($ficha, $clase));
-
-        $this->actingAs($this->usuario(3))->get('ws/web/students-reproach-course/' . Hashids::encode($clase));
-
-        $registro = $this->cuerpo()['records'];
-        $this->assertCount(1, array_merge($registro['recuperacion'], $registro['perdieron']));
-        $this->assertFalse($registro['manage']);
-    }
-
-    public function testDefectoS19CualquierDocenteVeLosCursosPerdidosDeUnAlumnoAjeno()
-    {
-        list(, $clase, , $ficha) = $this->docenteConClase();
-        $this->reprobar($this->notaDe($ficha, $clase));
-
-        $this->actingAs($this->usuario(3))->get('ws/web/courses-reproach-student/' . Hashids::encode($ficha));
-
-        $this->assertEquals([['curso' => 'Lectura']], $this->cuerpo()['records']);
+        $fila = $this->fila($nota);
+        $this->assertNull($fila->nota1);
+        $this->assertNull($fila->nota_recuperacion);
+        $this->assertEmpty($fila->finalizar_ingreso_bimestres);
+        $this->assertEmpty($fila->finalizar_ingreso_recuperaciones);
     }
 
     private function comprobarQuePuedeTodo(User $usuario, $clase, $ficha)
@@ -164,7 +227,7 @@ class NotasDeOtraClaseTest extends TestCase
     {
         return $this->mandar($usuario, 'asignarnotas', [
             'docente_curso_id' => Hashids::encode($clase), 'nota' => 1,
-            'notas' => json_encode([['idnota' => Hashids::encode($nota), 'nota' => $valor]]),
+            'notas' => $this->enJson($nota, $valor),
         ]);
     }
 
@@ -172,15 +235,23 @@ class NotasDeOtraClaseTest extends TestCase
     {
         return $this->mandar($usuario, 'finalizaringresonotasbimestres', [
             'docente_curso_id' => Hashids::encode($clase),
-            'notas' => json_encode([['idnota' => Hashids::encode($nota)]]),
+            'notas' => $this->enJson($nota),
         ]);
     }
 
     private function recuperar(User $usuario, $nota, $valor)
     {
         return $this->mandar($usuario, 'asignar-notas-recuperaciones', [
-            'notas' => json_encode([['idnota' => Hashids::encode($nota), 'nota' => $valor]]),
+            'notas' => $this->enJson($nota, $valor),
         ]);
+    }
+
+    /** @param int|int[] $notas */
+    private function enJson($notas, $valor = null)
+    {
+        return json_encode(array_map(function ($nota) use ($valor) {
+            return ['idnota' => Hashids::encode($nota), 'nota' => $valor];
+        }, (array) $notas));
     }
 
     private function mandar(User $usuario, $ruta, array $datos)

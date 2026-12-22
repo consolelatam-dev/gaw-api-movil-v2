@@ -16,8 +16,11 @@ use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 use App\Http\Requests\AsignarRecuperacionesRequest;
+use App\Traits\ExigePermisoDeClase;
 class RecuperacionesController extends Controller
 {
+	use ExigePermisoDeClase;
+
 	protected $statusCode = 200;
     protected $message = "";
     protected $result = false;
@@ -32,9 +35,9 @@ class RecuperacionesController extends Controller
 	}
 
 	public function studentsReproachCourse($id){
-		try {
-			$idDocenteCurso = Hashids::decode($id)[0];
+		$idDocenteCurso = $this->exigirClase($id)->id;
 
+		try {
 			$registro = new \stdClass;
 			$minCursosPerder = 0;
 			$recuperacion = new Collection();
@@ -86,7 +89,7 @@ class RecuperacionesController extends Controller
 			}])->find($idDocenteCurso);
 
 			$isClosedInNotas = Notas::closeInNotas($closedNotas->values()->all());
-			$isManage = ( DocenteCursos::isTeacherCourse(Auth::user()->id, $docenteCurso->curso_id) || Auth::user()->isAdmin() && !$isClosedInNotas);
+			$isManage = Auth::user()->isTeacher() || !$isClosedInNotas;
 			
 
 			$btnEnableInNotasRecuperacion = "<button class='btn btn-info btn-sm' id='btn-enable-notas-recuperacion' title='Agregar notas de recuperación'><i class='fa fa-check'></i> Habilitar</button>";
@@ -128,6 +131,8 @@ class RecuperacionesController extends Controller
 	}
 
 	public function coursesReproachByStudent($enrollment){
+		$this->exigirVerAlAlumno($enrollment);
+
 		try {
 
 			$idEnrollment = Hashids::decode($enrollment)[0];
@@ -156,6 +161,8 @@ class RecuperacionesController extends Controller
 	}
 
 	public function asignarNotasRecuperaciones(AsignarRecuperacionesRequest $request){
+		$this->exigirRecuperarNotas($request->notas);
+
 		try 
         {
         	\DB::beginTransaction();

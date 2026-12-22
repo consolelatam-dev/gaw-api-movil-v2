@@ -8,6 +8,7 @@ use Datatables;
 use App\Notas;
 use App\CicloGrados;
 use App\DocenteCursos;
+use App\Docencia\PermisoDeClase;
 use App\FichaInscripciones;
 use App\Grados;
 use App\CicloGradoCargos;
@@ -461,7 +462,7 @@ class CicloGradosController extends Controller
                     foreach ($docenteCursos as $docenteCurso) {
                         if ($docenteCurso->estado == 1) {
 
-                            $canAddEditNotas = ( DocenteCursos::isTeacherCourse(Auth::user()->id, $docenteCurso->curso_id) || Auth::user()->isAdmin() );
+                            $canAddEditNotas = (new PermisoDeClase)->entra(Auth::user(), $docenteCurso);
                             if($canAddEditNotas){
 
                                 $cantStudentLostCourse = 0;

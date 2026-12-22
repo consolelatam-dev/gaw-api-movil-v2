@@ -65,10 +65,6 @@ class DocenteCursos extends Model
             ->whereHas('fichaestudiante', function($q){ $q->whereEstado(1); });
     }
 
-    public static function isTeacherCourse($idTeacher, $idCourse){
-        return DocenteCursos::whereUserId($idTeacher)->whereCursoId($idCourse)->exists();
-    }
-
     public static function canAdmin(){
         return Auth::user()->isAdmin() || Auth::user()->isSecretary();
     }

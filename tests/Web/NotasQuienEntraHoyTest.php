@@ -54,7 +54,7 @@ class NotasQuienEntraHoyTest extends TestCase
         }
     }
 
-    public function testDefectoS23QuienDaLaMismaMateriaVeLasNotasDeOtraClase()
+    public function testDarLaMismaMateriaNoAlcanzaParaVerLasNotasDeOtraClase()
     {
         list(, $clase, , $ficha) = $this->docenteConClase();
         $otra = $this->usuario(3);
@@ -63,7 +63,8 @@ class NotasQuienEntraHoyTest extends TestCase
             'user_id' => $otra->id, 'estado' => 1, 'periodo' => 2,
         ]);
 
-        $this->assertTrue($this->veNotas($otra, $clase));
+        $this->assertFalse($this->veNotas($otra, $clase));
+        $this->assertResponseStatus(403);
     }
 
     private function veNotas(User $usuario, $clase)
