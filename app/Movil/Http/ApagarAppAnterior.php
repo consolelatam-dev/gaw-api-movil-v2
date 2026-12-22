@@ -21,7 +21,7 @@ class ApagarAppAnterior
 
     public function handle($request, Closure $next)
     {
-        if (!$this->estaEncendido() || $this->esLaAppNueva($request) || $request->is(self::SIEMPRE_ATIENDE)) {
+        if (!self::estaEncendido() || $this->esLaAppNueva($request) || $request->is(self::SIEMPRE_ATIENDE)) {
             return $next($request);
         }
 
@@ -35,7 +35,7 @@ class ApagarAppAnterior
     }
 
     /** Solo con un sí claro (true, 1, on, yes): ante la duda, la app Flutter sigue funcionando. */
-    private function estaEncendido()
+    public static function estaEncendido()
     {
         return filter_var(config('movil.apagar_app_anterior'), FILTER_VALIDATE_BOOLEAN);
     }

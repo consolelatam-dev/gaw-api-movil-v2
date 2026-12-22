@@ -28,6 +28,7 @@ use App\Movil\Datos\NotasEnMySql;
 use App\Movil\Datos\PagosEnMySql;
 use App\Movil\Datos\PlanificacionEnMySql;
 use App\Movil\Datos\SesionesEnMySql;
+use App\Movil\Http\ApagarAppAnterior;
 use App\Movil\Nucleo\Activacion\ActivarCuenta;
 use App\Movil\Nucleo\Activacion\Codigos;
 use App\Movil\Nucleo\Activacion\Huella;
@@ -82,7 +83,9 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Planificacion::class, PlanificacionEnMySql::class);
         $this->app->bind(Entregas::class, EntregasEnMySql::class);
         $this->app->bind(Comentarios::class, ComentariosEnMySql::class);
-        $this->app->bind(Almacen::class, AlmacenEnSpaces::class);
+        $this->app->bind(Almacen::class, function ($app) {
+            return $this->almacen($app);
+        });
         $this->app->bind(Pagos::class, PagosEnMySql::class);
         $this->app->bind(Dispositivos::class, DispositivosEnMySql::class);
         $this->app->bind(Deudores::class, DeudoresEnMySql::class);
@@ -113,6 +116,20 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->when($casoDeUso)->needs(LimiteDeIntentos::class)->give(function ($app) use ($accion, $intentos) {
             return new LimiteDeIntentosEnCache($app->make(RateLimiter::class), $accion, $intentos);
         });
+    }
+
+    /** La app Flutter abre las entregas por su dirección fija: solo se guardan privadas si ya está apagada (regla 115). */
+    private function almacen($app)
+    {
+        $visibleEn = $app['config']->get('movil.almacen_visible') ?: null;
+        if ($visibleEn && !$app->environment('local')) {
+            throw new RuntimeException('MOVIL_ALMACEN_VISIBLE solo se usa en local: con él, los enlaces no abren.');
+        }
+
+        return new AlmacenEnSpaces(
+            ApagarAppAnterior::estaEncendido() ? 'private' : 'public',
+            $visibleEn ? str_replace('{servidor}', $app['request']->getHost(), $visibleEn) : null
+        );
     }
 
     /**

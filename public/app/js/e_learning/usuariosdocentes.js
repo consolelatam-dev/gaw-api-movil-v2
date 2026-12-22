@@ -909,7 +909,7 @@ $(function() {
 
         const tareaEntregadaBotonDescargar = $("<a></a>", {
             "role": "button",
-            "href": asignado.path,
+            "href": `ws/web/entregas/${asignado.id}/archivo`,
             "class": "btn btn-primary",
             text: "Descargar",
         });

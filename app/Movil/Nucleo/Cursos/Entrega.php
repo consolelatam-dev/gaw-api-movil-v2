@@ -17,7 +17,7 @@ class Entrega
     public $entregadaEl;
     /** El nombre que tenía el archivo en el teléfono. */
     public $archivo;
-    /** De dónde se descarga. El alumno recibe solo la de su entrega. */
+    /** Dónde está guardado. No se manda al teléfono: para abrirlo se pide un enlace (regla 111). */
     public $direccion;
 
     public function __construct($numeroDeEstado, $nota, DateTimeInterface $entregadaEl = null, $direccion = null)

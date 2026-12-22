@@ -19,6 +19,8 @@ return [
     | El interruptor que deja sin servicio a la app Flutter. Con true, /mobile solo atiende a la app nueva
     | y al chat. Vacío o false: todo sigue igual. Encenderlo solo cuando la app nueva esté al 100 % en
     | Play Store y casi nadie use la anterior. Se puede volver atrás en cualquier momento.
+    | También decide cómo se guardan las entregas de tareas: con true, privadas (se abren con un enlace que vence). Con
+    | false, públicas, porque la app Flutter las abre por su dirección fija.
     */
     'apagar_app_anterior' => env('MOVIL_APAGAR_APP_ANTERIOR'),
 
@@ -33,6 +35,9 @@ return [
     | de gaw. El archivo es secreto: con él se pueden enviar avisos. Nunca va en el repositorio.
     */
     'firebase_credencial' => env('MOVIL_FIREBASE_CREDENCIAL'),
+
+    /* Solo en local: cómo se llega al almacén de archivos desde afuera de Docker. En un servidor va vacío. */
+    'almacen_visible' => env('MOVIL_ALMACEN_VISIBLE'),
 
     /* Solo en local: la dirección de un Google simulado. En un servidor va vacío, o los avisos no salen. */
     'firebase_simulado' => env('MOVIL_FIREBASE_SIMULADO'),

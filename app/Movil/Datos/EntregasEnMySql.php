@@ -74,6 +74,25 @@ class EntregasEnMySql implements Entregas
         return $cambiadas === 1;
     }
 
+    public function archivoQuePuedeVer($asignacionId, $usuarioId)
+    {
+        $fila = DB::selectOne(
+            "SELECT a.path
+               FROM assigned_tasks a
+               JOIN tasks k ON k.id = a.task_id AND k.deleted_at IS NULL
+               JOIN topics t ON t.id = k.topic_id AND t.deleted_at IS NULL
+               JOIN course_units u ON u.id = t.course_unit_id AND u.deleted_at IS NULL
+               JOIN docente_cursos dc ON dc.id = u.teacher_course_id AND dc.deleted_at IS NULL
+              WHERE a.id = ? AND a.status IN (2, 3) AND a.path <> ''
+                AND (a.user_id = ? OR dc.user_id = ? OR EXISTS (
+                    SELECT 1 FROM user_parents p
+                     WHERE p.user_id = a.user_id AND p.parent_id = ? AND p.es_encargado = 1 AND p.deleted_at IS NULL))",
+            [$asignacionId, $usuarioId, $usuarioId, $usuarioId]
+        );
+
+        return $fila ? $fila->path : null;
+    }
+
     /** MySQL puede guardar "0000-00-00 00:00:00": es lo mismo que no tener fecha. */
     private function fecha($texto)
     {

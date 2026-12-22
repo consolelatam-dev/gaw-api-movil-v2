@@ -124,10 +124,10 @@ class DocenteTest extends TestCase
         $this->assertEquals(['entregas' => [
             ['alumno' => ['id' => $oscar, 'nombres' => 'Óscar', 'apellidos' => 'Pérez'], 'entrega' => [
                 'estado' => 'calificada', 'nota' => 8.5, 'entregada_el' => $this->fecha('2026-12-10 09:06:00'),
-                'archivo' => 'mi_cuaderno.pdf', 'direccion' => $direccion,
+                'archivo' => 'mi_cuaderno.pdf',
             ]],
             ['alumno' => ['id' => $zoe, 'nombres' => 'Zoe', 'apellidos' => 'Pérez'], 'entrega' => [
-                'estado' => 'sin_entregar', 'nota' => null, 'entregada_el' => null, 'archivo' => null, 'direccion' => null,
+                'estado' => 'sin_entregar', 'nota' => null, 'entregada_el' => null, 'archivo' => null,
             ]],
         ]], $this->cuerpo());
     }

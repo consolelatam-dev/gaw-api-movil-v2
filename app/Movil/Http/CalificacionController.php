@@ -23,6 +23,6 @@ class CalificacionController
             new DateTimeImmutable()
         );
 
-        return response()->json($this->entrega($entrega) + ['direccion' => $entrega->direccion]);
+        return response()->json($this->entrega($entrega));
     }
 }

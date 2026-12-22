@@ -46,14 +46,14 @@ class EntregasTest extends TestCase
         $seccion = DB::table('ciclo_grados')->where('id', $this->seccionDe($ficha))->first();
         $carpeta = "tasks/ciclo-{$this->anio()}/grado-{$seccion->grado_id}/seccion-{$seccion->seccion_id}/curso-{$this->cursoDe($curso)}";
         $cuerpo = $this->cuerpo();
-        $this->assertRegExp('#\Ahttp://archivos/gam/' . $carpeta . '/mi_tarea__\d{10}' . DB::table('assigned_tasks')->where('task_id', $tarea)->value('id') . '\d{4}\.pdf\z#', $cuerpo['direccion']);
+        $guardada = DB::table('assigned_tasks')->where('task_id', $tarea)->first();
+        $this->assertRegExp('#\Ahttp://archivos/gam/' . $carpeta . '/mi_tarea__\d{10}' . $guardada->id . '\d{4}\.pdf\z#', $guardada->path);
         // El nombre sale de la dirección, donde los espacios ya son guiones bajos, como en /mobile
         $this->assertEquals(['entregada', null, 'mi_tarea.pdf'], [$cuerpo['estado'], $cuerpo['nota'], $cuerpo['archivo']]);
-        $guardada = DB::table('assigned_tasks')->where('task_id', $tarea)->first();
-        $this->assertEquals([2, 'application/pdf', $cuerpo['direccion']], [$guardada->status, $guardada->mime, $guardada->path]);
+        $this->assertEquals([2, 'application/pdf'], [$guardada->status, $guardada->mime]);
 
         $this->pedir($ana, "unidades/$unidad/temas");
-        $this->assertEquals($cuerpo['direccion'], $this->cuerpo()['temas'][0]['tareas'][0]['entrega']['direccion']);
+        $this->assertEquals($cuerpo, $this->cuerpo()['temas'][0]['tareas'][0]['entrega']);
     }
 
     public function testElInscritoEnElAnioSiguienteEntregaEnLaCarpetaDeEseAnio()

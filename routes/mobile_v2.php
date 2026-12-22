@@ -27,6 +27,7 @@ Route::group(['middleware' => ExigirSesion::class], function () {
     Route::get('unidades/{unidad}/temas', 'CursosController@temas')->where('unidad', '[0-9]+');
     Route::post('tareas/{tarea}/entrega', 'EntregasController@entregar')->where('tarea', '[0-9]+');
     Route::post('tareas/{tarea}/entrega/cambio', 'EntregasController@cambiar')->where('tarea', '[0-9]+');
+    Route::get('tareas/{tarea}/entrega/archivo', 'ArchivosController@delAlumno')->where('tarea', '[0-9]+');
     Route::get('tareas/{tarea}/comentarios', 'ComentariosController@verComoAlumno')->where('tarea', '[0-9]+');
     Route::post('tareas/{tarea}/comentarios', 'ComentariosController@comentarComoAlumno')->where('tarea', '[0-9]+');
     Route::get('docente/cursos', 'DocenteController@cursosQueDa');
@@ -39,6 +40,8 @@ Route::group(['middleware' => ExigirSesion::class], function () {
     Route::put('docente/clases/{clase}/notas/{unidad}', 'NotasDeClaseController@cargar')
         ->where(['clase' => '[0-9]+', 'unidad' => '[0-9]+']);
     Route::put('docente/tareas/{tarea}/entregas/{alumno}/nota', 'CalificacionController@poner')
+        ->where(['tarea' => '[0-9]+', 'alumno' => '[0-9]+']);
+    Route::get('docente/tareas/{tarea}/entregas/{alumno}/archivo', 'ArchivosController@delDocente')
         ->where(['tarea' => '[0-9]+', 'alumno' => '[0-9]+']);
     Route::post('docente/unidades/{unidad}/temas', 'PlanificacionController@crearTema')->where('unidad', '[0-9]+');
     Route::put('docente/temas/{tema}', 'PlanificacionController@editarTema')->where('tema', '[0-9]+');

@@ -25,7 +25,7 @@ class CalificarTest extends TestCase
         $this->assertResponseStatus(200);
         $this->assertEquals([
             'estado' => 'calificada', 'nota' => 8.5, 'entregada_el' => $this->fecha('2026-12-10 09:06:00'),
-            'archivo' => 'ensayo.pdf', 'direccion' => self::DIRECCION,
+            'archivo' => 'ensayo.pdf',
         ], $this->cuerpo());
         $fila = $this->fila($tarea, $ana);
         $this->assertEquals([3, 8.5], [$fila->status, $fila->score]);

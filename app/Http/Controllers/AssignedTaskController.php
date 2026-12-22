@@ -6,6 +6,7 @@ use App\AssignedTask;
 use App\Ciclos;
 use App\User;
 use App\Helpers\FileUploadHandler;
+use App\Movil\Http\ApagarAppAnterior;
 use App\Task;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -875,7 +876,9 @@ class AssignedTaskController extends Controller
             $partialDirectory .= '/seccion-'. $userInformationDirectory->seccion;
             $partialDirectory .= '/curso-'. $userInformationDirectory->curso;
 
-            $uploadedFile = $fileUploadHandler->upload($partialDirectory, $file);
+            // Privada si la app Flutter ya está apagada: la web la abre con un enlace que vence (ArchivosController)
+            $visibility = ApagarAppAnterior::estaEncendido() ? 'private' : 'public';
+            $uploadedFile = $fileUploadHandler->upload($partialDirectory, $file, $visibility);
     
             if(!$uploadedFile) {
                 $this->statusCode = 404;

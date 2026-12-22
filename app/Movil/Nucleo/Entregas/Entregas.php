@@ -28,4 +28,11 @@ interface Entregas
      * @return bool false si mientras tanto la calificaron o entró otro cambio
      */
     public function reemplazarEntrega($asignacionId, $direccionAnterior, $direccionNueva, $tipo, DateTimeInterface $ahora);
+
+    /**
+     * Solo si el usuario es el alumno, su encargado o el docente de la clase (regla 113).
+     *
+     * @return string|null la dirección del archivo entregado
+     */
+    public function archivoQuePuedeVer($asignacionId, $usuarioId);
 }

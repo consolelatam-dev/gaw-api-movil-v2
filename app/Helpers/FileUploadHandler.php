@@ -18,7 +18,7 @@ class FileUploadHandler {
         $this->uploadedFilePath = '';
     }
 
-    public function upload(string $pathDirectory, UploadedFile $file)
+    public function upload(string $pathDirectory, UploadedFile $file, string $visibility = 'public')
     {
         $directory = $pathDirectory;
         $fileName = $this->getFileNameWithFormat($file->getClientOriginalName());
@@ -26,7 +26,7 @@ class FileUploadHandler {
             return false;
         }
 
-        $this->uploadedFilePath = Storage::disk($this->storageDisk)->putFileAs($directory, $file, $fileName, 'public');
+        $this->uploadedFilePath = Storage::disk($this->storageDisk)->putFileAs($directory, $file, $fileName, $visibility);
 
         if(!$this->uploadedFilePath) {
             return false;

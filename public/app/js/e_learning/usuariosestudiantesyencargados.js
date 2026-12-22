@@ -689,7 +689,7 @@ $(function() {
                 break;
             case 2:
             case 3:
-                let rutaarchivo = tareaSeleccionada.assigned[0].path;
+                let rutaarchivo = `ws/web/entregas/${tareaSeleccionada.assigned[0].id}/archivo`;
                 let botonDescargarTarea = $("#subir-tarea-contenedor-tarea #btn-descargar-archivo");
                 botonDescargarTarea.attr("href", rutaarchivo);
                 $("#subir-tarea-contenedor-tarea").show();

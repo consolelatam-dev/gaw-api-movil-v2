@@ -26,7 +26,7 @@ class EntregasController
             new DateTimeImmutable()
         );
 
-        return response()->json($this->entrega($entrega) + ['direccion' => $entrega->direccion], 201);
+        return response()->json($this->entrega($entrega), 201);
     }
 
     public function cambiar(Request $request, CambiarEntrega $cambiar, TopeDeSubida $tope, $tareaId)
@@ -45,9 +45,8 @@ class EntregasController
                 'mensaje' => $cambio->fallaAlBorrarElAnterior->getMessage(),
             ]);
         }
-        $entrega = $cambio->entrega;
 
-        return response()->json($this->entrega($entrega) + ['direccion' => $entrega->direccion]);
+        return response()->json($this->entrega($cambio->entrega));
     }
 
     /** @return ArchivoRecibido|null */

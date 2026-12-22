@@ -47,7 +47,7 @@ class DocenteController
 
             return [
                 'alumno' => ['id' => $alumno->id, 'nombres' => $alumno->nombres, 'apellidos' => $alumno->apellidos],
-                'entrega' => $this->entrega($de->entrega) + ['direccion' => $de->entrega->direccion],
+                'entrega' => $this->entrega($de->entrega),
             ];
         }, $entregas)]);
     }

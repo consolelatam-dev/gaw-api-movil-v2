@@ -30,10 +30,8 @@ class CursosController
         $temas = $verTemas->ejecutar($this->usuario($request), $unidadId, new DateTimeImmutable());
 
         return response()->json($this->temasCon($temas, function (Tarea $tarea) {
-            // Solo llega su propia entrega: puede abrir su archivo (regla 57)
-            $entrega = $tarea->entrega ? $this->entrega($tarea->entrega) + ['direccion' => $tarea->entrega->direccion] : null;
-
-            return $this->tarea($tarea) + ['entrega' => $entrega];
+            // Solo llega su propia entrega
+            return $this->tarea($tarea) + ['entrega' => $tarea->entrega ? $this->entrega($tarea->entrega) : null];
         }));
     }
 }

@@ -10,14 +10,12 @@ use DateTimeInterface;
 /** Reglas 69 a 79 de la etapa 7: el docente califica una entrega o corrige su nota. */
 class CalificarEntrega
 {
-    private $elegirCiclo;
-    private $docencia;
+    private $buscarEntrega;
     private $calificaciones;
 
-    public function __construct(ElegirCiclo $elegirCiclo, Docencia $docencia, Calificaciones $calificaciones)
+    public function __construct(BuscarEntregaDeAlumno $buscarEntrega, Calificaciones $calificaciones)
     {
-        $this->elegirCiclo = $elegirCiclo;
-        $this->docencia = $docencia;
+        $this->buscarEntrega = $buscarEntrega;
         $this->calificaciones = $calificaciones;
     }
 
@@ -27,7 +25,7 @@ class CalificarEntrega
      */
     public function ejecutar(Usuario $usuario, $tareaId, $alumnoId, array $pedido, DateTimeInterface $ahora)
     {
-        $porCalificar = $this->entregaSuya($usuario, $tareaId, $alumnoId, $ahora);
+        $porCalificar = $this->buscarEntrega->ejecutar($usuario, $tareaId, $alumnoId, $ahora);
         $nota = $this->notaValida($pedido, $porCalificar->valor);
         $notaAnterior = $this->notaAnterior($pedido);
 
@@ -45,23 +43,6 @@ class CalificarEntrega
         $antes = $porCalificar->entrega;
 
         return new Entrega(3, $nota, $antes->entregadaEl, $antes->direccion);
-    }
-
-    private function entregaSuya(Usuario $usuario, $tareaId, $alumnoId, DateTimeInterface $ahora)
-    {
-        $ciclo = $this->elegirCiclo->ejecutar($usuario, $ahora);
-        if (!$ciclo || !$this->docencia->tieneTarea($usuario->id, $ciclo, $tareaId)) {
-            throw new Rechazo(Rechazo::TAREA_NO_ENCONTRADA);
-        }
-        $porCalificar = $this->calificaciones->entregaDe($tareaId, $alumnoId);
-        if ($porCalificar === null) {
-            throw new Rechazo(Rechazo::ALUMNO_NO_ENCONTRADO);
-        }
-        if ($porCalificar->sinEntregar()) {
-            throw new Rechazo(Rechazo::ALUMNO_SIN_ENTREGA);
-        }
-
-        return $porCalificar;
     }
 
     /** Regla 72: un número de 0 al valor de la tarea, con 2 decimales como máximo. */

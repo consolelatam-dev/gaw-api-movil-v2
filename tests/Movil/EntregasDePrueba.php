@@ -31,6 +31,11 @@ class AlmacenDePrueba implements Almacen
         }
         $this->borrados[] = $direccion;
     }
+
+    public function enlace($direccion, DateTimeInterface $vence)
+    {
+        return $direccion . '?vence=' . $vence->getTimestamp();
+    }
 }
 
 /** Lo que comparten las pruebas de entregar y de cambiar una entrega. */

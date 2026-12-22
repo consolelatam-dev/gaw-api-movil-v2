@@ -267,6 +267,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('addTask', 'TaskController@storeWeb');
         Route::post('updateTask', 'TaskController@updateWeb');
         Route::post('deliverTask', 'AssignedTaskController@deliverTaskWeb');
+        Route::get('entregas/{asignacion}/archivo', '\App\Movil\Http\ArchivosController@enLaWeb')->where('asignacion', '[0-9]+');
         Route::post('taskComments', 'TaskCommentController@indexWeb');
         Route::post('addTaskComment', 'TaskCommentController@storeWeb');
         Route::get('user-chat', 'Chat\UserChatController@loggedInUserChatWeb');

@@ -46,13 +46,13 @@ class CambiarEntregaTest extends TestCase
         $cuerpo = $this->cuerpo();
         $this->assertEquals(['entregada', null, 'final.pdf'], [$cuerpo['estado'], $cuerpo['nota'], $cuerpo['archivo']]);
         $guardada = DB::table('assigned_tasks')->where('task_id', $tarea)->first();
-        $this->assertEquals([2, $cuerpo['direccion'], 'application/pdf'], [$guardada->status, $guardada->path, $guardada->mime]);
+        $this->assertEquals([2, 'http://archivos/gam/' . $this->almacen->guardados[0], 'application/pdf'], [$guardada->status, $guardada->path, $guardada->mime]);
         // La fecha pasa a ser la del cambio (regla 62)
         $this->assertGreaterThan('2020-01-01 10:00:00', $guardada->delivered_at);
         $this->assertEquals([self::VIEJO], $this->almacen->borrados);
 
         $this->pedir($ana, "unidades/$unidad/temas");
-        $this->assertEquals($cuerpo['direccion'], $this->cuerpo()['temas'][0]['tareas'][0]['entrega']['direccion']);
+        $this->assertEquals($cuerpo, $this->cuerpo()['temas'][0]['tareas'][0]['entrega']);
     }
 
     public function testSoloUnaEntregaSinCalificar()
@@ -177,7 +177,7 @@ class CambiarEntregaTest extends TestCase
         $this->cambiar($ana, $tarea, $this->archivo('a.pdf', $this->pdf()));
 
         $this->assertResponseStatus(200);
-        $this->assertEquals($this->cuerpo()['direccion'], DB::table('assigned_tasks')->where('task_id', $tarea)->value('path'));
+        $this->assertEquals('http://archivos/gam/' . $this->almacen->guardados[0], DB::table('assigned_tasks')->where('task_id', $tarea)->value('path'));
     }
 
     private function cambiar($usuarioId, $tareaId, UploadedFile $archivo)

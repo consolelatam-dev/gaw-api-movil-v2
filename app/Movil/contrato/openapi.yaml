@@ -407,7 +407,7 @@ paths:
                         abre: '2026-09-01T08:00:00-06:00'
                         vence: '2026-09-08T23:59:59-06:00'
                         acepta_atrasos: false
-                        entrega: { estado: calificada, nota: 8.5, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf, direccion: 'https://archivos.colegio.edu.gt/tasks/ciclo-2026/grado-3/seccion-1/curso-21/ensayo__1788820800.pdf' }
+                        entrega: { estado: calificada, nota: 8.5, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/UnidadNoEncontrada' }
@@ -442,7 +442,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EntregaPropia' }
-              example: { estado: entregada, nota: null, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf, direccion: 'https://archivos.colegio.edu.gt/tasks/ciclo-2026/grado-3/seccion-1/curso-21/ensayo__1788820800.pdf' }
+              example: { estado: entregada, nota: null, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/TareaNoEncontrada' }
@@ -480,13 +480,39 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EntregaPropia' }
-              example: { estado: entregada, nota: null, entregada_el: '2026-09-08T10:05:00-06:00', archivo: ensayo-final.pdf, direccion: 'https://archivos.colegio.edu.gt/tasks/ciclo-2026/grado-3/seccion-1/curso-21/ensayo-final__1788883500.pdf' }
+              example: { estado: entregada, nota: null, entregada_el: '2026-09-08T10:05:00-06:00', archivo: ensayo-final.pdf }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/TareaNoEncontrada' }
         '409': { $ref: '#/components/responses/NoSePuedeCambiar' }
         '413': { $ref: '#/components/responses/ArchivoMuyGrande' }
         '422': { $ref: '#/components/responses/ArchivoInvalido' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /tareas/{tarea}/entrega/archivo:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/TareaDelAlumno'
+    get:
+      operationId: abrirMiEntrega
+      tags: [Cursos]
+      summary: Pedir el enlace para abrir su entrega
+      description: |
+        Solo alumnos, y solo el archivo que entregó en una tarea suya.
+        El enlace abre el archivo sin sesión y vence a los 5 minutos: se pide uno cada vez que se toca, y no se guarda.
+      responses:
+        '200':
+          description: El enlace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnlaceDeArchivo' }
+              example: { direccion: 'https://archivos.invalid/ensayo__1797189815.pdf?firma=abc', vence_en: '2026-09-07T16:25:00-06:00' }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaNoEncontrada' }
+        '409': { $ref: '#/components/responses/NadaQueAbrir' }
         '426': { $ref: '#/components/responses/VersionVieja' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
@@ -751,7 +777,6 @@ paths:
                       nota: null
                       entregada_el: '2026-09-07T16:20:00-06:00'
                       archivo: ensayo.pdf
-                      direccion: https://archivos.invalid/ensayo__1797189815.pdf
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/TareaNoEncontrada' }
@@ -820,6 +845,33 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /docente/tareas/{tarea}/entregas/{alumno}/archivo:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Tarea'
+      - $ref: '#/components/parameters/AlumnoDeLaSeccion'
+    get:
+      operationId: abrirEntregaDeAlumno
+      tags: [Docente]
+      summary: Pedir el enlace para abrir la entrega de un alumno
+      description: |
+        Solo el docente del curso.
+        El enlace abre el archivo sin sesión y vence a los 5 minutos: se pide uno cada vez que se toca, y no se guarda.
+      responses:
+        '200':
+          description: El enlace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnlaceDeArchivo' }
+              example: { direccion: 'https://archivos.invalid/ensayo__1797189815.pdf?firma=abc', vence_en: '2026-09-07T16:25:00-06:00' }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/TareaOAlumnoNoEncontrado' }
+        '409': { $ref: '#/components/responses/AlumnoSinEntrega' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
   /docente/tareas/{tarea}/entregas/{alumno}/nota:
     parameters:
       - $ref: '#/components/parameters/VersionDeLaApp'
@@ -845,7 +897,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EntregaPropia' }
-              example: { estado: calificada, nota: 8.5, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf, direccion: 'https://archivos.invalid/ensayo__1797189815.pdf' }
+              example: { estado: calificada, nota: 8.5, entregada_el: '2026-09-07T16:20:00-06:00', archivo: ensayo.pdf }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/TareaOAlumnoNoEncontrado' }
@@ -1493,6 +1545,30 @@ components:
                     properties:
                       codigo: { enum: [sin_entrega, ya_calificada, ya_vencio, entrega_cambiada] }
           example: { error: { codigo: ya_calificada, mensaje: 'Tu docente ya calificó esta tarea: la entrega ya no se puede cambiar.' } }
+    NadaQueAbrir:
+      description: Todavía no entregó esa tarea
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [sin_entrega] }
+          example: { error: { codigo: sin_entrega, mensaje: 'Todavía no entregaste esta tarea.' } }
+    AlumnoSinEntrega:
+      description: El alumno no ha entregado esa tarea
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [alumno_sin_entrega] }
+          example: { error: { codigo: alumno_sin_entrega, mensaje: 'Este alumno todavía no entrega esta tarea.' } }
     NoSePuedeCalificar:
       description: |
         El alumno no ha entregado, o la nota cambió mientras el docente escribía. En nota_cambiada, `nota_actual` es la que quedó
@@ -1901,13 +1977,19 @@ components:
 
     EntregaPropia:
       type: object
-      required: [estado, nota, entregada_el, archivo, direccion]
+      required: [estado, nota, entregada_el, archivo]
       properties:
         estado: { type: string, enum: [sin_entregar, entregada, calificada] }
         nota: { type: number, nullable: true }
         entregada_el: { type: string, format: date-time, nullable: true }
         archivo: { type: string, nullable: true, description: 'El nombre que tenía en el teléfono.' }
-        direccion: { type: string, nullable: true, description: 'De dónde se descarga su archivo.' }
+
+    EnlaceDeArchivo:
+      type: object
+      required: [direccion, vence_en]
+      properties:
+        direccion: { type: string, description: 'Abre el archivo sin sesión, hasta que vence.' }
+        vence_en: { type: string, format: date-time }
 
     CursosDelDocente:
       type: object
@@ -2033,13 +2115,12 @@ components:
                   apellidos: { type: string }
               entrega:
                 type: object
-                required: [estado, nota, entregada_el, archivo, direccion]
+                required: [estado, nota, entregada_el, archivo]
                 properties:
                   estado: { type: string, enum: [sin_entregar, entregada, calificada] }
                   nota: { type: number, nullable: true }
                   entregada_el: { type: string, format: date-time, nullable: true }
                   archivo: { type: string, nullable: true, description: 'El nombre que tenía en el teléfono.' }
-                  direccion: { type: string, nullable: true, description: 'De dónde se descarga.' }
 
     Dispositivo:
       type: object
