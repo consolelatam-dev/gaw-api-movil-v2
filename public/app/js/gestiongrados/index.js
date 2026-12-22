@@ -598,6 +598,11 @@ $(document).ready(function () {
         });
     }
 
+    /** Sin nota llega como null y se muestra vacía. Un 0 es una nota. */
+    function textoDeNota(nota){
+        return nota === null ? '' : String(nota);
+    }
+
     function contentListNotasCurso(record){
         var printHead = '';
         var printBody = '';
@@ -682,9 +687,9 @@ $(document).ready(function () {
                     printBody += '<td>'; 
                         printBody += '<div class="">';
                             if(addEditNota)
-                                printBody += '<input type="text" value='+nota.nota1+' class="form-control form-control-sm input-nota-1 input-nota-is-valid" disabled required data-idnota='+nota.id_nota+' onclick="select()">';
+                                printBody += '<input type="text" value="'+textoDeNota(nota.nota1)+'" data-original="'+textoDeNota(nota.nota1)+'" class="form-control form-control-sm input-nota-1 input-nota-is-valid" disabled data-idnota='+nota.id_nota+' onclick="select()">';
                             else
-                                printBody += '<h3 class="text-center" style="color :'+ nota.nota1_color +'">'+nota.nota1+'</h3>';
+                                printBody += '<h3 class="text-center" style="color :'+ nota.nota1_color +'">'+textoDeNota(nota.nota1)+'</h3>';
                         printBody += '</div>';
                     printBody += '</td>';
                 }
@@ -693,9 +698,9 @@ $(document).ready(function () {
                     printBody += '<td>'; 
                         printBody += '<div class="">';
                             if(addEditNota)
-                                printBody += '<input type="text" value='+nota.nota2+' class="form-control form-control-sm input-nota-2 input-nota-is-valid" disabled required data-idnota='+nota.id_nota+' onclick="select()">';
+                                printBody += '<input type="text" value="'+textoDeNota(nota.nota2)+'" data-original="'+textoDeNota(nota.nota2)+'" class="form-control form-control-sm input-nota-2 input-nota-is-valid" disabled data-idnota='+nota.id_nota+' onclick="select()">';
                             else
-                                printBody += '<h3 class="text-center" style="color :'+ nota.nota2_color +'">'+nota.nota2+'</h3>';
+                                printBody += '<h3 class="text-center" style="color :'+ nota.nota2_color +'">'+textoDeNota(nota.nota2)+'</h3>';
                         printBody += '</div>';
                     printBody += '</td>';
                 }
@@ -704,9 +709,9 @@ $(document).ready(function () {
                     printBody += '<td>'; 
                         printBody += '<div class="">';
                             if(addEditNota)
-                                printBody += '<input type="text" value='+nota.nota3+' class="form-control form-control-sm input-nota-3 input-nota-is-valid" disabled required data-idnota='+nota.id_nota+' onclick="select()">';
+                                printBody += '<input type="text" value="'+textoDeNota(nota.nota3)+'" data-original="'+textoDeNota(nota.nota3)+'" class="form-control form-control-sm input-nota-3 input-nota-is-valid" disabled data-idnota='+nota.id_nota+' onclick="select()">';
                             else
-                                printBody += '<h3 class="text-center" style="color :'+ nota.nota3_color +'">'+nota.nota3+'</h3>';
+                                printBody += '<h3 class="text-center" style="color :'+ nota.nota3_color +'">'+textoDeNota(nota.nota3)+'</h3>';
                         printBody += '</div>';
                     printBody += '</td>';
                 }
@@ -715,9 +720,9 @@ $(document).ready(function () {
                     printBody += '<td>'; 
                         printBody += '<div class="">';
                             if(addEditNota)
-                                printBody += '<input type="text" value='+nota.nota4+' class="form-control form-control-sm input-nota-4 input-nota-is-valid" disabled required data-idnota='+nota.id_nota+' onclick="select()">';
+                                printBody += '<input type="text" value="'+textoDeNota(nota.nota4)+'" data-original="'+textoDeNota(nota.nota4)+'" class="form-control form-control-sm input-nota-4 input-nota-is-valid" disabled data-idnota='+nota.id_nota+' onclick="select()">';
                             else
-                                printBody += '<h3 class="text-center" style="color :'+ nota.nota4_color +'">'+nota.nota4+'</h3>';
+                                printBody += '<h3 class="text-center" style="color :'+ nota.nota4_color +'">'+textoDeNota(nota.nota4)+'</h3>';
                         printBody += '</div>';
                     printBody += '</td>';
                 }
@@ -769,127 +774,102 @@ $(document).ready(function () {
     $('#content-assign-notas #table-notas-alumnos tbody').on('keyup','.input-nota-is-valid', validateNotaInput);
     function validateNotaInput(e)
     {
-        e.preventDefault()
-        var nota = parseInt($(this).val());
+        e.preventDefault();
         var elemento = $(this);
-        var elementoformgroup = elemento.parent().parent(); 
-        if(e.keyCode == 32) {
-            $(this).val("");
-            elementoformgroup.removeClass("has-error");
-            elementoformgroup.removeClass("has-success");
-        } else if(e.keyCode == 9){
-            $(this).val(nota);
-            elementoformgroup.removeClass("has-error");
-            elementoformgroup.removeClass("has-success"); 
+        var texto = $.trim(elemento.val());
+        // Se mira lo escrito y no la tecla: si no, moverse con Shift+Tab o las flechas borraría la nota
+        if(e.keyCode == 32 || !/^\d*$/.test(texto) || parseInt(texto) > 100){
+            texto = "";
         }
-        else {
-            if(Number(e.key) || e.key == 0 || e.key == undefined || e.key == "Backspace")
-            {
-                if(nota < 0 || nota>100)
-                {
-                    elemento.val("");
-                    elementoformgroup.removeClass("has-error");
-                    elementoformgroup.removeClass("has-success");
-                }
-                else
-                {
-                    if(nota<60)
-                    {
-                        elementoformgroup.removeClass("has-success");
-                        elementoformgroup.addClass("has-error");
-                    }
-                    else
-                    {
-                        elementoformgroup.removeClass("has-error");
-                        elementoformgroup.addClass("has-success");
-                    }
-                }
-            }
-            else
-            {
-                elemento.val("");
-                elementoformgroup.removeClass("has-error");
-                elementoformgroup.removeClass("has-success");
-            }
+        if(elemento.val() !== texto){
+            elemento.val(texto);
+        }
+        pintarNota(elemento);
+    }
+
+    function pintarNota(elemento){
+        var texto = $.trim(elemento.val());
+        var grupo = elemento.parent().parent();
+        grupo.removeClass("has-error has-success");
+        if(texto !== ""){
+            grupo.addClass(parseInt(texto) < 60 ? "has-error" : "has-success");
         }
     }
 
     /**When click btn save nota */
     $('#table-notas-alumnos thead').on('click','.col-head-nota .btn-head-save-nota',function(e){
         e.preventDefault();
-        if(confirm("¿Esta seguro de registrar el ingreso de notas al curso? \nPuede editar luego las notas.")){ 
-            if(!inProcess){
-                inProcess = true;
-                $(this).prop("disabled",true);
-                var bimestre = $(this).data('nota');
-                notas = getValInputs(bimestre);
-                jsonNotas = {nota: bimestre, docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(notas)};
-                saveNotas(jsonNotas);
-            } else {
-                $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando el registro de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
-            }
-        } 
+        var bimestre = $(this).data('nota');
+        var cambiadas = notasCambiadas(bimestre);
+        if(cambiadas.length === 0){
+            $.notify({ icon: "fa fa-info", message: "No hay cambios para guardar." }, { type: "info", z_index: 10000, delay: 5000 });
+            notasByCurso(idCursoSeleccionado);
+            return;
+        }
+        if(confirm(preguntaAntesDeGuardar(cambiadas))){
+            enviarNotas("ws/web/asignarnotas", {nota: bimestre, docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(cambiadas)}, $(this));
+        }
     });
 
-    /** Get all values input from column selected */
-    function getValInputs(bimestre){
+    /** Solo las que el docente cambió: así no pisa las de otros ni guarda ceros que nadie puso. */
+    function notasCambiadas(bimestre){
         var notas  = [];
-        $('#content-assign-notas #table-notas-alumnos tbody .input-nota-'+bimestre+'').each(function(){
-            var idNota = $(this).data('idnota');
-            var nota = $(this).val();
-            notas.push({nota: nota, idnota: idNota});
+        $('#content-assign-notas #table-notas-alumnos tbody .input-nota-'+bimestre).each(function(){
+            var texto = $.trim($(this).val());
+            if(texto !== $(this).attr('data-original')){
+                notas.push({nota: texto === "" ? null : texto, idnota: $(this).attr('data-idnota')});
+            }
         });
         return notas;
     }
-     /** Save array notas on server */
-    function saveNotas(notas){
-        genericAjax("POST", "ws/web/asignarnotas", notas, function(result){
-            if(result.result)
-            {
+
+    function preguntaAntesDeGuardar(cambiadas){
+        var borradas = cambiadas.filter(function(cambio){ return cambio.nota === null; }).length;
+        return "¿Esta seguro de registrar el ingreso de notas al curso? \nNotas que cambian: " + cambiadas.length
+            + (borradas > 0 ? "\nDe ellas, quedan sin nota: " + borradas : "") + "\nPuede editar luego las notas.";
+    }
+
+    /** Guarda o finaliza. Si falla, avisa, deja lo escrito en la tabla y el botón vuelve a funcionar. */
+    function enviarNotas(url, datos, boton){
+        if(inProcess){
+            $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando el registro de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
+            return;
+        }
+        inProcess = true;
+        boton.prop("disabled", true);
+        $.ajax({ type: "POST", url: url, data: datos, dataType: "json" }).done(function(result){
+            if(result.result){
                 notasByCurso(idCursoSeleccionado);
                 $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
+            } else {
+                avisarQueNoSeGuardo(result);
             }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-            inProcess = false; 
-        }); 
+        }).fail(function(xhr){
+            avisarQueNoSeGuardo(xhr.status == 403 || xhr.status == 409 || xhr.status == 422 ? xhr.responseJSON : null);
+        }).always(function(){
+            inProcess = false;
+            boton.prop("disabled", false);
+        });
+    }
+
+    function avisarQueNoSeGuardo(respuesta){
+        var mensaje = respuesta && respuesta.message ? respuesta.message
+            : "No se pudo confirmar que se guardó. Lo escrito sigue en la tabla: revise la conexión e intente de nuevo.";
+        $.notify({icon: "fa fa-times" , message: mensaje},{type: "danger", z_index: 10000, delay: 10000});
     }
 
     /** Finalizar ingreso de notas */
     $('#content-assign-notas #table-notas-alumnos').on('click','#btn-fin-in-notas',function( e ){
         e.preventDefault();
         if(confirm("¿Esta seguro de terminar el ingreso de notas al curso? \nYa no prodra editar las notas.")){ 
-            if(!inProcess){
-                inProcess = true;
-                $(this).prop("disabled",true);           
-                var notas = [];
-                $('#content-assign-notas #table-notas-alumnos .fila-notas-estudiante').each(function(){
-                    var idNota = $(this).data('idnota');
-                    notas.push({idnota: idNota});
-                })
-                var data = {docente_curso_id: idCursoSeleccionado, notas : JSON.stringify(notas)};
-                finalizarAsignacionNotasByBimestre(data);
-            } else {
-                $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando la finalización del ingreso de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
-            }
+            var notas = [];
+            $('#content-assign-notas #table-notas-alumnos .fila-notas-estudiante').each(function(){
+                notas.push({idnota: $(this).attr('data-idnota')});
+            });
+            enviarNotas("ws/web/finalizaringresonotasbimestres", {docente_curso_id: idCursoSeleccionado, notas : JSON.stringify(notas)}, $(this));
         }
     });
 
-    /** Save notas finalizadas */
-    function finalizarAsignacionNotasByBimestre(data){
-        genericAjax("POST", "ws/web/finalizaringresonotasbimestres", data, function(result){
-            if(result.result){
-                notasByCurso(idCursoSeleccionado);
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-            } else {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-            inProcess = false;
-        });
-    }
-    
     function hideBtnHeadSaveNotas(){
         $('.btn-head-add-nota').removeStyle("display", "none");
         $('.btn-head-save-nota').css("display", "none");
@@ -898,8 +878,8 @@ $(document).ready(function () {
 
     /** Habilitar columna para ingreso de notas del bimestre seleccionado */
     function enableInputsNotasByBimestre(bimestre){
-        $('.input-nota-'+bimestre).removeAttr("disabled");
-        $('.input-nota-'+bimestre).keyup();
+        // Solo pinta: abrir la columna no puede cambiar una nota
+        $('.input-nota-'+bimestre).removeAttr("disabled").each(function(){ pintarNota($(this)); });
     }
 
     /** Deshabilitar columna para ingreso de notas del bimestre seleccionado */

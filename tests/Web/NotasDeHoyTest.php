@@ -10,8 +10,8 @@ require_once __DIR__ . '/UsuariosDePrueba.php';
 require_once __DIR__ . '/SeccionConNotas.php';
 
 /**
- * Pruebas de caracterización (W-06): qué hace HOY el servidor cuando el docente ve, guarda, finaliza y recupera notas.
- * Las que dicen "Defecto" van a cambiar, cada una en la rebanada que indica. Las demás no.
+ * Qué hace el servidor cuando el docente ve, guarda, finaliza y recupera notas.
+ * Las que dicen "Defecto" van a cambiar, cada una en la rebanada que indica. Las demás no. Las de la W-07 ya cambiaron.
  */
 class NotasDeHoyTest extends TestCase
 {
@@ -22,14 +22,15 @@ class NotasDeHoyTest extends TestCase
     use SeccionConNotas;
     use UsuariosDePrueba;
 
-    /** Defecto (W-07): de acá salen los ceros falsos. La pantalla recibe 0 y al guardar la columna lo devuelve. */
-    public function testUnaNotaVaciaLlegaALaPantallaComoCero()
+    /** W-07: sin nota llega como null, no como 0. El promedio las sigue contando como 0, igual que la boleta. */
+    public function testUnaNotaVaciaLlegaVaciaALaPantalla()
     {
         $this->crearSeccionConNotas();
+        DB::table('notas')->where('id', $this->filaDe('Ana', 'Ciencias')->id)->update(['nota3' => 0]);
 
         $ana = $this->verClase('Ciencias')['notas'][0];
 
-        $this->assertSame([55, 61, 0, 0], [$ana['nota1'], $ana['nota2'], $ana['nota3'], $ana['nota4']]);
+        $this->assertSame([55, 61, 0, null], [$ana['nota1'], $ana['nota2'], $ana['nota3'], $ana['nota4']]);
         $this->assertEquals(29, $ana['promedio']);
     }
 
@@ -51,58 +52,69 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame([80, 70, 90, 100], $this->notas('Ana', 'Lectura'));
     }
 
-    /** El servidor ya acepta null y la nota queda vacía: es lo que la pantalla tiene que mandar en la W-07. */
-    public function testGuardarNullDejaLaNotaVacia()
+    /** W-07: borrar una nota la deja sin nota, y un 0 es una nota. */
+    public function testGuardarVacioDejaSinNotaYUnCeroEsCero()
     {
         $this->crearSeccionConNotas();
 
-        $this->assertTrue($this->guardar('Lectura', 1, ['Ana' => null, 'Beto' => 70]));
+        $this->assertTrue($this->guardar('Lectura', 1, ['Ana' => null, 'Beto' => '0']));
+        $this->assertTrue($this->guardar('Lectura', 2, ['Ana' => '', 'Beto' => '100']));
 
-        $this->assertNull($this->filaDe('Ana', 'Lectura')->nota1);
-        $this->assertSame(70, $this->filaDe('Beto', 'Lectura')->nota1);
+        $this->assertSame([null, null, 90, 100], $this->notas('Ana', 'Lectura'));
+        $this->assertSame([0, 100, 60, 59], $this->notas('Beto', 'Lectura'));
     }
 
-    /** Defecto (W-07): un texto vacío da error 500. Al menos no guarda la mitad: se deshace todo. */
-    public function testGuardarUnTextoVacioFallaYNoGuardaNinguna()
+    /**
+     * W-07: si una no es un entero de 0 a 100, no se guarda ninguna y dice de quién es.
+     *
+     * @dataProvider notasInvalidas
+     */
+    public function testConUnaNotaInvalidaNoSeGuardaNinguna($invalida)
     {
         $this->crearSeccionConNotas();
 
-        $this->assertFalse($this->guardar('Lectura', 1, ['Ana' => 15, 'Beto' => '']));
+        $this->assertFalse($this->guardar('Lectura', 1, ['Ana' => 15, 'Beto' => $invalida]));
 
-        $this->assertResponseStatus(500);
+        $this->assertResponseStatus(422);
+        $this->assertContains('Pérez Beto', $this->cuerpo()['message']);
         $this->assertSame(80, $this->filaDe('Ana', 'Lectura')->nota1);
         $this->assertSame(60, $this->filaDe('Beto', 'Lectura')->nota1);
     }
 
-    /** Defecto (W-07): el servidor no revisa el rango. La base guarda enteros y redondea sola. */
-    public function testGuardaNotasFueraDeRangoYRedondeaLosDecimales()
+    public function notasInvalidas()
     {
-        $this->crearSeccionConNotas();
-
-        $this->assertTrue($this->guardar('Lectura', 1, ['Ana' => 150, 'Beto' => -5]));
-        $this->assertTrue($this->guardar('Lectura', 2, ['Ana' => 59.5]));
-
-        $this->assertSame(150, $this->filaDe('Ana', 'Lectura')->nota1);
-        $this->assertSame(-5, $this->filaDe('Beto', 'Lectura')->nota1);
-        $this->assertSame(60, $this->filaDe('Ana', 'Lectura')->nota2);
+        return [[101], ['150'], [-5], ['59.5'], [59.5], ['null'], ['8a'], [' '], ["70\n"], [true], [[70]]];
     }
 
-    /** Defecto (W-07): la pantalla la bloquea, pero el servidor la acepta. */
-    public function testGuardaEnUnaClaseYaFinalizada()
+    /** W-07: también para administración. */
+    public function testNoGuardaEnUnaClaseYaFinalizada()
     {
         $this->crearSeccionConNotas();
         $this->finalizar('Lectura', ['Ana', 'Beto']);
 
-        $this->assertTrue($this->guardar('Lectura', 1, ['Ana' => 10]));
-        $this->assertSame(10, $this->filaDe('Ana', 'Lectura')->nota1);
+        foreach ([$this->docente, $this->usuario(1)] as $usuario) {
+            $this->docente = $usuario;
+            $this->assertFalse($this->guardar('Lectura', 1, ['Ana' => 10]));
+            $this->assertResponseStatus(409);
+        }
+        $this->assertSame(80, $this->filaDe('Ana', 'Lectura')->nota1);
     }
 
-    /** Una unidad se habilita cuando la anterior no tiene ninguna vacía. */
+    /** W-07: se finaliza solo si ningún inscrito tiene una unidad vacía, aunque la última esté completa. */
+    public function testUnaVaciaEnCualquierUnidadImpideFinalizar()
+    {
+        $this->crearSeccionConNotas();
+        DB::table('notas')->where('id', $this->filaDe('Ana', 'Lectura')->id)->update(['nota2' => null]);
+
+        $this->assertFalse($this->verClase('Lectura')['can_close_added_notas']);
+    }
+
+    /** W-07: cualquier unidad, sin orden, hasta finalizar. */
     public function testQueSePuedeCargarSegunLoQueFalta()
     {
         $this->crearSeccionConNotas();
 
-        $this->assertSame([true, false, false, false, false], $this->permitido('Ciencias'), 'Beto no tiene la unidad 1');
+        $this->assertSame([true, true, true, true, false], $this->permitido('Ciencias'), 'Beto no tiene la unidad 1');
         $this->assertSame([true, true, true, true, true], $this->permitido('Lectura'), 'Completa');
 
         $this->finalizar('Lectura', ['Ana', 'Beto', 'Carla']);

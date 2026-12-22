@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Notas;
 use App\DocenteCursos;
+use App\Docencia\NotaDeUnidad;
 use App\CicloGrados;
 use Hashids;
 use Auth;
@@ -29,10 +30,7 @@ class NotasController extends Controller
 
 		try {
 			$notas = new Collection();
-			$nota1 = new Collection();
-			$nota2 = new Collection();
-			$nota3 = new Collection();
-			$nota4 = new Collection();
+			$cargadas = new Collection();
 			$closedNotas = new Collection();
 
 			$registro = new \stdClass; //  new class{};  (object)[];
@@ -40,13 +38,12 @@ class NotasController extends Controller
 
 			$docenteCurso = DocenteCursos::with(['ciclogrado' => function($q) use ($cantNotasGrado){
 				$cantNotasGrado->cantidad_notas = $q->first()->grado->cantidad_ingreso_notas;
-			}, 'docente', 'curso', 'notas' => function ($query) use ($notas, $cantNotasGrado, $nota1, $nota2, $nota3, $nota4, $closedNotas) {
-				$query->each(function (Notas $nota) use ($notas, $cantNotasGrado, $nota1, $nota2, $nota3, $nota4, $closedNotas) {
+			}, 'docente', 'curso', 'notas' => function ($query) use ($notas, $cantNotasGrado, $cargadas, $closedNotas) {
+				$query->each(function (Notas $nota) use ($notas, $cantNotasGrado, $cargadas, $closedNotas) {
 					$credits = array($nota->nota1, $nota->nota2, $nota->nota3, $nota->nota4);
-					$nota1->push($nota->getOriginal('nota1'));
-					$nota2->push($nota->getOriginal('nota2'));
-					$nota3->push($nota->getOriginal('nota3'));
-					$nota4->push($nota->getOriginal('nota4'));
+					foreach (['nota1', 'nota2', 'nota3', 'nota4'] as $unidad) {
+						$cargadas->push($nota->getOriginal($unidad));
+					}
 					$closedNotas->push($nota->getOriginal('finalizar_ingreso_bimestres'));
 					$promedio = Notas::calcularPromedio($credits, $cantNotasGrado->cantidad_notas);
 					$notas->push([
@@ -54,13 +51,13 @@ class NotasController extends Controller
 						'ficha_inscripcion_id' => $nota->fichaestudiante->id_hash,
 						'carnet' => $nota->fichaestudiante->solo_estudiante->carnet,
 						'estudiante' => $nota->fichaestudiante->solo_estudiante->nombre_completo,
-						'nota1' => $nota->nota1,
+						'nota1' => $this->notaParaLaPantalla($nota, 'nota1'),
 						'nota1_color' => Notas::color($nota->nota1),
-						'nota2' => $nota->nota2,
+						'nota2' => $this->notaParaLaPantalla($nota, 'nota2'),
 						'nota2_color' => Notas::color($nota->nota2),
-						'nota3' => $nota->nota3,
+						'nota3' => $this->notaParaLaPantalla($nota, 'nota3'),
 						'nota3_color' => Notas::color($nota->nota3),
-						'nota4' => $nota->nota4,
+						'nota4' => $this->notaParaLaPantalla($nota, 'nota4'),
 						'nota4_color' => Notas::color($nota->nota4),
 						'promedio' => $promedio,
 						'promedio_color' => Notas::color($promedio),
@@ -71,10 +68,7 @@ class NotasController extends Controller
 			}])->find($idDocenteCurso);
 
 			
-			$addedNota2 = Notas::canBeAdded($nota1->values()->all());
-			$addedNota3 = Notas::canBeAdded($nota2->values()->all());
-			$addedNota4 = Notas::canBeAdded($nota3->values()->all()); 
-			$closeNotas = Notas::canBeAdded($nota4->values()->all());
+			$closeNotas = Notas::canBeAdded($cargadas->all());
 			$isClosedInNotas = Notas::closeInNotas($closedNotas->values()->all());
 
 			if ($docenteCurso) {
@@ -86,10 +80,10 @@ class NotasController extends Controller
 				$registro->teacher = $docenteCurso->docente->nombre_completo;
 				$registro->count_notas = $notas->count();
 				$registro->manage = true;
-				$registro->can_added_nota_1 = !$isClosedInNotas ? true : false;
-				$registro->can_added_nota_2 = ( $addedNota2 && !$isClosedInNotas ) ? true: false;
-				$registro->can_added_nota_3 = ( $addedNota3 && !$isClosedInNotas ) ? true: false;
-				$registro->can_added_nota_4 = ( $addedNota4 && !$isClosedInNotas ) ? true: false;
+				$registro->can_added_nota_1 = !$isClosedInNotas;
+				$registro->can_added_nota_2 = !$isClosedInNotas;
+				$registro->can_added_nota_3 = !$isClosedInNotas;
+				$registro->can_added_nota_4 = !$isClosedInNotas;
 				$registro->can_close_added_notas = ( $closeNotas && !$isClosedInNotas ) ? true: false;
 				$registro->notas = $notas->sortBy('estudiante')->values()->all();
 			}
@@ -115,7 +109,10 @@ class NotasController extends Controller
 
 	public function AsignarNotas(AsignarNotasRequest $request)
 	{
-		$this->exigirNotasDeLaClase($this->exigirClase($request->docente_curso_id), $request->notas);
+		$clase = $this->exigirClase($request->docente_curso_id);
+		$this->exigirNotasDeLaClase($clase, $request->notas);
+		$this->exigirClaseAbierta($clase);
+		$this->exigirNotasValidas($request->notas);
 
 		try {
 			\DB::beginTransaction();
@@ -129,16 +126,16 @@ class NotasController extends Controller
 				$updateNota = Notas::find($idNota);
 				switch ($bimestre) {
 					case 1:
-						$updateNota->nota1 = $value['nota'];
+						$updateNota->nota1 = NotaDeUnidad::leer($value['nota']);
 						break;
 					case 2:
-						$updateNota->nota2 = $value['nota'];
+						$updateNota->nota2 = NotaDeUnidad::leer($value['nota']);
 						break;
 					case 3:
-						$updateNota->nota3 = $value['nota'];
+						$updateNota->nota3 = NotaDeUnidad::leer($value['nota']);
 						break;
 					case 4:
-						$updateNota->nota4 = $value['nota'];
+						$updateNota->nota4 = NotaDeUnidad::leer($value['nota']);
 						break;
 				}
 				$updateNota->save();
@@ -208,6 +205,29 @@ class NotasController extends Controller
 				'records' => $this->records
 			];
 			return response()->json($response, $this->statusCode);
+		}
+	}
+
+	/** Sin nota viaja como null. El modelo la convierte en 0, y ese 0 volvía a la base al guardar. */
+	private function notaParaLaPantalla(Notas $nota, $unidad)
+	{
+		return is_null($nota->getOriginal($unidad)) ? null : $nota->$unidad;
+	}
+
+	private function exigirClaseAbierta(DocenteCursos $clase)
+	{
+		if (Notas::closeInNotas($clase->notas->pluck('finalizar_ingreso_bimestres')->all())) {
+			$this->rechazar(409, 'El ingreso de notas de esta clase ya se finalizó. No se guardó ninguna.');
+		}
+	}
+
+	private function exigirNotasValidas($notasJson)
+	{
+		foreach (json_decode($notasJson, true) as $value) {
+			if (!array_key_exists('nota', $value) || !NotaDeUnidad::esValida($value['nota'])) {
+				$estudiante = Notas::find($this->idDe($value['idnota']))->fichaestudiante->solo_estudiante->nombre_completo;
+				$this->rechazar(422, "Revise la nota de $estudiante: tiene que ser un número entero de 0 a 100. No se guardó ninguna.");
+			}
 		}
 	}
 }

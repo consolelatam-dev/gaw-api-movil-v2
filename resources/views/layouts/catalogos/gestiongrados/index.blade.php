@@ -159,4 +159,4 @@
 </div>
 <!-- End modal updating docente to curso-->
 
-<script src="{{asset('app/js/gestiongrados/index.js')}}"></script>
+<script src="{{asset('app/js/gestiongrados/index.js')}}?version={{ config('version.numero') }}"></script>
