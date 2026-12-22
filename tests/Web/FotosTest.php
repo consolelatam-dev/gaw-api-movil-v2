@@ -38,7 +38,6 @@ class FotosTest extends TestCase
             'crear usuario' => ['alCrearUsuario', 'usuarios'],
             'crear usuario del sistema' => ['alCrearUsuarioDelSistema', 'usuarios'],
             'falta' => ['alCrearFalta', 'disciplina'],
-            'falta desde /movil' => ['alCrearFaltaDesdeMovil', 'disciplina'],
         ];
     }
 
@@ -249,15 +248,6 @@ class FotosTest extends TestCase
         list(, , $ficha) = $this->familia();
         $datos = ['ficha_inscripcion_id' => Hashids::encode($ficha), 'descripcion' => 'Llegó tarde'];
         $this->comoRol(3)->call('POST', 'crud/faltas', $datos, [], $fotos ? ['archivos' => is_array($fotos) ? $fotos : [$fotos]] : []);
-    }
-
-    /** No pide sesión (S-01). El aviso que manda después no sale: el contenedor no llega a Google. */
-    private function alCrearFaltaDesdeMovil($foto)
-    {
-        list(, $alumno) = $this->familia();
-        DB::table('users')->where('id', $alumno)->update(['carnet' => 'C-0001']);
-        $datos = ['carnet' => 'C-0001', 'user_id' => $this->crearPersona('Docente', 3), 'descripcion' => 'Llegó tarde'];
-        $this->call('POST', 'movil/disciplina/crearfalta', $datos, [], $foto ? ['archivos' => $foto] : []);
     }
 
     private function mandar($ruta, array $datos, $foto)

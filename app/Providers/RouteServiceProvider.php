@@ -45,8 +45,6 @@ class RouteServiceProvider extends ServiceProvider
 
         $this->mapConfigRoutes();
 
-        $this->mapMovilRoutes();
-
         $this->mapDesktopRoutes();
 
         $this->mapMobileRoutes();
@@ -112,9 +110,8 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Define the "movil" routes for the application.
-     *
-     * These routes are typically stateless.
+     * Apagada (S-01): no pide sesión, así que map() no la llama y /movil responde 404.
+     * No volver a encenderla: si un colegio la usaba, pasa a algo con sesión. Falta borrarla, con routes/movil.php y ApiMovilController.
      *
      * @return void
      */

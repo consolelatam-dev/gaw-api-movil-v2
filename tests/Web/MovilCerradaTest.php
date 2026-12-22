@@ -4,7 +4,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 
-/** La API vieja /movil no pide sesión (S-01). No confundir con /mobile ni con /mobile/v2. */
+/** La API vieja /movil no pedía sesión y está apagada (S-01). No confundir con /mobile ni con /mobile/v2. */
 class MovilCerradaTest extends TestCase
 {
     use DatabaseTransactions;
@@ -22,23 +22,23 @@ class MovilCerradaTest extends TestCase
     }
 
     /** @dataProvider rutas */
-    public function testDefectoRespondeSinSesion($metodo, $ruta)
+    public function testYaNoExiste($metodo, $ruta)
     {
         $this->call($metodo, $ruta);
 
-        $this->assertNotEquals(404, $this->response->getStatusCode());
+        $this->assertSame(404, $this->response->getStatusCode());
     }
 
-    public function testDefectoCualquieraCreaUnaFalta()
+    public function testNadieCreaUnaFaltaSinSesion()
     {
         $this->crearFaltaSinSesion();
 
-        $this->assertSame(1, DB::table('faltas')->count());
+        $this->assertSame(0, DB::table('faltas')->count());
     }
 
-    public function testDefectoCualquieraLeQuitaLosAvisosAOtro()
+    public function testNadieLeQuitaLosAvisosAOtro()
     {
-        $this->assertNull($this->tokenDespuesDeSalir());
+        $this->assertSame('token-inventado', $this->tokenDespuesDeSalir());
     }
 
     private function crearFaltaSinSesion()
