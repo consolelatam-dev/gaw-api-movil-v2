@@ -24,6 +24,12 @@ class ParametrosDePantalla
         'DECIMALES_REPORTE_NOTAS',
     ];
 
+    /** Cuando la pantalla no depende del nivel del alumno. */
+    public static function generales($parametros)
+    {
+        return collect($parametros)->only(self::CLAVES);
+    }
+
     public static function delNivel($parametros, $nivel)
     {
         return ParametrosPorNivel::aplicar($parametros, $nivel)->only(self::CLAVES);

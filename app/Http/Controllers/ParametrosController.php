@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 
 class ParametrosController extends Controller
 {
+    /** Lo único que usan las pantallas: el chat y la caja. Las llaves de facturación no salen del servidor. */
+    const PARA_EL_NAVEGADOR = ['URL_SOCKET', 'PIE_PAGINA'];
+
     private $message = '';
     private $result = false;
     private $records = array();
@@ -28,7 +31,7 @@ class ParametrosController extends Controller
 
             if ($request->session()->has('PARAMETROS')) {
                 $this->message = "sesion iniciada correctamente";
-                $this->records = $parametros;
+                $this->records = $parametros->only(self::PARA_EL_NAVEGADOR);
                 $this->result = true;
                 $this->statusCode = 200;
             } else {

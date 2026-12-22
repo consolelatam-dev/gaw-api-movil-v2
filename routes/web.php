@@ -3,8 +3,7 @@ if (version_compare(PHP_VERSION, '7.2.0', '>=')) {
     error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED);
 }
 
-use App\Mail\WelcomeEmail as Welcome;
-use Illuminate\Support\Facades\Mail;
+use App\Movil\Http\SoloSecretaria;
 
 /*
 |--------------------------------------------------------------------------
@@ -73,7 +72,7 @@ Route::group(['middleware' => 'auth'], function () {
 
             Route::get('getsolicitudescredencial', 'SolicitudCredencialesController@getSolicitudes');
         });
-        Route::get('getfrases', 'FrasesController@getFrases');
+        Route::get('getfrases', 'FrasesController@getFrases')->middleware(SoloSecretaria::class);
         Route::get('getfaltas', 'FaltasController@getFaltas');
 
     });
@@ -218,7 +217,14 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('finalizarrecuperacion/{id}', 'RecuperacionesController@FinalizarRecuperacionXId');
         });
 
-        Route::get('buscarestudiante', 'FichaInscripcionesController@BuscarFichasPorCiclosGrado');
+        Route::group(['middleware' => [SoloSecretaria::class]], function () {
+            Route::get('buscarestudiante', 'FichaInscripcionesController@BuscarFichasPorCiclosGrado');
+            Route::post('parametros-ajustes', 'ParametrosController@ajustes');
+            Route::post('parametros-update', 'ParametrosController@update');
+            //FEL
+            Route::post('certificar-recibo/{id}', 'FelController@certificar');
+            Route::post('load-course-unit/{cicloId}', 'CicloGradosController@loadUnitCourses');
+        });
 
         Route::get('consultarnotasxcurso/{id}', 'NotasController@ConsultarNotasXCurso');
 
@@ -242,17 +248,8 @@ Route::group(['middleware' => 'auth'], function () {
         //grados activos
         Route::get('grados-activos/{ciclo}', 'CicloGradosController@gradosActivos');
 
-        // Parametros
-        Route::post('parametros-ajustes', 'ParametrosController@ajustes');
+        // Parametros: todos los roles los piden al entrar
         Route::post('parametros', 'ParametrosController@get');
-        Route::post('parametros-update', 'ParametrosController@update');
-
-        //FEL
-        Route::post('certificar-recibo/{id}', 'FelController@certificar');
-
-        // TEST
-        Route::get('test-fel', 'TestController@testFel');
-        Route::get('test-fel-anulacion', 'TestController@testAnulacion');
 
         // WEB GAM MOBILE
         Route::get('studentCoursePerCycle', 'WebGamController@studentCoursePerCycle');
@@ -275,7 +272,6 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('messages', 'MessageController@messagesBetweenTwoUsers');
         Route::post('new-message', 'MessageController@store');
         Route::post('upload-chat-image', 'Chat\UserChatController@uploadChatImage');
-        Route::post('load-course-unit/{cicloId}', 'CicloGradosController@loadUnitCourses');
     });
 
     Route::group(['prefix' => 'crud'], function () {
@@ -301,8 +297,12 @@ Route::group(['middleware' => 'auth'], function () {
             Route::resource('solicitudcredenciales', 'SolicitudCredencialesController');
         });
         Route::resource('faltas', 'FaltasController');
-        Route::resource('ciclos', 'CiclosController');
-        Route::resource('frases', 'FrasesController');
+        // La lista de ciclos la usan los paneles de todos los roles
+        Route::resource('ciclos', 'CiclosController', ['only' => ['index']]);
+        Route::group(['middleware' => [SoloSecretaria::class]], function () {
+            Route::resource('ciclos', 'CiclosController', ['only' => ['show', 'update', 'destroy']]);
+            Route::resource('frases', 'FrasesController');
+        });
     });
 
     Route::group(['prefix' => 'layouts'], function () {
@@ -345,7 +345,7 @@ Route::group(['middleware' => 'auth'], function () {
 
         });
         Route::get('frases', function () {return view('layouts.gestion.frases.index');
-        });
+        })->middleware(SoloSecretaria::class);
         Route::get('disciplina', function () {return view('layouts.gestion.disciplina.index');});
         Route::get("dashboard", function () {
             $role = Auth::user()->role;
@@ -383,11 +383,6 @@ Route::group(['middleware' => 'auth'], function () {
 });
 
 Route::get('version', 'VersionController@index')->name('version');
-
-Route::get('welcome', function () {
-    Mail::to('genaro@example.com', 'Genaro Lapoyeu')
-        ->send(new Welcome('Genaro'));
-});
 
 Route::get('{view}', function ($view) {
     if (view()->exists($view)) {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Establecimiento\ParametrosDePantalla;
 use App\FichaInscripciones;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\UserRequestStore;
@@ -999,7 +1000,7 @@ class UserController extends Controller
                     'foto'                      => $registro->path_profile,
                     'parents'                   => $parents,
                     'historialfichasestudiante' => $array_historialEstudiante,
-                    'parametros'                => Session('PARAMETROS')
+                    'parametros'                => ParametrosDePantalla::generales(Session('PARAMETROS'))
                 );
 
                 $this->records    = $array_datosEstudiante;
