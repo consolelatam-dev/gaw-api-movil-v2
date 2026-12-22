@@ -19,6 +19,8 @@ use Carbon\Carbon;
 use Auth;
 class FaltasController extends Controller
 {
+    const RESUELTA = 'La falta se resolvio correctamente';
+
     private $message = '';
     private $result = false;
     private $records = array();
@@ -303,44 +305,49 @@ class FaltasController extends Controller
         }
     }
 
+    /** @return string el mensaje para la pantalla: RESUELTA si se guardó, o por qué no */
+    private function guardarResolucion(Request $request, $id)
+    {
+        if (!in_array($request->estado, ['2', '3'])) {
+            return 'Elige si la falta queda resuelta o anulada.';
+        }
+
+        // Con lockForUpdate, un segundo clic espera a que termine el primero y ya la encuentra resuelta
+        $falta = Faltas::where('id', $id)->lockForUpdate()->first();
+        if (!$falta) {
+            return 'No se encontró la falta.';
+        }
+        if (!$falta->isPending()) {
+            return $falta->isCanceled() ? 'Esta falta ya fue anulada.' : 'Esta falta ya fue resuelta.';
+        }
+
+        $sanciones = array_unique(array_column(json_decode($request->sanciones, true) ?: [], 'id'));
+        foreach ($sanciones as $sancion) {
+            FaltaSanciones::create(['falta_id' => $id, 'tipo_falta_id' => Hashids::decode($sancion)[0]]);
+        }
+
+        $falta->resolucion = $request->resolucion;
+        $falta->estado = $request->estado;
+        $falta->es_reincidente = empty($request->input('es_reincidente')) ? 0 : 1;
+        $falta->usuario_resolvio = Auth::user()->id;
+        $falta->save();
+
+        return self::RESUELTA;
+    }
+
     public function ResolverFalta(Request $request,$idfalta){
 		if (!$this->permiso->resuelve(Auth::user())) {
 			abort(403);
 		}
 
 		try{
-        	$id = Hashids::decode($idfalta)[0]; 
-        	$falta = Faltas::find($id);
+        	$id = Hashids::decode($idfalta)[0];
 
-			$arreglo = json_decode($request->sanciones,true);
-
-			if(count($arreglo) > 0){
-				foreach ($arreglo as $key => $value) {
-					$idtipofalta = Hashids::decode($value['id'])[0];
-					$existesancion = FaltaSanciones::where('falta_id',$id)->where('tipo_falta_id',$idtipofalta);
-
-					$falta_sancion = FaltaSanciones::create([
-						'falta_id' => $id,
-						'tipo_falta_id' => $idtipofalta
-					]);
-				}
-			}
-			$falta->resolucion = $request->resolucion;
-			$falta->estado = $request->estado;
-			$falta->es_reincidente = (empty($request->input('es_reincidente')) ? 0 : 1); 
-			$falta->usuario_resolvio = Auth::user()->id;
-			$falta->save();
-
-			if($falta){			
-				$this->result = true;
-				$this->message = "La falta se resolvio correctamente";
-				$this->statusCode = 200;
-				$this->records = $falta;
-			}else{
-				$this->result = false;
-				$this->message = "No se pudo resolver la falta";
-				$this->statusCode = 200;
-			}
+        	$this->message = \DB::transaction(function () use ($request, $id) {
+        		return $this->guardarResolucion($request, $id);
+        	});
+        	$this->result = $this->message === self::RESUELTA;
+        	$this->records = $this->result ? Faltas::find($id) : [];
         } 
         catch (\Exception $e) {
             $this->statusCode = 200;

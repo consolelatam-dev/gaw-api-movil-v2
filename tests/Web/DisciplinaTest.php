@@ -209,25 +209,51 @@ class DisciplinaTest extends TestCase
         $this->assertResponseStatus(403);
     }
 
-    public function testDefectoResolverDosVecesRepiteLasSancionesYPisaLaResolucion()
+    public function quedoCerrada()
+    {
+        return ['resuelta' => [2, 'Esta falta ya fue resuelta.'], 'anulada' => [3, 'Esta falta ya fue anulada.']];
+    }
+
+    /** @dataProvider quedoCerrada */
+    public function testUnaFaltaCerradaNoSeVuelveAResolver($estado, $mensaje)
     {
         $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
         $sanciones = $this->sanciones($this->sancion());
-        $this->entrar(2)->resolver($falta, ['sanciones' => $sanciones]);
+        $this->entrar(2)->resolver($falta, ['sanciones' => $sanciones, 'estado' => $estado]);
 
-        $this->resolver($falta, ['sanciones' => $sanciones, 'resolucion' => 'Otra', 'estado' => 3]);
+        $this->resolver($falta, ['sanciones' => $sanciones, 'resolucion' => 'Otra', 'estado' => 5 - $estado]);
 
-        $this->seeInDatabase('faltas', ['id' => $falta, 'estado' => 3, 'resolucion' => 'Otra']);
-        $this->assertSame(2, DB::table('falta_sanciones')->where('falta_id', $falta)->count());
+        $this->assertFalse($this->cuerpo()['result']);
+        $this->assertSame($mensaje, $this->cuerpo()['message']);
+        $this->seeInDatabase('faltas', ['id' => $falta, 'estado' => $estado, 'resolucion' => 'Aviso']);
+        $this->assertSame(1, DB::table('falta_sanciones')->where('falta_id', $falta)->count());
     }
 
-    public function testDefectoAceptaCualquierEstado()
+    public function estadosInvalidos()
+    {
+        return ['pendiente' => [1], 'inventado' => [9], 'vacío' => [''], 'texto' => ['2x']];
+    }
+
+    /** @dataProvider estadosInvalidos */
+    public function testSoloSePuedeResolverOAnular($estado)
     {
         $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
 
-        $this->entrar(2)->resolver($falta, ['estado' => 9]);
+        $this->entrar(2)->resolver($falta, ['estado' => $estado]);
 
-        $this->seeInDatabase('faltas', ['id' => $falta, 'estado' => 9]);
+        $this->assertFalse($this->cuerpo()['result']);
+        $this->seeInDatabase('faltas', ['id' => $falta, 'estado' => 1, 'resolucion' => null]);
+    }
+
+    public function testLaMismaSancionDosVecesSeGuardaUnaSola()
+    {
+        $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
+        $una = json_decode($this->sanciones($this->sancion()), true);
+
+        $this->entrar(2)->resolver($falta, ['sanciones' => json_encode(array_merge($una, $una))]);
+
+        $this->assertTrue($this->cuerpo()['result']);
+        $this->assertSame(1, DB::table('falta_sanciones')->where('falta_id', $falta)->count());
     }
 
     private function entrar($rol, $comision = 0)
