@@ -1,11 +1,12 @@
 /**
  * La lista de Tareas del docente: elegir curso y unidad, y ver las tareas agrupadas por tema.
- * El detalle, calificar y las ventanas de crear y editar siguen en usuariosdocentes.js, que recibe el aviso por "acciones".
+ * Las ventanas de crear, editar y asignar están en ventanas-de-tareas.js. El detalle y calificar siguen en usuariosdocentes.js.
+ * Las dos partes reciben el aviso por "acciones".
  *
  * acciones.alMostrar()          la lista pasa a ser la pantalla visible
- * acciones.alElegir(datos)      cambió la clase o la unidad: las ventanas necesitan saber cuál
+ * acciones.alElegir(datos)      cambió la clase o la unidad: el detalle necesita saber cuál
  * acciones.alAbrirTarea(datos)  mostrar el detalle de una tarea, con sus entregas
- * acciones.alEditarTema(tema)   abrir la ventana de editar tema
+ * acciones.alCrearTema(unidadId), acciones.alCrearTarea(unidadId), acciones.alEditarTema(tema)   abrir la ventana
  */
 function crearListaDeTareas(acciones) {
     const RECORDADO = "tareas_docente";
@@ -87,7 +88,7 @@ function crearListaDeTareas(acciones) {
             avisar("Este curso no tiene unidades abiertas.");
             return;
         }
-        acciones.alElegir(datosParaVentanas());
+        acciones.alElegir(datosParaElDetalle());
         cargarTemas();
     }
 
@@ -136,8 +137,7 @@ function crearListaDeTareas(acciones) {
         const editar = $("<button></button>", { type: "button", "class": "btn btn-sm btn-default" })
             .append($("<i></i>", { "class": "fa fa-pencil" }), " Editar tema")
             .on("click", function() {
-                // Los nombres que ya usa la ventana de editar
-                acciones.alEditarTema({ id: tema.id, title: tema.titulo, description: tema.descripcion, credits: tema.creditos });
+                acciones.alEditarTema(tema);
             });
 
         return $("<tr></tr>", { "class": "info" }).append(
@@ -177,13 +177,13 @@ function crearListaDeTareas(acciones) {
                 mostrar();
                 return;
             }
-            acciones.alAbrirTarea($.extend(datosParaVentanas(), { tareaseleccionada: tarea }));
+            acciones.alAbrirTarea($.extend(datosParaElDetalle(), { tareaseleccionada: tarea }));
         }, function() {
             abrirTarea(tareaId);
         });
     }
 
-    function datosParaVentanas() {
+    function datosParaElDetalle() {
         return { cursoseleccionado: { id: clase.id }, unidadseleccionada: { id: unidad.id } };
     }
 
@@ -197,6 +197,14 @@ function crearListaDeTareas(acciones) {
 
     $("#tareas-docente-clase").on("change", function() {
         elegirClase(Number(this.value), null);
+    });
+
+    $("#contenido-maestro-temas-abrir-modal-nuevo-tema").on("click", function() {
+        acciones.alCrearTema(unidad.id);
+    });
+
+    $("#contenido-maestro-tareas-abrir-modal-nueva-tarea").on("click", function() {
+        acciones.alCrearTarea(unidad.id);
     });
 
     return { mostrar: mostrar };

@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 /** El docente crea y edita temas y tareas, y las asigna. Las reglas están en el núcleo. */
 class PlanificacionController
 {
+    use CuerpoJson;
     use MuestraCursos;
 
     public function crearTema(Request $request, CrearTema $crearTema, $unidadId)
@@ -59,13 +60,5 @@ class PlanificacionController
         $asignar->ejecutar($this->usuario($request), $tareaId, $alumnoId, new DateTimeImmutable());
 
         return response('', 204);
-    }
-
-    /** Solo el cuerpo JSON: así un número llega como número y no como texto. */
-    private function pedido(Request $request)
-    {
-        $pedido = $request->isJson() ? $request->json()->all() : [];
-
-        return is_array($pedido) ? $pedido : [];
     }
 }

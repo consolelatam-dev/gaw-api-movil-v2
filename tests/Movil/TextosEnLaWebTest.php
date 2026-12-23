@@ -16,48 +16,55 @@ class TextosEnLaWebTest extends TestCase
     public function testCreaYEditaTemasConTextosLargos()
     {
         list($mario, $unidad) = $this->docenteConUnidad();
-        $this->actingAs(User::find($mario));
         $titulo = str_repeat('á', 128);
         $descripcion = str_repeat('ñ', 2000);
+        $datos = ['titulo' => $titulo, 'descripcion' => $descripcion, 'puntos' => 10];
 
-        $this->post('ws/web/addTopic', ['course_unit_id' => $unidad, 'title' => $titulo, 'description' => $descripcion, 'credits' => 10]);
-        $this->assertResponseStatus(200);
-        $tema = DB::table('topics')->where('course_unit_id', $unidad)->where('title', $titulo)->first();
-        $datosDelTema = ['course_unit_id' => $unidad, 'credits' => 10];
-        $this->assertSame($descripcion, $tema->description);
+        $this->enviar($mario, 'POST', "unidades/$unidad/temas", $datos);
+        $this->assertResponseStatus(201);
+        $tema = $this->cuerpo()['id'];
+        $this->assertSame($descripcion, DB::table('topics')->where('id', $tema)->value('description'));
 
-        $this->post('ws/web/addTopic', ['course_unit_id' => $unidad, 'title' => $titulo . 'a', 'credits' => 10]);
-        $this->assertResponseStatus(404);
-        $this->post('ws/web/updateTopic', ['topic' => ['id' => $tema->id, 'title' => 'Corto', 'description' => $descripcion . 'a'] + $datosDelTema]);
-        $this->assertResponseStatus(404);
-        $this->assertSame($titulo, DB::table('topics')->where('id', $tema->id)->value('title'));
+        $this->enviar($mario, 'POST', "unidades/$unidad/temas", ['titulo' => $titulo . 'a'] + $datos);
+        $this->comprobarError(422, 'texto_largo');
+        $this->enviar($mario, 'PUT', "temas/$tema", ['titulo' => 'Corto', 'descripcion' => $descripcion . 'a'] + $datos);
+        $this->comprobarError(422, 'texto_largo');
+        $this->assertSame($titulo, DB::table('topics')->where('id', $tema)->value('title'));
         // El rechazo de arriba era por el largo: con un carácter menos, sí guarda
-        $this->post('ws/web/updateTopic', ['topic' => ['id' => $tema->id, 'title' => 'Corto', 'description' => $descripcion] + $datosDelTema]);
-        $this->assertResponseStatus(200);
-        $this->assertSame('Corto', DB::table('topics')->where('id', $tema->id)->value('title'));
+        $this->enviar($mario, 'PUT', "temas/$tema", ['titulo' => 'Corto'] + $datos);
+        $this->assertResponseStatus(204);
+        $this->assertSame('Corto', DB::table('topics')->where('id', $tema)->value('title'));
     }
 
     public function testCreaYEditaTareasConTextosLargos()
     {
         list($mario, $unidad) = $this->docenteConUnidad();
-        $this->actingAs(User::find($mario));
         $tema = $this->tema($unidad, 'Tema');
         $titulo = str_repeat('á', 128);
-        $tarea = ['topic_id' => $tema, 'value' => 5, 'active_until' => date('Y-m-d H:i:s', strtotime('+7 days')), 'accept_delays' => 1];
+        $datos = [
+            'tema_id' => $tema, 'titulo' => $titulo, 'instrucciones' => str_repeat('ñ', 2000), 'valor' => 5, 'abre' => null,
+            'vence' => date('Y-m-d\\TH:i:s', strtotime('+7 days')), 'acepta_atrasos' => true,
+        ];
 
-        $this->post('ws/web/addTask', $tarea + ['title' => $titulo, 'description' => str_repeat('ñ', 2000)]);
-        $this->assertResponseStatus(200);
-        $guardada = DB::table('tasks')->where('topic_id', $tema)->first();
+        $this->enviar($mario, 'POST', "temas/$tema/tareas", $datos);
+        $this->assertResponseStatus(201);
+        $tarea = $this->cuerpo()['id'];
+        $guardada = DB::table('tasks')->where('id', $tarea)->first();
         $this->assertSame([$titulo, 2000], [$guardada->title, mb_strlen($guardada->description, 'UTF-8')]);
 
-        $this->post('ws/web/addTask', $tarea + ['title' => $titulo . 'a']);
-        $this->assertResponseStatus(404);
-        $this->post('ws/web/updateTask', ['task' => ['id' => $guardada->id, 'title' => $titulo . 'a'] + $tarea]);
-        $this->assertResponseStatus(404);
-        $this->assertSame($titulo, DB::table('tasks')->where('id', $guardada->id)->value('title'));
-        $this->post('ws/web/updateTask', ['task' => ['id' => $guardada->id, 'title' => 'Corto', 'active_since' => $guardada->active_since] + $tarea]);
-        $this->assertResponseStatus(200);
-        $this->assertSame('Corto', DB::table('tasks')->where('id', $guardada->id)->value('title'));
+        $this->enviar($mario, 'POST', "temas/$tema/tareas", ['titulo' => $titulo . 'a'] + $datos);
+        $this->comprobarError(422, 'texto_largo');
+        $this->enviar($mario, 'PUT', "tareas/$tarea", ['titulo' => $titulo . 'a'] + $datos);
+        $this->comprobarError(422, 'texto_largo');
+        $this->assertSame($titulo, DB::table('tasks')->where('id', $tarea)->value('title'));
+        $this->enviar($mario, 'PUT', "tareas/$tarea", ['titulo' => 'Corto'] + $datos);
+        $this->assertResponseStatus(204);
+        $this->assertSame('Corto', DB::table('tasks')->where('id', $tarea)->value('title'));
+    }
+
+    private function enviar($docenteId, $metodo, $ruta, array $datos)
+    {
+        $this->actingAs(User::find($docenteId))->json($metodo, "ws/web/tareas-docente/$ruta", $datos);
     }
 
     /** @return array [id del docente, id de una unidad suya] */

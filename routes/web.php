@@ -253,16 +253,17 @@ Route::group(['middleware' => 'auth'], function () {
         Route::group(['prefix' => 'tareas-docente', 'middleware' => [DocenteMiddleware::class]], function () {
             Route::get('clases', '\App\Movil\Http\TareasEnLaWebController@clases');
             Route::get('unidades/{unidad}/temas', '\App\Movil\Http\TareasEnLaWebController@temas')->where('unidad', '[0-9]+');
+            Route::post('unidades/{unidad}/temas', '\App\Movil\Http\PlanificacionEnLaWebController@crearTema')->where('unidad', '[0-9]+');
+            Route::put('temas/{tema}', '\App\Movil\Http\PlanificacionEnLaWebController@editarTema')->where('tema', '[0-9]+');
+            Route::post('temas/{tema}/tareas', '\App\Movil\Http\PlanificacionEnLaWebController@crearTarea')->where('tema', '[0-9]+');
+            Route::put('tareas/{tarea}', '\App\Movil\Http\PlanificacionEnLaWebController@editarTarea')->where('tarea', '[0-9]+');
+            Route::get('tareas/{tarea}/alumnos', '\App\Movil\Http\PlanificacionEnLaWebController@alumnos')->where('tarea', '[0-9]+');
+            Route::put('tareas/{tarea}/alumnos', '\App\Movil\Http\PlanificacionEnLaWebController@asignarATodos')->where('tarea', '[0-9]+');
+            Route::put('tareas/{tarea}/alumnos/{alumno}', '\App\Movil\Http\PlanificacionEnLaWebController@asignar')->where(['tarea' => '[0-9]+', 'alumno' => '[0-9]+']);
         });
         Route::post('topics', 'TopicController@indexWeb');
-        Route::post('addTopic', 'TopicController@storeWeb');
-        Route::post('updateTopic', 'TopicController@updateWeb');
         Route::post('tasks', 'TaskController@indexWeb');
         Route::post('setScoreTask', 'AssignedTaskController@setScoreTaskWeb');
-        Route::post('listOfStudentsByCourse', 'AssignedTaskController@listOfStudentsByCourseWeb');
-        Route::post('manualTaskAssignment', 'AssignedTaskController@manualTaskAssignment');
-        Route::post('addTask', 'TaskController@storeWeb');
-        Route::post('updateTask', 'TaskController@updateWeb');
         Route::post('deliverTask', 'AssignedTaskController@deliverTaskWeb');
         Route::get('entregas/{asignacion}/archivo', '\App\Movil\Http\ArchivosController@enLaWeb')->where('asignacion', '[0-9]+');
         Route::post('taskComments', 'TaskCommentController@indexWeb');

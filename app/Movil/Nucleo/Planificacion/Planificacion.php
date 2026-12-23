@@ -36,6 +36,12 @@ interface Planificacion
     /** @return Alumno[] los que tienen inscripción activa en la sección de la tarea, por nombre */
     public function alumnosDeTarea($tareaId);
 
+    /** @return int[] los alumnos que ya tienen la tarea, también los retirados */
+    public function idsConLaTarea($tareaId);
+
     /** Regla 38: si ya la tenía, no hace nada. */
     public function asignar($tareaId, $alumnoId);
+
+    /** La asigna a los alumnos activos de la sección que no la tienen. */
+    public function asignarATodos($tareaId);
 }

@@ -242,12 +242,11 @@
     </div>
 </div>
 
-@include('layouts/e_learning/dashboard/modal_nuevo_tema')
-@include('layouts/e_learning/dashboard/modal_editar_tema')
-@include('layouts/e_learning/dashboard/modal_nueva_tarea')
-@include('layouts/e_learning/dashboard/modal_editar_tarea')
+@include('layouts/e_learning/dashboard/modal_tema')
+@include('layouts/e_learning/dashboard/modal_tarea')
 @include('layouts/e_learning/dashboard/modal_asignar_tarea')
 @include('layouts/e_learning/dashboard/modal_subir_imagen')
 
 <script type="text/javascript" src="{{asset('app/js/e_learning/tareas-del-docente.js')}}?version={{ config('version.numero') }}"></script>
+<script type="text/javascript" src="{{asset('app/js/e_learning/ventanas-de-tareas.js')}}?version={{ config('version.numero') }}"></script>
 <script type="text/javascript" src="{{asset('app/js/e_learning/usuariosdocentes.js')}}?version={{ config('version.numero') }}"></script>

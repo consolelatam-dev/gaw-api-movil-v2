@@ -24,6 +24,8 @@ class PlanificacionEnMySql implements Planificacion
         JOIN ficha_inscripciones f ON f.ciclo_grado_id = dc.ciclo_grado_id AND f.estado = 1 AND f.deleted_at IS NULL
         JOIN users al ON al.id = f.estudiante_id
        WHERE k.id = ?';
+    const ASIGNAR_A_LA_SECCION = 'INSERT INTO assigned_tasks (task_id, user_id, status, created_at, updated_at)
+      SELECT DISTINCT k.id, f.estudiante_id, 0, ?, ? ' . self::ALUMNOS_DE_LA_TAREA;
 
     public function transaccion(callable $trabajo)
     {
@@ -83,11 +85,7 @@ class PlanificacionEnMySql implements Planificacion
     public function crearTarea($temaId, DatosDeTarea $datos)
     {
         $tareaId = (int) DB::table('tasks')->insertGetId($this->filaDeTarea($temaId, $datos) + ['created_at' => $this->ahora()]);
-        DB::insert(
-            'INSERT INTO assigned_tasks (task_id, user_id, status, created_at, updated_at)
-             SELECT DISTINCT k.id, f.estudiante_id, 0, ?, ? ' . self::ALUMNOS_DE_LA_TAREA,
-            [$this->ahora(), $this->ahora(), $tareaId]
-        );
+        DB::insert(self::ASIGNAR_A_LA_SECCION, [$this->ahora(), $this->ahora(), $tareaId]);
 
         return $tareaId;
     }
@@ -108,6 +106,23 @@ class PlanificacionEnMySql implements Planificacion
         return array_map(function ($fila) {
             return new Alumno($fila->id, $fila->first_name, $fila->last_name);
         }, $filas);
+    }
+
+    public function idsConLaTarea($tareaId)
+    {
+        return array_map('intval', DB::table('assigned_tasks')->where('task_id', $tareaId)->pluck('user_id')->all());
+    }
+
+    public function asignarATodos($tareaId)
+    {
+        DB::transaction(function () use ($tareaId) {
+            // Como en asignar(): dos pedidos a la vez no la asignan dos veces
+            DB::select('SELECT id FROM tasks WHERE id = ? FOR UPDATE', [$tareaId]);
+            DB::insert(
+                self::ASIGNAR_A_LA_SECCION . ' AND NOT EXISTS (SELECT 1 FROM assigned_tasks a WHERE a.task_id = k.id AND a.user_id = f.estudiante_id)',
+                [$this->ahora(), $this->ahora(), $tareaId]
+            );
+        });
     }
 
     /** Bloquea la tarea: dos pedidos iguales a la vez no la asignan dos veces. */

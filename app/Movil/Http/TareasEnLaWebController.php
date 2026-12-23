@@ -8,7 +8,7 @@ use App\Movil\Nucleo\Docencia\ClaseConTareas;
 use App\Movil\Nucleo\Docencia\TareaConResumen;
 use App\Movil\Nucleo\Docencia\VerClasesConTareas;
 use App\Movil\Nucleo\Docencia\VerTemasConResumen;
-use App\Movil\Nucleo\Sesiones\Usuario;
+use App\Movil\Nucleo\Planificacion\DatosDeTarea;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Http\Request;
@@ -16,6 +16,8 @@ use Illuminate\Http\Request;
 /** La pantalla Tareas del docente. Es parte de la web de gaw, no de la API. Solo entra el docente (DocenteMiddleware). */
 class TareasEnLaWebController extends Controller
 {
+    use PedidoDeLaWeb;
+
     public function clases(Request $request, VerClasesConTareas $verClases)
     {
         $resultado = $verClases->ejecutar($this->usuario($request), new DateTimeImmutable());
@@ -28,9 +30,11 @@ class TareasEnLaWebController extends Controller
 
     public function temas(Request $request, VerTemasConResumen $verTemas, $unidadId)
     {
-        $temas = $verTemas->ejecutar($this->usuario($request), $unidadId, new DateTimeImmutable());
+        $ahora = new DateTimeImmutable();
+        $temas = $verTemas->ejecutar($this->usuario($request), $unidadId, $ahora);
 
-        return response()->json(['temas' => array_map([$this, 'tema'], $temas)]);
+        // "ahora" es la fecha de inicio que propone una tarea nueva: la hora del colegio, no la de la computadora
+        return response()->json(['temas' => array_map([$this, 'tema'], $temas), 'ahora' => $ahora->format(DatosDeTarea::FORMATO)]);
     }
 
     private function clase(ClaseConTareas $clase)
@@ -71,21 +75,27 @@ class TareasEnLaWebController extends Controller
             'valor' => $de->tarea->valor,
             'abre' => $this->fecha($de->tarea->abre),
             'vence' => $this->fecha($de->tarea->vence),
+            'edicion' => $this->edicion($de),
             'asignados' => $de->asignados,
             'entregaron' => $de->entregaron,
             'por_calificar' => $de->porCalificar,
         ];
     }
 
+    /** Lo que solo necesita la ventana de editar. Las fechas van con segundos, para poder devolverlas sin cambiarlas. */
+    private function edicion(TareaConResumen $de)
+    {
+        return [
+            'instrucciones' => $de->tarea->instrucciones,
+            'acepta_atrasos' => $de->tarea->aceptaAtrasos,
+            'abre' => $de->tarea->abre ? $de->tarea->abre->format(DatosDeTarea::FORMATO) : null,
+            'vence' => $de->tarea->vence ? $de->tarea->vence->format(DatosDeTarea::FORMATO) : null,
+            'calificadas' => $de->entregaron - $de->porCalificar,
+        ];
+    }
+
     private function fecha(DateTimeInterface $fecha = null)
     {
         return $fecha ? $fecha->format('d/m/Y H:i') : null;
-    }
-
-    private function usuario(Request $request)
-    {
-        $usuario = $request->user();
-
-        return new Usuario($usuario->id, $usuario->first_name, $usuario->last_name, $usuario->email, $usuario->role);
     }
 }

@@ -99,11 +99,17 @@ class ListaDeTareasTest extends TestCase
         $this->asignar($ensayo, $this->hermano('Luis'), ['status' => 2]);
         $this->asignar($ensayo, $this->hermano('Sara'));
 
+        $edicion = [
+            'instrucciones' => 'Leer', 'acepta_atrasos' => false,
+            'abre' => '2026-12-01T08:00:00', 'vence' => '2026-12-18T23:59:59',
+        ];
         $comun = ['abre' => '01/12/2026 08:00', 'vence' => '18/12/2026 23:59'];
         $this->assertEquals([
             ['id' => $tema, 'titulo' => 'La célula', 'descripcion' => 'Partes', 'creditos' => 30, 'creditos_usados' => 15.5, 'tareas' => [
-                $comun + ['id' => $ensayo, 'titulo' => 'Ensayo', 'valor' => 10, 'asignados' => 3, 'entregaron' => 2, 'por_calificar' => 1],
-                $comun + ['id' => $mapa, 'titulo' => 'Mapa', 'valor' => 5.5, 'asignados' => 0, 'entregaron' => 0, 'por_calificar' => 0],
+                $comun + ['id' => $ensayo, 'titulo' => 'Ensayo', 'valor' => 10, 'asignados' => 3, 'entregaron' => 2, 'por_calificar' => 1,
+                    'edicion' => $edicion + ['calificadas' => 1]],
+                $comun + ['id' => $mapa, 'titulo' => 'Mapa', 'valor' => 5.5, 'asignados' => 0, 'entregaron' => 0, 'por_calificar' => 0,
+                    'edicion' => $edicion + ['calificadas' => 0]],
             ]],
             ['id' => $vacio, 'titulo' => 'Sin tareas', 'descripcion' => 'Partes', 'creditos' => 30, 'creditos_usados' => 0, 'tareas' => []],
         ], $this->ver("unidades/$unidad/temas")['temas']);
