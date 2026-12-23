@@ -38,7 +38,7 @@
                     </li> -->
                     <li>
                         <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-editar-perfil">
-                            <i class="fa fa-user pull-right"></i>Editar Pefil
+                            <i class="fa fa-user pull-right"></i>Editar Perfil
                         </a>
                         <a tabindex="-1" href="#" data-toggle="modal" data-target="#modal-cambiar-password">
                             <i class="si si-key pull-right"></i>Cambiar Contraseña
@@ -140,7 +140,7 @@
 </div>
 
 
-<script src="{{ asset('app/js/header.js') }}"></script>
+<script src="{{ asset('app/js/header.js') }}?version={{ config('version.numero') }}"></script>
 <script type="text/javascript">
 
     function ClearStorage()

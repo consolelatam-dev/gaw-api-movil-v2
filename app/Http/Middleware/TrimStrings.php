@@ -12,6 +12,8 @@ class TrimStrings extends TransformsRequest
     protected $except = [
         'password',
         'password_confirmation',
+        'clave_actual',
+        'clave_nueva',
     ];
 
     /**

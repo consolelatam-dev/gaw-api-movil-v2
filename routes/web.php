@@ -228,8 +228,8 @@ Route::group(['middleware' => 'auth'], function () {
 
         Route::get('consultarpaginateciclosgradosxciclo/{id}', 'CicloGradosController@ConsultarPaginateCicloGradosXciclo');
         Route::get('ciclosactivos', 'CiclosController@ObtenerCiclosActivos');
-        Route::post('cambiarpassword', 'UserController@cambiarPassword');
-        Route::post('editarperfil', 'UserController@EditarDatosUsuario');
+        Route::post('mi-cuenta', '\App\Movil\Http\CuentaEnLaWebController@editar');
+        Route::post('mi-cuenta/clave', '\App\Movil\Http\CuentaEnLaWebController@cambiarClave');
         Route::get('dashboard', 'DashboardController@dashboard');
 
         //solvencia

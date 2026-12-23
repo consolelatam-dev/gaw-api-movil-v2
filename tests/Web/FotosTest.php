@@ -13,6 +13,7 @@ class FotosTest extends TestCase
     use DatabaseTransactions;
     use FamiliaDePrueba {
         setUp as prepararBase;
+        cuerpo as cuerpoComoLlego;
     }
     use FotosDePrueba;
     use UsuariosDePrueba;
@@ -75,7 +76,7 @@ class FotosTest extends TestCase
         $this->dontSeeInDatabase('users', ['first_name' => 'Nueva']);
     }
 
-    /** Mi cuenta manda "Ana" y el usuario se llama "Antes": si se rechaza la foto, tampoco cambia el nombre. @dataProvider lugaresQueCambianLaFoto */
+    /** Junto con la foto se manda otro dato: si se rechaza la foto, ese tampoco cambia. @dataProvider lugaresQueCambianLaFoto */
     public function testSiLaFotoSeRechazaQuedaTodoComoEstaba($lugar)
     {
         file_put_contents('usuarios/vieja.jpg', 'x');
@@ -85,6 +86,7 @@ class FotosTest extends TestCase
         $this->assertFalse($this->cuerpo()['result']);
         $this->assertSame(['vieja.jpg'], $this->guardadas('usuarios'));
         $this->seeInDatabase('users', ['foto' => 'vieja.jpg', 'first_name' => 'Antes']);
+        $this->dontSeeInDatabase('users', ['direccion' => 'Zona nueva']);
     }
 
     public function testLaExtensionSaleDelContenido()
@@ -126,14 +128,13 @@ class FotosTest extends TestCase
     public function testSiLaBaseFallaLaFotoNuevaNoQuedaSuelta()
     {
         file_put_contents('usuarios/vieja.jpg', 'x');
-        App\User::updating(function () {
-            throw new Exception('falla a propósito');
-        });
+        $cuentas = $this->getMockBuilder(App\Movil\Datos\CuentasEnMySql::class)->setMethods(['guardarDatos'])->getMock();
+        $cuentas->method('guardarDatos')->willThrowException(new Exception('falla a propósito'));
+        $this->app->instance(App\Movil\Nucleo\Sesiones\Cuentas::class, $cuentas);
 
         $this->enMiCuenta($this->png(), 'vieja.jpg');
-        App\User::flushEventListeners();
 
-        $this->assertFalse($this->cuerpo()['result']);
+        $this->assertResponseStatus(500);
         $this->assertSame(['vieja.jpg'], $this->guardadas('usuarios'));
     }
 
@@ -218,7 +219,18 @@ class FotosTest extends TestCase
     {
         $id = $this->conFoto(5, $vieja);
         $this->actingAs(App\User::find($id));
-        $this->mandar('ws/web/editarperfil', ['first_name' => 'Ana', 'last_name' => 'Pérez'], $foto);
+        $this->mandar('ws/web/mi-cuenta', ['direccion' => 'Zona nueva'], $foto);
+    }
+
+    /** Mi cuenta responde como las rutas nuevas. Se lleva a la forma de las demás para compartir las pruebas. */
+    private function cuerpo()
+    {
+        $cuerpo = $this->cuerpoComoLlego();
+        if (isset($cuerpo['mensaje'])) {
+            return ['result' => true, 'message' => $cuerpo['mensaje']];
+        }
+
+        return isset($cuerpo['error']) ? ['result' => false, 'message' => $cuerpo['error']['mensaje']] : $cuerpo;
     }
 
     private function alEditarEstudiante($foto, $vieja = null)

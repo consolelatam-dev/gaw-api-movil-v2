@@ -2,13 +2,21 @@
 
 namespace App\Movil\Datos;
 
+use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Cuentas;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 class CuentasEnMySql implements Cuentas
 {
+    /** Cómo se llama cada dato en la tabla users. */
+    const COLUMNAS = [
+        'nombres' => 'first_name', 'apellidos' => 'last_name', 'correo' => 'email',
+        'telefonos' => 'telefonos', 'direccion' => 'direccion', 'foto' => 'foto',
+    ];
+
     public function buscarPorCorreo($correo)
     {
         $fila = DB::selectOne(
@@ -31,6 +39,24 @@ class CuentasEnMySql implements Cuentas
     public function claveCifrada($usuarioId)
     {
         return DB::table('users')->where('id', $usuarioId)->whereNull('deleted_at')->value('password');
+    }
+
+    public function guardarDatos($usuarioId, array $datos, DateTimeInterface $ahora)
+    {
+        $fila = ['updated_at' => $ahora->format('Y-m-d H:i:s')];
+        foreach ($datos as $dato => $valor) {
+            $fila[self::COLUMNAS[$dato]] = $valor;
+        }
+
+        try {
+            DB::table('users')->where('id', $usuarioId)->update($fila);
+        } catch (QueryException $e) {
+            // Lo decide la base, que también cuenta a los borrados y a quien guarda en el mismo momento
+            if ((int) $e->errorInfo[1] !== CodigosEnMySql::VALOR_REPETIDO) {
+                throw $e;
+            }
+            throw Rechazo::enCampo(Rechazo::CORREO_OCUPADO, 'correo');
+        }
     }
 
     public function cambiarClave($usuarioId, $claveCifrada, $huellaQueSigue, DateTimeInterface $ahora)

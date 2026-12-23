@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\DB;
 class EnlacesDeClaveEnMySql implements EnlacesDeClave
 {
     const FORMATO = 'Y-m-d H:i:s';
-    /** Las sesiones de la app se cierran todas: aquí no hay ninguna que deba seguir abierta. */
-    const NINGUNA_SESION = '';
 
     private $cuentas;
 
@@ -50,7 +48,7 @@ class EnlacesDeClaveEnMySql implements EnlacesDeClave
                 'UPDATE enlaces_de_clave SET usado_en = ? WHERE user_id = ?',
                 [$ahora->format(self::FORMATO), $enlace->user_id]
             );
-            $this->cuentas->cambiarClave($enlace->user_id, $claveCifrada, self::NINGUNA_SESION, $ahora);
+            $this->cuentas->cambiarClave($enlace->user_id, $claveCifrada, Cuentas::NINGUNA_SESION, $ahora);
         });
     }
 

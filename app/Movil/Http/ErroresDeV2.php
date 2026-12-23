@@ -69,6 +69,9 @@ class ErroresDeV2
         Rechazo::DEMASIADOS_ENLACES => [429, 'Ya se pidieron 3 enlaces para esta cuenta. Espera una hora.'],
         Rechazo::CORREO_NO_ENVIADO => [502, 'El correo no pudo salir. Intenta más tarde o avisa a soporte.'],
         Rechazo::ENLACE_NO_SIRVE => [404, 'Este enlace ya no sirve. Pide otro.'],
+        // Solo en la web (W-18)
+        Rechazo::NOMBRE_VACIO => [422, 'Escribe tus nombres y tus apellidos.'],
+        Rechazo::FALTA_LA_CLAVE => [422, 'Para cambiar tu correo, escribe tu contraseña actual.'],
     ];
 
     public function respuesta(Exception $excepcion)

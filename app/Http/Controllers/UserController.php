@@ -15,7 +15,6 @@ use App\Http\Requests\DeleteParentFromStudentRequest;
 use App\Http\Requests\AssocStudentFromParentsRequest;
 use App\repositories\RecuperacionesRepository;
 use App\User;
-use Auth;
 use Carbon\Carbon;
 use Datatables;
 use Hashids;
@@ -1055,98 +1054,6 @@ class UserController extends Controller
                 $this->statusCode = 200;
             }
         } catch (\Exception $e) {
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-            $this->result     = false;
-            $this->statusCode = 200;
-        } finally {
-            $response = [
-                'result'  => $this->result,
-                'message' => $this->message,
-                'records' => $this->records,
-            ];
-            return response()->json($response, $this->statusCode);
-        }
-    }
-
-    public function cambiarPassword(Request $request)
-    {
-        try {
-
-            if (Auth::attempt(['email' => Auth::user()->email, 'password' => $request->passwordviejo])) {
-                $usuario = User::find(Auth::user()->id);
-
-                $usuario->password = \Hash::make($request->passwordnuevo);
-                $usuario->save();
-
-                $this->statusCode = 200;
-                $this->message    = 'Se edito correctamente el password';
-                $this->result     = true;
-                Auth::logout();
-                session()->flush();
-                return \Redirect::to("/");
-            } else {
-                throw new \Exception("Password actual incorrecto.");
-            }
-        } catch (\Exception $e) {
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-            $this->result     = false;
-            $this->statusCode = 200;
-        } finally {
-            $response = [
-                'result'  => $this->result,
-                'message' => $this->message,
-                'records' => $this->records,
-            ];
-            return response()->json($response, $this->statusCode);
-        }
-    }
-
-    public function EditarDatosUsuario(Request $request)
-    {
-        $nueva = null;
-        try {
-            \DB::beginTransaction();
-            $user = User::find($request->user()->id);
-
-            if ($user) {
-                $anterior = $user->foto;
-                $nueva    = $this->guardarFotoDePerfil($request);
-
-                $actualizado = $user->update([
-                    'first_name' => $request->input("first_name", $user->first_name),
-                    'last_name'  => $request->input("last_name", $user->last_name),
-                    'email'      => $request->input("email", $user->email),
-                    'telefonos'  => $request->input("telefonos", $user->telefonos),
-                    'direccion'  => $request->input("direccion", $user->direccion),
-                    'foto'       => $nueva ?: $anterior,
-                ]);
-
-                if ($actualizado) {
-                    \DB::commit();
-                    if ($nueva) {
-                        $this->fotos->borrar(Fotos::PERFIL, $anterior);
-                    }
-                    $this->result     = true;
-                    $this->message    = "Su información se actualizo correctamente";
-                    $this->records    = $user;
-                    $this->statusCode = 200;
-                } else {
-                    \DB::rollback();
-                    $this->result     = false;
-                    $this->message    = "No se pudo actualizar su información";
-                    $this->statusCode = 200;
-                }
-            } else {
-                \DB::rollback();
-                $this->result     = false;
-                $this->message    = "No existe el usuario";
-                $this->statusCode = 200;
-            }
-        } catch (FotoRechazada $e) {
-            $this->rechazarFoto($e);
-        } catch (\Exception $e) {
-            \DB::rollback();
-            $this->fotos->borrar(Fotos::PERFIL, $nueva);
             $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result     = false;
             $this->statusCode = 200;

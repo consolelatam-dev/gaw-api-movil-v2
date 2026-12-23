@@ -62,6 +62,8 @@ class Rechazo extends Exception
     const DEMASIADOS_ENLACES = 'demasiados_enlaces';
     const CORREO_NO_ENVIADO = 'correo_no_enviado';
     const ENLACE_NO_SIRVE = 'enlace_no_sirve';
+    const NOMBRE_VACIO = 'nombre_vacio';
+    const FALTA_LA_CLAVE = 'falta_la_clave';
 
     private $motivo;
     private $esperarSegundos;

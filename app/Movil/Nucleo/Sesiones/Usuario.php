@@ -10,6 +10,9 @@ class Usuario
     /** Administración, secretaría, docente, alumno y asistente. El encargado solo usa la app. */
     const ROLES_DE_LA_WEB = [1, 2, 3, 5, 7];
 
+    /** Administración y secretaría. A los demás se lo corrige secretaría: su nombre sale en boletas y listas. */
+    const ROLES_QUE_CAMBIAN_SU_NOMBRE = [1, 2];
+
     public $id;
     public $nombres;
     public $apellidos;
@@ -33,6 +36,11 @@ class Usuario
     public function puedeUsarLaWeb()
     {
         return in_array($this->numeroDeRol, self::ROLES_DE_LA_WEB, true);
+    }
+
+    public function cambiaSuNombre()
+    {
+        return in_array($this->numeroDeRol, self::ROLES_QUE_CAMBIAN_SU_NOMBRE, true);
     }
 
     public function activaConCodigo()

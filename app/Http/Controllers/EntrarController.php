@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\CerrarSesionSiCambioLaClave;
 use App\Http\Requests\LoginRequest;
 use App\Movil\Nucleo\LimiteDeIntentos;
 use App\User;
@@ -56,6 +57,7 @@ class EntrarController extends Controller
 
             return $this->no('Usted no tiene permisos para acceder a la plaforma de administración.');
         }
+        CerrarSesionSiCambioLaClave::recordar(session(), $usuario->password);
         $this->recordarCaja($usuario);
         // La llave del chat: la pantalla la guarda al entrar
         $usuario->jwt_web = Auth::guard('mobile')->login($usuario);
