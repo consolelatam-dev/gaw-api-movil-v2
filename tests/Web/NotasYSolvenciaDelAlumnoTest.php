@@ -8,8 +8,8 @@ require_once __DIR__ . '/../Movil/CursosDePrueba.php';
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 
 /**
- * Pruebas de caracterización (W-15): cómo ve HOY el alumno sus notas y su solvencia en la web. Las marcadas "Defecto" cambian
- * en esta rebanada.
+ * W-15: el alumno ve sus notas y su solvencia en la web. Cuándo se bloquean y en qué ciclo abre son reglas de la app y se prueban
+ * en NotasTest; aquí se comprueba que la web las usa, y lo que es solo de la web.
  */
 class NotasYSolvenciaDelAlumnoTest extends TestCase
 {
@@ -18,78 +18,193 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
     use DatabaseTransactions;
     use FamiliaDePrueba;
 
-    /** Defecto B-07: solo cuenta haber pagado la colegiatura del mes en curso. */
-    public function testDefectoSoloVeSusNotasQuienPagoElMes()
+    /** Reglas 9 y 10, y decisión A: una vacía no es 0, y el promedio no la cuenta. */
+    public function testUnaVaciaNoEsCeroNiBajaElPromedio()
     {
         list(, $ana, $ficha) = $this->familia();
-        $this->assertFalse($this->panel($ana)['solvente'], 'al día, pero sin colegiatura este mes');
+        $this->conNotas($ficha, 'Lectura', [80, 70, 90, null]);
+        $this->conNotas($ficha, 'Ciencias', [0, null, null, null]);
+        $this->conNotas($ficha, 'Arte', [null, null, null, null]);
+        $this->conNotas($ficha, 'Desactivado', [60, 60, 60, 60], ['estado' => 0]);
 
-        $this->cobro($ficha, 'Marzo', $this->dia('-90 days'), [], 3);
-        $this->cobro($ficha, 'Este mes', $this->dia('today'), ['estado' => 1]);
-        $this->assertTrue($this->panel($ana)['solvente'], 'debe un mes viejo, pero pagó este');
+        $respuesta = $this->ver($ana);
+
+        $this->assertSame([
+            ['nombre' => 'Arte', 'notas' => [null, null, null, null], 'promedio' => null, 'con_nota' => 0],
+            ['nombre' => 'Ciencias', 'notas' => [0, null, null, null], 'promedio' => 0, 'con_nota' => 1],
+            ['nombre' => 'Lectura', 'notas' => [80, 70, 90, null], 'promedio' => 80, 'con_nota' => 3],
+        ], $respuesta['cursos']);
+        $this->assertSame([4, 'Tercero A', $this->anio()], [$respuesta['unidades'], $respuesta['grado'], $respuesta['ciclo']]);
     }
 
-    /** Defecto: el bloqueo lo aplica el navegador. */
-    public function testDefectoBloqueadasViajanIgual()
+    /** Regla 10: con todas las unidades del grado puestas. */
+    public function testUnGradoDeTresUnidadesNoMuestraLaCuarta()
+    {
+        list(, $ana, $ficha) = $this->familia('Ana', null, 3);
+        $this->conNotas($ficha, 'Lectura', [80, 90, 100, 10]);
+
+        $curso = $this->ver($ana)['cursos'][0];
+
+        $this->assertSame([[80, 90, 100], 90, 3], [$curso['notas'], $curso['promedio'], $curso['con_nota']]);
+    }
+
+    /** Regla 11 */
+    public function testElPromedioLlevaDecimalesSoloSiElColegioLosActivo()
+    {
+        list(, $ana, $ficha) = $this->familia();
+        $this->conNotas($ficha, 'Lectura', [80, 85, 85, null]);
+
+        $this->assertSame(83, $this->ver($ana)['cursos'][0]['promedio']);
+        $this->assertSame(83.33, $this->ver($ana, '', 'TRUE')['cursos'][0]['promedio']);
+    }
+
+    /** Reglas 2, 3 y 5: ya no importa el mes en curso, y bloqueadas no salen del servidor. */
+    public function testUnCobroVencidoBloqueaYLasNotasNoViajan()
     {
         list(, $ana, $ficha) = $this->familia();
         $this->conNotas($ficha, 'Lectura', [88, null, null, null]);
+        $this->cobro($ficha, 'Este mes', $this->dia('today'));
+        $this->assertFalse($this->ver($ana)['bloqueadas'], 'vence hoy');
 
-        $panel = $this->panel($ana);
+        $this->cobro($ficha, 'Pagado', $this->dia('-1 day'), ['estado' => 1]);
+        $this->cobro($ficha, 'Carné', $this->dia('-1 day'), [], null, 0);
+        $respuesta = $this->ver($ana);
 
-        $this->assertFalse($panel['solvente']);
-        $this->assertEquals([88, 0, 0, 0], $this->unidades($panel['notas'][0]));
+        $this->assertTrue($respuesta['bloqueadas']);
+        $this->assertSame([], $respuesta['cursos']);
+        $this->assertNotContains('88', $this->response->getContent());
     }
 
-    /** Defecto: no dice si un cobro ya venció. */
-    public function testDefectoLosCobrosSoloTraenPagadoONo()
+    /** Regla 4 */
+    public function testUnAbonoVencidoNoBloquea()
     {
         list(, $ana, $ficha) = $this->familia();
-        $this->cobro($ficha, 'Febrero', $this->dia('+30 days'), [], 2);
-        $this->cobro($ficha, 'Enero', $this->dia('-1 day'), ['estado' => 1], 1);
+        $this->cobro($ficha, 'Uniforme', $this->dia('-1 day'), ['estado' => 4], null, 2);
 
-        $this->assertEquals([
-            ['estado' => 1, 'descripcion' => 'Enero', 'mes_pago' => 1, 'tipo_cargo' => 1],
-            ['estado' => 0, 'descripcion' => 'Febrero', 'mes_pago' => 2, 'tipo_cargo' => 1],
-        ], $this->panel($ana)['cargos']);
+        $respuesta = $this->ver($ana);
+
+        $this->assertFalse($respuesta['bloqueadas']);
+        $this->assertEquals(['Uniforme'], array_column($respuesta['solvencia']['vencidos'], 'nombre'));
     }
 
-    public function testSeEligeElCicloYElSemestre()
+    /** Reglas 13 a 15 y decisión C: todos los del ciclo, con su fecha y sin montos. */
+    public function testLaSolvenciaVaEnTresGruposYSinMontos()
+    {
+        list(, $ana, $ficha) = $this->familia();
+        $siguiente = $this->inscribir($ana, $this->anio() + 1);
+        $this->cobro($ficha, 'Seguro', null);
+        $this->cobro($ficha, 'Marzo', '2099-03-05');
+        $this->cobro($ficha, 'Febrero', '2099-02-05');
+        $this->cobro($ficha, 'Enero', '2020-01-05');
+        $this->cobro($ficha, 'Inscripción', '2019-12-05', ['estado' => 1]);
+        $this->cobro($ficha, 'Sin monto', '2020-01-05', ['monto' => 0]);
+        $this->cobro($siguiente, 'Del otro ciclo', '2020-01-05');
+
+        $respuesta = $this->ver($ana);
+
+        $this->assertSame([
+            'vencidos' => [['nombre' => 'Colegiatura de enero', 'vence' => '05/01/2020']],
+            'por_vencer' => [
+                ['nombre' => 'Colegiatura de febrero', 'vence' => '05/02/2099'],
+                ['nombre' => 'Colegiatura de marzo', 'vence' => '05/03/2099'],
+                ['nombre' => 'Seguro', 'vence' => null],
+            ],
+            'pagados' => [['nombre' => 'Inscripción', 'vence' => '05/12/2019']],
+        ], $respuesta['solvencia']);
+        $this->assertNotContains('650', $this->response->getContent());
+    }
+
+    /** Decisión B: cualquier ciclo suyo, y cada uno con su propia deuda. */
+    public function testSePuedeVerUnCicloViejoBloqueadoSoloPorSuDeuda()
     {
         list(, $ana, $ficha) = $this->familia();
         $vieja = $this->inscribir($ana, $this->anio() - 3);
         $this->conNotas($ficha, 'Lectura', [80, 80, 80, 80]);
-        $this->conNotas($ficha, 'Segundo semestre', [70, 70, 70, 70], ['periodo' => 2]);
-        $this->conNotas($ficha, 'Desactivado', [60, 60, 60, 60], ['estado' => 0]);
         $this->conNotas($vieja, 'Historia', [90, 90, 90, 90]);
 
-        $this->assertEquals(['Lectura'], array_column($this->panel($ana)['notas'], 'curso'));
-        $this->assertEquals(['Segundo semestre'], array_column($this->panel($ana, '?semestre=2')['notas'], 'curso'));
-        $ciclo = DB::table('ciclos')->where('ciclo', $this->anio() - 3)->value('id');
-        $this->assertEquals(['Historia'], array_column($this->panel($ana, "?ciclo=$ciclo")['notas'], 'curso'));
+        $respuesta = $this->ver($ana);
+        $this->assertEquals([$this->anio(), $this->anio() - 3], array_column($respuesta['ciclos'], 'ciclo'));
+        $delViejo = '?ciclo=' . $respuesta['ciclos'][1]['id'];
+        $this->assertEquals(['Historia'], array_column($this->ver($ana, $delViejo)['cursos'], 'nombre'));
+
+        $this->cobro($vieja, 'Octubre', $this->dia('-900 days'));
+        $this->assertTrue($this->ver($ana, $delViejo)['bloqueadas']);
+        $this->assertFalse($this->ver($ana)['bloqueadas']);
     }
 
-    /** Defecto B-10: sin inscripción este año, el panel llega vacío. */
-    public function testDefectoElInscritoSoloEnElAnioSiguienteNoVeNada()
+    /** Regla 1: ni eligiendo un ciclo donde no está inscrito, ni entrando con otro rol. */
+    public function testNoSeVeNadaAjeno()
     {
-        $this->familia();
+        list(, $ana) = $this->familia();
+        list(, , $deLuis) = $this->familia('Luis', $this->anio() - 1);
+        $ajeno = DB::table('ciclo_grados')->where('id', $this->seccionDe($deLuis))->value('ciclo_id');
+
+        $this->pedirNotas($ana, "?ciclo=$ajeno");
+        $this->comprobarError(422, 'datos_invalidos');
+        foreach ([1, 2, 3, 6] as $rol) {
+            $this->pedirNotas($this->crearPersona('Persona', $rol), "?alumno=$ana");
+            $this->comprobarError(403, 'sin_permiso');
+        }
+    }
+
+    /** Reglas 7 y 8, y el graduado, que abre en su último ciclo. */
+    public function testEnQueCicloAbre()
+    {
         list(, $luis) = $this->familia('Luis', $this->anio() + 1);
+        list(, $eva) = $this->familia('Eva', $this->anio() - 4);
 
-        $this->assertEmpty($this->panel($luis));
+        $this->assertEquals([$this->anio() + 1, []], [$this->ver($luis)['ciclo'], $this->ver($luis)['cursos']]);
+        $this->assertEquals($this->anio() - 4, $this->ver($eva)['ciclo']);
     }
 
-    private function unidades(array $nota)
+    /** Regla 18 */
+    public function testSinInscripcionNoHayCiclos()
     {
-        return [$nota['nota1'], $nota['nota2'], $nota['nota3'], $nota['nota4']];
+        $this->assertSame(['ciclos' => []], $this->ver($this->crearPersona('Nuevo', 5)));
     }
 
-    private function panel($alumno, $filtros = '')
+    /** Regla 12 */
+    public function testElSegundoSemestreEsSoloDeLosGradosSemestrales()
     {
+        list(, $ana, $ficha) = $this->familia();
+        $this->conNotas($ficha, 'Lectura', [80, 80, 80, 80]);
+        $this->conNotas($ficha, 'Física', [70, 70, 70, 70], ['periodo' => 2]);
+
+        $this->assertEquals(['Lectura'], array_column($this->ver($ana, '?semestre=2')['cursos'], 'nombre'));
+
+        $grado = DB::table('ciclo_grados')->where('id', $this->seccionDe($ficha))->value('grado_id');
+        DB::table('grados')->where('id', $grado)->update(['es_semestral' => 1]);
+        $segundo = $this->ver($ana, '?semestre=2');
+        $this->assertEquals([true, 2, ['Física']], [$segundo['semestral'], $segundo['semestre'], array_column($segundo['cursos'], 'nombre')]);
+        $this->assertEquals(['Lectura'], array_column($this->ver($ana)['cursos'], 'nombre'));
+    }
+
+    /** Regla 19: si el panel viejo las mandara, el bloqueo se podría saltar. */
+    public function testElPanelViejoYaNoMandaNotasNiCobros()
+    {
+        list(, $ana, $ficha) = $this->familia();
+        $this->conNotas($ficha, 'Lectura', [88, 88, 88, 88]);
+        $this->cobro($ficha, 'Enero', $this->dia('-1 day'));
+
         $this->withSession(['PARAMETROS' => ['DECIMALES_REPORTE_NOTAS' => 'FALSE']]);
-        $this->actingAs(User::find($alumno))->get('ws/web/dashboard' . $filtros);
-        $this->assertTrue($this->cuerpo()['result'], $this->cuerpo()['message']);
+        $this->actingAs(User::find($ana))->get('ws/web/dashboard');
 
-        return $this->cuerpo()['records'];
+        $this->assertTrue($this->cuerpo()['result'], $this->cuerpo()['message']);
+        $this->assertEquals(['grado', 'carnet', 'asistencias', 'faltas'], array_keys($this->cuerpo()['records']));
+    }
+
+    private function ver($alumno, $filtros = '', $decimales = 'FALSE')
+    {
+        $this->pedirNotas($alumno, $filtros, $decimales);
+        $this->assertResponseStatus(200);
+
+        return $this->cuerpo();
+    }
+
+    private function pedirNotas($quien, $filtros = '', $decimales = 'FALSE')
+    {
+        $this->withSession(['PARAMETROS' => ['DECIMALES_REPORTE_NOTAS' => $decimales]]);
+        $this->actingAs(User::find($quien))->get('ws/web/notas-alumno' . $filtros);
     }
 
     private function conNotas($ficha, $curso, array $notas, array $cambios = [])

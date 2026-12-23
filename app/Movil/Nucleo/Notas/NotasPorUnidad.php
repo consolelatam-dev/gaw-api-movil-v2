@@ -16,12 +16,26 @@ class NotasPorUnidad
     }
 
     /** Solo cuentan las unidades que ya tienen nota. Sin ninguna, no hay promedio. */
-    public function promedio()
+    public function promedio($decimales = 0)
     {
-        $puestas = array_filter($this->notas, function ($nota) {
+        $puestas = $this->puestas();
+        if (!$puestas) {
+            return null;
+        }
+        $promedio = round(array_sum($puestas) / count($puestas), $decimales);
+
+        return $decimales ? $promedio : (int) $promedio;
+    }
+
+    public function cuantasPuestas()
+    {
+        return count($this->puestas());
+    }
+
+    private function puestas()
+    {
+        return array_filter($this->notas, function ($nota) {
             return $nota !== null;
         });
-
-        return $puestas ? (int) round(array_sum($puestas) / count($puestas)) : null;
     }
 }

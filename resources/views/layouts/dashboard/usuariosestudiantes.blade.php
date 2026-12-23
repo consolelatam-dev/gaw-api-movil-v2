@@ -52,7 +52,7 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row" id="mis-notas-semestres" hidden>
                             <div class="col-xs-12">
                                 <label class="css-input css-radio css-radio-lg css-radio-primary push-10-r">
                                     <input type="radio" name="semestre" value="1" checked=""><span></span> I Semestre
@@ -103,25 +103,28 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                     </ul>
                     <div class="tab-content">
                         <div class="tab-pane active" id="contenido-notas">
-                           <div class="table table-responsive">
-                                <h3 class="text-center">Notas</h3>
-                                <table class="table table-hover table-bordered" id="Table-notas-alumnos">
+                            <h3 class="text-center push-10-t push-10" id="mis-notas-titulo">Notas</h3>
+                            <div class="alert alert-info mis-notas-aviso" role="status" hidden></div>
+                            <div class="alert alert-danger mis-notas-error" role="alert" hidden>
+                                <span></span>
+                                <button type="button" class="btn btn-sm btn-default">Reintentar</button>
+                            </div>
+                            <div class="alert alert-warning" id="mis-notas-mensaje" role="status" hidden></div>
+                            <div class="table-responsive" id="mis-notas-tabla" hidden>
+                                <table class="table table-hover table-bordered">
                                     <thead></thead>
                                     <tbody></tbody>
                                 </table>
-                           </div>
+                            </div>
                         </div>
                         <div class="tab-pane" id="contenido-solvencia">
-                            <h3 class=""></h3>
-                            <div class="row">
-                                <div class="col-sm-4 col-md-4 col-lg-4"></div>
-                                <div class="col-sm-4 col-md-4 col-lg-4">
-                                    <h3 class="text-center">Pagos</h3>
-                                    <ul class="list-unstyled" id="mensualidadespagadasyporpagar">
-                                    </ul>
-                                </div>
-                                <div class="col-sm-4 col-md-4 col-lg-4"></div>
+                            <h3 class="text-center push-10-t push-10" id="mi-solvencia-titulo">Pagos</h3>
+                            <div class="alert alert-info mis-notas-aviso" role="status" hidden></div>
+                            <div class="alert alert-danger mis-notas-error" role="alert" hidden>
+                                <span></span>
+                                <button type="button" class="btn btn-sm btn-default">Reintentar</button>
                             </div>
+                            <div class="block-content" id="mi-solvencia" hidden></div>
                         </div>
                         <div class="tab-pane" id="contenido-faltas">
                             <table class="table table-hover table-bordered" id="Table-faltas-alumnos">
@@ -150,4 +153,6 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
  </div>
 </div>
 
-<script type="text/javascript" src="{{asset('app/js/dashboard/usuariosestudiantes.js')}}"></script>
+<script type="text/javascript" src="{{asset('app/js/e_learning/errores-de-tareas.js')}}?version={{ config('version.numero') }}"></script>
+<script type="text/javascript" src="{{asset('app/js/dashboard/notas-del-alumno.js')}}?version={{ config('version.numero') }}"></script>
+<script type="text/javascript" src="{{asset('app/js/dashboard/usuariosestudiantes.js')}}?version={{ config('version.numero') }}"></script>

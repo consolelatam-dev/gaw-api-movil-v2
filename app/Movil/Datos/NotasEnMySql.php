@@ -10,17 +10,18 @@ use Illuminate\Support\Facades\DB;
 
 class NotasEnMySql implements Notas
 {
-    /** Los cursos que el colegio tiene activos. El periodo 2 es solo de grados semestrales, que hoy no hay. */
+    /** Los cursos que el colegio tiene activos. */
     const DE_CURSOS_ACTIVOS = 'notas n
-        JOIN docente_cursos dc ON dc.id = n.docente_curso_id AND dc.estado = 1 AND dc.periodo = 1 AND dc.deleted_at IS NULL';
+        JOIN docente_cursos dc ON dc.id = n.docente_curso_id AND dc.estado = 1 AND dc.deleted_at IS NULL';
 
     public function inscripciones($alumnoId, DateTimeInterface $hoy)
     {
         // Vencido es lo mismo que en la pantalla de cobranza: pendiente y con la fecha límite ya pasada
         $filas = DB::select(
             'SELECT f.id, c.ciclo, g.nombre, s.letra, g.cantidad_ingreso_notas AS unidades,
+                    c.id AS ciclo_id, g.es_semestral,
                     EXISTS (SELECT 1 FROM ' . self::DE_CURSOS_ACTIVOS . '
-                             WHERE n.ficha_inscripcion_id = f.id AND n.deleted_at IS NULL
+                             WHERE n.ficha_inscripcion_id = f.id AND n.deleted_at IS NULL AND dc.periodo = 1
                                AND COALESCE(n.nota1, n.nota2, n.nota3, n.nota4) IS NOT NULL) AS tiene_notas,
                     EXISTS (SELECT 1 FROM ficha_inscripcion_cargos fc
                              WHERE fc.ficha_inscripcion_id = f.id AND fc.deleted_at IS NULL
@@ -42,20 +43,22 @@ class NotasEnMySql implements Notas
                 trim(trim($fila->nombre) . ' ' . $fila->letra),
                 $fila->unidades,
                 $fila->tiene_notas,
-                $fila->bloqueada
+                $fila->bloqueada,
+                $fila->ciclo_id,
+                $fila->es_semestral
             );
         }, $filas);
     }
 
-    public function cursos(Inscripcion $inscripcion)
+    public function cursos(Inscripcion $inscripcion, $semestre = 1)
     {
         $filas = DB::select(
             'SELECT cu.nombre, n.nota1, n.nota2, n.nota3, n.nota4
                FROM ' . self::DE_CURSOS_ACTIVOS . '
                JOIN cursos cu ON cu.id = dc.curso_id
-              WHERE n.ficha_inscripcion_id = ? AND n.deleted_at IS NULL
+              WHERE n.ficha_inscripcion_id = ? AND n.deleted_at IS NULL AND dc.periodo = ?
               ORDER BY cu.nombre, n.id',
-            [$inscripcion->id]
+            [$inscripcion->id, $semestre]
         );
 
         return array_map(function ($fila) use ($inscripcion) {

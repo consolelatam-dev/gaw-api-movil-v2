@@ -10,7 +10,8 @@ require_once __DIR__ . '/UsuariosDePrueba.php';
 require_once __DIR__ . '/SeccionConNotas.php';
 
 /**
- * Pruebas de caracterización (W-07): qué notas muestran HOY el panel del alumno y del encargado, y la ficha de inscripción.
+ * Pruebas de caracterización (W-07): qué notas muestran HOY el panel del encargado y la ficha de inscripción. El alumno ve las
+ * suyas con otras reglas desde la W-15: NotasYSolvenciaDelAlumnoTest.
  * Junto con ReportesDeNotasTest, son todas las pantallas de la web que leen las notas de unidad.
  */
 class PanelYFichaConNotasTest extends TestCase
@@ -26,18 +27,7 @@ class PanelYFichaConNotasTest extends TestCase
         'Lectura' => [80, 70, 90, 100], 'Ciencias' => [55, 61, 0, 0], 'Ajedrez' => [20, 20, 20, 20], 'Seminario' => [75, 0, 0, 0],
     ];
 
-    /** Una nota vacía se muestra como 0. Corregirlo es de la W-15. */
-    public function testElPanelDelAlumnoMuestraLasVaciasComoCero()
-    {
-        $this->crearSeccionConNotas();
-
-        $panel = $this->panelDelAlumno('Ana');
-
-        $this->assertEquals(self::LAS_DE_ANA, $this->notasPorCurso($panel['notas']));
-        $this->assertEquals(4, $panel['cantidad_ingreso_notas']);
-    }
-
-    public function testElPanelDelEncargadoMuestraLoMismo()
+    public function testElPanelDelEncargadoMuestraLasVaciasComoCero()
     {
         $this->crearSeccionConNotas();
 
@@ -81,20 +71,12 @@ class PanelYFichaConNotasTest extends TestCase
         $pantallas = [];
         foreach (['Ana', 'Beto'] as $alumno) {
             $pantallas[$alumno] = [
-                'panel del alumno' => $this->panelDelAlumno($alumno),
                 'panel del encargado' => $this->panelDelEncargado($alumno),
                 'ficha' => $this->fichaDeInscripcion($alumno),
             ];
         }
 
         return $pantallas;
-    }
-
-    private function panelDelAlumno($alumno)
-    {
-        $this->actingAs(App\User::find($this->alumnoDe($alumno)));
-
-        return $this->registros('ws/web/dashboard');
     }
 
     private function panelDelEncargado($alumno)

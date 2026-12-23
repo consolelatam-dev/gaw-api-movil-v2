@@ -14,8 +14,13 @@ class CursoConNotas
         $this->notas = (new NotasPorUnidad($notas))->notas;
     }
 
-    public function promedio()
+    public function promedio($decimales = 0)
     {
-        return (new NotasPorUnidad($this->notas))->promedio();
+        return (new NotasPorUnidad($this->notas))->promedio($decimales);
+    }
+
+    public function unidadesConNota()
+    {
+        return (new NotasPorUnidad($this->notas))->cuantasPuestas();
     }
 }
