@@ -575,6 +575,11 @@ $(document).ready(function () {
 
     /* Change value grados activos */
     $('#lst-docente-cursos').on('change', function () {
+        if(!puedePerderLoEscrito()){
+            // change.select2 solo actualiza lo que muestra la lista: no vuelve a entrar acá
+            $(this).val(idCursoSeleccionado).trigger('change.select2');
+            return;
+        }
         idCursoSeleccionado = $(this).val();
         notasByCurso(idCursoSeleccionado);
     });
@@ -603,6 +608,30 @@ $(document).ready(function () {
         return nota === null ? '' : String(nota);
     }
 
+    function botonesDeColumna(unidad){
+        return '<button class="btn btn-info btn-sm btn-head-add-nota" data-nota="' + unidad + '" title="Agregar / Editar notas"><i class="fa fa-pencil"></i> Editar</button>'
+            + '<button class="btn btn-success btn-sm btn-head-save-nota" data-nota="' + unidad + '" title="Guardar los cambios" style="display: none;"><i class="fa fa-save"></i> Guardar</button> '
+            + '<button class="btn btn-default btn-sm btn-head-cancel-nota" data-nota="' + unidad + '" title="Volver a las notas guardadas" style="display: none;">Cancelar</button>';
+    }
+
+    /** Con unidades vacías el promedio las cuenta como 0, igual que la boleta: va en gris y dice cuántas faltan. */
+    function celdaDePromedio(nota, unidades){
+        var faltan = nota.fin_ingreso_notas ? 0 : unidadesVacias(nota, unidades);
+        if(faltan > 0){
+            return '<td class="text-muted"><h3>' + nota.promedio + '</h3><small>' + (faltan === 1 ? 'Falta 1 nota' : 'Faltan ' + faltan + ' notas') + '</small></td>';
+        }
+        return '<td style="color:' + nota.promedio_color + '"><h3>' + nota.promedio + '</h3>'
+            + '<small style="color:' + nota.promedio_color + '">' + (nota.fin_ingreso_notas ? ' ' + nota.resultado : '') + '</small></td>';
+    }
+
+    function unidadesVacias(nota, unidades){
+        var vacias = 0;
+        for(var unidad = 1; unidad <= unidades; unidad++){
+            if(nota['nota' + unidad] === null){ vacias++; }
+        }
+        return vacias;
+    }
+
     function contentListNotasCurso(record){
         var printHead = '';
         var printBody = '';
@@ -619,8 +648,7 @@ $(document).ready(function () {
             if(cantidadIngresoNotas == 1 || cantidadIngresoNotas == 2 || cantidadIngresoNotas == 3 || cantidadIngresoNotas == 4){
                 printHead += '<th class="text-center col-head-nota">';
                     if(record.can_added_nota_1){
-                        printHead += '<button class="btn btn-info btn-sm btn-head-add-nota" data-nota="1" title="Agregar / Editar notas"><i class="fa fa-check"></i></button>' ;
-                        printHead += '<button class="btn  btn-success btn-sm btn-head-save-nota" data-nota="1" title="Guardar los cambios" style="display: none;"> <i class="fa fa-save"></i></button>';
+                        printHead += botonesDeColumna(1);
                     }
                 printHead += '</th>';
             }
@@ -628,8 +656,7 @@ $(document).ready(function () {
             if(cantidadIngresoNotas == 2 || cantidadIngresoNotas == 3 || cantidadIngresoNotas == 4){
                 printHead += '<th class="text-center col-head-nota">';
                     if(record.can_added_nota_2){
-                        printHead += '<button class="btn btn-info btn-sm btn-head-add-nota" data-nota="2" title="Agregar / Editar notas"><i class="fa fa-check"></i></button>' ;
-                        printHead += '<button class="btn  btn-success btn-sm btn-head-save-nota" data-nota="2" title="Guardar los cambios" style="display: none;"> <i class="fa fa-save"></i></button>';
+                        printHead += botonesDeColumna(2);
                     }
                 printHead += '</th>';
             }
@@ -637,8 +664,7 @@ $(document).ready(function () {
             if(cantidadIngresoNotas == 3 || cantidadIngresoNotas == 4){
                 printHead += '<th class="text-center col-head-nota">';
                     if(record.can_added_nota_3){
-                        printHead += '<button class="btn btn-info btn-sm btn-head-add-nota" data-nota="3" title="Agregar / Editar notas"><i class="fa fa-check"></i></button>' ;
-                        printHead += '<button class="btn  btn-success btn-sm btn-head-save-nota" data-nota="3" title="Guardar los cambios" style="display: none;"> <i class="fa fa-save"></i></button>';
+                        printHead += botonesDeColumna(3);
                     }
                 printHead += '</th>';
             }
@@ -646,8 +672,7 @@ $(document).ready(function () {
             if(cantidadIngresoNotas == 4 ){
                 printHead += '<th class="text-center col-head-nota">';
                     if(record.can_added_nota_4){
-                        printHead += '<button class="btn btn-info btn-sm btn-head-add-nota" data-nota="4" title="Agregar / Editar notas"><i class="fa fa-check"></i></button>' ;
-                        printHead += '<button class="btn  btn-success btn-sm btn-head-save-nota" data-nota="4" title="Guardar los cambios" style="display: none;"> <i class="fa fa-save"></i></button>';
+                        printHead += botonesDeColumna(4);
                     }
                 printHead += '</th>';
             }
@@ -726,9 +751,7 @@ $(document).ready(function () {
                         printBody += '</div>';
                     printBody += '</td>';
                 }
-                printBody += '<td style="color:'+ nota.promedio_color+'"><h3>'+nota.promedio +'</h3>';
-                printBody += '<small style="color:'+ nota.promedio_color +'">'+ (nota.fin_ingreso_notas ? ' ' +  nota.resultado  : '') +'</small>';
-                printBody += '</td>';
+                printBody += celdaDePromedio(nota, cantidadIngresoNotas);
             printBody +='</tr>';
         });
 
@@ -764,9 +787,9 @@ $(document).ready(function () {
 
     $('#table-notas-alumnos thead').on('click','.col-head-nota .btn-head-add-nota',function(){
         $('.btn-head-add-nota').css("display", "none");
-        $('.btn-head-save-nota').css("display", "none");
+        $('.btn-head-save-nota, .btn-head-cancel-nota').css("display", "none");
         $('#btn-fin-in-notas').css("display", "none");
-        $(this).parent().find('.btn-head-save-nota').removeStyle('display');
+        $(this).parent().find('.btn-head-save-nota, .btn-head-cancel-nota').show();
         enableInputsNotasByBimestre( $(this).data('nota') );
     });
 
@@ -877,21 +900,73 @@ $(document).ready(function () {
             + "\nYa no podrá editar las notas.";
     }
 
-    function hideBtnHeadSaveNotas(){
-        $('.btn-head-add-nota').removeStyle("display", "none");
-        $('.btn-head-save-nota').css("display", "none");
-        $('#btn-fin-in-notas').removeStyle("display", "none");
+    /** Vuelve a las notas que trajo el servidor y cierra la columna. No guarda nada. */
+    function descartarLoEscrito(){
+        $('#content-assign-notas #table-notas-alumnos tbody .input-nota-is-valid').each(function(){
+            $(this).val($(this).attr('data-original')).prop('disabled', true).parent().parent().removeClass('has-error has-success');
+        });
+        $('.btn-head-save-nota, .btn-head-cancel-nota').hide();
+        $('.btn-head-add-nota, #btn-fin-in-notas').show();
     }
+
+    $('#table-notas-alumnos thead').on('click','.btn-head-cancel-nota',function(){
+        if(inProcess){
+            $.notify({ icon: "fa fa-warning", message: "Las notas se están guardando. Espere un momento." }, { type: "warning", z_index: 10000, delay: 5000 });
+            return;
+        }
+        if(puedePerderLoEscrito()){
+            descartarLoEscrito();
+        }
+    });
+
+    /** Cuántas notas escritas todavía no están guardadas. Solo cuenta la columna abierta de la tabla que se ve. */
+    function notasSinGuardar(){
+        var abierta = $('#content-assign-notas:visible .btn-head-save-nota:visible').data('nota');
+        return abierta ? notasCambiadas(abierta).length : 0;
+    }
+
+    /** Si hay notas sin guardar, pregunta. Al aceptar las descarta, para no volver a preguntar por las mismas. */
+    function puedePerderLoEscrito(){
+        var cuantas = notasSinGuardar();
+        if(cuantas === 0){
+            return true;
+        }
+        var acepta = confirm("Hay notas sin guardar: " + cuantas + ". \nSi continúa, se pierden. ¿Desea continuar?");
+        if(acepta){
+            descartarLoEscrito();
+        }
+        return acepta;
+    }
+
+    /** El enrutador (Sammy) llama acá antes de cambiar de pantalla, sea por el menú, por Atrás o por la dirección. Con false, no cambia. */
+    function puedeCambiarDePantalla(){
+        if(location.hash === '#/gestiongrados' || puedePerderLoEscrito()){
+            return true;
+        }
+        history.replaceState(null, '', '#/gestiongrados');
+        // Sin esto, el enrutador cree que ya está en la otra pantalla y el siguiente clic no haría nada
+        sammy.last_location = ['get', sammy.getLocation()];
+        return false;
+    }
+
+    function avisarAlCerrar(e){
+        if(notasSinGuardar() > 0){
+            e.preventDefault();
+            return 'Hay notas sin guardar.'; // Los navegadores de hoy muestran su propio mensaje
+        }
+    }
+
+    // Este archivo se vuelve a cargar cada vez que se entra a Grados: se registra una sola vez y se usa la última versión
+    if(!window.guardiaDeNotas){
+        sammy.before(function(){ return window.guardiaDeNotas(); });
+    }
+    window.guardiaDeNotas = puedeCambiarDePantalla;
+    $(window).off('beforeunload.notas').on('beforeunload.notas', avisarAlCerrar);
 
     /** Habilitar columna para ingreso de notas del bimestre seleccionado */
     function enableInputsNotasByBimestre(bimestre){
         // Solo pinta: abrir la columna no puede cambiar una nota
         $('.input-nota-'+bimestre).removeAttr("disabled").each(function(){ pintarNota($(this)); });
-    }
-
-    /** Deshabilitar columna para ingreso de notas del bimestre seleccionado */
-    function disableInputsNotasByBimestre(bimestre){
-        $('.input-nota-'+bimestre).attr("disabled","");
     }
 
     /** Fin modulo de notas */
@@ -1120,6 +1195,9 @@ $(document).ready(function () {
 
     /** Btn hide content cursos disponibles and show content grado */
     $('.btn-content-grado').on('click', function () {
+        if(!puedePerderLoEscrito()){
+            return;
+        }
         hideContent();
         $("#grado-seleccionado").show();
         listCursosToRecordGrado = [];

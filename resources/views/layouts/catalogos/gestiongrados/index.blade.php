@@ -29,12 +29,9 @@
             <h2 class="block-title text-center">Gestión de los grados activos</h2>
         </div>
         <div class="block-content" id="grado-seleccionado">
-            <div class="alert alert-danger">
-                <h4><strong><i class="fa fa-info"></i> Información</strong></h4>
-                <h5>¡Módulo de recuperación esta listo! , Si en la lista de cursos aparece un botón rojo , eso quiere
-                    decir que en su curso, un estudiante esta en recuperación o perdió el grado. Es necesario que hayas
-                    finalizado el ingreso de notas y que los demás maestros hayan finalizado el ingreso de notas en los
-                    cursos que comparten grado con tigo. (Click en el botón Rojo para continuar).</h5>
+            <div class="alert alert-info">
+                <p><i class="fa fa-info-circle"></i> El botón rojo de un curso abre la recuperación. Aparece al finalizar el curso, si algún alumno lo
+                    perdió. Antes de usarlo, espere a que los demás docentes del grado finalicen: hasta entonces no se sabe quién perdió el grado.</p>
             </div>
             <div class="row">
                 <div class="col-sm-6">
