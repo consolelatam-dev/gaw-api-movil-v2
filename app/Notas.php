@@ -154,10 +154,6 @@ class Notas extends Model
         return Auth::user()->isAdmin() || Auth::user()->isTeacher();
     }
 
-    public static function canBeAdded($notas){
-        return count( array_filter($notas, function($x) {return is_null($x); }) ) === 0;
-    }
-
     public static function closeInNotas($array){
         return count( array_filter($array, function($x) {return $x == 0; }) ) === 0;
     }

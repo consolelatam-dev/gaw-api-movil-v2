@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Notas;
 use App\DocenteCursos;
+use App\Docencia\CierreDeNotas;
 use App\Docencia\NotaDeUnidad;
 use App\CicloGrados;
 use Hashids;
@@ -26,25 +27,20 @@ class NotasController extends Controller
 
 	public function ConsultarNotasXCurso($id)
 	{
-		$idDocenteCurso = $this->exigirClase($id)->id;
+		$clase = $this->exigirClase($id);
 
 		try {
+			$cierre = new CierreDeNotas($clase);
 			$notas = new Collection();
-			$cargadas = new Collection();
-			$closedNotas = new Collection();
 
 			$registro = new \stdClass; //  new class{};  (object)[];
 			$cantNotasGrado = new \stdClass;
 
 			$docenteCurso = DocenteCursos::with(['ciclogrado' => function($q) use ($cantNotasGrado){
 				$cantNotasGrado->cantidad_notas = $q->first()->grado->cantidad_ingreso_notas;
-			}, 'docente', 'curso', 'notas' => function ($query) use ($notas, $cantNotasGrado, $cargadas, $closedNotas) {
-				$query->each(function (Notas $nota) use ($notas, $cantNotasGrado, $cargadas, $closedNotas) {
+			}, 'docente', 'curso', 'notas' => function ($query) use ($notas, $cantNotasGrado) {
+				$query->each(function (Notas $nota) use ($notas, $cantNotasGrado) {
 					$credits = array($nota->nota1, $nota->nota2, $nota->nota3, $nota->nota4);
-					foreach (['nota1', 'nota2', 'nota3', 'nota4'] as $unidad) {
-						$cargadas->push($nota->getOriginal($unidad));
-					}
-					$closedNotas->push($nota->getOriginal('finalizar_ingreso_bimestres'));
 					$promedio = Notas::calcularPromedio($credits, $cantNotasGrado->cantidad_notas);
 					$notas->push([
 						'id_nota' => $nota->id_hash,
@@ -65,11 +61,9 @@ class NotasController extends Controller
 						'fin_ingreso_notas' => $nota->finalizar_ingreso_bimestres
 					]);
 				});
-			}])->find($idDocenteCurso);
+			}])->find($clase->id);
 
-			
-			$closeNotas = Notas::canBeAdded($cargadas->all());
-			$isClosedInNotas = Notas::closeInNotas($closedNotas->values()->all());
+			$isClosedInNotas = $cierre->yaEstaFinalizada();
 
 			if ($docenteCurso) {
 				$registro->grado = $docenteCurso->ciclogrado->gradocompleto;
@@ -84,7 +78,9 @@ class NotasController extends Controller
 				$registro->can_added_nota_2 = !$isClosedInNotas;
 				$registro->can_added_nota_3 = !$isClosedInNotas;
 				$registro->can_added_nota_4 = !$isClosedInNotas;
-				$registro->can_close_added_notas = ( $closeNotas && !$isClosedInNotas ) ? true: false;
+				$registro->can_close_added_notas = $cierre->sePuede();
+				$registro->aprueban = $cierre->cuantosAprueban();
+				$registro->reprueban = $cierre->cuantosReprueban();
 				$registro->notas = $notas->sortBy('estudiante')->values()->all();
 			}
 			
@@ -167,29 +163,15 @@ class NotasController extends Controller
 	{
 		$docenteCurso = $this->exigirClase($request->docente_curso_id);
 		$this->exigirNotasDeLaClase($docenteCurso, $request->notas);
+		// La lista de la pantalla puede ser vieja: se finaliza a los inscritos que dice la base
+		$cierre = new CierreDeNotas($docenteCurso);
+		$this->exigirQueSePuedaFinalizar($cierre);
 
 		try {
 			\DB::beginTransaction();
-
-			$cantNotasGrado = $docenteCurso->ciclogrado->grado->cantidad_ingreso_notas;
-			
-			$notas = json_decode($request->notas, true);
-
-			foreach ($notas as $value){
-				$idNota = Hashids::decode($value['idnota'])[0];
-				$updateNota = Notas::find($idNota);
-				$notas = array($updateNota->nota1, $updateNota->nota2, $updateNota->nota3, $updateNota->nota4);
-				$promedio = Notas::calcularPromedio($notas, $cantNotasGrado);
-				$updateNota->resultado = $promedio < 60 ? false : true;
-				$updateNota->finalizar_ingreso_bimestres = true;
-				$updateNota->save();
-
-				if(!$updateNota){
-					throw new \Exception("Ocurrio un error almacenando las notas.");
-				}
-			}
+			$cierre->finalizar();
 			\DB::commit();
-			$this->message = "Las notas se almacenaron exitosamente.";
+			$this->message = "El ingreso de notas se finalizó.";
 			$this->result = true;
 			$this->statusCode = 200;
 
@@ -212,6 +194,19 @@ class NotasController extends Controller
 	private function notaParaLaPantalla(Notas $nota, $unidad)
 	{
 		return is_null($nota->getOriginal($unidad)) ? null : $nota->$unidad;
+	}
+
+	private function exigirQueSePuedaFinalizar(CierreDeNotas $cierre)
+	{
+		if ($cierre->yaEstaFinalizada()) {
+			$this->rechazar(409, 'Esta clase ya estaba finalizada. No cambió nada.');
+		}
+		$incompletas = $cierre->incompletas();
+		if (!$incompletas->isEmpty()) {
+			$estudiante = $incompletas->first()->fichaestudiante->solo_estudiante->nombre_completo;
+			$otros = $incompletas->count() - 1;
+			$this->rechazar(422, "Faltan notas de $estudiante" . ($otros ? " y de $otros más" : '') . '. No se finalizó la clase.');
+		}
 	}
 
 	private function exigirClaseAbierta(DocenteCursos $clase)

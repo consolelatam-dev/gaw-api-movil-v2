@@ -654,7 +654,7 @@ $(document).ready(function () {
 
             printHead += '<th class="text-center col-head-nota">';
                 if(record.can_close_added_notas){
-                    printHead += '<button class="btn btn-info xs" id="btn-fin-in-notas"><i class="fa fa-save"></i> Finalizar</button>'
+                    printHead += '<button class="btn btn-info xs" id="btn-fin-in-notas" data-aprueban="' + record.aprueban + '" data-reprueban="' + record.reprueban + '"><i class="fa fa-save"></i> Finalizar</button>'
                 }
             printHead += '</th>';
         }
@@ -861,7 +861,7 @@ $(document).ready(function () {
     /** Finalizar ingreso de notas */
     $('#content-assign-notas #table-notas-alumnos').on('click','#btn-fin-in-notas',function( e ){
         e.preventDefault();
-        if(confirm("¿Esta seguro de terminar el ingreso de notas al curso? \nYa no prodra editar las notas.")){ 
+        if(confirm(preguntaAntesDeFinalizar($(this).data('aprueban'), $(this).data('reprueban')))){
             var notas = [];
             $('#content-assign-notas #table-notas-alumnos .fila-notas-estudiante').each(function(){
                 notas.push({idnota: $(this).attr('data-idnota')});
@@ -869,6 +869,13 @@ $(document).ready(function () {
             enviarNotas("ws/web/finalizaringresonotasbimestres", {docente_curso_id: idCursoSeleccionado, notas : JSON.stringify(notas)}, $(this));
         }
     });
+
+    /** Si nadie aprueba, lo más probable es que las notas se sumen en lugar de ser sobre 100. */
+    function preguntaAntesDeFinalizar(aprueban, reprueban){
+        return "¿Está seguro de terminar el ingreso de notas al curso? \nAprueban: " + aprueban + "\nReprueban: " + reprueban
+            + (aprueban === 0 ? "\nATENCIÓN: ningún alumno aprueba. El promedio espera notas sobre 100 en cada unidad." : "")
+            + "\nYa no podrá editar las notas.";
+    }
 
     function hideBtnHeadSaveNotas(){
         $('.btn-head-add-nota').removeStyle("display", "none");

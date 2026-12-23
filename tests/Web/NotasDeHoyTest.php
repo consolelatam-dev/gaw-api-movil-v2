@@ -137,19 +137,81 @@ class NotasDeHoyTest extends TestCase
         $this->assertFalse($this->verClase('Lectura')['can_close_added_notas']);
     }
 
-    /** Defecto (W-08): exige la nota 4 en un grado que no la tiene. */
-    public function testUnGradoDeTresUnidadesNoSePuedeFinalizar()
+    /** W-08: se exigen las unidades del grado, no siempre cuatro. */
+    public function testUnGradoDeTresUnidadesSeFinalizaSinLaNotaCuatro()
     {
         $this->crearSeccionConNotas(3);
         DB::table('notas')->where('docente_curso_id', $this->clases['Lectura'])->update(['nota4' => null]);
 
-        $this->assertSame([true, true, true, true, false], $this->permitido('Lectura'));
+        $this->assertSame([true, true, true, true, true], $this->permitido('Lectura'));
+        $this->assertTrue($this->finalizar('Lectura', ['Ana', 'Beto']));
+
+        $this->assertSame([1, 1], $this->cierre('Ana', 'Lectura'));
+        $this->assertSame([1, 1], $this->cierre('Beto', 'Lectura'));
+    }
+
+    public function testUnGradoDeTresUnidadesNoSeFinalizaSinLaNotaTres()
+    {
+        $this->crearSeccionConNotas(3);
+        DB::table('notas')->where('id', $this->filaDe('Ana', 'Lectura')->id)->update(['nota3' => null]);
+
+        $this->assertFalse($this->verClase('Lectura')['can_close_added_notas']);
+        $this->assertFalse($this->finalizar('Lectura', ['Ana', 'Beto']));
+    }
+
+    /** Práctica Supervisada en LS21: tres unidades y cuatro notas. El cálculo es el de siempre: suma las cuatro y divide entre tres. */
+    public function testUnaNotaCuatroEnUnGradoDeTresSigueContando()
+    {
+        $this->crearSeccionConNotas(3);
+        $this->ponerNotas($this->fichas['Ana'], $this->clases['Lectura'], [45, 45, 45, 45]);
+
+        $this->assertTrue($this->finalizar('Lectura', ['Ana', 'Beto']));
+
+        $this->assertSame([1, 1], $this->cierre('Ana', 'Lectura'));
+    }
+
+    /** W-08: lo que la pantalla muestra antes de confirmar es lo que después queda guardado. */
+    public function testDiceCuantosApruebanAntesDeFinalizar()
+    {
+        $this->crearSeccionConNotas();
+        $this->ponerNotas($this->fichas['Beto'], $this->clases['Lectura'], [15, 15, 15, 55]);
+
+        $clase = $this->verClase('Lectura');
+        $this->finalizar('Lectura', ['Ana', 'Beto']);
+
+        $this->assertSame([1, 1], [$clase['aprueban'], $clase['reprueban']]);
+        $this->assertSame([1, 1], $this->cierre('Ana', 'Lectura'));
+        $this->assertSame([0, 1], $this->cierre('Beto', 'Lectura'));
+    }
+
+    /** W-08: una pantalla abierta desde antes puede no traer a quien se inscribió después. */
+    public function testFinalizaATodosLosInscritosAunqueLaListaTraigaUno()
+    {
+        $this->crearSeccionConNotas();
+
+        $this->assertTrue($this->finalizar('Lectura', ['Ana']));
+
+        $this->assertSame([1, 1], $this->cierre('Beto', 'Lectura'));
+        $this->assertEmpty($this->filaDe('Carla', 'Lectura')->finalizar_ingreso_bimestres, 'Retirada');
+    }
+
+    public function testUnaClaseYaFinalizadaNoCambia()
+    {
+        $this->crearSeccionConNotas();
+        $this->finalizar('Lectura', ['Ana', 'Beto']);
+        DB::table('notas')->where('id', $this->filaDe('Ana', 'Lectura')->id)->update(['resultado' => 0]);
+
+        $this->assertFalse($this->finalizar('Lectura', ['Ana', 'Beto']));
+
+        $this->assertResponseStatus(409);
+        $this->assertSame([0, 1], $this->cierre('Ana', 'Lectura'), 'No recalcula');
     }
 
     /** El promedio se redondea antes de compararlo con 60: 59.5 aprueba. */
     public function testFinalizarCalculaQuienAprobo()
     {
         $this->crearSeccionConNotas();
+        DB::table('ficha_inscripciones')->where('id', $this->fichas['Carla'])->update(['estado' => 1]);
         $this->ponerNotas($this->fichas['Carla'], $this->clases['Lectura'], [60, 59, 59, 59]);
 
         $this->assertTrue($this->finalizar('Lectura', ['Ana', 'Beto', 'Carla']));
@@ -170,15 +232,18 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame([1, 1], $this->cierre('Ana', 'Lectura'));
     }
 
-    /** Defecto (W-08): el servidor no revisa que estén todas. Las vacías cuentan como 0. */
-    public function testFinalizaConNotasVacias()
+    /** W-08: el servidor revisa a toda la clase, no solo a los que manda la pantalla, y dice de quién falta. */
+    public function testConNotasVaciasNoFinalizaANadie()
     {
         $this->crearSeccionConNotas();
+        $this->ponerNotas($this->fichas['Ana'], $this->clases['Ciencias'], [55, 61, 70, 80]);
 
-        $this->assertTrue($this->finalizar('Ciencias', ['Ana']));
+        $this->assertFalse($this->finalizar('Ciencias', ['Ana']));
 
-        $this->assertSame([0, 1], $this->cierre('Ana', 'Ciencias'));
-        $this->assertSame([55, 61, null, null], $this->notas('Ana', 'Ciencias'));
+        $this->assertResponseStatus(422);
+        $this->assertContains('Pérez Beto', $this->cuerpo()['message']);
+        $this->assertEmpty($this->filaDe('Ana', 'Ciencias')->finalizar_ingreso_bimestres);
+        $this->assertSame([55, 61, 70, 80], $this->notas('Ana', 'Ciencias'));
     }
 
     /** Hasta el mínimo de cursos del grado va a recuperación; con más, pierde el grado. */
@@ -186,8 +251,10 @@ class NotasDeHoyTest extends TestCase
     {
         $this->crearSeccionConNotas();
         $this->minimoDeCursosAPerder(1);
+        $this->convertirVaciasEnCero();
+        $this->ponerNotas($this->fichas['Ana'], $this->clases['Seminario'], [75, 75, 75, 75]);
         $this->finalizar('Ciencias', ['Ana', 'Beto']);
-        $this->finalizar('Seminario', ['Beto']);
+        $this->finalizar('Seminario', ['Ana', 'Beto']);
 
         $registro = $this->verRecuperacion('Ciencias');
 

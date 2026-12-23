@@ -185,6 +185,8 @@ class NotasDeOtraClaseTest extends TestCase
     private function comprobarQuePuedeTodo(User $usuario, $clase, $ficha)
     {
         $nota = $this->notaDe($ficha, $clase);
+        // W-08: solo se finaliza una clase completa
+        $this->ponerNotas($ficha, $clase, [null, 40, 40, 40]);
 
         $this->assertTrue($this->cargar($usuario, $clase, $nota, 40));
         $this->assertTrue($this->finalizar($usuario, $clase, $nota));
