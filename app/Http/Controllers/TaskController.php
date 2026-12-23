@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\AssignedTask;
-use App\Docencia\TareasConEntregas;
 use App\Task;
 use App\Movil\Nucleo\Planificacion\Textos;
 use App\TaskDTO;
@@ -658,17 +657,7 @@ class TaskController extends Controller
             $userId = $user->id;
             $tasks = [];
 
-            if($user->isTeacher()) {
-                $tasks = app(TareasConEntregas::class)->ejecutar($user, $courseUnitId);
-
-                if(is_null($tasks)) {
-                    $this->statusCode = 404;
-                    $this->result     = false;
-                    $this->message    = 'No encontramos esa unidad entre tus cursos.';
-                    $this->records    = [];
-                    return;
-                }
-            } else if($user->isStudent()) {
+            if($user->isStudent()) {
                 $tasks = Task::whereHas('topic', function($query) use ($courseUnitId) {
                     $query->whereHas('courseUnit', function($query) use ($courseUnitId) {
                         $query->whereId($courseUnitId);

@@ -6,7 +6,6 @@
  */
 function crearVentanasDeTareas(alGuardar) {
     const RUTA = "ws/web/tareas-docente/";
-    const SIN_SESION = "Tu sesión terminó. Vuelve a entrar para seguir.";
 
     function redondear(numero) {
         return Math.round(numero * 100) / 100;
@@ -22,12 +21,6 @@ function crearVentanasDeTareas(alGuardar) {
     function leerFecha(texto) {
         const partes = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d)$/.exec(texto);
         return partes ? partes[3] + "-" + partes[2] + "-" + partes[1] + "T" + partes[4] + ":00" : null;
-    }
-
-    function mensajeDe(respuesta, siNoSeSabe) {
-        if(respuesta.status === 401) return SIN_SESION;
-        const error = respuesta.responseJSON && respuesta.responseJSON.error;
-        return error && error.mensaje ? error.mensaje : siNoSeSabe;
     }
 
     function avisar(texto, tipo) {
@@ -92,7 +85,7 @@ function crearVentanasDeTareas(alGuardar) {
                 .fail(function(respuesta) {
                     ocupado(false);
                     const error = respuesta.responseJSON && respuesta.responseJSON.error;
-                    marcar(error && error.campo, mensajeDe(respuesta, respuesta.status === 0 && metodo === "POST"
+                    marcar(error && error.campo, mensajeDeError(respuesta, respuesta.status === 0 && metodo === "POST"
                         ? "Se cortó la conexión. Antes de guardar otra vez, revisa en la lista si ya aparece."
                         : "No se pudo guardar. Revisa tu conexión e intenta de nuevo."));
                 });
@@ -190,7 +183,7 @@ function crearVentanasDeTareas(alGuardar) {
         $.ajax({ url: RUTA + "unidades/" + unidadId + "/temas", dataType: "json" })
             .done(usar)
             .fail(function(respuesta) {
-                avisar(mensajeDe(respuesta, "No se pudieron cargar los temas. Revisa tu conexión e intenta de nuevo."), "danger");
+                avisar(mensajeDeError(respuesta, "No se pudieron cargar los temas. Revisa tu conexión e intenta de nuevo."), "danger");
             });
     }
 
@@ -320,7 +313,7 @@ function crearVentanasDeTareas(alGuardar) {
             .fail(function(respuesta) {
                 if(tareaId !== tareaPorAsignar) return;
                 $("#asignar-tarea-aviso").prop("hidden", true);
-                errorAlAsignar(mensajeDe(respuesta, "No se pudo cargar la lista. Cierra la ventana e intenta de nuevo."));
+                errorAlAsignar(mensajeDeError(respuesta, "No se pudo cargar la lista. Cierra la ventana e intenta de nuevo."));
             });
     }
 
@@ -351,7 +344,7 @@ function crearVentanasDeTareas(alGuardar) {
             })
             .fail(function(respuesta) {
                 botones.prop("disabled", false);
-                errorAlAsignar(mensajeDe(respuesta, "No se pudo asignar. Revisa tu conexión e intenta de nuevo."));
+                errorAlAsignar(mensajeDeError(respuesta, "No se pudo asignar. Revisa tu conexión e intenta de nuevo."));
             });
     }
 

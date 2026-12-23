@@ -1,11 +1,10 @@
 /**
  * La lista de Tareas del docente: elegir curso y unidad, y ver las tareas agrupadas por tema.
- * Las ventanas de crear, editar y asignar están en ventanas-de-tareas.js. El detalle y calificar siguen en usuariosdocentes.js.
- * Las dos partes reciben el aviso por "acciones".
+ * Las ventanas de crear, editar y asignar están en ventanas-de-tareas.js. Una tarea, con sus entregas, en tarea-del-docente.js.
+ * Las otras partes reciben el aviso por "acciones".
  *
  * acciones.alMostrar()          la lista pasa a ser la pantalla visible
- * acciones.alElegir(datos)      cambió la clase o la unidad: el detalle necesita saber cuál
- * acciones.alAbrirTarea(datos)  mostrar el detalle de una tarea, con sus entregas
+ * acciones.alAbrirTarea(tareaId)  mostrar una tarea, con sus entregas
  * acciones.alCrearTema(unidadId), acciones.alCrearTarea(unidadId), acciones.alEditarTema(tema)   abrir la ventana
  */
 function crearListaDeTareas(acciones) {
@@ -30,9 +29,7 @@ function crearListaDeTareas(acciones) {
 
     function mostrarError(error, reintentar) {
         avisar(null);
-        $("#tareas-docente-error span").text(error.status === 401
-            ? "Tu sesión terminó. Vuelve a entrar para seguir."
-            : "No se pudieron cargar las tareas. Revisa tu conexión e intenta de nuevo.");
+        $("#tareas-docente-error span").text(mensajeDeError(error, "No se pudieron cargar las tareas. Revisa tu conexión e intenta de nuevo."));
         $("#tareas-docente-error button").off("click").on("click", reintentar);
         $("#tareas-docente-error").prop("hidden", false);
     }
@@ -88,7 +85,6 @@ function crearListaDeTareas(acciones) {
             avisar("Este curso no tiene unidades abiertas.");
             return;
         }
-        acciones.alElegir(datosParaElDetalle());
         cargarTemas();
     }
 
@@ -155,7 +151,7 @@ function crearListaDeTareas(acciones) {
             "class": "btn btn-sm btn-info",
             text: tarea.por_calificar > 0 ? "Calificar" : "Abrir",
         }).on("click", function() {
-            abrirTarea(tarea.id);
+            acciones.alAbrirTarea(tarea.id);
         });
 
         return $("<tr></tr>").append(
@@ -167,24 +163,6 @@ function crearListaDeTareas(acciones) {
             $("<td></td>", { "class": "text-right" + (tarea.por_calificar > 0 ? " font-w700 text-danger" : ""), text: tarea.por_calificar }),
             $("<td></td>", { "class": "text-center" }).append(abrir)
         );
-    }
-
-    /** El detalle de hoy necesita la tarea con sus entregas, y la ruta de siempre las da por unidad. Cambia en la W-13. */
-    function abrirTarea(tareaId) {
-        pedir({ url: "ws/web/tasks", type: "POST", data: { course_unit_id: unidad.id } }, function(respuesta) {
-            const tarea = buscar(respuesta.records, tareaId);
-            if(!tarea) {
-                mostrar();
-                return;
-            }
-            acciones.alAbrirTarea($.extend(datosParaElDetalle(), { tareaseleccionada: tarea }));
-        }, function() {
-            abrirTarea(tareaId);
-        });
-    }
-
-    function datosParaElDetalle() {
-        return { cursoseleccionado: { id: clase.id }, unidadseleccionada: { id: unidad.id } };
     }
 
     function recordar() {

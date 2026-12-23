@@ -5,6 +5,7 @@ if (version_compare(PHP_VERSION, '7.2.0', '>=')) {
 
 use App\Http\Middleware\DocenteMiddleware;
 use App\Http\Middleware\SoloDisciplina;
+use App\Http\Middleware\SoloPantallaDelAlumno;
 use App\Movil\Http\SoloSecretaria;
 
 /*
@@ -257,17 +258,23 @@ Route::group(['middleware' => 'auth'], function () {
             Route::put('temas/{tema}', '\App\Movil\Http\PlanificacionEnLaWebController@editarTema')->where('tema', '[0-9]+');
             Route::post('temas/{tema}/tareas', '\App\Movil\Http\PlanificacionEnLaWebController@crearTarea')->where('tema', '[0-9]+');
             Route::put('tareas/{tarea}', '\App\Movil\Http\PlanificacionEnLaWebController@editarTarea')->where('tarea', '[0-9]+');
+            Route::get('tareas/{tarea}', '\App\Movil\Http\EntregasEnLaWebController@ver')->where('tarea', '[0-9]+');
+            Route::put('tareas/{tarea}/entregas/{alumno}/nota', '\App\Movil\Http\EntregasEnLaWebController@calificar')->where(['tarea' => '[0-9]+', 'alumno' => '[0-9]+']);
+            Route::get('tareas/{tarea}/entregas/{alumno}/archivo', '\App\Movil\Http\EntregasEnLaWebController@archivo')->where(['tarea' => '[0-9]+', 'alumno' => '[0-9]+']);
+            Route::get('tareas/{tarea}/comentarios', '\App\Movil\Http\EntregasEnLaWebController@comentarios')->where('tarea', '[0-9]+');
+            Route::post('tareas/{tarea}/comentarios', '\App\Movil\Http\EntregasEnLaWebController@comentar')->where('tarea', '[0-9]+');
             Route::get('tareas/{tarea}/alumnos', '\App\Movil\Http\PlanificacionEnLaWebController@alumnos')->where('tarea', '[0-9]+');
             Route::put('tareas/{tarea}/alumnos', '\App\Movil\Http\PlanificacionEnLaWebController@asignarATodos')->where('tarea', '[0-9]+');
             Route::put('tareas/{tarea}/alumnos/{alumno}', '\App\Movil\Http\PlanificacionEnLaWebController@asignar')->where(['tarea' => '[0-9]+', 'alumno' => '[0-9]+']);
         });
         Route::post('topics', 'TopicController@indexWeb');
-        Route::post('tasks', 'TaskController@indexWeb');
-        Route::post('setScoreTask', 'AssignedTaskController@setScoreTaskWeb');
+        Route::group(['middleware' => [SoloPantallaDelAlumno::class]], function () {
+            Route::post('tasks', 'TaskController@indexWeb');
+            Route::post('taskComments', 'TaskCommentController@indexWeb');
+            Route::post('addTaskComment', 'TaskCommentController@storeWeb');
+        });
         Route::post('deliverTask', 'AssignedTaskController@deliverTaskWeb');
         Route::get('entregas/{asignacion}/archivo', '\App\Movil\Http\ArchivosController@enLaWeb')->where('asignacion', '[0-9]+');
-        Route::post('taskComments', 'TaskCommentController@indexWeb');
-        Route::post('addTaskComment', 'TaskCommentController@storeWeb');
         Route::get('user-chat', 'Chat\UserChatController@loggedInUserChatWeb');
         Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
         Route::post('messages', 'MessageController@messagesBetweenTwoUsers');

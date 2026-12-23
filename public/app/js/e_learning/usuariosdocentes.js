@@ -18,19 +18,26 @@ $(function() {
         alMostrar: function() {
             agregarContenidoASesionStorage("#contenido-maestro-tareas", null);
         },
-        alElegir: function(data) {
-            sessionStorage.setItem("contenidoactivo", JSON.stringify({ contenido: "#contenido-maestro-tareas", data: data }));
+        alAbrirTarea: function(tareaId) {
+            pantallaDeTarea.abrir(tareaId);
         },
-        alAbrirTarea: detalleTarea,
         alCrearTema: ventanas.nuevoTema,
         alEditarTema: ventanas.editarTema,
         alCrearTarea: ventanas.nuevaTarea,
     });
+    const pantallaDeTarea = crearPantallaDeTarea({
+        alMostrar: function(tareaId) {
+            agregarContenidoASesionStorage("#contenido-maestro-detalle-tarea", { tareaId: tareaId });
+        },
+        alVolver: listaDeTareas.mostrar,
+        alEditar: ventanas.editarTarea,
+        alAsignar: ventanas.asignar,
+    });
 
     // Al recargar la página se sigue en la tarea abierta. Si no hay ninguna, en la lista
     const contenidoGuardado = JSON.parse(sessionStorage.getItem("contenidoactivo"));
-    if(contenidoGuardado && contenidoGuardado.contenido == "#contenido-maestro-detalle-tarea" && contenidoGuardado.data) {
-        detalleTarea(contenidoGuardado.data);
+    if(contenidoGuardado && contenidoGuardado.contenido == "#contenido-maestro-detalle-tarea" && contenidoGuardado.data && contenidoGuardado.data.tareaId) {
+        pantallaDeTarea.abrir(contenidoGuardado.data.tareaId);
     } else {
         listaDeTareas.mostrar();
     }
@@ -49,8 +56,6 @@ $(function() {
     function ocultarPantallas() {
         $("#contenido-maestro-tareas").hide();
         $("#contenido-maestro-detalle-tarea").hide();
-        $("#contenido-maestro-tareas-entregadas").hide();
-        $("#contenido-maestro-tarea-entregada").hide();
         $("#contenido-maestro-vista-contactos").hide();
         $("#contenido-maestro-vista-chat-personal").hide();
 
@@ -62,14 +67,6 @@ $(function() {
             $("#contenido-maestro-detalle-tarea").removeClass("ocultar-pantalla");
         }
 
-        if($("#contenido-maestro-tareas-entregadas").hasClass("ocultar-pantalla")) {
-            $("#contenido-maestro-tareas-entregadas").removeClass("ocultar-pantalla");
-        }
-
-        if($("#contenido-maestro-tarea-entregada").hasClass("ocultar-pantalla")) {
-            $("#contenido-maestro-tarea-entregada").removeClass("ocultar-pantalla");
-        }
-
         if($("#contenido-maestro-vista-contactos").hasClass("ocultar-pantalla")) {
             $("#contenido-maestro-vista-contactos").removeClass("ocultar-pantalla");
         }
@@ -77,410 +74,6 @@ $(function() {
         if($("#contenido-maestro-vista-chat-personal").hasClass("ocultar-pantalla")) {
             $("#contenido-maestro-vista-chat-personal").removeClass("ocultar-pantalla");
         }
-    }
-
-    function detalleTarea(data) {
-        if(data == null) return;
-
-        const cursoseleccionado = data.cursoseleccionado;
-        const unidadseleccionada = data.unidadseleccionada;
-        const tareaseleccionada = data.tareaseleccionada;
-
-        $('#contenido-maestro-pestanas a[href="#contenido-maestro-pestana-detalle-tarea"]').tab('show');
-
-        if(cursoseleccionado == null || unidadseleccionada == null || tareaseleccionada == null) return;
-
-        $("#contenido-maestro-detalle-tarea-menu").empty();
-
-        const menuItemEditarTarea = $("<li></li>", {
-            "id": "contenido-maestro-detalle-tarea-editar-tarea",
-            on: {
-                click: function(e) {
-                    e.preventDefault();
-                    ventanas.editarTarea(unidadseleccionada.id, tareaseleccionada.id);
-                },
-            },
-        });
-        const menuItemEditarTareaEnlace = $("<a></a>", {
-            "href": "#",
-        });
-        const menuItemEditarTareaIcono = $("<i></i>", {
-            "class": "fa fa-pencil fa-lg",
-            "aria-hidden": "true",
-            "style": "margin-right: 5px;",
-        });
-        const menuItemEditarTareaTexto = $("<span></span>", {
-            text: "Editar tarea",
-        })
-        $(menuItemEditarTareaIcono).appendTo(menuItemEditarTareaEnlace);
-        $(menuItemEditarTareaTexto).appendTo(menuItemEditarTareaEnlace);
-        $(menuItemEditarTareaEnlace).appendTo(menuItemEditarTarea);
-        $(menuItemEditarTarea).appendTo("#contenido-maestro-detalle-tarea-menu");
-        const menuItemAsignarTarea = $("<li></li>", {
-            "id": "contenido-maestro-detalle-tarea-asignar-tarea",
-            on: {
-                click: function(e) {
-                    e.preventDefault();
-                    ventanas.asignar(tareaseleccionada.id);
-                },
-            },
-        });
-        const menuItemAsignarTareaEnlace = $("<a></a>", {
-            "href": "#",
-        });
-        const menuItemAsignarTareaIcono = $("<i></i>", {
-            "class": "fa fa-user-plus fa-lg",
-            "aria-hidden": "true",
-            "style": "margin-right: 5px;",
-        });
-        const menuItemAsignarTareaTexto = $("<span></span>", {
-            text: "Asignar tarea",
-        });
-        $(menuItemAsignarTareaIcono).appendTo(menuItemAsignarTareaEnlace);
-        $(menuItemAsignarTareaTexto).appendTo(menuItemAsignarTareaEnlace);
-        $(menuItemAsignarTareaEnlace).appendTo(menuItemAsignarTarea);
-        $(menuItemAsignarTarea).appendTo("#contenido-maestro-detalle-tarea-menu");
-
-
-        $("#contenido-maestro-detalle-tarea-seccion-titulo h4").text(tareaseleccionada.title);
-        const fechaDisponibleDesde = new Date(tareaseleccionada.active_since);
-        const fechaDisponibleHasta = new Date(tareaseleccionada.active_until);
-        const fechaDisponibleDesdeFormateada = fechaDisponibleDesde.toLocaleDateString('es-gt', {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"});
-        const fechaDisponibleHastaFormateada = fechaDisponibleHasta.toLocaleDateString('es-gt', {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"});
-        $("#contenido-maestro-detalle-tarea-seccion-fechas #contenido-maestro-disponible-desde").text(fechaDisponibleDesdeFormateada);
-        $("#contenido-maestro-detalle-tarea-seccion-fechas #contenido-maestro-disponible-hasta").text(fechaDisponibleHastaFormateada);
-        $("#contenido-maestro-detalle-tarea-seccion-descripcion p").text(tareaseleccionada.description);
-        $("#contenido-maestro-detalle-tarea-seccion-valor p").text(`${tareaseleccionada.value} punto${tareaseleccionada.value == 1 ? '' : 's'}`);
-
-        const detalleTareaBoton = $("<button></button>", {
-            "type": "button",
-            "class": "btn btn-primary btn-lg",
-            "id": "contenido-maestro-detalle-tarea-boton",
-            text: "Ver tareas entregadas",
-            on: {
-                click: function() {
-                    mostrarPantallaListadoTareasEntregadas(tareaseleccionada);
-                },
-            },
-        });
-
-        $("#contenido-maestro-detalle-tarea-contenedor-boton").empty();
-        $(detalleTareaBoton).appendTo("#contenido-maestro-detalle-tarea-contenedor-boton");
-        agregarContenidoASesionStorage("#contenido-maestro-detalle-tarea", data);
-    }
-
-    function mostrarPantallaListadoTareasEntregadas(tareaseleccionada) {
-        $("#contenido-maestro-detalle-tarea").hide();
-        $("#listado-maestro-tareas-entregadas").empty();
-
-        const asignados = tareaseleccionada.assigned;
-
-        $.each(asignados, function(i, val) {
-            const contenedorTareaEntregada = $("<div></div>", {
-                "class": "panel panel-default",
-                on: {
-                    click: function() {
-                        if(val.status == 0) {
-                            jQuery.notify({
-                                icon: "fa fa-times",
-                                message: "El proceso de entrega no ha sido realizado"
-                            }, {
-                                type: "danger",
-                                z_index: 10000,
-                                delay: 5000
-                            });
-
-                            return;
-                        } else if(val.status == 2 || val.status == 3) {
-                            mostrarPantallaTareaEntregada(tareaseleccionada, val)
-                        }
-                    },
-                },
-            });
-            const contenedorTareaEntregadaCuerpo = $("<div></div>", {
-                "class": "panel-body",
-            });
-            const contenedorTareaEntregadaCuerpoEncabezado = $("<h4></h4>", {
-                text: `${val.user.first_name} ${val.user.last_name}`,
-            });
-            const contenedorTareaEntregadaDetalles = $("<div></div>");
-
-            const puntos = val.score == null ? 0 : val.score;
-            const contenedorTareaEntregadaPuntos = $("<span></span>", {
-                text: `${puntos} punto${puntos == 1 ? '' : 's'}`,
-                "style": "margin-right: 10px;",
-            });
-
-            const iconoEstadoTarea = {
-                0: {
-                    "class": "glyphicon glyphicon-ban-circle",
-                    "style": "color: red; margin-right: 10px;",
-                },
-                2: {
-                    "class": "glyphicon glyphicon-ok-sign",
-                    "style": "color: #e5be01; margin-right: 10px;",
-                },
-                3: {
-                    "class": "glyphicon glyphicon-ok-sign",
-                    "style": "color: green; margin-right: 10px;",
-                },
-            };
-            const contenedorTareaEntregadaIconoEstado = $("<span></span>", {
-                "class": iconoEstadoTarea[val.status].class,
-                "style": iconoEstadoTarea[val.status].style,
-                "aria-hidden": "true",
-            });
-
-            const textoEstadoTarea = {
-                0: "no entregado",
-                2: "entregado",
-                3: "calificado",
-            };
-            
-            const contenedorTareaEntregadaTextoEstado = $("<span></span>", {
-                text: textoEstadoTarea[val.status],
-            });
-
-            $(contenedorTareaEntregadaPuntos).appendTo(contenedorTareaEntregadaDetalles);
-            $(contenedorTareaEntregadaIconoEstado).appendTo(contenedorTareaEntregadaDetalles);
-            $(contenedorTareaEntregadaTextoEstado).appendTo(contenedorTareaEntregadaDetalles);
-            $(contenedorTareaEntregadaCuerpoEncabezado).appendTo(contenedorTareaEntregadaCuerpo);
-            $(contenedorTareaEntregadaDetalles).appendTo(contenedorTareaEntregadaCuerpo);
-            $(contenedorTareaEntregadaCuerpo).appendTo(contenedorTareaEntregada);
-            $(contenedorTareaEntregada).appendTo("#listado-maestro-tareas-entregadas");
-        });
-
-        $("#contenido-maestro-tareas-entregadas").show();
-    }
-
-    function mostrarPantallaTareaEntregada(tareaseleccionada, asignado) {
-        if(tareaseleccionada == null || asignado == null) return;
-        $("#contenido-maestro-tareas-entregadas").hide();
-
-        $("#seccion-estudiante #seccion-estudiante-texto").text(`${asignado.user.first_name} ${asignado.user.last_name}`);
-        $("#seccion-tipo-archivo #seccion-tipo-archivo-texto").text(`${asignado.mime}`);
-        $("#seccion-valor-tarea #seccion-valor-tarea-texto").text(`${tareaseleccionada.value} punto${tareaseleccionada.value == 1 ? "" : "s"}`);
-        const fechaEntregadaPartes = asignado.delivered_at.split(" ")[0].split("-");
-        $("#seccion-entregado #seccion-entregado-texto").text(`${fechaEntregadaPartes[2]}/${fechaEntregadaPartes[1]}/${fechaEntregadaPartes[0]}`);
-
-        const tareaEntregadaBotonDescargar = $("<a></a>", {
-            "role": "button",
-            "href": `ws/web/entregas/${asignado.id}/archivo`,
-            "class": "btn btn-primary",
-            text: "Descargar",
-        });
-
-        $("#seccion-descargar-archivo").empty();
-        $(tareaEntregadaBotonDescargar).appendTo("#seccion-descargar-archivo");
-
-        $("#tarea-entregada-contenedor-calificacion").empty();
-
-        if(asignado.status == 2) {
-            const contenedorCuadroTextoCalificacionTareaEntregada = $("<div></div>", {
-                "class": "form-group",
-            });
-
-            const cuadroTextoCalificacionTareaEntregada = $("<input></input>", {
-                "type": "number",
-                "class": "form-control",
-                "placeholder": "Calificación",
-                "name": "calificacion-tarea-entregada",
-            });
-
-            const botonCalificarTareaEntregada = $("<a></a>", {
-                "role": "button",
-                "href": "#",
-                "class": "btn btn-primary",
-                text: "Calificar",
-                on: {
-                    click: function(e) {
-                        e.preventDefault();
-                        const calificacion = $("#tarea-entregada-contenedor-calificacion input[name='calificacion-tarea-entregada']").val();
-
-                        if(calificacion == null || calificacion == "") return;
-
-                        const payload = {
-                            "student_id": asignado.user_id,
-                            "task_id": asignado.task_id,
-                            "score": calificacion,
-                        };
-
-                        $.ajax({
-                            url: "ws/web/setScoreTask",
-                            type: "POST",
-                            data: payload,
-                            success: function(response) {
-
-                                jQuery.notify({
-                                    icon: "fa fa-check",
-                                    message: "Tarea calificada exitosamente",
-                                }, {
-                                    type: "success",
-                                    z_index: 10000,
-                                    delay: 5000
-                                });
-
-                                listaDeTareas.mostrar();
-                            },
-                            error: function(error) {
-                                if(error.status == 404) {
-                                    jQuery.notify({
-                                        icon: "fa fa-times",
-                                        message: error.responseJSON.message,
-                                    }, {
-                                        type: "danger",
-                                        z_index: 10000,
-                                        delay: 5000
-                                    });
-                                }
-                            },
-                        });
-                    },
-                },
-            });
-
-            $(cuadroTextoCalificacionTareaEntregada).appendTo(contenedorCuadroTextoCalificacionTareaEntregada);
-            $(contenedorCuadroTextoCalificacionTareaEntregada).appendTo("#tarea-entregada-contenedor-calificacion");
-            $(botonCalificarTareaEntregada).appendTo("#tarea-entregada-contenedor-calificacion");
-        } else if(asignado.status == 3) {
-            const parrafoCalificacion = $("<h4></h4>", {
-                "class": "text-center",
-                text: `${asignado.score} punto${asignado.score == 1 ? "" : "s"}`,
-            });
-
-            $(parrafoCalificacion).appendTo("#tarea-entregada-contenedor-calificacion");
-        }
-
-
-        $("#contenido-maestro-tarea-entregada").show();
-    }
-
-    $('#contenido-maestro-pestanas a[href="#contenido-maestro-pestana-comentarios-tarea"]').on("click", function() {
-        const contenidoActivo = sessionStorage.getItem("contenidoactivo");
-        const jsonObtenido = JSON.parse(contenidoActivo);
-        const data = jsonObtenido.data;
-
-        if(data == null) return;
-
-        const payloadRequest = {
-            "task_id": data.tareaseleccionada.id,
-        };
-
-        $.ajax({
-            url: "ws/web/taskComments",
-            type: "POST",
-            data: payloadRequest,
-            success: function(response) {
-                if(!response.result) return;
-    
-                $("#contenido-maestro-seccion-listado-comentarios-tarea").empty();
-                
-                const comentarios = response.records;
-    
-                if(comentarios.length <= 0) return;
-    
-                $.each(comentarios, function(i, val) {
-                    const contenedorComentario = $("<div></div>", {
-                        "class": "panel panel-info",
-                    });
-                    const contenedorComentarioCuerpo = $("<div></div>", {
-                        "class": "panel-body",
-                    });
-                    const contenedorComentarioCuerpoFila = $("<div></div>", {
-                        "class": "row",
-                    });
-                    const contenedorComentarioCuerpoContenedorIcono = $("<div></div>", {
-                        "class": "col-xs-2 col-sm-1 col-md-1",
-                    });
-                    const contenedorComentarioCuerpoContenedorInformacion = $("<div></div>", {
-                        "class": "col-xs-10 col-sm-11 col-md-11",
-                    });
-                    const contenedorComentarioCuerpoAltoColumna = $("<div></div>", {
-                        "class": "clearfix visible-xs-block"
-                    })
-                    const contenedorComentarioCuerpoIcono = $("<i></i>", {
-                        "class": "fa fa-user fa-2x",
-                    });
-                    const contenedorComentarioCuerpoAutor = $("<h5></h5>", {
-                        text: val.nombre,
-                    });
-                    const contenedorComentarioCuerpoContenido = $("<p></p>", {
-                        "style": "overflow: auto;",
-                        text: val.content,
-                    });
-    
-                    $(contenedorComentarioCuerpoIcono).appendTo(contenedorComentarioCuerpoContenedorIcono);
-                    $(contenedorComentarioCuerpoAutor).appendTo(contenedorComentarioCuerpoContenedorInformacion);
-                    $(contenedorComentarioCuerpoContenido).appendTo(contenedorComentarioCuerpoContenedorInformacion);
-                    $(contenedorComentarioCuerpoContenedorIcono).appendTo(contenedorComentarioCuerpoFila);
-                    $(contenedorComentarioCuerpoContenedorInformacion).appendTo(contenedorComentarioCuerpoFila);
-                    $(contenedorComentarioCuerpoAltoColumna).appendTo(contenedorComentarioCuerpoFila);
-                    $(contenedorComentarioCuerpoFila).appendTo(contenedorComentarioCuerpo);
-                    $(contenedorComentarioCuerpo).appendTo(contenedorComentario);
-                    $(contenedorComentario).appendTo("#contenido-maestro-seccion-listado-comentarios-tarea");
-                });
-            },
-            error: function(error) {
-                if(error.status == 404) {
-                    jQuery.notify({
-                        icon: "fa fa-times",
-                        message: error.responseJSON.message,
-                    }, {
-                        type: "danger",
-                        z_index: 10000,
-                        delay: 5000
-                    });
-                }
-            },
-        });
-    });
-
-    $("#contenido-maestro-boton-enviar-comentario").on("click", function(e) {
-        let comentario = $("#contenido-maestro-cuadro-texto-envio-comentario")[0].value.trim();
-        $("#contenido-maestro-cuadro-texto-envio-comentario")[0].value = "";
-        if(comentario == null || comentario == undefined || comentario == "") return;
-        enviarComentario(comentario);
-    });
-
-    $("#contenido-maestro-cuadro-texto-envio-comentario").on("keypress", function(e) {
-        const code = e.keyCode ? e.keyCode : e.which;
-        if(code != 13) return;
-        let comentario = this.value.trim();
-        this.value = "";
-        if(comentario == null || comentario == undefined || comentario == "") return;
-        enviarComentario(comentario);
-    });
-
-    function enviarComentario(comentario) {
-        let contenidoActivo = sessionStorage.getItem("contenidoactivo");
-        let jsonObtenido = JSON.parse(contenidoActivo);
-        let data = jsonObtenido.data;
-        const payload = {
-            "task_id": data.tareaseleccionada.id,
-            "content": comentario,
-        }; 
-
-        $.ajax({
-            url: "ws/web/addTaskComment",
-            type: "POST",
-            data: payload,
-            success: function(response) {
-                if(!response.result) return;
-                $('#contenido-maestro-pestanas a[href="#contenido-maestro-pestana-comentarios-tarea"]').trigger("click");    
-            },
-            error: function(error) {
-                if(error.status == 404) {
-                    jQuery.notify({
-                        icon: "fa fa-times",
-                        message: error.responseJSON.message,
-                    }, {
-                        type: "danger",
-                        z_index: 10000,
-                        delay: 5000
-                    });
-                }
-            },
-        });
     }
 
     // Contactos
@@ -617,6 +210,7 @@ $(function() {
 
     $("#contenido-maestro-boton-contactos").on("click", function(e) {
         e.preventDefault();
+        if(!pantallaDeTarea.puedeSalir()) return;
 
         $("#contenido-maestro-boton-contactos").prop("disabled", true);
         ocultarPantallas();
@@ -964,9 +558,6 @@ $(function() {
         enviarMensajeImagen();
     });
 
-    $("#contenido-maestro-detalle-tarea #regreso-inicio").on("click", listaDeTareas.mostrar);
-    $("#contenido-maestro-tareas-entregadas #regreso-inicio").on("click", listaDeTareas.mostrar);
-    $("#contenido-maestro-tarea-entregada #regreso-inicio").on("click", listaDeTareas.mostrar);
     $("#contenido-maestro-vista-contactos #regreso-inicio").on("click", function() {
         listaDeTareas.mostrar();
         $("#contenido-maestro-boton-contactos").show();
@@ -1027,6 +618,8 @@ $(function() {
             return;
         }
 
+        // personalChat() tapa la pantalla: un mensaje que llega no puede llevarse las notas a medio escribir
+        if(pantallaDeTarea.hayEscrito()) return;
         personalChat();
     });
 
