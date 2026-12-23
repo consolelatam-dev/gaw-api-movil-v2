@@ -395,8 +395,6 @@ Route::get('{view}', function ($view) {
     if (view()->exists($view)) {
         return view($view);
     }
-    Auth::logout();
-    return \Redirect::to("/");
-    //return app()->abort(404, 'Page not found!, llamaremos al policia');
-    //return view('login');
+    // Un enlace mal escrito o una imagen rota no cierra la sesión
+    return redirect('/');
 });

@@ -13,6 +13,9 @@ $(function() {
 
     const ventanas = crearVentanasDeTareas(function() {
         listaDeTareas.mostrar();
+    }, function(tareaId) {
+        // Sin quitarle lo que haya escrito, ni sacarlo de donde esté
+        if(pantallaDeTarea.muestra(tareaId) && !pantallaDeTarea.hayEscrito()) pantallaDeTarea.abrir(tareaId);
     });
     const listaDeTareas = crearListaDeTareas({
         alMostrar: function() {
@@ -32,6 +35,11 @@ $(function() {
         alVolver: listaDeTareas.mostrar,
         alEditar: ventanas.editarTarea,
         alAsignar: ventanas.asignar,
+    });
+    cuidarLoEscrito(function() {
+        return pantallaDeTarea.hayEscrito() || ventanas.hayCambios();
+    }, function() {
+        return pantallaDeTarea.puedeSalir() && ventanas.puedeSalir();
     });
 
     // Al recargar la página se sigue en la tarea abierta. Si no hay ninguna, en la lista

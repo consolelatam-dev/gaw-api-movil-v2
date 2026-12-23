@@ -2,9 +2,10 @@
  * Las ventanas de crear y editar temas y tareas, y la de asignar (W-12). Las reglas están en el servidor: aquí se revisa
  * solo lo que falta o no se entiende, y se muestra en su campo lo que el servidor rechaza.
  *
- * alGuardar()  algo cambió en el servidor: hay que volver a pedir la lista
+ * alGuardar()              algo cambió en el servidor: hay que volver a pedir la lista
+ * alAsignarTarde(tareaId)  se asignó, pero la ventana ya se había cerrado
  */
-function crearVentanasDeTareas(alGuardar) {
+function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
     const RUTA = "ws/web/tareas-docente/";
 
     function redondear(numero) {
@@ -63,7 +64,17 @@ function crearVentanasDeTareas(alGuardar) {
             boton.prop("disabled", si).find("span").text(si ? "Guardando..." : "Guardar");
         }
 
+        /** Pregunta si hay cambios. Al aceptar los descarta, para no volver a preguntar por lo mismo. */
+        function puedeSalir() {
+            if(!hayCambios()) return true;
+            if(!confirm("Hay cambios sin guardar. ¿Salir y perderlos?")) return false;
+            guardado = true;
+            return true;
+        }
+
         function abrir(titulo) {
+            // Los temas pueden llegar cuando ya se fue a otra pantalla
+            if(!$.contains(document, ventana[0])) return;
             limpiarErrores();
             ocupado(false);
             guardado = false;
@@ -101,6 +112,7 @@ function crearVentanasDeTareas(alGuardar) {
             abrir: abrir,
             marcar: marcar,
             hayCambios: hayCambios,
+            puedeSalir: puedeSalir,
             campo: function(nombre) { return form.find("[name='" + nombre + "']"); },
             /** revisar() devuelve los errores por campo; enviar() se llama solo si no hay ninguno. */
             alEnviar: function(revisar, enviar) {
@@ -336,15 +348,26 @@ function crearVentanasDeTareas(alGuardar) {
 
     function enviarAsignacion(aQuien) {
         errorAlAsignar(null);
+        const tareaId = tareaPorAsignar;
         const botones = $("#asignar-tarea-faltan button").prop("disabled", true);
-        $.ajax({ url: RUTA + "tareas/" + tareaPorAsignar + "/alumnos" + aQuien, type: "PUT", dataType: "json" })
+        $.ajax({ url: RUTA + "tareas/" + tareaId + "/alumnos" + aQuien, type: "PUT", dataType: "json" })
             .done(function() {
+                if(tareaId !== tareaPorAsignar) {
+                    avisar("Tarea asignada.", "success");
+                    alAsignarTarde(tareaId);
+                    return;
+                }
                 seAsigno = true;
                 cargarAlumnos();
             })
             .fail(function(respuesta) {
+                const mensaje = mensajeDeError(respuesta, "No se pudo asignar. Revisa tu conexión e intenta de nuevo.");
+                if(tareaId !== tareaPorAsignar) {
+                    avisar(mensaje, "danger");
+                    return;
+                }
                 botones.prop("disabled", false);
-                errorAlAsignar(mensajeDeError(respuesta, "No se pudo asignar. Revisa tu conexión e intenta de nuevo."));
+                errorAlAsignar(mensaje);
             });
     }
 
@@ -357,13 +380,14 @@ function crearVentanasDeTareas(alGuardar) {
         if(seAsigno) alGuardar();
     });
 
-    // Este archivo se vuelve a cargar cada vez que se entra a Tareas: queda solo el último aviso
-    $(window).off("beforeunload.tareas").on("beforeunload.tareas", function(e) {
-        if(formDeTema.hayCambios() || formDeTarea.hayCambios()) {
-            e.preventDefault();
-            return "Hay cambios sin guardar."; // Los navegadores de hoy muestran su propio mensaje
-        }
-    });
+    function hayCambios() {
+        return formDeTema.hayCambios() || formDeTarea.hayCambios();
+    }
 
-    return { nuevoTema: nuevoTema, editarTema: editarTema, nuevaTarea: nuevaTarea, editarTarea: editarTarea, asignar: asignar };
+    /** Solo puede haber una ventana abierta. */
+    function puedeSalir() {
+        return formDeTema.puedeSalir() && formDeTarea.puedeSalir();
+    }
+
+    return { hayCambios: hayCambios, puedeSalir: puedeSalir, nuevoTema: nuevoTema, editarTema: editarTema, nuevaTarea: nuevaTarea, editarTarea: editarTarea, asignar: asignar };
 }

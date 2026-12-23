@@ -109,6 +109,17 @@ class EntrarTest extends TestCase
         $this->assertFalse(Auth::check());
     }
 
+    /** Code review 3, regla 4: un enlace mal escrito o una imagen rota no puede sacar a nadie. */
+    public function testUnaDireccionQueNoExisteNoCierraLaSesion()
+    {
+        $id = $this->cuenta(3);
+        $this->actingAs(User::find($id));
+
+        $this->get('/no-existe')->assertRedirectedTo('/');
+
+        $this->assertSame($id, Auth::id());
+    }
+
     private function cuenta($rol)
     {
         $id = $this->crearPersona('Rosa', $rol);

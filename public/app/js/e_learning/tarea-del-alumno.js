@@ -19,6 +19,8 @@ function crearTareaDelAlumno(acciones) {
         const esta = ++visita;
         tarea = null;
         soltarArchivo();
+        // Si la tarea anterior todavía estaba subiendo su archivo, su respuesta se descarta y nadie más enciende el botón
+        ocupado(false);
         comentarios.limpiar();
         acciones.alMostrar(tareaId);
         $("#mi-tarea-contenido, #mi-tarea-error").prop("hidden", true);

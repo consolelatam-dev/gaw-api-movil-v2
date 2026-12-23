@@ -2,6 +2,16 @@ var sammy = $.sammy(function()
 {
 	this.element_selector = '#main-container';
 
+	/** Al cambiar de pantalla, la ventana abierta se va con la anterior, pero su fondo oscuro quedaba tapando la página. */
+	this.after(function()
+	{
+		$('.modal.in').modal('hide');
+		$('.modal-backdrop').remove();
+		$('body').removeClass('modal-open').css('padding-right', '');
+		// Bootstrap seguiría devolviendo el cursor a la ventana que ya no está
+		$(document).off('focusin.bs.modal');
+	});
+
 	this.get('#/dashboard', function( context )
 	{
 		context.app.swap('');	
@@ -321,6 +331,14 @@ var sammy = $.sammy(function()
 		sammy.run('#/dashboard');
 	}
 	
+});
+
+/** Con la sesión vencida, una pantalla (se piden con .load(), que es "html") quedaba vacía sin decir por qué. login.js da el aviso. */
+$(document).ajaxError(function(e, respuesta, pedido) {
+    if(respuesta.status !== 401 || pedido.dataType !== 'html') return;
+    ClearStorage();
+    sessionStorage.setItem('sesion_vencida', '1');
+    window.location.href = GLOBAL_URL;
 });
 
 $(function() {

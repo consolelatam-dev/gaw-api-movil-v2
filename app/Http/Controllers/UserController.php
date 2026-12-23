@@ -26,6 +26,9 @@ use App\UserParents;
 
 class UserController extends Controller
 {
+    /** Las listas muestran sus columnas como HTML: sin escaparlas, el navegador ejecutaría lo que alguien escribió. */
+    const ESCRITO_POR_LA_PERSONA = ['nombre_completo', 'email', 'direccion'];
+
     use ExigePermisoDeCuenta;
 
     /**
@@ -584,6 +587,12 @@ class UserController extends Controller
         }
     }
 
+    /** Cada teléfono en su línea. Con e(): la lista muestra esta columna como HTML. */
+    private function telefonosEnLineas($telefonos, $salto)
+    {
+        return str_replace(',', $salto, e($telefonos));
+    }
+
     public function getAdmin(Request $request)
     {
         \DB::statement(\DB::raw('set @rownum=0'));
@@ -615,7 +624,7 @@ class UserController extends Controller
 
             $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
-        return $datatables->make(true);
+        return $datatables->escapeColumns(array_merge(self::ESCRITO_POR_LA_PERSONA, ['telefonos']))->make(true);
     }
     public function getEstudiantes(Request $request)
     {
@@ -636,7 +645,7 @@ class UserController extends Controller
                 return $admin->nombre_completo;
             })
             ->addColumn('telefonos', function ($users) {
-                return str_replace(',', '<br />', $users->telefonos);
+                return $this->telefonosEnLineas($users->telefonos, '<br />');
             })
             ->addColumn('action', function ($admin) {
                 $uuid     = Hashids::encode($admin->id);
@@ -651,7 +660,7 @@ class UserController extends Controller
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
             $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
-        return $datatables->make(true);
+        return $datatables->escapeColumns(self::ESCRITO_POR_LA_PERSONA)->make(true);
     }
 
     public function getEstudiantesInscripcion(Request $request)
@@ -673,7 +682,7 @@ class UserController extends Controller
                 return $admin->nombre_completo;
             })
             ->addColumn('telefonos', function ($admin) {
-                return str_replace(',', '<br />', $admin->telefonos);
+                return $this->telefonosEnLineas($admin->telefonos, '<br />');
             })
             ->addColumn('action', function ($admin) {
                 $uuid             = Hashids::encode($admin->id);
@@ -686,7 +695,7 @@ class UserController extends Controller
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
             $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
-        return $datatables->make(true);
+        return $datatables->escapeColumns(self::ESCRITO_POR_LA_PERSONA)->make(true);
     }
 
     public function getEncargados(Request $request)
@@ -707,7 +716,7 @@ class UserController extends Controller
                 return $users->nombre_completo;
             })
             ->addColumn('telefonos', function ($users) {
-                return str_replace(',', '<br />', $users->telefonos);
+                return $this->telefonosEnLineas($users->telefonos, '<br />');
             })
             ->addColumn('action', function ($admin) {
                 $uuid     = Hashids::encode($admin->id);
@@ -719,7 +728,7 @@ class UserController extends Controller
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
             $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
-        return $datatables->make(true);
+        return $datatables->escapeColumns(self::ESCRITO_POR_LA_PERSONA)->make(true);
     }
 
     public function getEncargadosInscripcion(Request $request)
@@ -742,11 +751,11 @@ class UserController extends Controller
                     $cui = $value->cui ?: 'NT';
                     array_push($records, array(
                         'id'                => $value->idhash,
-                        'nombre_completo'    => $value->nombre_completo,
-                        'telefonos'         => str_replace(',', '<br/>', $value->telefonos),
+                        'nombre_completo'    => e($value->nombre_completo),
+                        'telefonos'         => $this->telefonosEnLineas($value->telefonos, '<br/>'),
                         'cui'               => $cui,
                         'gender'            => $value->genero,
-                        'chooseManager'     => '<label class="css-input css-checkbox css-checkbox-lg css-checkbox-success"><input type="checkbox" class="parent-selected" data-uuid="' . $value->idhash . '" data-name="' . $value->nombre_completo . '" data-phone="' . $value->telefonos . '" data-cui="' . $cui . '" data-gender="' . $value->genero . '"><span></span><label>',
+                        'chooseManager'     => '<label class="css-input css-checkbox css-checkbox-lg css-checkbox-success"><input type="checkbox" class="parent-selected" data-uuid="' . $value->idhash . '" data-name="' . e($value->nombre_completo) . '" data-phone="' . e($value->telefonos) . '" data-cui="' . $cui . '" data-gender="' . $value->genero . '"><span></span><label>',
                         'btnEdit'          => '<a class="btn btn-info push-5-r push-10 btn-edit-parent"   data-uuid="' . $value->idhash . '"><i class="fa fa-pencil"></i></a>'
                     ));
                 }
@@ -804,7 +813,7 @@ class UserController extends Controller
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
             $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
-        return $datatables->make(true);
+        return $datatables->escapeColumns(array_merge(self::ESCRITO_POR_LA_PERSONA, ['telefonos']))->make(true);
     }
     public function getProfesores(Request $request)
     {
@@ -836,7 +845,7 @@ class UserController extends Controller
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
             $datatables->filterColumn('nombre_completo', 'whereRaw', "CONCAT(users.last_name,' ', users.first_name) LIKE ?", ["%{$keyword}%"]);
         }
-        return $datatables->make(true);
+        return $datatables->escapeColumns(array_merge(self::ESCRITO_POR_LA_PERSONA, ['telefonos']))->make(true);
     }
 
     public function getAdminYSecretariasSinCajas(Request $request)
@@ -873,7 +882,7 @@ class UserController extends Controller
         if ($keyword = $request->get('search')['value']) {
             $datatables->filterColumn('rownum', 'whereRaw', '@rownum  + 1 like ?', ["%{$keyword}%"]);
         }
-        return $datatables->make(true);
+        return $datatables->escapeColumns(array_merge(self::ESCRITO_POR_LA_PERSONA, ['telefonos']))->make(true);
     }
 
     public function filtroInscripcionEstudiante(Request $request)

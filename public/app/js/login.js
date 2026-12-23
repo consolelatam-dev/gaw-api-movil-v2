@@ -1,5 +1,11 @@
 $(document).ready(function () {
 
+    // Lo deja content.js cuando el menú encuentra la sesión vencida
+    if (sessionStorage.getItem("sesion_vencida")) {
+        sessionStorage.removeItem("sesion_vencida");
+        $.notify({ icon: "fa fa-info", message: "Tu sesión terminó. Vuelve a entrar para seguir." }, { type: "info", z_index: 10000, delay: 10000 });
+    }
+
     function ObtenerDatosAplicacion(datos) {
 
         var jsondatos = {};

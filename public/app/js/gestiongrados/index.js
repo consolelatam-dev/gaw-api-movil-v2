@@ -581,11 +581,30 @@ $(document).ready(function () {
             return;
         }
         idCursoSeleccionado = $(this).val();
+        vaciarNotas();
         notasByCurso(idCursoSeleccionado);
     });
 
+    /** Mientras llega la otra clase no queda a la vista la anterior: se leerían como notas de la clase elegida. */
+    function vaciarNotas(){
+        $('#table-notas-alumnos thead, #table-notas-alumnos tbody').html('');
+        $('#content-assign-notas').find('#teacher-name, #nombre-grado, #notas-curso').html('');
+    }
+
+    /** En lugar de la tabla, dice que no cargó y deja reintentar: elegir la misma clase otra vez en la lista no hace nada. */
+    function mostrarQueNoCargo(contenido, respuesta, reintentar){
+        var boton = $('<button type="button" class="btn btn-default btn-sm btn-reintentar-clase">Reintentar</button>').on('click', reintentar);
+        var mensaje = $('<p class="text-danger"></p>').text(mensajeDeError(respuesta, "No se pudo cargar esta clase. Revise la conexión e intente de nuevo."));
+        hideContent();
+        $(contenido).show().find('table tbody').first().empty()
+            .append($('<tr></tr>').append($('<td class="text-center"></td>').append(mensaje, boton)));
+    }
+
     function notasByCurso(idCurso) {
         $.getJSON("ws/web/consultarnotasxcurso/" + idCurso, function (result) {
+            if(idCurso !== idCursoSeleccionado){
+                return; // Ya se eligió otra clase: esta respuesta llegó tarde
+            }
             if (result.result) {
                 let record = result.records;
                 hideContent();
@@ -599,6 +618,11 @@ $(document).ready(function () {
                 contentListNotasCurso(record);
             } else {
                 $.notify({ icon: "fa fa-check", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
+            }
+        }).fail(function(respuesta){
+            if(idCurso === idCursoSeleccionado){
+                vaciarNotas();
+                mostrarQueNoCargo('#content-assign-notas', respuesta, function(){ notasByCurso(idCurso); });
             }
         });
     }
@@ -1052,10 +1076,10 @@ $(document).ready(function () {
             } else {
                 $.notify({ icon: "fa fa-check", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
             }
-        }).fail(function(){
+        }).fail(function(respuesta){
             if(idCurso === idCursoSeleccionado){
                 vaciarRecuperacion();
-                $.notify({ icon: "fa fa-times", message: "No se pudo cargar la recuperación de esta clase. Revise la conexión y vuelva a elegirla." }, { type: "danger", z_index: 10000, delay: 10000 });
+                mostrarQueNoCargo('#content-assign-notas-recuperacion', respuesta, function(){ notasRecuperacionByCurso(idCurso); });
             }
         });
     }
@@ -1244,6 +1268,7 @@ $(document).ready(function () {
             return;
         }
         hideContent();
+        idCursoSeleccionado = 0; // Una clase que venía en camino ya no se abre
         $("#grado-seleccionado").show();
         listCursosToRecordGrado = [];
         inProcess = false;

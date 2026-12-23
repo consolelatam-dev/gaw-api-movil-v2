@@ -272,7 +272,11 @@ function crearPantallaDeTarea(acciones) {
         comentariosPedidos = true;
         comentarios.abrir(tarea.id);
     });
-    cuidarLoEscrito(hayEscrito, puedeSalir);
 
-    return { abrir: abrir, puedeSalir: puedeSalir, hayEscrito: hayEscrito };
+    /** Si es la tarea que se está viendo ahora. */
+    function muestra(tareaId) {
+        return tarea !== null && tarea.id === tareaId && $("#contenido-maestro-detalle-tarea").is(":visible");
+    }
+
+    return { abrir: abrir, muestra: muestra, puedeSalir: puedeSalir, hayEscrito: hayEscrito };
 }
