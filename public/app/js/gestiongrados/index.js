@@ -716,7 +716,7 @@ $(document).ready(function () {
         printHead +='</tr>';
 
         record.notas.forEach(function(nota){
-            printBody += '<tr class="fila-notas-estudiante" data-idnota='+nota.id_nota+'>';
+            printBody += '<tr class="fila-notas-estudiante' + (nota.fin_ingreso_notas ? ' finalizada' : '') + '" data-idnota='+nota.id_nota+'>';
                 printBody += '<td class="font-w600">'+ nota.estudiante +'</td>';
                 if(cantidadIngresoNotas == 1 || cantidadIngresoNotas == 2 || cantidadIngresoNotas == 3 || cantidadIngresoNotas == 4){
                     printBody += '<td>'; 
@@ -984,7 +984,8 @@ $(document).ready(function () {
     /** Habilitar columna para ingreso de notas del bimestre seleccionado */
     function enableInputsNotasByBimestre(bimestre){
         // Solo pinta: abrir la columna no puede cambiar una nota
-        $('.input-nota-'+bimestre).removeAttr("disabled").each(function(){ pintarNota($(this)); });
+        // Lo finalizado no se abre, aunque la clase siga abierta para alguien que se inscribió después
+        $('#table-notas-alumnos tr:not(.finalizada) .input-nota-'+bimestre).removeAttr("disabled").each(function(){ pintarNota($(this)); });
     }
 
     /** Fin modulo de notas */
@@ -1020,12 +1021,22 @@ $(document).ready(function () {
             return;
         }
         idCursoSeleccionado = $(this).val();
+        vaciarRecuperacion();
         notasRecuperacionByCurso(idCursoSeleccionado);
     });
+
+    /** Mientras llega la otra clase no queda a la vista la anterior: Cerrar no se deshace. */
+    function vaciarRecuperacion(){
+        $('#table-recuperaciones-alumnos thead, #table-recuperaciones-alumnos tbody').html('');
+        $('#content-assign-notas-recuperacion').find('#teacher-name, #nombre-grado, #notas-curso, #cursos-min-perder-grado').html('');
+    }
     
     /** Get all course reproach by course */
     function notasRecuperacionByCurso(idCurso) {
         $.getJSON("ws/web/students-reproach-course/" + idCurso, function (result) {
+            if(idCurso !== idCursoSeleccionado){
+                return; // Ya se eligió otra clase: esta respuesta llegó tarde
+            }
             if (result.result) {
                 let record = result.records;
                 hideContent();
@@ -1040,6 +1051,11 @@ $(document).ready(function () {
                 contentListNotasRecuperacionCurso(record);
             } else {
                 $.notify({ icon: "fa fa-check", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
+            }
+        }).fail(function(){
+            if(idCurso === idCursoSeleccionado){
+                vaciarRecuperacion();
+                $.notify({ icon: "fa fa-times", message: "No se pudo cargar la recuperación de esta clase. Revise la conexión y vuelva a elegirla." }, { type: "danger", z_index: 10000, delay: 10000 });
             }
         });
     }
@@ -1143,7 +1159,9 @@ $(document).ready(function () {
             return;
         }
         if(confirm(preguntaAntesDeCerrar($(this).data('aprueban'), $(this).data('reprueban'), $(this).data('sin-nota')))){
-            enviarNotas("ws/web/cerrar-recuperaciones", {docente_curso_id: idCursoSeleccionado}, $(this), notasRecuperacionByCurso);
+            // Van los alumnos que se ven: si no son los de la clase, el servidor no cierra
+            var vistas = $('.input-nota-recuperacion').map(function(){ return {idnota: $(this).attr('data-idnota')}; }).get();
+            enviarNotas("ws/web/cerrar-recuperaciones", {docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(vistas)}, $(this), notasRecuperacionByCurso);
         }
     });
 

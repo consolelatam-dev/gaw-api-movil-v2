@@ -31,9 +31,9 @@ class NotasDeClaseTest extends TestCase
             'especial' => false, 'cerrada' => false,
             'alumnos' => [
                 // Un 0 cargado cuenta; la cuarta unidad no existe en un grado de 3
-                ['id' => $ana, 'nombres' => 'Ana', 'apellidos' => 'Pérez', 'notas' => [80, 0, null], 'promedio' => 40],
-                ['id' => $beto, 'nombres' => 'Beto', 'apellidos' => 'Pérez', 'notas' => [59, 60, null], 'promedio' => 60],
-                ['id' => $ciro, 'nombres' => 'Ciro', 'apellidos' => 'Pérez', 'notas' => [null, null, null], 'promedio' => null],
+                ['id' => $ana, 'nombres' => 'Ana', 'apellidos' => 'Pérez', 'notas' => [80, 0, null], 'promedio' => 40, 'cerrada' => false],
+                ['id' => $beto, 'nombres' => 'Beto', 'apellidos' => 'Pérez', 'notas' => [59, 60, null], 'promedio' => 60, 'cerrada' => false],
+                ['id' => $ciro, 'nombres' => 'Ciro', 'apellidos' => 'Pérez', 'notas' => [null, null, null], 'promedio' => null, 'cerrada' => false],
             ],
         ], $this->cuerpo());
     }

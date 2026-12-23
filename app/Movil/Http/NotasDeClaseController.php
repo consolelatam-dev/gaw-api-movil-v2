@@ -53,6 +53,7 @@ class NotasDeClaseController
                 return [
                     'id' => $alumno->id, 'nombres' => $alumno->nombres, 'apellidos' => $alumno->apellidos,
                     'notas' => $de->notas->notas, 'promedio' => $clase->especial ? null : $de->notas->promedio(),
+                    'cerrada' => $de->cerrada,
                 ];
             }, $clase->alumnos),
         ];

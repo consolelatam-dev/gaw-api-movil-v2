@@ -271,7 +271,11 @@ class NotasDeOtraClaseTest extends TestCase
 
     private function cerrar(User $usuario, $clase)
     {
-        return $this->mandar($usuario, 'cerrar-recuperaciones', ['docente_curso_id' => Hashids::encode($clase)]);
+        $abiertas = DB::table('notas')->where(['docente_curso_id' => $clase, 'resultado' => 0, 'finalizar_ingreso_bimestres' => 1])->pluck('id')->all();
+
+        return $this->mandar($usuario, 'cerrar-recuperaciones', [
+            'docente_curso_id' => Hashids::encode($clase), 'notas' => $this->enJson($abiertas),
+        ]);
     }
 
     private function recuperar(User $usuario, $clase, $nota, $valor)

@@ -101,6 +101,30 @@ class CargarNotasTest extends TestCase
         $this->assertFalse(DB::table('notas')->where('ficha_inscripcion_id', $this->fichaDe($sinFila))->exists());
     }
 
+    /** Revisión 1, regla 1: con un inscrito nuevo la clase vuelve a estar abierta, pero solo para esa persona. */
+    public function testLoFinalizadoNoSeCambiaAunqueEntreAlguienNuevo()
+    {
+        list($mario, $clase, $ana, $ficha) = $this->docenteConClase();
+        $this->ponerNotas($ficha, $clase, [70, 70, 70, 70]);
+        DB::table('notas')->where('ficha_inscripcion_id', $ficha)->update(['finalizar_ingreso_bimestres' => 1]);
+        $dora = $this->alumnoEn($ficha, 'Dora');
+        $this->ponerNotas($this->fichaDe($dora), $clase, [null, null, null, null]);
+
+        $this->pedir($mario, "docente/clases/$clase/notas");
+        $this->assertFalse($this->cuerpo()['cerrada']);
+        $this->assertSame([true, false], array_column($this->cuerpo()['alumnos'], 'cerrada'));
+
+        $deDora = ['alumno' => $dora, 'nota' => 80];
+        $this->cargar($mario, $clase, 1, [['alumno' => $ana, 'nota' => 99, 'nota_anterior' => 70], $deDora]);
+        $this->comprobarError(409, 'notas_cerradas');
+        $this->assertSame([70, 70, 70, 70], $this->notasEnLaBase($ficha, $clase));
+        $this->assertSame([null, null, null, null], $this->notasEnLaBase($this->fichaDe($dora), $clase), 'Todo o nada');
+
+        $this->cargar($mario, $clase, 1, [$deDora]);
+        $this->assertResponseStatus(200);
+        $this->assertSame([80, null, null, null], $this->notasEnLaBase($this->fichaDe($dora), $clase));
+    }
+
     public function testUnaClaseSinFilasNoEstaCerrada()
     {
         list($mario, $clase, , $ficha) = $this->docenteConClase();

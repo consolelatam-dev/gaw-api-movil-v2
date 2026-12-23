@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Docencia\NotaDeUnidad;
 use App\Docencia\RecuperacionDeClase;
+use App\DocenteCursos;
 use App\Http\Requests\AsignarRecuperacionesRequest;
 use App\Notas;
+use App\Traits\CambiaNotasDeClase;
 use App\Traits\ExigeNotasValidas;
 use App\Traits\ExigePermisoDeClase;
 use Hashids;
@@ -13,6 +15,7 @@ use Illuminate\Http\Request;
 
 class RecuperacionesController extends Controller
 {
+	use CambiaNotasDeClase;
 	use ExigeNotasValidas;
 	use ExigePermisoDeClase;
 
@@ -51,35 +54,51 @@ class RecuperacionesController extends Controller
 	{
 		$clase = $this->exigirClase($request->docente_curso_id);
 		$this->exigirNotasDeLaClase($clase, $request->notas);
-		$recuperacion = new RecuperacionDeClase($clase);
-		$this->exigirQueEstenAbiertas($recuperacion, $this->idsDeNotas($request->notas));
-		$this->exigirNotasValidas($request->notas);
 
-		return $this->responder(function () use ($recuperacion, $request) {
+		return $this->cambiarNotas($clase, function (DocenteCursos $clase) use ($request) {
+			$recuperacion = new RecuperacionDeClase($clase);
+			$this->exigirQueEstenAbiertas($recuperacion, $this->idsDeNotas($request->notas));
+			$this->exigirNotasValidas($request->notas);
 			$abiertas = $recuperacion->abiertas()->keyBy('id');
 			foreach (json_decode($request->notas, true) as $value) {
 				$recuperacion->guardar($abiertas[$this->idDe($value['idnota'])], NotaDeUnidad::leer($value['nota']));
 			}
 
-			return ['Las notas de recuperación se guardaron. Todavía puede cambiarlas.', []];
+			return 'Las notas de recuperación se guardaron. Todavía puede cambiarlas.';
 		});
 	}
 
 	public function cerrarRecuperaciones(Request $request)
 	{
-		$recuperacion = new RecuperacionDeClase($this->exigirClase($request->docente_curso_id));
+		$clase = $this->exigirClase($request->docente_curso_id);
+
+		return $this->cambiarNotas($clase, function (DocenteCursos $clase) use ($request) {
+			$recuperacion = new RecuperacionDeClase($clase);
+			$this->exigirQueSePuedaCerrar($recuperacion);
+			$this->exigirQueSeanLasQueSeVen($recuperacion, $this->idsDeNotas($request->notas));
+			$recuperacion->cerrar();
+
+			return 'La recuperación se cerró.';
+		});
+	}
+
+	private function exigirQueSePuedaCerrar(RecuperacionDeClase $recuperacion)
+	{
 		if ($recuperacion->conDerecho()->isEmpty()) {
 			$this->rechazar(422, 'Ningún alumno tiene derecho a recuperación en esta clase. No cambió nada.');
 		}
 		if ($recuperacion->abiertas()->isEmpty()) {
 			$this->rechazar(409, 'La recuperación de esta clase ya estaba cerrada. No cambió nada.');
 		}
+	}
 
-		return $this->responder(function () use ($recuperacion) {
-			$recuperacion->cerrar();
-
-			return ['La recuperación se cerró.', []];
-		});
+	/** Cerrar no se deshace: si la tabla es de otra clase o es vieja, lo que se confirmó no es lo que se cerraría. */
+	private function exigirQueSeanLasQueSeVen(RecuperacionDeClase $recuperacion, array $vistas)
+	{
+		$abiertas = $recuperacion->abiertas()->pluck('id')->all();
+		if (array_diff($abiertas, $vistas) || array_diff($vistas, $abiertas)) {
+			$this->rechazar(409, 'La lista de alumnos cambió o es de otra clase. No se cerró nada: vuelva a abrir la clase y revise.');
+		}
 	}
 
 	private function exigirQueEstenAbiertas(RecuperacionDeClase $recuperacion, array $ids)
@@ -116,11 +135,11 @@ class RecuperacionesController extends Controller
 		})->values()->all();
 	}
 
-	/** Corre la acción dentro de una transacción: si algo falla, no queda nada a medias. Devuelve [mensaje, registros, resultado]. */
+	/** Solo para leer: lo que cambia notas va por cambiarNotas. La acción devuelve [mensaje, registros, resultado]. */
 	private function responder(callable $accion)
 	{
 		try {
-			$respuesta = \DB::transaction($accion);
+			$respuesta = $accion();
 		} catch (\Exception $e) {
 			return response()->json([
 				'result' => false, 'message' => env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error.', 'records' => [],

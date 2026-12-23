@@ -154,6 +154,41 @@ class RecuperacionTest extends TestCase
         $this->assertNull($this->filaDe('Beto', 'Ciencias')->nota_recuperacion);
     }
 
+    /** Revisión 1, regla 2: si la tabla que se ve es de otra clase, o es vieja, no se cierra nada. */
+    public function testCerrarExigeLosAlumnosQueSeVen()
+    {
+        $otra = [$this->idCodificado('Ana', 'Lectura'), $this->idCodificado('Beto', 'Lectura')];
+        $incompleta = [$this->idCodificado('Ana', 'Ciencias')];
+
+        foreach ([$otra, $incompleta, [], null] as $vistos) {
+            $this->assertFalse($this->mandar('cerrar-recuperaciones', $vistos === null ? [] : ['notas' => $this->lista($vistos)]));
+            $this->assertResponseStatus(409);
+        }
+        $this->assertSame([null, 0, 0], $this->recuperacion('Ana'));
+        $this->assertSame([null, 0, 0], $this->recuperacion('Beto'));
+    }
+
+    /**
+     * Revisión 1, regla 5.
+     *
+     * @dataProvider loQueCambiaLaRecuperacion
+     */
+    public function testBloqueaLaClaseAntesDeLeerSusNotas($accion)
+    {
+        $vistas = $this->abiertasQueSeVen();
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->assertTrue($accion === 'guardar' ? $this->guardar(['Ana' => '75']) : $this->cerrar($vistas));
+
+        $this->comprobarQueBloqueaPrimero(DB::getQueryLog());
+    }
+
+    public function loQueCambiaLaRecuperacion()
+    {
+        return [['guardar'], ['cerrar']];
+    }
+
     public function testSinAlumnosConDerechoNoHayQueCerrar()
     {
         $this->limiteDeCursosPerdidos(0);
@@ -198,9 +233,31 @@ class RecuperacionTest extends TestCase
         return $this->mandar('asignar-notas-recuperaciones', ['notas' => json_encode($filas)]);
     }
 
-    private function cerrar()
+    /** Como la pantalla: manda las que se ven y todavía se pueden cambiar. */
+    private function cerrar(array $vistas = null)
     {
-        return $this->mandar('cerrar-recuperaciones');
+        $vistas = $vistas === null ? $this->abiertasQueSeVen() : $vistas;
+
+        return $this->mandar('cerrar-recuperaciones', ['notas' => $this->lista($vistas)]);
+    }
+
+    private function abiertasQueSeVen()
+    {
+        return array_column(array_filter($this->ver()['recuperacion'], function ($fila) {
+            return !$fila['fin_ingreso_recuperaciones'];
+        }), 'id_nota');
+    }
+
+    private function lista(array $ids)
+    {
+        return json_encode(array_map(function ($id) {
+            return ['idnota' => $id];
+        }, $ids));
+    }
+
+    private function idCodificado($alumno, $clase)
+    {
+        return Hashids::encode($this->filaDe($alumno, $clase)->id);
     }
 
     private function mandar($ruta, array $datos = [])

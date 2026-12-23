@@ -80,6 +80,10 @@ class CargarNotasDeUnidad
             if ($actual === $pedida['nota']) {
                 continue;
             }
+            // La clase puede estar abierta solo para alguien que se inscribió después: lo finalizado no se cambia
+            if ($porId[$alumnoId]->cerrada) {
+                throw new Rechazo(Rechazo::NOTAS_CERRADAS);
+            }
             if ($actual !== $pedida['anterior']) {
                 $cambiadas[] = ['alumno' => $alumnoId, 'nota_actual' => $actual];
                 continue;

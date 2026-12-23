@@ -58,7 +58,7 @@ class ErroresDeV2
         Rechazo::NOTA_INVALIDA => [422, 'Revisa la nota: está fuera de lo permitido.'],
         Rechazo::NOTA_CAMBIADA => [409, 'Alguien cambió esta nota mientras escribías. Revisa la que quedó.'],
         Rechazo::CLASE_NO_ENCONTRADA => [404, 'No encontramos esa clase entre tus cursos.'],
-        Rechazo::NOTAS_CERRADAS => [409, 'Las notas de esta clase ya se cerraron en la web: no se pueden cambiar.'],
+        Rechazo::NOTAS_CERRADAS => [409, 'Estas notas ya se cerraron en la web: no se pueden cambiar.'],
         Rechazo::COMENTARIO_VACIO => [422, 'Escribe tu comentario.'],
         Rechazo::CLAVE_LARGA => [422, 'Usa como máximo 64 caracteres en tu contraseña.'],
         // 422 y no 401: para la app, un 401 quiere decir que la sesión terminó

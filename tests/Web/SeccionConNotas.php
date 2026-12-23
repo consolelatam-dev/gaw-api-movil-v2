@@ -64,6 +64,25 @@ trait SeccionConNotas
         }
     }
 
+    /** El bloqueo (FOR UPDATE) de la clase va antes de leer las notas de la clase y antes de escribir. */
+    private function comprobarQueBloqueaPrimero(array $consultas)
+    {
+        $sql = array_column($consultas, 'query');
+        $bloqueo = $this->primeraQueTiene($sql, '/docente_cursos.*for update/i');
+        $this->assertNotNull($bloqueo, 'No bloqueó la clase');
+        $lectura = $this->primeraQueTiene($sql, '/^select \* from .notas. where .notas.\..docente_curso_id./i');
+        $this->assertNotNull($lectura, 'No leyó las notas');
+        $this->assertLessThan($lectura, $bloqueo, 'Leyó las notas antes de bloquear');
+        $this->assertLessThan($this->primeraQueTiene($sql, '/^update .notas./i'), $lectura);
+    }
+
+    private function primeraQueTiene(array $sql, $patron)
+    {
+        $encontradas = preg_grep($patron, $sql);
+
+        return $encontradas ? key($encontradas) : null;
+    }
+
     private function seccionCodificada()
     {
         return Hashids::encode($this->seccionDe($this->fichas['Ana']));

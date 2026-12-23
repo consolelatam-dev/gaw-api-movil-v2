@@ -46,14 +46,19 @@ class VerMisNotas
         return $this->elegir->ejecutar($inscripciones, $hoy) ?: (reset($inscripciones) ?: null);
     }
 
+    /** Con dos inscripciones en el ciclo, la que tiene notas, igual que al abrir. Si ninguna tiene, la más nueva. */
     private function delCiclo(array $inscripciones, $cicloId)
     {
-        foreach ($inscripciones as $inscripcion) {
-            if ($inscripcion->cicloId === (int) $cicloId) {
-                return $inscripcion;
-            }
+        $delCiclo = array_filter($inscripciones, function (Inscripcion $inscripcion) use ($cicloId) {
+            return $inscripcion->cicloId === (int) $cicloId;
+        });
+        if (!$delCiclo) {
+            throw new Rechazo(Rechazo::DATOS_INVALIDOS);
         }
+        $conNotas = array_filter($delCiclo, function (Inscripcion $inscripcion) {
+            return $inscripcion->tieneNotas;
+        });
 
-        throw new Rechazo(Rechazo::DATOS_INVALIDOS);
+        return reset($conNotas) ?: reset($delCiclo);
     }
 }

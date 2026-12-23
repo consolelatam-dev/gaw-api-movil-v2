@@ -619,6 +619,7 @@ paths:
       description: |
         Solo docentes, y solo en una clase suya. Salen los alumnos con inscripción activa en la sección, por nombre.
         No hay bloqueo por deuda. `cerrada` dice si la web ya cerró las notas: entonces no se pueden cargar.
+        Si alguien se inscribe después, la clase vuelve a estar abierta, pero solo para esa persona: cada alumno trae su `cerrada`.
       responses:
         '200':
           description: Un alumno por fila, con una nota por unidad
@@ -634,7 +635,7 @@ paths:
                 especial: false
                 cerrada: false
                 alumnos:
-                  - { id: 4179, nombres: Óscar, apellidos: Paz, notas: [80, 91, null, null], promedio: 86 }
+                  - { id: 4179, nombres: Óscar, apellidos: Paz, notas: [80, 91, null, null], promedio: 86, cerrada: false }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/ClaseNoEncontrada' }
@@ -677,7 +678,7 @@ paths:
                 especial: false
                 cerrada: false
                 alumnos:
-                  - { id: 4179, nombres: Óscar, apellidos: Paz, notas: [85, 91, null, null], promedio: 88 }
+                  - { id: 4179, nombres: Óscar, apellidos: Paz, notas: [85, 91, null, null], promedio: 88, cerrada: false }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/ClaseUnidadOAlumnoNoEncontrado' }
@@ -1601,7 +1602,7 @@ components:
           example: { error: { codigo: alumno_no_encontrado, mensaje: 'No encontramos a ese alumno entre los tuyos.', alumno: 4179 } }
     NoSePuedenCargarNotas:
       description: |
-        La web ya cerró las notas de la clase, o alguna cambió mientras el docente escribía.
+        La web ya cerró las notas de la clase o las de alguno de esos alumnos, o alguna cambió mientras el docente escribía.
         En nota_cambiada, `cambiadas` dice qué alumnos y qué nota quedó
       content:
         application/json:
@@ -2043,11 +2044,12 @@ components:
           type: array
           items:
             type: object
-            required: [id, nombres, apellidos, notas, promedio]
+            required: [id, nombres, apellidos, notas, promedio, cerrada]
             properties:
               id: { type: integer }
               nombres: { type: string }
               apellidos: { type: string }
+              cerrada: { type: boolean, description: 'La web cerró las notas de este alumno: ya no se cambian, aunque la clase siga abierta.' }
               notas:
                 type: array
                 description: Una por unidad. Null si el docente todavía no la ha puesto.

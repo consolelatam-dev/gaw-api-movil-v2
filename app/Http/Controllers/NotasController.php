@@ -14,12 +14,14 @@ use Auth;
 use Illuminate\Support\Collection;
 use App\Http\Requests\AsignarNotasRequest;
 use App\Http\Requests\FinIngresoNotasRequest;
+use App\Traits\CambiaNotasDeClase;
 use App\Traits\ExigeNotasValidas;
 use App\Traits\ExigePermisoDeClase;
 use Carbon\Carbon;
 
 class NotasController extends Controller
 {
+	use CambiaNotasDeClase;
 	use ExigeNotasValidas;
 	use ExigePermisoDeClase;
 
@@ -111,86 +113,50 @@ class NotasController extends Controller
 	{
 		$clase = $this->exigirClase($request->docente_curso_id);
 		$this->exigirNotasDeLaClase($clase, $request->notas);
-		$this->exigirClaseAbierta($clase);
-		$this->exigirNotasValidas($request->notas);
 
-		try {
-			\DB::beginTransaction();
-
-			$notas = json_decode($request->notas, true);
-
-			$bimestre = $request->nota;
-
-			foreach ($notas as $value){
-				$idNota = Hashids::decode($value['idnota'])[0];
-				$updateNota = Notas::find($idNota);
-				switch ($bimestre) {
-					case 1:
-						$updateNota->nota1 = NotaDeUnidad::leer($value['nota']);
-						break;
-					case 2:
-						$updateNota->nota2 = NotaDeUnidad::leer($value['nota']);
-						break;
-					case 3:
-						$updateNota->nota3 = NotaDeUnidad::leer($value['nota']);
-						break;
-					case 4:
-						$updateNota->nota4 = NotaDeUnidad::leer($value['nota']);
-						break;
-				}
-				$updateNota->save();
-				if(!$updateNota){
-					throw new \Exception("Ocurrio un error almacenando las notas.");
-				}
+		return $this->cambiarNotas($clase, function (DocenteCursos $clase) use ($request) {
+			$this->exigirNotasAbiertas($clase, $this->idsDeNotas($request->notas));
+			$this->exigirNotasValidas($request->notas);
+			foreach (json_decode($request->notas, true) as $value) {
+				$nota = Notas::find($this->idDe($value['idnota']));
+				$this->ponerNota($nota, $request->nota, NotaDeUnidad::leer($value['nota']));
+				$nota->save();
 			}
-			\DB::commit();
-			$this->message = "Las notas se almacenaron exitosamente.";
-			$this->result = true;
-			$this->statusCode = 200;
 
-		} catch (\Exception $e) {
-			\DB::rollback();
-			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-			$this->result = false;
-			$this->statusCode = 500;
-		} finally {
-			$response = [
-				'result' => $this->result,
-				'message' => $this->message,
-				'records' => $this->records
-			];
-			return response()->json($response, $this->statusCode);
-		}
+			return 'Las notas se almacenaron exitosamente.';
+		});
 	}
-	
+
 	public function FinalizarIngresoBimestres(FinIngresoNotasRequest $request)
 	{
-		$docenteCurso = $this->exigirClase($request->docente_curso_id);
-		$this->exigirNotasDeLaClase($docenteCurso, $request->notas);
-		// La lista de la pantalla puede ser vieja: se finaliza a los inscritos que dice la base
-		$cierre = new CierreDeNotas($docenteCurso);
-		$this->exigirQueSePuedaFinalizar($cierre);
+		$clase = $this->exigirClase($request->docente_curso_id);
+		$this->exigirNotasDeLaClase($clase, $request->notas);
 
-		try {
-			\DB::beginTransaction();
+		return $this->cambiarNotas($clase, function (DocenteCursos $clase) {
+			// La lista de la pantalla puede ser vieja: se finaliza a los inscritos que dice la base
+			$cierre = new CierreDeNotas($clase);
+			$this->exigirQueSePuedaFinalizar($cierre);
 			$cierre->finalizar();
-			\DB::commit();
-			$this->message = "El ingreso de notas se finalizó.";
-			$this->result = true;
-			$this->statusCode = 200;
 
-		} catch (\Exception $e) {
-			\DB::rollback();
-			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-			$this->result = false;
-			$this->statusCode = 500;
-		} finally {
-			$response = [
-				'result' => $this->result,
-				'message' => $this->message,
-				'records' => $this->records
-			];
-			return response()->json($response, $this->statusCode);
+			return 'El ingreso de notas se finalizó.';
+		});
+	}
+
+	private function ponerNota(Notas $nota, $unidad, $valor)
+	{
+		switch ($unidad) {
+			case 1:
+				$nota->nota1 = $valor;
+				break;
+			case 2:
+				$nota->nota2 = $valor;
+				break;
+			case 3:
+				$nota->nota3 = $valor;
+				break;
+			case 4:
+				$nota->nota4 = $valor;
+				break;
 		}
 	}
 
@@ -213,10 +179,16 @@ class NotasController extends Controller
 		}
 	}
 
-	private function exigirClaseAbierta(DocenteCursos $clase)
+	/** Lo finalizado no se cambia, aunque la clase se haya vuelto a abrir para alguien que se inscribió después. */
+	private function exigirNotasAbiertas(DocenteCursos $clase, array $ids)
 	{
-		if (Notas::closeInNotas($clase->notas->pluck('finalizar_ingreso_bimestres')->all())) {
+		if ((new CierreDeNotas($clase))->yaEstaFinalizada()) {
 			$this->rechazar(409, 'El ingreso de notas de esta clase ya se finalizó. No se guardó ninguna.');
+		}
+		$finalizada = Notas::whereIn('id', $ids)->where('finalizar_ingreso_bimestres', 1)->first();
+		if ($finalizada) {
+			$estudiante = $finalizada->fichaestudiante->solo_estudiante->nombre_completo;
+			$this->rechazar(409, "Las notas de $estudiante ya se finalizaron. No se guardó ninguna.");
 		}
 	}
 }

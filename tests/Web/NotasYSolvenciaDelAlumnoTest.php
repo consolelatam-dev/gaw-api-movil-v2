@@ -146,6 +146,19 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertFalse($this->ver($ana)['bloqueadas']);
     }
 
+    /** Revisión 1, regla 3: con dos inscripciones en el ciclo, al elegirlo se ve la misma que al abrir: la que tiene notas. */
+    public function testConDosInscripcionesEnElCicloSiempreSeVeLaQueTieneNotas()
+    {
+        list(, $ana, $ficha) = $this->familia();
+        $this->conNotas($ficha, 'Lectura', [80, 80, 80, 80]);
+        $this->inscribir($ana, $this->anio());
+
+        $alAbrir = $this->ver($ana);
+
+        $this->assertEquals(['Lectura'], array_column($alAbrir['cursos'], 'nombre'));
+        $this->assertSame($alAbrir, $this->ver($ana, '?ciclo=' . $alAbrir['ciclo_id']));
+    }
+
     /** Regla 1: ni eligiendo un ciclo donde no está inscrito, ni entrando con otro rol. */
     public function testNoSeVeNadaAjeno()
     {
