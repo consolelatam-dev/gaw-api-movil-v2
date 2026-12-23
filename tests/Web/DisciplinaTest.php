@@ -256,6 +256,137 @@ class DisciplinaTest extends TestCase
         $this->assertSame(1, DB::table('falta_sanciones')->where('falta_id', $falta)->count());
     }
 
+    public function testLaListaTraeSoloLasDelCicloYElEstadoPedidosDeLaMasNuevaALaMasVieja()
+    {
+        $autor = $this->crearPersona('Otra docente', 3);
+        list(, , $ficha) = $this->familia();
+        list(, , $deOtroCiclo) = $this->familia('Beto', $this->anio() - 1);
+        $this->anotar($ficha, $autor, ['descripcion' => 'Vieja', 'created_at' => '2026-02-01 08:00:00']);
+        $this->anotar($ficha, $autor, ['descripcion' => 'Nueva', 'created_at' => '2026-03-01 08:00:00']);
+        $this->anotar($ficha, $autor, ['descripcion' => 'Con hora propia', 'created_at' => '2026-01-01 08:00:00', 'fechahora' => '2026-02-15 08:00:00']);
+        $this->anotar($ficha, $autor, ['descripcion' => 'Resuelta', 'estado' => 2, 'resolucion' => 'Aviso', 'usuario_resolvio' => $autor]);
+        $this->anotar($deOtroCiclo, $autor, ['descripcion' => 'De otro ciclo']);
+
+        $this->entrar(2)->pedirLista();
+        $this->assertSame(['Nueva', 'Con hora propia', 'Vieja'], array_column($this->cuerpo()['data'], 'descripcion'));
+        $this->assertSame('2026-02-15 08:00:00', $this->cuerpo()['data'][1]['fechahora']);
+
+        $this->pedirLista(2);
+        $fila = $this->cuerpo()['data'][0];
+        $this->assertSame(['Pérez Ana', 'Pérez Otra docente', 'Aviso', 'Pérez Otra docente'],
+            array_map('trim', [$fila['estudiante'], $fila['registro'], $fila['resolucion'], $fila['resolvio']]));
+        $this->assertContains('btn-verboleta', $fila['action']);
+    }
+
+    /** Un retirado ya no se puede elegir, pero lo que hizo no se borra. */
+    public function testLaListaConservaLasFaltasDeUnRetirado()
+    {
+        $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
+        DB::table('ficha_inscripciones')->update(['estado' => 0]);
+
+        $this->entrar(2)->pedirLista();
+
+        $this->assertSame(['Llegó tarde'], array_column($this->cuerpo()['data'], 'descripcion'));
+    }
+
+    public function testElBuscadorDeLaListaEncuentraPorAlumnoYPorInfraccion()
+    {
+        $autor = $this->crearPersona('Otra docente', 3);
+        list(, , $ana) = $this->familia('Ana');
+        list(, , $beto) = $this->familia('Beto');
+        $this->anotar($ana, $autor, ['descripcion' => 'Llegó tarde']);
+        $this->anotar($beto, $autor, ['descripcion' => 'Rompió un vidrio']);
+        $this->entrar(2);
+
+        foreach (['beto' => 'Rompió un vidrio', 'TARDE' => 'Llegó tarde'] as $busqueda => $esperada) {
+            $this->pedirLista(1, $busqueda);
+            $this->assertSame([$esperada], array_column($this->cuerpo()['data'], 'descripcion'));
+        }
+    }
+
+    public function testParaCrearSoloSeOfrecenAlumnosActivos()
+    {
+        list(, , $ana) = $this->familia('Ana');
+        list(, , $retirado) = $this->familia('Beto');
+        DB::table('ficha_inscripciones')->where('id', $retirado)->update(['estado' => 0]);
+
+        $this->entrar(3)->withSession(['ciclosesiondisciplina' => $this->cicloActual()])
+            ->get('ws/web/fichasinscripcionesporciclodisciplina');
+
+        $this->assertSame([Hashids::encode($ana)], array_column($this->cuerpo()['records'], 'ficha_id'));
+        $this->assertContains('Ana', $this->cuerpo()['records'][0]['estudiante']);
+    }
+
+    /** Defecto (regla 3 de la W-19). */
+    public function testSeCreaUnaFaltaSinDescripcion()
+    {
+        list(, , $ficha) = $this->familia();
+
+        $this->entrar(3)->crear($ficha, '   ');
+
+        $this->assertTrue($this->cuerpo()['result']);
+    }
+
+    /** Defecto (regla 4 de la W-19). */
+    public function testSeCreaUnaFaltaAUnRetirado()
+    {
+        list(, , $ficha) = $this->familia();
+        DB::table('ficha_inscripciones')->where('id', $ficha)->update(['estado' => 0]);
+
+        $this->entrar(3)->crear($ficha);
+
+        $this->assertTrue($this->cuerpo()['result']);
+    }
+
+    /** Defecto (regla 4 de la W-19). */
+    public function testSeCreaUnaFaltaEnUnCicloQueNoEsElElegido()
+    {
+        list(, , $ficha) = $this->familia('Ana', $this->anio() - 1);
+
+        $this->entrar(3)->withSession(['ciclosesiondisciplina' => $this->cicloActual() ?: $this->nuevoCiclo()])->crear($ficha);
+
+        $this->assertTrue($this->cuerpo()['result']);
+    }
+
+    /** Defecto (regla 12 de la W-19): el navegador lo ejecutaría. */
+    public function testLaListaMandaSinProteccionLoQueAlguienEscribio()
+    {
+        $this->faltaDe($this->crearPersona('Otra docente', 3), ['descripcion' => '<img src=x onerror=alert(1)>']);
+
+        $this->entrar(2)->pedirLista();
+
+        $this->assertSame('<img src=x onerror=alert(1)>', $this->cuerpo()['data'][0]['descripcion']);
+    }
+
+    /** Defecto (regla 15 de la W-19): para mostrar las faltas, lee también a todos los alumnos del ciclo y su asistencia. */
+    public function testLaListaLeeLaAsistenciaDeTodoElCiclo()
+    {
+        $this->faltaDe($this->crearPersona('Otra docente', 3));
+        $this->entrar(2);
+
+        $this->assertContains('asistencias', $this->consultasDeLaLista());
+    }
+
+    /** Cerrar sin escribir nada se permite: la pantalla pregunta antes (decisión A de la W-19). */
+    public function testSePuedeCerrarSinResolucionNiSanciones()
+    {
+        $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
+
+        $this->entrar(2)->resolver($falta, ['resolucion' => '']);
+
+        $this->assertTrue($this->cuerpo()['result']);
+    }
+
+    private function consultasDeLaLista()
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->pedirLista();
+        DB::disableQueryLog();
+
+        return implode("\n", array_column(DB::getQueryLog(), 'query'));
+    }
+
     private function entrar($rol, $comision = 0)
     {
         $id = $this->crearPersona('Persona', $rol);
@@ -269,14 +400,34 @@ class DisciplinaTest extends TestCase
         return Ciclos::where('ciclo', $this->anio())->first();
     }
 
-    private function pedirLista($estado = 1)
+    /** Con $busqueda, manda lo mismo que DataTables cuando alguien escribe en "Buscar". */
+    private function pedirLista($estado = 1, $busqueda = null)
     {
-        $this->withSession(['ciclosesiondisciplina' => $this->cicloActual()])->get("paginate/getfaltas?estado=$estado");
+        $datos = ['estado' => $estado];
+        if ($busqueda !== null) {
+            $datos += ['draw' => 1, 'start' => 0, 'length' => 10, 'search' => ['value' => $busqueda, 'regex' => 'false']];
+            foreach (['estudiante', 'registro', 'descripcion'] as $columna) {
+                $datos['columns'][] = ['data' => $columna, 'name' => $columna, 'searchable' => 'true', 'orderable' => 'false',
+                    'search' => ['value' => '', 'regex' => 'false']];
+            }
+        }
+        // La biblioteca de tablas lee el pedido de $_GET y se queda con el primero: sin esto, la búsqueda no le llegaría
+        $_GET = $datos;
+        $this->app->forgetInstance('datatables');
+        $this->withSession(['ciclosesiondisciplina' => $this->cicloActual()])->get('paginate/getfaltas?' . http_build_query($datos));
+        $_GET = [];
     }
 
-    private function crear($ficha)
+    private function crear($ficha, $descripcion = 'Llegó tarde')
     {
-        $this->post('crud/faltas', ['ficha_inscripcion_id' => Hashids::encode($ficha), 'descripcion' => 'Llegó tarde']);
+        $this->post('crud/faltas', ['ficha_inscripcion_id' => Hashids::encode($ficha), 'descripcion' => $descripcion]);
+    }
+
+    private function nuevoCiclo()
+    {
+        $this->familia('Otra persona');
+
+        return $this->cicloActual();
     }
 
     private function abrir($falta)
