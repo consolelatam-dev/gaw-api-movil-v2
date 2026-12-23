@@ -25,4 +25,10 @@ class PermisoDeDisciplina
     {
         return $this->resuelve($usuario) || ($usuario->isTeacher() && $falta->user_id == $usuario->id);
     }
+
+    /** Lo mismo que ve(), para una consulta. SoloDisciplina ya dejó afuera a quien no es docente. */
+    public function soloLasQueVe(User $usuario, $consulta)
+    {
+        return $this->resuelve($usuario) ? $consulta : $consulta->where('faltas.user_id', $usuario->id);
+    }
 }

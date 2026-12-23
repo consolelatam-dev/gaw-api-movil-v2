@@ -221,7 +221,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::group(['middleware' => [SoloDisciplina::class]], function () {
             Route::post('cambiarciclosesiondisciplina/{id}', 'CiclosController@cambiarCicloSesionDisciplina');
             Route::post('resolverfalta/{id}', 'FaltasController@ResolverFalta');
-            Route::get('fichasinscripcionesporciclodisciplina', 'FichaInscripcionesController@getFichasinscripcionesXCicloDisciplina');
+            Route::get('fichasinscripcionesporciclodisciplina', 'FaltasController@alumnos');
         });
 
         Route::post('obtenersesiondatosestablecimiento', 'ConfiguracionSistemaController@obtenerSesionDatosEstablecimiento');

@@ -1264,64 +1264,6 @@ class FichaInscripcionesController extends Controller
 
     }
 
-    public function getFichasinscripcionesXCicloDisciplina(Request $request)
-    {
-        try
-        {
-
-            $grados = CicloGrados::with('grado', 'seccion', 'fichas')->where('ciclo_id', session()->get('ciclosesiondisciplina')->id)->get();
-
-            $fichas = new Collection;
-            foreach ($grados as $key => $grado) {
-
-                if (count($grado->fichas) > 0) {
-                    foreach ($grado->fichas as $key => $ficha) {
-                        if ($ficha->estado == 1) {
-
-                            $parent = $ficha->estudiante->manager() ? $ficha->estudiante->manager()->nombre_completo : '';
-
-                            $Item = [
-                                'carnet' => $ficha->estudiante->carnet,
-                                'estudiante_id' => Hashids::encode($ficha->estudiante_id),
-                                'ficha_id' => Hashids::encode($ficha->id),
-                                'estudiante' => $ficha->estudiante->nombre_completo,
-                                'grado' => $grado->grado->nombre . " " . $grado->seccion->letra . " " . $grado->grado->descripcion_nivel,
-                                'encargado' => $parent,
-                                'inscribio' => $ficha->registro->nombre_completo,
-                                'estado' => $ficha->estado,
-                            ];
-                            $fichas->push($Item);
-                        }
-                    }
-                }
-            }
-
-            if (count($fichas) > 0) {
-                $respuesta = $fichas->sortBy('estudiante');
-                $this->result = true;
-                $this->message = "Las fichas se consultaron correctamente.";
-                $this->statusCode = 200;
-                $this->records = $respuesta->values()->all();
-            } else {
-                $this->result = false;
-                $this->message = "No se encontraron fichas.";
-                $this->statusCode = 200;
-
-            }
-        } catch (\Exception $e) {
-            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-            $this->result = false;
-            $this->statusCode = 500;
-        } finally {
-            $response = [
-                'result' => $this->result,
-                'message' => $this->message,
-                'records' => $this->records,
-            ];
-            return response()->json($response, $this->statusCode);
-        }
-    }
-
     public function fichaEstudiante($id)
     {
         try

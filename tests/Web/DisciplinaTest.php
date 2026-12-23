@@ -317,54 +317,114 @@ class DisciplinaTest extends TestCase
         $this->assertContains('Ana', $this->cuerpo()['records'][0]['estudiante']);
     }
 
-    /** Defecto (regla 3 de la W-19). */
-    public function testSeCreaUnaFaltaSinDescripcion()
+    public function descripcionesInvalidas()
+    {
+        return ['vacía' => ['', 'Escribe la descripción'], 'espacios' => ['   ', 'Escribe la descripción'], 'emoji' => ['Se rió 😀', 'Quita los emojis']];
+    }
+
+    /** @dataProvider descripcionesInvalidas */
+    public function testNoSeCreaSinUnaDescripcionValida($descripcion, $mensaje)
     {
         list(, , $ficha) = $this->familia();
 
-        $this->entrar(3)->crear($ficha, '   ');
+        $this->entrar(3)->crear($ficha, $descripcion);
 
-        $this->assertTrue($this->cuerpo()['result']);
+        $this->noSeCreo($mensaje);
     }
 
-    /** Defecto (regla 4 de la W-19). */
-    public function testSeCreaUnaFaltaAUnRetirado()
+    public function testNoSeCreaSinAlumno()
+    {
+        $this->familia();
+
+        $this->entrar(3)->post('crud/faltas', ['descripcion' => 'Llegó tarde']);
+
+        $this->noSeCreo('Elige un alumno.');
+    }
+
+    public function testNoSeCreaUnaFaltaAUnRetirado()
     {
         list(, , $ficha) = $this->familia();
         DB::table('ficha_inscripciones')->where('id', $ficha)->update(['estado' => 0]);
 
         $this->entrar(3)->crear($ficha);
 
-        $this->assertTrue($this->cuerpo()['result']);
+        $this->noSeCreo('no tiene una inscripción activa');
     }
 
-    /** Defecto (regla 4 de la W-19). */
-    public function testSeCreaUnaFaltaEnUnCicloQueNoEsElElegido()
+    public function testNoSeCreaUnaFaltaEnUnCicloQueNoEsElElegido()
     {
         list(, , $ficha) = $this->familia('Ana', $this->anio() - 1);
 
         $this->entrar(3)->withSession(['ciclosesiondisciplina' => $this->cicloActual() ?: $this->nuevoCiclo()])->crear($ficha);
 
+        $this->noSeCreo('no tiene una inscripción activa');
+    }
+
+    /** Lo que se eligió en la pantalla manda, aunque no sea el ciclo de este año. */
+    public function testSeCreaUnaFaltaEnOtroCicloSiEsElElegido()
+    {
+        list(, , $ficha) = $this->familia('Ana', $this->anio() - 1);
+        $ciclo = Ciclos::where('ciclo', $this->anio() - 1)->first();
+
+        $this->entrar(3)->withSession(['ciclosesiondisciplina' => $ciclo])->crear($ficha);
+
         $this->assertTrue($this->cuerpo()['result']);
     }
 
-    /** Defecto (regla 12 de la W-19): el navegador lo ejecutaría. */
-    public function testLaListaMandaSinProteccionLoQueAlguienEscribio()
+    /** Si no, el navegador lo ejecutaría. */
+    public function testLaListaMandaComoTextoLoQueAlguienEscribio()
     {
         $this->faltaDe($this->crearPersona('Otra docente', 3), ['descripcion' => '<img src=x onerror=alert(1)>']);
 
         $this->entrar(2)->pedirLista();
 
-        $this->assertSame('<img src=x onerror=alert(1)>', $this->cuerpo()['data'][0]['descripcion']);
+        $this->assertSame('&lt;img src=x onerror=alert(1)&gt;', $this->cuerpo()['data'][0]['descripcion']);
     }
 
-    /** Defecto (regla 15 de la W-19): para mostrar las faltas, lee también a todos los alumnos del ciclo y su asistencia. */
-    public function testLaListaLeeLaAsistenciaDeTodoElCiclo()
+    public function testMasAlumnosNoSonMasConsultas()
     {
-        $this->faltaDe($this->crearPersona('Otra docente', 3));
+        $autor = $this->crearPersona('Otra docente', 3);
+        $this->faltaDe($autor);
         $this->entrar(2);
+        $antes = [$this->consultas([$this, 'pedirLista']), $this->consultas([$this, 'pedirAlumnos'])];
+        for ($i = 0; $i < 5; $i++) {
+            $this->faltaDe($autor);
+        }
 
-        $this->assertContains('asistencias', $this->consultasDeLaLista());
+        $this->assertSame($antes, [$this->consultas([$this, 'pedirLista']), $this->consultas([$this, 'pedirAlumnos'])]);
+    }
+
+    public function testLaListaDeAlumnosNoTraeDatosDelEncargado()
+    {
+        $this->familia();
+
+        $this->entrar(3)->pedirAlumnos();
+
+        $this->assertSame(['ficha_id', 'carnet', 'estudiante'], array_keys($this->cuerpo()['records'][0]));
+    }
+
+    public function testElTelefonoSigueSiendoUnEnlaceYNoEjecutaLoQueAlguienEscribio()
+    {
+        $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
+        DB::table('users')->where('role', 5)->update(['telefonos' => '5555-1234,<img src=x>']);
+
+        $this->entrar(2)->abrir($falta);
+
+        $this->assertSame([
+            ['phone' => '<a href="tel:55551234">55551234</a>'],
+            ['phone' => '<a href="tel:&lt;img src=x&gt;">&lt;img src=x&gt;</a>'],
+        ], $this->cuerpo()['records']['informacionestudiante']['estudiante']['telefonos']);
+    }
+
+    /** Antes, si faltaba quien resolvió otra falta del alumno, no se abría ninguna de las suyas. */
+    public function testAbreLaFaltaAunqueNoSeSepaQuienResolvioOtra()
+    {
+        $falta = $this->faltaConHistorial($this->crearPersona('Otra docente', 3));
+        DB::table('faltas')->where('id', '<>', $falta)->update(['estado' => 2, 'usuario_resolvio' => null]);
+
+        $this->entrar(2)->abrir($falta);
+
+        $this->assertSame('RESUELTO', $this->cuerpo()['records']['informacionestudiante']['historialfaltas'][0]['resolve']);
     }
 
     /** Cerrar sin escribir nada se permite: la pantalla pregunta antes (decisión A de la W-19). */
@@ -377,14 +437,26 @@ class DisciplinaTest extends TestCase
         $this->assertTrue($this->cuerpo()['result']);
     }
 
-    private function consultasDeLaLista()
+    private function noSeCreo($mensaje)
+    {
+        $this->assertFalse($this->cuerpo()['result']);
+        $this->assertContains($mensaje, $this->cuerpo()['message']);
+        $this->assertSame(0, DB::table('faltas')->count());
+    }
+
+    private function consultas(callable $pedido)
     {
         DB::flushQueryLog();
         DB::enableQueryLog();
-        $this->pedirLista();
+        $pedido();
         DB::disableQueryLog();
 
-        return implode("\n", array_column(DB::getQueryLog(), 'query'));
+        return count(DB::getQueryLog());
+    }
+
+    private function pedirAlumnos()
+    {
+        $this->withSession(['ciclosesiondisciplina' => $this->cicloActual()])->get('ws/web/fichasinscripcionesporciclodisciplina');
     }
 
     private function entrar($rol, $comision = 0)

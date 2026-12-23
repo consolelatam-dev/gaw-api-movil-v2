@@ -22,6 +22,17 @@
         overflow-y: scroll;
     }
 
+    /* En un teléfono, el alumno, la infracción y el botón tienen que entrar a lo ancho */
+    @media (max-width: 767px) {
+        #content-index table td, #content-index table th {
+            padding: 8px 6px;
+            overflow-wrap: anywhere;
+        }
+        #content-index table th { font-size: 11px; overflow-wrap: normal; }
+        #content-index table h3 { margin: 0; font-size: 13px; }
+        #content-index table h3 .label { display: inline-block; white-space: normal; overflow-wrap: normal; }
+    }
+
 </style>
 <?php 
     use App\Ciclos;
@@ -93,11 +104,11 @@
 		                <thead>
 		                    <tr>
 		                        <th class="text-center hidden-xs">#</th>
-		                        <th class="hidden-xs">Estudiante</th >
+		                        <th>Estudiante</th>
 		                        <th class="hidden-xs">Usuario creo la falta</th>
-		                        <th class="hidden-xs">Infracción</th>
+		                        <th>Infracción</th>
 		                        <th class="hidden-xs">Fecha</th>
-		                        <th class="text-center hidden-xs">Acciones</th>
+		                        <th class="text-center">Acciones</th>
 		                    </tr>
 		                </thead>
 		            </table>
@@ -107,13 +118,13 @@
                         <thead>
                             <tr>
                                 <th class="text-center hidden-xs">#</th>
-                                <th class="hidden-xs">Estudiante</th >
+                                <th>Estudiante</th>
                                 <th class="hidden-xs">Usuario creo la falta</th>
-                                <th class="hidden-xs">Infracción</th>
+                                <th>Infracción</th>
                                 <th class="hidden-xs">Resolución</th>
                                 <th class="hidden-xs">Usuario Resolvio</th>
                                 <th class="hidden-xs">Fecha</th>
-                                <th class="text-center hidden-xs">Acciones</th>
+                                <th class="text-center">Acciones</th>
                             </tr>
                         </thead>
                     </table>
@@ -123,13 +134,13 @@
                         <thead>
                             <tr>
                                 <th class="text-center hidden-xs">#</th>
-                                <th class="hidden-xs">Estudiante</th >
+                                <th>Estudiante</th>
                                 <th class="hidden-xs">Usuario creo la falta</th>
-                                <th class="hidden-xs">Infracción</th>
+                                <th>Infracción</th>
                                 <th class="hidden-xs">Resolución</th>
                                 <th class="hidden-xs">Usuario Resolvio</th>
                                 <th class="hidden-xs">Fecha</th>
-                                <th class="text-center hidden-xs">Acciones</th>
+                                <th class="text-center">Acciones</th>
                             </tr>
                         </thead>
                     </table>
@@ -253,7 +264,7 @@
                                         <a href="#pasodosseleccionardetalles" data-toggle="tab">Especifique la resolución</a>
                                     </li>
                                 </ul>
-                                <form class="form-horizontal">
+                                <form class="form-horizontal" id="form-resolver-falta" method="POST">
                                    
                                     <div class="block-content block-content-mini block-content-full border-b">
                                         <div class="wizard-progress progress progress-mini remove-margin-b">
@@ -330,7 +341,7 @@
                                             </div>
                                             <div class="col-xs-6 text-right">
                                                 <button class="wizard-next btn btn-default" type="button">Siguiente <i class="fa fa-arrow-right"></i></button>
-                                                <button class="wizard-finish btn btn-success" id="boton-resolver-falta"><i class="fa fa-check"></i> Resolver falta</button>
+                                                <button class="wizard-finish btn btn-success" type="button" id="boton-resolver-falta"><i class="fa fa-check"></i> Resolver falta</button>
                                             </div>
                                         </div>
                                     </div>
@@ -453,4 +464,5 @@
 </div>
 @include('layouts.gestion.disciplina.addfalta')
 @include('layouts.gestion.disciplina.informacionsancion')
+<script src="{{ asset('app/js/gestion/crear-falta.js') }}"></script>
 <script src="{{ asset('app/js/gestion/disciplina.index.js') }}"></script>

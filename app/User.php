@@ -154,7 +154,8 @@ class User extends Authenticatable implements JWTSubject
 
         
         foreach($phones as $phone){
-            $replaceCharacterPhone = str_ireplace("-","",$phone);
+            // Cada persona escribe su teléfono: con e(), lo que no sea un número se muestra y no se ejecuta
+            $replaceCharacterPhone = e(str_ireplace("-","",$phone));
             $item = [
                 'phone' => '<a href="tel:'. $replaceCharacterPhone.'">'.$replaceCharacterPhone.'</a>'
             ];

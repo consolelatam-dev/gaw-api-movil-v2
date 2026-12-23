@@ -1,4 +1,4 @@
-<div class="modal fade" id="modal-add-falta"  aria-hidden="true">
+<div class="modal fade" id="modal-add-falta" data-backdrop="static" data-keyboard="false" aria-hidden="true">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
             <div class="block block-themed block-transparent remove-margin-b">
@@ -34,7 +34,7 @@
                           <div class="col-xs-12">
                              <div class="form-material form-material-success">
                                 <label for="archivos">Fotos (maximo 2 imagenes)</label>
-                                <input type="file" name="archivos[]" multiple="" class="form-control" id="subirArchivosDetalles" accept="image/*" maxlength="2">
+                                <input type="file" multiple="" class="form-control" id="subirArchivosDetalles" accept="image/jpeg,image/png">
                               </div>
                             </div>
                         </div>

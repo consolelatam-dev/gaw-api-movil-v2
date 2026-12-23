@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Collection;
 use Illuminate\Http\Request;
 
 use App\Faltas;
 use App\TipoFaltas;
 use App\FaltaSanciones;
 use App\FaltaDetalles;
+use App\Disciplina\FaltasDelCiclo;
 use App\Disciplina\PermisoDeDisciplina;
 use App\Fotos\FotoRechazada;
 use App\Fotos\Fotos;
-use App\CicloGrados;
+use App\Movil\Nucleo\Planificacion\Textos;
 use Datatables;
 use Hashids;
-use Carbon\Carbon;
 use Auth;
+use Log;
+
 class FaltasController extends Controller
 {
     const RESUELTA = 'La falta se resolvio correctamente';
@@ -27,82 +28,52 @@ class FaltasController extends Controller
     private $statusCode = 200;
     private $fotos;
     private $permiso;
+    private $faltas;
 
-    public function __construct(Fotos $fotos, PermisoDeDisciplina $permiso)
+    public function __construct(Fotos $fotos, PermisoDeDisciplina $permiso, FaltasDelCiclo $faltas)
     {
+        $this->faltas = $faltas;
         $this->fotos = $fotos;
         $this->permiso = $permiso;
     }
 
-    public function getFaltas(Request $request){
-		$ciclogrados = CicloGrados::with('fichas')->where('ciclo_id',session()->get('ciclosesiondisciplina')->id)->get();
+    public function getFaltas(Request $request)
+    {
+        $lista = $this->faltas->lista(Auth::user(), $request->estado);
 
-
-		$collectionfaltas =array();
-		$rownum = 0;
-        foreach ($ciclogrados as $key => $grado) 
-        {
-
-            if(count($grado->fichas)>0)
-            {
-                foreach ($grado->fichas as $key => $ficha) 
-                {
-                	$last_name = empty($ficha->estudiante->last_name) ? "" : " ".$ficha->estudiante->last_name;
-                    $first_name = empty($ficha->estudiante->first_name) ? "" : $ficha->estudiante->first_name;
-                	if(count($ficha->faltas) > 0){
-                		foreach ($ficha->faltas as $falta) {
-                			if($falta->estado == $request->estado){
-
-								$registro =  !empty($falta->registro) ? $falta->registro->last_name." ".$falta->registro->first_name : ' ';
-								$resolvio =  !empty($falta->resolvio) ? $falta->resolvio->last_name." ".$falta->resolvio->first_name : ' ';
-								$arr = [
-									'id' => $falta->id,
-									'rownum' => ++$rownum,
-									'estudiante' => $last_name." ".$first_name,
-									'registro' => $registro,
-									'tipo_falta_id' => $falta->tipo_falta_id,
-									'descripcion' => $falta->descripcion,
-									'resolucion' => $falta->resolucion,
-									'resolvio' => $resolvio,
-									'fechahora' => !empty($falta->fechahora) ?  Carbon::createFromFormat('Y-m-d H:i:s', $falta->fechahora)->toDateTimeString() : Carbon::createFromFormat('Y-m-d H:i:s', $falta->created_at)->toDateTimeString(),
-									'estado' => $falta->estado,
-									//'created_at' => $falta->created_at 
-								];
-								if($this->permiso->ve(Auth::user(), $falta)){
-									array_push($collectionfaltas,$arr);
-								}
-							}
-                		}
-                	}
-                }
-            }    
-        }
-
-		$coll =  collect($collectionfaltas)->sortByDesc('fechahora');	 
-        $datatables =  Datatables::of($coll->values())
-            ->addColumn('action', function($falta){
-                $uuid = Hashids::encode($falta['id']);
-                switch($falta['estado']){
-                	case 1 :
-                	if($this->permiso->resuelve(Auth::user())){
-                		$asignar = '<a class="btn btn-success push-5-r push-10 btn-darseguimieno" title="Resolver la falta" data-idregistro="'.$uuid.'"><i class="fa fa-eye"></i></a>';
-                	}else{
-                		$asignar = '<h3><label class="label label-info ">En espera a seguimiento</label></h3>';
-                	}
-
-                	break;
-                	case 2 : case 3 :
-                		$asignar = '<a class="btn btn-info push-5-r push-10 btn-verboleta" title="Ver boleta de la falta" data-idregistro="'.$uuid.'"><i class="si si-doc"></i></a>';
-                	break;
-                }
-                return $asignar;
-            });
-        if ($keyword = $request->get('search')['value']) {
-            $datatables->filterColumn('estudiante', 'like', "%".$keyword."%");
-        }
-        return $datatables->make(true);
+        return Datatables::of($lista)
+            ->addColumn('action', function ($falta) {
+                return $this->boton($falta);
+            })
+            // La tabla muestra estas columnas como HTML: sin esto, el navegador ejecutaría lo que alguien escribió
+            ->escapeColumns(['estudiante', 'registro', 'descripcion', 'resolucion', 'resolvio'])
+            ->make(true);
     }
 
+    private function boton(array $falta)
+    {
+        $uuid = Hashids::encode($falta['id']);
+        if ($falta['estado'] != 1) {
+            return '<a class="btn btn-info push-5-r push-10 btn-verboleta" title="Ver boleta de la falta" data-idregistro="' . $uuid . '"><i class="si si-doc"></i></a>';
+        }
+        if ($this->permiso->resuelve(Auth::user())) {
+            return '<a class="btn btn-success push-5-r push-10 btn-darseguimieno" title="Resolver la falta" data-idregistro="' . $uuid . '"><i class="fa fa-eye"></i></a>';
+        }
+
+        return '<h3><label class="label label-info ">En espera a seguimiento</label></h3>';
+    }
+
+    /** Los alumnos que se pueden elegir en "Crear faltas". */
+    public function alumnos()
+    {
+        $alumnos = $this->faltas->alumnos();
+
+        return response()->json([
+            'result' => count($alumnos) > 0,
+            'message' => count($alumnos) > 0 ? 'Las fichas se consultaron correctamente.' : 'No hay alumnos inscritos en este ciclo.',
+            'records' => $alumnos,
+        ]);
+    }
 
     public function show($idfalta){
 		$this->exigirQueLaVea($idfalta);
@@ -129,7 +100,7 @@ class FaltasController extends Controller
 						$uuid = Hashids::encode($foul->id);
 						$item = [
 							'foul' => $foul->descripcion,
-							'resolve' => $foul->isPending() ? $foul->status() : $foul->resolvio->nombre_completo,
+							'resolve' => $foul->isPending() || !$foul->resolvio ? $foul->status() : $foul->resolvio->nombre_completo,
 							'status' => $foul->status(),
 							'show' => $foul->isPending() ? '<a class="btn btn-success push-5-r push-10 btn-show-falta" title="Resolver falta" data-idregistro="'.$uuid.'"><i class="fa fa-eye"></i></a>' : '<a class="btn btn-info push-5-r push-10 btn-show-boleta" title="Ver boleta de la falta" data-idregistro="'.$uuid.'"><i class="si si-doc"></i></a>'
 							
@@ -179,12 +150,11 @@ class FaltasController extends Controller
 					'detalles' => $detalles
 				];
 
+				$asignadas = $falta->faltassanciones->pluck('tipo_falta_id')->all();
 				$tiposanciones = array('asignadas' => array() , 'sinasignar' => array());
 				if(count($tipofaltas) > 0){
 					foreach ($tipofaltas as $key => $value) {
-							$existesancion = FaltaSanciones::where('falta_id',$id)->where('tipo_falta_id',$value->id)->first();
-
-							if($existesancion){
+							if(in_array($value->id, $asignadas)){
 								array_push($tiposanciones['asignadas'],array(
 									'id' => Hashids::encode($value->id),
 									'descripcion' => $value->descripcion,
@@ -235,60 +205,67 @@ class FaltasController extends Controller
     }
 
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $guardadas = [];
-        try{
+        try {
+            // Primero las fotos: si pesan demasiado, PHP vacía el pedido y parecería que no se eligió alumno
             $fotos = $this->fotos->recibir($request, 'archivos', 2);
+            $descripcion = is_string($request->descripcion) ? trim($request->descripcion) : '';
+            $ficha = is_string($request->ficha_inscripcion_id) ? Hashids::decode($request->ficha_inscripcion_id) : [];
 
-            \DB::beginTransaction();
-        	$ficha_inscripcion_id = Hashids::decode($request->ficha_inscripcion_id)[0];
-        	$user_id = Auth::user()->id;
+            $motivo = $this->porQueNoSeCrea($descripcion, $ficha);
+            if ($motivo) {
+                return $this->responder(false, $motivo);
+            }
 
-			
-			$nuevafalta = Faltas::create([
-				'ficha_inscripcion_id' => $ficha_inscripcion_id,
-				'user_id' => $user_id,
-				'descripcion' => $request->descripcion,
-			]);
-			if($nuevafalta){
-				foreach ($fotos as $foto) {
-					$nombre = $this->fotos->guardar(Fotos::FALTAS, $foto);
-					$guardadas[] = $nombre;
-					FaltaDetalles::create(['falta_id' => $nuevafalta->id, 'archivo' => $nombre]);
-				}
-				\DB::commit();
-				$this->result = true;
-				$this->message = "Se guardo la falta exitosamente !";
-				$this->statusCode = 200;
-				$this->records = $nuevafalta;
-			}else{
-				\DB::rollback();
-				$this->result = false;
-				$this->message = "No se pudo crear la falta";
-				$this->statusCode = 200;
-			}
+            $falta = \DB::transaction(function () use ($ficha, $descripcion, $fotos, &$guardadas) {
+                $falta = Faltas::create([
+                    'ficha_inscripcion_id' => $ficha[0], 'user_id' => Auth::user()->id, 'descripcion' => $descripcion,
+                ]);
+                foreach ($fotos as $foto) {
+                    $guardadas[] = $nombre = $this->fotos->guardar(Fotos::FALTAS, $foto);
+                    FaltaDetalles::create(['falta_id' => $falta->id, 'archivo' => $nombre]);
+                }
+
+                return $falta;
+            });
+
+            return $this->responder(true, 'Se guardo la falta exitosamente !', $falta);
+        } catch (FotoRechazada $e) {
+            return $this->responder(false, $e->getMessage());
+        } catch (\Exception $e) {
+            Log::error($e);
+            foreach ($guardadas as $nombre) {
+                $this->fotos->borrar(Fotos::FALTAS, $nombre);
+            }
+
+            return $this->responder(false, 'No se pudo guardar la falta. Intenta de nuevo.');
         }
-        catch (FotoRechazada $e) {
-            $this->message = $e->getMessage();
-            $this->result = false;
+    }
+
+    /** @return string|null el motivo para la pantalla, o null si se puede crear */
+    private function porQueNoSeCrea($descripcion, array $ficha)
+    {
+        if (!$ficha) {
+            return 'Elige un alumno.';
         }
-        catch (\Exception $e){
-        	\DB::rollback();
-        	foreach ($guardadas as $nombre) {
-        		$this->fotos->borrar(Fotos::FALTAS, $nombre);
-        	}
-            $this->statusCode = 200;
-            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
-            $this->result = false;
-        } 
-        finally{
-            $response = [
-                'result' => $this->result,
-                'message' => $this->message,
-                'records' => $this->records
-            ];
-            return response()->json($response, $this->statusCode);
+        if ($descripcion === '') {
+            return 'Escribe la descripción de la falta.';
         }
+        if (preg_match(Textos::CUATRO_BYTES, $descripcion)) {
+            return 'Quita los emojis de la descripción: el sistema del colegio no los acepta.';
+        }
+        if (!$this->faltas->admite($ficha[0])) {
+            return 'Ese alumno no tiene una inscripción activa en el ciclo elegido. Vuelve a abrir la ventana y elígelo otra vez.';
+        }
+
+        return null;
+    }
+
+    private function responder($resultado, $mensaje, $datos = [])
+    {
+        return response()->json(['result' => $resultado, 'message' => $mensaje, 'records' => $datos]);
     }
 
 
@@ -310,6 +287,10 @@ class FaltasController extends Controller
     {
         if (!in_array($request->estado, ['2', '3'])) {
             return 'Elige si la falta queda resuelta o anulada.';
+        }
+
+        if (is_string($request->resolucion) && preg_match(Textos::CUATRO_BYTES, $request->resolucion)) {
+            return 'Quita los emojis de la resolución: el sistema del colegio no los acepta.';
         }
 
         // Con lockForUpdate, un segundo clic espera a que termine el primero y ya la encuentra resuelta
