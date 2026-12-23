@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\AssignedTask;
+use App\Docencia\TareasConEntregas;
 use App\Task;
 use App\Movil\Nucleo\Planificacion\Textos;
 use App\TaskDTO;
@@ -658,48 +659,15 @@ class TaskController extends Controller
             $tasks = [];
 
             if($user->isTeacher()) {
-                $tasks = Task::whereHas('topic', function($query) use ($courseUnitId) {
-                    $query->whereHas('courseUnit', function($query) use ($courseUnitId) {
-                        $query->whereId($courseUnitId);
-                    });
-                })->with('assigned', 'assigned.user')
-                ->get();
+                $tasks = app(TareasConEntregas::class)->ejecutar($user, $courseUnitId);
 
-                $formattedTask = [];
-                $formattedAssigned = [];
-
-                foreach ($tasks as $task) {
-                    foreach ($task->assigned as $assigned) {
-                        $user = new stdClass();
-                        $user->id = $assigned->user->id;
-                        $user->first_name = $assigned->user->first_name;
-                        $user->last_name = $assigned->user->last_name;
-                        $user->email = $assigned->user->email;
-                        $user->fecha_nacimiento = $assigned->user->fecha_nacimiento;
-                        $user->telefonos = $assigned->user->telefonos;
-                        $user->direccion = $assigned->user->direccion;
-                        $user->cui = $assigned->user->cui;
-                        $user->carnet = $assigned->user->carnet;
-                        $user->foto = $assigned->user->foto;
-                        $user->role = $assigned->user->role;
-                        $user->disciplina_tempt = $assigned->user->disciplina_tempt;
-                        $user->online = $assigned->user->online;
-                        $user->created_at = (string) $assigned->user->created_at;
-                        $user->updated_at = (string) $assigned->user->updated_at;
-                        $user->deleted_at = $assigned->user->deleted_at ? (string) $assigned->user->deleted_at : null;
-                        $user->edad = $assigned->user->edad;
-                        $user->sexo = $assigned->user->sexo;
-                        $user->path_profile = $assigned->user->path_profile;
-                        $user->full_address = $assigned->user->full_address;
-                        $user->municipio = $assigned->user->municipio;
-
-                        $assigned->user = $user;
-                        array_push($formattedAssigned, $assigned);
-                    }
-                    $task->assigned = $formattedAssigned;
-                    array_push($formattedTask, $task);
+                if(is_null($tasks)) {
+                    $this->statusCode = 404;
+                    $this->result     = false;
+                    $this->message    = 'No encontramos esa unidad entre tus cursos.';
+                    $this->records    = [];
+                    return;
                 }
-                $tasks = $formattedTask;
             } else if($user->isStudent()) {
                 $tasks = Task::whereHas('topic', function($query) use ($courseUnitId) {
                     $query->whereHas('courseUnit', function($query) use ($courseUnitId) {

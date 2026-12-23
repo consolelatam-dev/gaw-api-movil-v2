@@ -3,6 +3,7 @@ if (version_compare(PHP_VERSION, '7.2.0', '>=')) {
     error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED);
 }
 
+use App\Http\Middleware\DocenteMiddleware;
 use App\Http\Middleware\SoloDisciplina;
 use App\Movil\Http\SoloSecretaria;
 
@@ -249,7 +250,10 @@ Route::group(['middleware' => 'auth'], function () {
 
         // WEB GAM MOBILE
         Route::get('studentCoursePerCycle', 'WebGamController@studentCoursePerCycle');
-        Route::get('gradesTeacherPerCycle', 'WebGamController@gradesTeacherPerCycle');
+        Route::group(['prefix' => 'tareas-docente', 'middleware' => [DocenteMiddleware::class]], function () {
+            Route::get('clases', '\App\Movil\Http\TareasEnLaWebController@clases');
+            Route::get('unidades/{unidad}/temas', '\App\Movil\Http\TareasEnLaWebController@temas')->where('unidad', '[0-9]+');
+        });
         Route::post('topics', 'TopicController@indexWeb');
         Route::post('addTopic', 'TopicController@storeWeb');
         Route::post('updateTopic', 'TopicController@updateWeb');

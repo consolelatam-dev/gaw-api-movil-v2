@@ -2,72 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\CicloGrados;
 use App\Ciclos;
-use App\DocenteCursos;
 use App\FichaInscripciones;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use stdClass;
 
 class WebGamController extends Controller {
     private $statusCode;
     private $result;
     private $message;
     private $records;
-
-    public function gradesTeacherPerCycle() {
-        try {
-            $grados = new Collection();
-            $docente = Auth::user()->id;
-            $ciclo = Ciclos::currentCycle()->id;
-                
-            CicloGrados::select(DB::raw('ciclo_grados.*'))
-                ->where('ciclo_id', $ciclo)
-                ->join('docente_cursos', function ($join) use ($docente) {
-                    $join->on('docente_cursos.ciclo_grado_id', '=', 'ciclo_grados.id')
-                        ->where('docente_cursos.user_id', $docente);
-                })
-                ->groupBy('ciclo_grados.id')
-                ->each(function (CicloGrados $grado) use ($grados, $docente) {
-                    $docenteCursos = DocenteCursos::docenteCursosGrado($docente, $grado->id);
-        
-                    $cursos = $docenteCursos->map(function($docenteCurso) {
-                        $curso = new stdClass();
-                        $curso = $docenteCurso->curso;
-                        $curso->unidades = $docenteCurso->courseUnits;
-                        return $curso;
-                    });
-        
-                    $grados->push([
-                        'cicloId' => $grado->ciclo_id,
-                        'id' => $grado->grado->id,
-                        'seccion' => $grado->seccion_id,
-                        'nivel' => $grado->grado->nivel,
-                        'name' => $grado->gradocompleto,
-                        'cursos' => $cursos,
-                    ]);
-                });
-            
-                $this->statusCode = 200;
-                $this->result     = true;
-                $this->message    = 'grados';
-                $this->records    = $grados;
-        } catch (\Exception $e) {
-            $this->statusCode = 400;
-            $this->result     = false;
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
-            $this->records    = [];
-        } finally {
-            $response = [
-                'result'  => $this->result,
-                'message' => $this->message,
-                'records' => $this->records,
-            ];
-            return response()->json($response, $this->statusCode);
-        }
-    }
 
     public function studentCoursePerCycle() {
         try {

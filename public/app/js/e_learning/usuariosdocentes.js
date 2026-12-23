@@ -17,40 +17,24 @@ $(function() {
         return fechaHoraISO8601;
     }
 
-    sesionActivaContenido = function() {
-        let contenidoActivo = sessionStorage.getItem("contenidoactivo");
+    const listaDeTareas = crearListaDeTareas({
+        alMostrar: function() {
+            agregarContenidoASesionStorage("#contenido-maestro-tareas", null);
+        },
+        alElegir: function(data) {
+            sessionStorage.setItem("contenidoactivo", JSON.stringify({ contenido: "#contenido-maestro-tareas", data: data }));
+        },
+        alAbrirTarea: detalleTarea,
+        alEditarTema: mostrarModalEditarTema,
+    });
 
-        if(contenidoActivo) {
-            ocultarPantallas();
-
-            let jsonObtenido = JSON.parse(contenidoActivo);
-            let contenido = jsonObtenido.contenido;
-            let data = jsonObtenido.data;
-
-            switch(contenido){  
-                case "#contenido-maestro-grados":
-                    grados();
-                break;
-                case "#contenido-maestro-cursos":
-                    cursos(data);
-                break;
-                case "#contenido-maestro-unidades":
-                    unidades(data);
-                break;
-                case "#contenido-maestro-temas":
-                    temas(data);
-                break;
-                case "#contenido-maestro-tareas":
-                    tareas(data);
-                break;
-                case "#contenido-maestro-detalle-tarea":
-                    detalleTarea(data);
-                break;
-            }
-        } else {
-            grados();
-        }
-    }();
+    // Al recargar la página se sigue en la tarea abierta. Si no hay ninguna, en la lista
+    const contenidoGuardado = JSON.parse(sessionStorage.getItem("contenidoactivo"));
+    if(contenidoGuardado && contenidoGuardado.contenido == "#contenido-maestro-detalle-tarea" && contenidoGuardado.data) {
+        detalleTarea(contenidoGuardado.data);
+    } else {
+        listaDeTareas.mostrar();
+    }
 
     function agregarContenidoASesionStorage(contenido, data) {
         ocultarPantallas();
@@ -64,32 +48,12 @@ $(function() {
     }
 
     function ocultarPantallas() {
-        $("#contenido-maestro-grados").hide();
-        $("#contenido-maestro-cursos").hide();
-        $("#contenido-maestro-unidades").hide();
-        $("#contenido-maestro-temas").hide();
         $("#contenido-maestro-tareas").hide();
         $("#contenido-maestro-detalle-tarea").hide();
         $("#contenido-maestro-tareas-entregadas").hide();
         $("#contenido-maestro-tarea-entregada").hide();
         $("#contenido-maestro-vista-contactos").hide();
         $("#contenido-maestro-vista-chat-personal").hide();
-
-        if($("#contenido-maestro-grados").hasClass("ocultar-pantalla")) {
-            $("#contenido-maestro-grados").removeClass("ocultar-pantalla");
-        }
-
-        if($("#contenido-maestro-cursos").hasClass("ocultar-pantalla")) {
-            $("#contenido-maestro-cursos").removeClass("ocultar-pantalla");
-        }
-
-        if($("#contenido-maestro-unidades").hasClass("ocultar-pantalla")) {
-            $("#contenido-maestro-unidades").removeClass("ocultar-pantalla");
-        }
-
-        if($("#contenido-maestro-temas").hasClass("ocultar-pantalla")) {
-            $("#contenido-maestro-temas").removeClass("ocultar-pantalla");
-        }
 
         if($("#contenido-maestro-tareas").hasClass("ocultar-pantalla")) {
             $("#contenido-maestro-tareas").removeClass("ocultar-pantalla");
@@ -114,335 +78,6 @@ $(function() {
         if($("#contenido-maestro-vista-chat-personal").hasClass("ocultar-pantalla")) {
             $("#contenido-maestro-vista-chat-personal").removeClass("ocultar-pantalla");
         }
-    }
-
-    function grados() {
-        $.ajax({
-            url: "ws/web/gradesTeacherPerCycle",
-            type: "GET",
-            success: function(response) {
-                if(!response.result) return;
-    
-                let grados = response.records;
-    
-                if(grados.length <= 0) return;
-    
-                $("#listado-maestro-grados").empty();
-    
-                $.each(grados, function(i, val) {
-                    const contenedorGrado = $("<div></div>", {
-                        "class": "col-xs-12 col-sm-6 col-md-4 col-lg-3",
-                    });
-    
-                    const grado = $("<button></button>", {
-                        "class": "btn btn-lg btn-default",
-                        "id": "btn-grado",
-                        "style": "border: 1px dashed #46c37b; margin-top: 10px; overflow-x: auto; width:100%; height:100%;",
-                        "data-gradoid": val.id,
-                        text: val.name,
-                        on: {
-                            click: function() {
-                                const params = {
-                                    "grados": grados,
-                                    "gradoseleccionado": val,
-                                };
-                                cursos(params);
-                            },
-                        },
-                    });
-    
-                    $(grado).appendTo(contenedorGrado);
-                    $(contenedorGrado).appendTo("#listado-maestro-grados");
-                });
-    
-                agregarContenidoASesionStorage("#contenido-maestro-grados", grados);
-            },
-            error: function(error) {
-                if(error.status == 404) {
-                    jQuery.notify({
-                        icon: "fa fa-times",
-                        message: error.responseJSON.message,
-                    }, {
-                        type: "danger",
-                        z_index: 10000,
-                        delay: 5000,
-                    });
-                }
-            },
-        });
-    }
-
-    function cursos(data) {
-        if(data == null) return;
-
-        const gradoseleccionado = data.gradoseleccionado;
-
-        if(gradoseleccionado == null) return;
-
-        const cursos = gradoseleccionado.cursos;
-
-        if(cursos.length <= 0) return;
-
-        $("#listado-maestro-cursos").empty();
-
-        $.each(cursos, function(i, val) {
-            const contenedorCurso = $("<div></div>", {
-                "class": "col-xs-12 col-sm-6 col-md-4 col-lg-3",
-            });
-
-            const curso = $("<button></button>", {
-                "class": "btn btn-lg btn-default",
-                "id": "btn-curso",
-                "style": "border: 1px dashed #46c37b; margin-top: 10px; overflow-x: auto; width:100%; height:100%;",
-                "data-cursoid": val.id,
-                text: val.nombre,
-                on: {
-                    click: function() {
-                        const params = {
-                            "grados": data.grados,
-                            "gradoseleccionado": data.gradoseleccionado,
-                            "cursoseleccionado": val,
-                        };
-
-                        unidades(params);
-                    },
-                },
-            });
-
-            $(curso).appendTo(contenedorCurso);
-            $(contenedorCurso).appendTo("#listado-maestro-cursos");
-        });
-
-        agregarContenidoASesionStorage("#contenido-maestro-cursos", data);
-    }
-
-    function unidades(data) {
-        if(data == null) return;
-
-        const cursoseleccionado = data.cursoseleccionado;
-        const unidades = cursoseleccionado.unidades;
-
-        if(unidades.length <= 0) return;
-
-        $("#listado-maestro-unidades").empty();
-
-        $.each(unidades, function(i, val) {
-            let bloqueUnidad = $("<div></div>", {
-                "class": "block block-themed",
-                "id": `unidad${++i}`,
-            });
-
-            let bloqueUnidadEncabezado = $("<div></div>", {
-                "class": "block-header bg-info",
-            });
-
-            let unidadEncabezadoTitulo = $("<h3></h3>", {
-                "class": "block-title",
-                "data-toggle": "block-option",
-                "data-action": "content_toggle",
-                "onclick": `App.blocks("#unidad${i}", "content_toggle")`,
-                "style": "cursor: pointer;",
-                text: val.name,
-            })
-
-            $(unidadEncabezadoTitulo).appendTo(bloqueUnidadEncabezado);
-            $(bloqueUnidadEncabezado).appendTo(bloqueUnidad);
-
-            let bloqueUnidadCuerpo = $("<div></div>", {
-                "class": "block-content",
-            });
-            let unidadCuerpoDescripcion = $("<p></p>", {
-                text: val.description,
-            })
-            let unidadCuerpoContenidos = $("<div></div>", {
-                "class": "panel-group",
-            });
-            let unidadCuerpoContenidosPanel = $("<div></div>", {
-                "class": "panel panel-info",
-            });
-            let unidadCuerpoContenidosEncabezado = $("<div></div>", {
-                "class": "panel-heading",
-            });
-            let unidadCuerpoContenidosEncabezadoTitulo = $("<h4></h4>", {
-                "class": "panel-title",
-            });
-            let unidadCuerpoContenidosEncabezadoEnlace = $("<a></a>", {
-                "data-toggle": "collapse",
-                "href": `#collapse-panel-contenidos-${i}`,
-                text: "Contenidos",
-            });
-            let unidadCuerpoContenidosCuerpo = $("<div></div>", {
-                "id": `collapse-panel-contenidos-${i}`,
-                "class": "panel-collapse collapse in",
-            });
-            let unidadCuerpoContenidosCuerpoLista = $("<div></div>", {
-                "class": "list-group",
-            });
-            let unidadCuerpoContenidosCuerpoOpcion1 = $("<li></li>", {
-                "class": "list-group-item",
-            });
-            let unidadCuerpoContenidosCuerpoOpcion1Enlace = $("<a></a>", {
-                "style": "cursor: pointer;",
-                on: {
-                    click: function() {
-                        const params = {
-                            "grados": data.grados,
-                            "gradoseleccionado": data.gradoseleccionado,
-                            "cursoseleccionado": data.cursoseleccionado,
-                            "unidadseleccionada": val,
-                        };
-
-                        temas(params);
-                    },
-                },
-            });
-            let unidadCuerpoContenidosCuerpoOpcion1Icono = $("<i></i>", {
-                "class": "fa fa-folder",
-                "style": "margin-right: 10px;",
-            });
-            let unidadCuerpoContenidosCuerpoOpcion1Texto = $("<span></span>", {
-                text: "Temas",
-            }) 
-            let unidadCuerpoContenidosCuerpoOpcion2 = $("<li></li>", {
-                "class": "list-group-item",
-            });
-            let unidadCuerpoContenidosCuerpoOpcion2Enlace = $("<a></a>", {
-                "style": "cursor: pointer;",
-                on: {
-                    click: function() {
-                        const params = {
-                            "grados": data.grados,
-                            "gradoseleccionado": data.gradoseleccionado,
-                            "cursoseleccionado": data.cursoseleccionado,
-                            "unidadseleccionada": val,
-                        };
-
-                        tareas(params);
-                    },
-                },
-            });
-            let unidadCuerpoContenidosCuerpoOpcion2Icono = $("<i></i>", {
-                "class": "fa fa-file-text",
-                "style": "margin-right: 10px;",
-            });
-            let unidadCuerpoContenidosCuerpoOpcion2Texto = $("<span></span>", {
-                text: "Tareas",
-            }) 
-
-            $(unidadCuerpoContenidosEncabezadoEnlace).appendTo(unidadCuerpoContenidosEncabezadoTitulo);
-            $(unidadCuerpoContenidosEncabezadoTitulo).appendTo(unidadCuerpoContenidosEncabezado);
-            $(unidadCuerpoContenidosEncabezado).appendTo(unidadCuerpoContenidosPanel);
-            $(unidadCuerpoContenidosPanel).appendTo(unidadCuerpoContenidos);
-            $(unidadCuerpoContenidos).appendTo(bloqueUnidadCuerpo);
-            $(unidadCuerpoContenidosCuerpoOpcion1Icono).appendTo(unidadCuerpoContenidosCuerpoOpcion1Enlace);
-            $(unidadCuerpoContenidosCuerpoOpcion1Texto).appendTo(unidadCuerpoContenidosCuerpoOpcion1Enlace);
-            $(unidadCuerpoContenidosCuerpoOpcion1Enlace).appendTo(unidadCuerpoContenidosCuerpoOpcion1);
-            $(unidadCuerpoContenidosCuerpoOpcion1).appendTo(unidadCuerpoContenidosCuerpoLista);
-            $(unidadCuerpoContenidosCuerpoOpcion2Icono).appendTo(unidadCuerpoContenidosCuerpoOpcion2Enlace);
-            $(unidadCuerpoContenidosCuerpoOpcion2Texto).appendTo(unidadCuerpoContenidosCuerpoOpcion2Enlace);
-            $(unidadCuerpoContenidosCuerpoOpcion2Enlace).appendTo(unidadCuerpoContenidosCuerpoOpcion2);
-            $(unidadCuerpoContenidosCuerpoOpcion2).appendTo(unidadCuerpoContenidosCuerpoLista);
-            $(unidadCuerpoContenidosCuerpoLista).appendTo(unidadCuerpoContenidosCuerpo);
-            $(unidadCuerpoContenidosCuerpo).appendTo(unidadCuerpoContenidosPanel);
-            $(unidadCuerpoContenidosPanel).appendTo(unidadCuerpoContenidos);
-            $(unidadCuerpoDescripcion).appendTo(bloqueUnidadCuerpo);
-            $(unidadCuerpoContenidos).appendTo(bloqueUnidadCuerpo);
-            $(bloqueUnidadCuerpo).appendTo(bloqueUnidad);
-            $(bloqueUnidad).appendTo("#listado-maestro-unidades");
-        });
-
-        agregarContenidoASesionStorage("#contenido-maestro-unidades", data);
-    }
-
-    function temas(data) {
-        if(data == null) return;
-
-        $("#listado-maestro-temas").empty();
-
-        const unidadseleccionada = data.unidadseleccionada;
-        const payload = {
-            "course_unit_id": unidadseleccionada.id,
-        };
-
-        $.ajax({
-            url: "ws/web/topics",
-            type: "POST",
-            data: payload,
-            success: function(response) {
-                if(!response.result) return;
-                const temas = response.records;
-                if(temas.length <= 0) return;
-
-                $.each(temas, function(i, val) {
-                    const contenedorTema = $("<div></div>", {
-                        "class": "col-xs-12 col-sm-6 col-md-4 col-lg-3",
-                    });
-                    const contenedorTemaEnlace = $("<a></a>", {
-                        "class": "thumbnail",
-                    });
-                    const contenedorBotonEditarTema = $("<div></div>", {
-                    });
-                    const botonEditarTema = $("<button></button>", {
-                        "type": "button",
-                        "class": "btn btn-primary",
-                        text: "Editar tema",
-                        on: {
-                            click: function() {
-                                mostrarModalEditarTema(val);
-                            },
-                        },
-                    });
-                    const contenedorTemaDetalles = $("<div></div>", {
-                        "class": "caption",
-                    });
-                    const contenedorTemaEtiquetaTitulo = $("<h4></h4>", {
-                        text: "Título",
-                    });
-                    const contenedorTemaTitulo = $("<p></p>", {
-                        text: val.title,
-                    });
-                    const contenedorTemaEtiquetaDescripcion = $("<h4></h4>", {
-                        text: "Descripción",
-                    });
-                    const contenedorTemaDescripcion = $("<p></p>", {
-                        "style": "overflow-x: auto; white-space: pre-line;",
-                        text: val.description,
-                    })
-                    const contenedorTemaEtiquetaCreditos = $("<h4></h4>", {
-                        text: "Créditos",
-                    });
-                    const contenedorTemaCreditos = $("<p></p>", {
-                        text: val.credits,
-                    });
-    
-                    $(botonEditarTema).appendTo(contenedorBotonEditarTema);
-                    $(contenedorBotonEditarTema).appendTo(contenedorTemaEnlace);
-                    $(contenedorTemaEtiquetaTitulo).appendTo(contenedorTemaDetalles);
-                    $(contenedorTemaTitulo).appendTo(contenedorTemaDetalles);
-                    $(contenedorTemaEtiquetaDescripcion).appendTo(contenedorTemaDetalles);
-                    $(contenedorTemaDescripcion).appendTo(contenedorTemaDetalles);
-                    $(contenedorTemaEtiquetaCreditos).appendTo(contenedorTemaDetalles);
-                    $(contenedorTemaCreditos).appendTo(contenedorTemaDetalles);
-                    $(contenedorTemaDetalles).appendTo(contenedorTemaEnlace);
-                    $(contenedorTemaEnlace).appendTo(contenedorTema);
-                    $(contenedorTema).appendTo("#listado-maestro-temas");
-                });
-            },
-            error: function(error) {
-                if(error.status == 404) {
-                    jQuery.notify({
-                        icon: "fa fa-times",
-                        message: error.responseJSON.message,
-                    }, {
-                        type: "danger",
-                        z_index: 10000,
-                        delay: 5000,
-                    });
-                }
-            },
-        });
-
-        agregarContenidoASesionStorage("#contenido-maestro-temas", data);
     }
 
     function mostrarModalEditarTema(tema) {
@@ -489,7 +124,7 @@ $(function() {
                         delay: 5000
                     });
                     $("#modal-editar-tema").modal("hide");
-                    temas(data);
+                    listaDeTareas.mostrar();
                 }
             },
             error: function(error) {
@@ -554,80 +189,6 @@ $(function() {
             },
         }
     });
-
-    function tareas(data) {
-        if(data == null) return;
-
-        $("#contenido-maestro-tareas #listado-maestro-tareas").empty();
-
-        const unidadseleccionada = data.unidadseleccionada;
-        const payload = {
-            "course_unit_id": unidadseleccionada.id,
-        };
-
-        $.ajax({
-            url: "ws/web/tasks",
-            type: "POST",
-            data: payload,
-            success: function(response) {
-                if(!response.result) return;
-    
-                const tareas = response.records;
-    
-                if(tareas.length <= 0) return;
-    
-                $.each(tareas, function(i, val) {
-                    const contenedorTarea = $("<a></a>", {
-                        "class": "row list-group-item",
-                        on: {
-                            click: function() {
-                                const params = {
-                                    "grados": data.grados,
-                                    "gradoseleccionado": data.gradoseleccionado,
-                                    "cursoseleccionado": data.cursoseleccionado,
-                                    "unidadseleccionada": data.unidadseleccionada,
-                                    "tareaseleccionada": val,
-                                };
-    
-                                detalleTarea(params);
-                            }
-                        },
-                    });
-    
-                    const contenedorTareaIconoEstado = $("<i></i>", {
-                        "class": "fa fa-file-text fa-2x col-xs-1",
-                    });
-                    const contenedorTareaTitulo = $("<span></span>", {
-                        "class": "col-xs-10",
-                        text: val.title,
-                    });
-                    const contenedorTareaIconoIr = $("<i></i>", {
-                        "class": "fa fa-arrow-right fa-2x col-xs-1",
-                        "style": "padding-left:0;"
-                    });
-    
-                    $(contenedorTareaIconoEstado).appendTo(contenedorTarea);
-                    $(contenedorTareaTitulo).appendTo(contenedorTarea);
-                    $(contenedorTareaIconoIr).appendTo(contenedorTarea);
-                    $(contenedorTarea).appendTo("#contenido-maestro-tareas #listado-maestro-tareas");
-                });
-            },
-            error: function(error) {
-                if(error.status == 404) {
-                    jQuery.notify({
-                        icon: "fa fa-times",
-                        message: error.responseJSON.message,
-                    }, {
-                        type: "danger",
-                        z_index: 10000,
-                        delay: 5000
-                    });
-                }
-            },
-        });
-
-        agregarContenidoASesionStorage("#contenido-maestro-tareas", data);
-    }
 
     function detalleTarea(data) {
         if(data == null) return;
@@ -763,7 +324,7 @@ $(function() {
                                                 z_index: 10000,
                                                 delay: 5000
                                             });
-                                            tareas(data);
+                                            listaDeTareas.mostrar();
                                         }
                                     },
                                     error: function(error) {
@@ -954,9 +515,6 @@ $(function() {
                             type: "POST",
                             data: payload,
                             success: function(response) {
-                                let contenidoActivo = sessionStorage.getItem("contenidoactivo");
-                                let jsonObtenido = JSON.parse(contenidoActivo);
-                                let data = jsonObtenido.data;
 
                                 jQuery.notify({
                                     icon: "fa fa-check",
@@ -967,7 +525,7 @@ $(function() {
                                     delay: 5000
                                 });
 
-                                tareas(data);
+                                listaDeTareas.mostrar();
                             },
                             error: function(error) {
                                 if(error.status == 404) {
@@ -1131,11 +689,8 @@ $(function() {
                     return;
                 }
     
-                let contenidoActivo = sessionStorage.getItem("contenidoactivo");
-                let jsonObtenido = JSON.parse(contenidoActivo);
-                let data = jsonObtenido.data;
     
-                tareas(data);
+                listaDeTareas.mostrar();
                 $("#modal-editar-tarea").modal("hide");
             },
             error: function(error) {
@@ -1391,7 +946,7 @@ $(function() {
                 });
     
                 $("#modal-nuevo-tema").modal("hide");
-                temas(data);
+                listaDeTareas.mostrar();
             },
             error: function(error) {
                 if(error.status == 404) {
@@ -1560,9 +1115,6 @@ $(function() {
                     return;
                 }
     
-                let contenidoActivo = sessionStorage.getItem("contenidoactivo");
-                let jsonObtenido = JSON.parse(contenidoActivo);
-                let data = jsonObtenido.data;
 
                 $("#modal-nueva-tarea").modal("hide");
                 jQuery.notify({
@@ -1573,7 +1125,7 @@ $(function() {
                     z_index: 10000,
                     delay: 5000
                 });
-                tareas(data);
+                listaDeTareas.mostrar();
             },
             error: function(error) {
                 if(error.status == 404) {
@@ -2137,20 +1689,16 @@ $(function() {
         enviarMensajeImagen();
     });
 
-    $("#contenido-maestro-cursos #regreso-inicio").on("click", grados);
-    $("#contenido-maestro-unidades #regreso-inicio").on("click", grados);
-    $("#contenido-maestro-temas #regreso-inicio").on("click", grados);
-    $("#contenido-maestro-tareas #regreso-inicio").on("click", grados);
-    $("#contenido-maestro-detalle-tarea #regreso-inicio").on("click", grados);
-    $("#contenido-maestro-tareas-entregadas #regreso-inicio").on("click", grados);
-    $("#contenido-maestro-tarea-entregada #regreso-inicio").on("click", grados);
+    $("#contenido-maestro-detalle-tarea #regreso-inicio").on("click", listaDeTareas.mostrar);
+    $("#contenido-maestro-tareas-entregadas #regreso-inicio").on("click", listaDeTareas.mostrar);
+    $("#contenido-maestro-tarea-entregada #regreso-inicio").on("click", listaDeTareas.mostrar);
     $("#contenido-maestro-vista-contactos #regreso-inicio").on("click", function() {
-        grados();
+        listaDeTareas.mostrar();
         $("#contenido-maestro-boton-contactos").show();
         $("#maestro-contenedor-pantallas").show();
     });
     $("#contenido-maestro-vista-chat-personal #regreso-inicio").on("click", function() {
-        grados();
+        listaDeTareas.mostrar();
         $("#contenido-maestro-boton-contactos").show();
         $("#maestro-contenedor-pantallas").show();
     });

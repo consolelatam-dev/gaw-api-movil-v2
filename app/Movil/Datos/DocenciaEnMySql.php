@@ -10,8 +10,10 @@ use App\Movil\Nucleo\Docencia\ClaseConNotas;
 use App\Movil\Nucleo\Docencia\Docencia;
 use App\Movil\Nucleo\Docencia\EntregaDeAlumno;
 use App\Movil\Nucleo\Docencia\Grado;
+use App\Movil\Nucleo\Docencia\ResumenDeUnidad;
 use App\Movil\Nucleo\Docencia\TareaConResumen;
 use App\Movil\Nucleo\Notas\NotasPorUnidad;
+use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 
 class DocenciaEnMySql implements Docencia
@@ -86,6 +88,31 @@ class DocenciaEnMySql implements Docencia
         return array_values($grados);
     }
 
+    /** La base deja asignar dos veces la misma tarea: se cuentan parejas de tarea y alumno, no filas. */
+    public function resumenDeUnidades($docenteId, $ciclo, DateTimeInterface $ahora)
+    {
+        $filas = DB::select(
+            'SELECT u.id, MAX(k.active_since <= ?) AS empezo,
+                    COUNT(DISTINCT a.task_id, a.user_id) AS entregaron,
+                    COUNT(DISTINCT IF(a.status = 3, a.task_id, NULL), a.user_id) AS calificadas
+               FROM ' . self::CURSOS . '
+               JOIN course_units u ON ' . CursosEnMySql::UNIDAD_ABIERTA . '
+               JOIN topics t ON t.course_unit_id = u.id AND t.deleted_at IS NULL
+               JOIN tasks k ON k.topic_id = t.id AND k.deleted_at IS NULL
+               LEFT JOIN assigned_tasks a ON a.task_id = k.id AND a.status IN (2, 3) AND ' . self::ALUMNO_ACTIVO . '
+              WHERE ' . self::ES_SUYO . ' AND c.ciclo = ?
+              GROUP BY u.id',
+            [$ahora->format('Y-m-d H:i:s'), $docenteId, $ciclo]
+        );
+
+        $resumenes = [];
+        foreach ($filas as $fila) {
+            $resumenes[$fila->id] = new ResumenDeUnidad($fila->entregaron - $fila->calificadas, $fila->empezo);
+        }
+
+        return $resumenes;
+    }
+
     public function tieneUnidad($docenteId, $ciclo, $unidadId)
     {
         return (bool) DB::select(
@@ -133,7 +160,8 @@ class DocenciaEnMySql implements Docencia
             'SELECT t.id AS tema_id, t.title AS tema, t.description AS tema_descripcion, t.credits,
                     k.id, k.title, k.description, k.value, k.active_since, k.active_until, k.accept_delays,
                     COUNT(DISTINCT a.user_id) AS asignados,
-                    COUNT(DISTINCT IF(a.status IN (2, 3), a.user_id, NULL)) AS entregaron
+                    COUNT(DISTINCT IF(a.status IN (2, 3), a.user_id, NULL)) AS entregaron,
+                    COUNT(DISTINCT IF(a.status = 3, a.user_id, NULL)) AS calificadas
                FROM topics t
                JOIN course_units u ON u.id = t.course_unit_id
                JOIN docente_cursos dc ON dc.id = u.teacher_course_id
@@ -146,7 +174,7 @@ class DocenciaEnMySql implements Docencia
         );
 
         return $this->armarTemas($filas, function ($fila) {
-            return new TareaConResumen($this->armarTarea($fila), $fila->asignados, $fila->entregaron);
+            return new TareaConResumen($this->armarTarea($fila), $fila->asignados, $fila->entregaron, $fila->calificadas);
         });
     }
 

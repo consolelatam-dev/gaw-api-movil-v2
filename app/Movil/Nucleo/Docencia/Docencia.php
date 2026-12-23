@@ -3,6 +3,7 @@
 namespace App\Movil\Nucleo\Docencia;
 
 use App\Movil\Nucleo\Cursos\Tema;
+use DateTimeInterface;
 
 /** Lo que da un docente. Un curso suyo es uno activo que tiene a su nombre, en ese año. */
 interface Docencia
@@ -12,6 +13,9 @@ interface Docencia
 
     /** @return Grado[] sus cursos con las unidades abiertas, del grado más bajo al más alto */
     public function grados($docenteId, $ciclo);
+
+    /** @return ResumenDeUnidad[] por id de unidad, solo de las que tienen alguna tarea */
+    public function resumenDeUnidades($docenteId, $ciclo, DateTimeInterface $ahora);
 
     /** Si es una unidad abierta de un curso suyo. */
     public function tieneUnidad($docenteId, $ciclo, $unidadId);

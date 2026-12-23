@@ -13,11 +13,14 @@ class TareaConResumen
     public $asignados;
     /** Cuántos de ellos ya entregaron, calificados o no. */
     public $entregaron;
+    /** Cuántas de esas entregas todavía no tienen nota. */
+    public $porCalificar;
 
-    public function __construct(Tarea $tarea, $asignados, $entregaron)
+    public function __construct(Tarea $tarea, $asignados, $entregaron, $calificadas)
     {
         $this->tarea = $tarea;
         $this->asignados = (int) $asignados;
         $this->entregaron = (int) $entregaron;
+        $this->porCalificar = (int) $entregaron - (int) $calificadas;
     }
 }

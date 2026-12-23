@@ -2,90 +2,24 @@
     <span class="glyphicon glyphicon-comment"></span>
 </button>
 
+<div class="content bg-gray-lighter">
+    <div class="row items-push">
+        <div class="col-sm-7">
+            <h1 class="page-heading">Gestión <small>Tareas</small></h1>
+        </div>
+        <div class="col-sm-5 text-right hidden-xs">
+            <ol class="breadcrumb push-10-t">
+                <li>Tareas</li>
+                <li><a class="link-effect" href="#/dashboard">Dashboard</a></li>
+            </ol>
+        </div>
+    </div>
+</div>
 <div class="content content-bordered" id="maestro-contenedor-pantallas">
     <div class="block">        
-        <!-- Grados -->
-        <div class="block-content ocultar-pantalla" id="contenido-maestro-grados" style="padding-bottom: 20px;">
-            <div class="block-header">
-                <h3 class="text-center">Grados</h3>
-            </div>
-            <div class="row" id="listado-maestro-grados"></div>
-        </div>
-
-        <!-- Cursos -->
-        <div class="block-content ocultar-pantalla" id="contenido-maestro-cursos" style="padding-bottom: 20px;">
-            <div class="row">
-                <div class="col-xs-4">
-                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
-                </div>
-            </div>
-            <div class="row">
-                <div class="block-header">
-                    <h3 class="text-center">Cursos</h3>
-                </div>
-            </div>
-            <div class="row" id="listado-maestro-cursos"></div>
-        </div>
-
-        <!-- Unidades -->
-        <div class="block-content ocultar-pantalla" id="contenido-maestro-unidades" style="padding-bottom: 20px;">
-            <div class="row">
-                <div class="col-xs-4">
-                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
-                </div>
-            </div>
-            <div class="row">
-                <div class="block-header">
-                    <h3 class="text-center">Unidades</h3>
-                </div>
-            </div>
-            <div class="row" id="listado-maestro-unidades"></div>
-        </div>
-
-        <!-- Temas -->
-        <div class="block block-content ocultar-pantalla" id="contenido-maestro-temas" style="padding-bottom: 20px;" hidden="">
-            <div class="row">
-                <div class="col-xs-4">
-                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
-                </div>
-            </div>
-            <div class="row">
-                <div class="block-header">
-                    <h3 class="text-center">Temas</h3>
-                </div>
-                <div class="block-header">
-                    <button id="contenido-maestro-temas-abrir-modal-nuevo-tema" type="button" class="btn btn-success" aria-label="Left Align">
-                        <span class="glyphicon glyphicon-plus-sign" aria-hidden="true"></span>
-                        Nuevo Tema
-                    </button>
-                </div>
-            </div>
-            <div class="row" id="listado-maestro-temas"></div>
-        </div>
-
-        <!-- Tareas -->
-        <div class="block-content ocultar-pantalla" id="contenido-maestro-tareas" style="padding-bottom: 20px;" hidden="">
-            <div class="row">
-                <div class="col-xs-4">
-                    <button class="btn btn-info" id="regreso-inicio"><i class="fa fa-list"></i> Inicio</button>
-                </div>
-            </div>
-            <div class="row">
-                <div class="block-header">
-                    <h3 class="text-center">Tareas</h3>
-                </div>
-            </div>
-            <div class="row">
-                <div class="block-header">
-                    <button id="contenido-maestro-tareas-abrir-modal-nueva-tarea" type="button" class="btn btn-success" aria-label="Left Align">
-                        <span class="glyphicon glyphicon-plus-sign" aria-hidden="true"></span>
-                        Nueva tarea
-                    </button>
-                </div>
-            </div>
-            <div class="row">
-                <div class="block-content list-group" id="listado-maestro-tareas"></div>
-            </div>
+        <!-- Lista de tareas -->
+        <div class="ocultar-pantalla" id="contenido-maestro-tareas">
+            @include('layouts/e_learning/dashboard/tareas_del_docente')
         </div>
 
         <!-- Detalle tarea -->
@@ -315,4 +249,5 @@
 @include('layouts/e_learning/dashboard/modal_asignar_tarea')
 @include('layouts/e_learning/dashboard/modal_subir_imagen')
 
-<script type="text/javascript" src="{{asset('app/js/e_learning/usuariosdocentes.js')}}"></script>
+<script type="text/javascript" src="{{asset('app/js/e_learning/tareas-del-docente.js')}}?version={{ config('version.numero') }}"></script>
+<script type="text/javascript" src="{{asset('app/js/e_learning/usuariosdocentes.js')}}?version={{ config('version.numero') }}"></script>

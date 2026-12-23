@@ -6,7 +6,7 @@ require_once __DIR__ . '/../Movil/CursosDePrueba.php';
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/** Las rutas de siempre de la pantalla Tareas. "Defecto" en el nombre: hoy está mal, y lo cambia la W-11 junto con su prueba. */
+/** Las rutas de siempre de la pantalla Tareas. Las usan el detalle y calificar hasta la W-13, y el alumno hasta la W-14. */
 class TareasDelDocenteTest extends TestCase
 {
     use CursosDePrueba;
@@ -50,25 +50,34 @@ class TareasDelDocenteTest extends TestCase
         $this->assertArrayHasKey('id', $entrega);
     }
 
-    public function testDefectoOtroDocenteLeeLasTareas()
+    public function testLaUnidadAjenaRespondeIgualQueLaQueNoExiste()
     {
-        $this->assertCount(1, $this->tareas($this->usuario(3)));
+        $this->actingAs($this->usuario(3))->post('ws/web/tasks', ['course_unit_id' => $this->unidad]);
+        $this->assertResponseStatus(404);
+        $ajena = $this->cuerpo();
+
+        $this->post('ws/web/tasks', ['course_unit_id' => 999999999]);
+
+        $this->assertResponseStatus(404);
+        $this->assertSame($ajena, $this->cuerpo());
+        $this->assertSame([], $ajena['records']);
     }
 
-    public function testDefectoLleganDatosPersonalesDelAlumno()
+    public function testDelAlumnoLlegaSoloElNombreYSuEntrega()
     {
         DB::table('users')->where('id', $this->ana)->update(['cui' => '1234567890101', 'direccion' => 'Zona 1']);
 
-        $alumno = $this->tareas($this->docente)[0]['assigned'][0]['user'];
+        $entrega = $this->tareas($this->docente)[0]['assigned'][0];
 
-        $this->assertSame(['1234567890101', 'Zona 1'], [$alumno['cui'], $alumno['direccion']]);
+        $this->assertSame(['id', 'task_id', 'user_id', 'status', 'score', 'mime', 'delivered_at', 'user'], array_keys($entrega));
+        $this->assertSame(['id', 'first_name', 'last_name'], array_keys($entrega['user']));
     }
 
-    public function testDefectoElRetiradoSigueEnLasEntregas()
+    public function testElRetiradoNoSaleEnLasEntregas()
     {
         DB::table('ficha_inscripciones')->where('id', $this->ficha)->update(['estado' => 2]);
 
-        $this->assertCount(1, $this->tareas($this->docente)[0]['assigned']);
+        $this->assertCount(0, $this->tareas($this->docente)[0]['assigned']);
     }
 
     public function testLosTemasAjenosNoSalen()
