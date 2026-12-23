@@ -45,13 +45,14 @@ class NotasDeClaseController
             'curso' => $clase->curso,
             'grado' => $clase->grado,
             'unidades' => $clase->unidades,
+            'especial' => $clase->especial,
             'cerrada' => $clase->cerrada(),
-            'alumnos' => array_map(function (AlumnoConNotas $de) {
+            'alumnos' => array_map(function (AlumnoConNotas $de) use ($clase) {
                 $alumno = $de->alumno;
 
                 return [
                     'id' => $alumno->id, 'nombres' => $alumno->nombres, 'apellidos' => $alumno->apellidos,
-                    'notas' => $de->notas->notas, 'promedio' => $de->notas->promedio(),
+                    'notas' => $de->notas->notas, 'promedio' => $clase->especial ? null : $de->notas->promedio(),
                 ];
             }, $clase->alumnos),
         ];

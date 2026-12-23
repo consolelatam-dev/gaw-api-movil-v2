@@ -65,6 +65,7 @@ class NotasDelAlumnoEnLaWebController
                 'notas' => $curso->notas,
                 'promedio' => $curso->promedio($decimales),
                 'con_nota' => $curso->unidadesConNota(),
+                'especial' => $curso->especial,
             ];
         }, $cursos);
     }

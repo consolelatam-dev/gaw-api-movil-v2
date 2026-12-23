@@ -3,6 +3,7 @@
 namespace App\Movil\Datos;
 
 use App\Movil\Nucleo\Notas\CursoConNotas;
+use App\Movil\Nucleo\Notas\CursoEspecial;
 use App\Movil\Nucleo\Notas\Inscripcion;
 use App\Movil\Nucleo\Notas\Notas;
 use DateTimeInterface;
@@ -53,7 +54,7 @@ class NotasEnMySql implements Notas
     public function cursos(Inscripcion $inscripcion, $semestre = 1)
     {
         $filas = DB::select(
-            'SELECT cu.nombre, n.nota1, n.nota2, n.nota3, n.nota4
+            'SELECT cu.nombre, cu.afecta_promedio, n.nota1, n.nota2, n.nota3, n.nota4
                FROM ' . self::DE_CURSOS_ACTIVOS . '
                JOIN cursos cu ON cu.id = dc.curso_id
               WHERE n.ficha_inscripcion_id = ? AND n.deleted_at IS NULL AND dc.periodo = ?
@@ -64,7 +65,10 @@ class NotasEnMySql implements Notas
         return array_map(function ($fila) use ($inscripcion) {
             $notas = [$fila->nota1, $fila->nota2, $fila->nota3, $fila->nota4];
 
-            return new CursoConNotas($fila->nombre, array_slice($notas, 0, $inscripcion->unidades));
+            $especial = CursoEspecial::es($fila->nombre, $fila->afecta_promedio);
+            $unidades = CursoEspecial::unidades($especial, $inscripcion->unidades);
+
+            return new CursoConNotas($fila->nombre, array_slice($notas, 0, $unidades), $especial);
         }, $filas);
     }
 }

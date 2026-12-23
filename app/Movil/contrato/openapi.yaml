@@ -312,7 +312,8 @@ paths:
                 unidades: 4
                 bloqueadas: false
                 cursos:
-                  - { nombre: Matemática, notas: [80, 91, null, null], promedio: 86 }
+                  - { nombre: Matemática, notas: [80, 91, null, null], promedio: 86, especial: false }
+                  - { nombre: Seminario, notas: [15, 15, 15, 55], promedio: null, especial: true }
         '401': { $ref: '#/components/responses/SesionInvalida' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/AlumnoNoEncontrado' }
@@ -630,6 +631,7 @@ paths:
                 curso: Matemática
                 grado: Primero Básico A
                 unidades: 4
+                especial: false
                 cerrada: false
                 alumnos:
                   - { id: 4179, nombres: Óscar, apellidos: Paz, notas: [80, 91, null, null], promedio: 86 }
@@ -672,6 +674,7 @@ paths:
                 curso: Matemática
                 grado: Primero Básico A
                 unidades: 4
+                especial: false
                 cerrada: false
                 alumnos:
                   - { id: 4179, nombres: Óscar, apellidos: Paz, notas: [85, 91, null, null], promedio: 88 }
@@ -1871,14 +1874,15 @@ components:
           type: array
           items:
             type: object
-            required: [nombre, notas, promedio]
+            required: [nombre, notas, promedio, especial]
             properties:
               nombre: { type: string }
               notas:
                 type: array
-                description: Una por unidad. Null si el docente todavía no la ha puesto.
+                description: Una por unidad; en un curso especial son siempre cuatro. Null si el docente todavía no la ha puesto.
                 items: { type: integer, nullable: true }
-              promedio: { type: integer, nullable: true, description: 'Solo cuenta las unidades con nota.' }
+              promedio: { type: integer, nullable: true, description: 'Solo cuenta las unidades con nota. Null en un curso especial.' }
+              especial: { type: boolean, description: 'Seminario o Práctica Supervisada: sus notas son fases, sin promedio, como en la boleta.' }
 
     Pagos:
       type: object
@@ -2026,13 +2030,14 @@ components:
 
     NotasDeClase:
       type: object
-      required: [clase, ciclo, curso, grado, unidades, cerrada, alumnos]
+      required: [clase, ciclo, curso, grado, unidades, especial, cerrada, alumnos]
       properties:
         clase: { type: integer }
         ciclo: { type: integer }
         curso: { type: string }
         grado: { type: string, description: 'Con la sección.' }
-        unidades: { type: integer, description: 'Las que tiene el grado: 3 o 4.' }
+        unidades: { type: integer, description: 'Las que tiene el grado: 3 o 4. En un curso especial, siempre 4.' }
+        especial: { type: boolean, description: 'Seminario o Práctica Supervisada: sus notas son fases, y el promedio llega en null.' }
         cerrada: { type: boolean, description: 'La web cerró las notas (Finalizar): ya no se pueden cargar.' }
         alumnos:
           type: array

@@ -46,7 +46,7 @@ class CargarNotasDeUnidad
         });
     }
 
-    /** Regla 15: cualquiera, sin orden, mientras el grado la tenga (3 o 4). */
+    /** Regla 15: cualquiera, sin orden, mientras el grado la tenga (3 o 4). Un curso especial siempre tiene 4. */
     private function unidadDelGrado(ClaseConNotas $clase, $unidad)
     {
         $unidad = (int) $unidad;

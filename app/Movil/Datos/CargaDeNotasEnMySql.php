@@ -5,6 +5,7 @@ namespace App\Movil\Datos;
 use App\Movil\Nucleo\Docencia\AlumnoConNotas;
 use App\Movil\Nucleo\Docencia\CargaDeNotas;
 use App\Movil\Nucleo\Docencia\ClaseConNotas;
+use App\Movil\Nucleo\Notas\CursoEspecial;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -23,7 +24,7 @@ class CargaDeNotasEnMySql implements CargaDeNotas
     public function claseBloqueada($docenteId, $ciclo, $claseId)
     {
         $filas = DB::select(
-            'SELECT dc.id AS clase, c.ciclo, cu.nombre AS curso, g.nombre AS grado, s.letra,
+            'SELECT dc.id AS clase, c.ciclo, cu.nombre AS curso, cu.afecta_promedio, g.nombre AS grado, s.letra,
                     g.cantidad_ingreso_notas AS unidades, ' . DocenciaEnMySql::COLUMNAS_DE_NOTAS . '
                FROM ' . DocenciaEnMySql::CURSOS . '
                JOIN grados g ON g.id = cg.grado_id
@@ -40,7 +41,8 @@ class CargaDeNotasEnMySql implements CargaDeNotas
         }
         $primera = $filas[0];
         $clase = new ClaseConNotas(
-            $primera->clase, $primera->ciclo, $primera->curso, trim($primera->grado) . ' ' . $primera->letra, $primera->unidades
+            $primera->clase, $primera->ciclo, $primera->curso, trim($primera->grado) . ' ' . $primera->letra, $primera->unidades,
+            CursoEspecial::es($primera->curso, $primera->afecta_promedio)
         );
         $clase->alumnos = DocenciaEnMySql::alumnosConNotas($filas, $clase->unidades);
 

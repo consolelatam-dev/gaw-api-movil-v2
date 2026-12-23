@@ -27,7 +27,8 @@ class NotasDeClaseTest extends TestCase
 
         $this->assertResponseStatus(200);
         $this->assertSame([
-            'clase' => $clase, 'ciclo' => $this->anio(), 'curso' => 'Lectura', 'grado' => 'Tercero A', 'unidades' => 3, 'cerrada' => false,
+            'clase' => $clase, 'ciclo' => $this->anio(), 'curso' => 'Lectura', 'grado' => 'Tercero A', 'unidades' => 3,
+            'especial' => false, 'cerrada' => false,
             'alumnos' => [
                 // Un 0 cargado cuenta; la cuarta unidad no existe en un grado de 3
                 ['id' => $ana, 'nombres' => 'Ana', 'apellidos' => 'Pérez', 'notas' => [80, 0, null], 'promedio' => 40],

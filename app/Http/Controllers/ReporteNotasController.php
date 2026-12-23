@@ -7,6 +7,7 @@ use App\Notas;
 use App\DocenteCursos;
 use App\CicloGrados;
 use App\FichaInscripciones;
+use App\Movil\Nucleo\Notas\CursoEspecial;
 use App\Reportes\ReportePdf;
 use Excel;
 use Hashids;
@@ -242,11 +243,8 @@ class ReporteNotasController extends Controller
 													);
 													if($nota->docentecurso->curso->afecta_promedio == 1){
 														array_push($notas, $dataNota);
-													} else {
-														$nombreCurso = mb_strtolower($nota->docentecurso->curso->nombre);
-														if(str_contains($nombreCurso, 'seminario') || str_contains($nombreCurso, 'práctica supervisada') || str_contains($nombreCurso, 'practica supervisada')){
-															array_push($notasEspeciales, $dataNota);
-														}
+													} elseif(CursoEspecial::es($nota->docentecurso->curso->nombre, $nota->docentecurso->curso->afecta_promedio)){
+														array_push($notasEspeciales, $dataNota);
 													}
 												}
 											}
@@ -361,11 +359,8 @@ class ReporteNotasController extends Controller
 														);
 														if($nota->docentecurso->curso->afecta_promedio == 1){
 															array_push($notas, $dataNota);
-														} else {
-															$nombreCurso = mb_strtolower($nota->docentecurso->curso->nombre);
-															if(str_contains($nombreCurso, 'seminario') || str_contains($nombreCurso, 'práctica supervisada') || str_contains($nombreCurso, 'practica supervisada')){
-																array_push($notasEspeciales, $dataNota);
-															}
+														} elseif(CursoEspecial::es($nota->docentecurso->curso->nombre, $nota->docentecurso->curso->afecta_promedio)){
+															array_push($notasEspeciales, $dataNota);
 														}
 													}
 												}

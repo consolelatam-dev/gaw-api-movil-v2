@@ -33,7 +33,10 @@ class AlumnosController
             'unidades' => $inscripcion->unidades,
             'bloqueadas' => $inscripcion->bloqueada,
             'cursos' => array_map(function (CursoConNotas $curso) {
-                return ['nombre' => $curso->nombre, 'notas' => $curso->notas, 'promedio' => $curso->promedio()];
+                return [
+                    'nombre' => $curso->nombre, 'notas' => $curso->notas, 'promedio' => $curso->promedio(),
+                    'especial' => $curso->especial,
+                ];
             }, $resultado['cursos']),
         ]);
     }

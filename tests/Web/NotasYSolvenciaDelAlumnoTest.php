@@ -30,9 +30,9 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $respuesta = $this->ver($ana);
 
         $this->assertSame([
-            ['nombre' => 'Arte', 'notas' => [null, null, null, null], 'promedio' => null, 'con_nota' => 0],
-            ['nombre' => 'Ciencias', 'notas' => [0, null, null, null], 'promedio' => 0, 'con_nota' => 1],
-            ['nombre' => 'Lectura', 'notas' => [80, 70, 90, null], 'promedio' => 80, 'con_nota' => 3],
+            ['nombre' => 'Arte', 'notas' => [null, null, null, null], 'promedio' => null, 'con_nota' => 0, 'especial' => false],
+            ['nombre' => 'Ciencias', 'notas' => [0, null, null, null], 'promedio' => 0, 'con_nota' => 1, 'especial' => false],
+            ['nombre' => 'Lectura', 'notas' => [80, 70, 90, null], 'promedio' => 80, 'con_nota' => 3, 'especial' => false],
         ], $respuesta['cursos']);
         $this->assertSame([4, 'Tercero A', $this->anio()], [$respuesta['unidades'], $respuesta['grado'], $respuesta['ciclo']]);
     }
@@ -46,6 +46,20 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $curso = $this->ver($ana)['cursos'][0];
 
         $this->assertSame([[80, 90, 100], 90, 3], [$curso['notas'], $curso['promedio'], $curso['con_nota']]);
+    }
+
+    /** W-08b: como en la boleta. La marca es "Suma al promedio" apagado y el nombre del curso. */
+    public function testUnCursoEspecialTraeSusCuatroFasesSinPromedio()
+    {
+        list(, $ana, $ficha) = $this->familia('Ana', null, 3);
+        $clase = $this->curso($ficha, 'Seminario');
+        DB::table('cursos')->where('id', $this->cursoDe($clase))->update(['afecta_promedio' => 0]);
+        $this->ponerNotas($ficha, $clase, [15, 15, 15, 55]);
+
+        $this->assertSame(
+            ['nombre' => 'Seminario', 'notas' => [15, 15, 15, 55], 'promedio' => null, 'con_nota' => 4, 'especial' => true],
+            $this->ver($ana)['cursos'][0]
+        );
     }
 
     /** Regla 11 */

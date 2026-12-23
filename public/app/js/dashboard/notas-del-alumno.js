@@ -6,6 +6,7 @@
  */
 function crearNotasDelAlumno(alCargar) {
     const NOTA_MINIMA = 60;
+    const FASES = ["Fase I", "Fase II", "Fase III", "Fase IV"];
     const GRUPOS = [
         { id: "vencidos", nombre: "Vencido", icono: "fa fa-remove text-danger" },
         { id: "por_vencer", nombre: "Por vencer", icono: "fa fa-clock-o text-muted" },
@@ -21,7 +22,7 @@ function crearNotasDelAlumno(alCargar) {
     /** Sin ciclo, el servidor elige en cuál abrir. */
     function mostrar(ciclo, semestre) {
         const pedido = ++ultimoPedido;
-        $("#mis-notas-tabla, #mis-notas-mensaje, #mi-solvencia, #mis-faltas-tabla, #mis-faltas-mensaje, .mis-notas-error").prop("hidden", true);
+        $("#mis-notas-tabla, #mis-notas-fases, #mis-notas-mensaje, #mi-solvencia, #mis-faltas-tabla, #mis-faltas-mensaje, .mis-notas-error").prop("hidden", true);
         avisar(".mis-notas-aviso", "Cargando...");
         $.ajax({ url: "ws/web/notas-alumno", data: ciclo ? { ciclo: ciclo, semestre: semestre } : {}, dataType: "json" }).done(function(respuesta) {
             if(pedido !== ultimoPedido) return;
@@ -61,30 +62,45 @@ function crearNotasDelAlumno(alCargar) {
             avisar("#mis-notas-mensaje", "Todavía no tienes cursos en este ciclo.");
             return;
         }
-        const encabezado = $("<tr></tr>").append(columna("No."), columna("Curso"));
-        for(let unidad = 1; unidad <= respuesta.unidades; unidad++) encabezado.append(columna("Nota " + unidad));
-        $("#mis-notas-tabla thead").empty().append(encabezado.append(columna("Promedio")));
-        $("#mis-notas-tabla tbody").empty().append(respuesta.cursos.map(function(curso, i) {
-            return filaDeCurso(curso, i + 1, respuesta.unidades);
+        const titulos = [];
+        for(let unidad = 1; unidad <= respuesta.unidades; unidad++) titulos.push("Nota " + unidad);
+        const especiales = respuesta.cursos.filter(function(curso) { return curso.especial; });
+        const normales = respuesta.cursos.filter(function(curso) { return !curso.especial; });
+        pintarTabla("#mis-notas-tabla", titulos.concat("Promedio"), normales, function(curso) {
+            return curso.notas.map(celdaDeNota).concat(celdaDePromedio(curso, respuesta.unidades));
+        });
+        pintarTabla("#mis-notas-fases", FASES, especiales, function(curso) {
+            return curso.notas.map(celdaDeFase);
+        });
+    }
+
+    /** Sin cursos, la tabla no se muestra. */
+    function pintarTabla(lugar, titulos, cursos, celdas) {
+        $(lugar + " thead").empty().append($("<tr></tr>").append(["No.", "Curso"].concat(titulos).map(columna)));
+        $(lugar + " tbody").empty().append(cursos.map(function(curso, i) {
+            return filaDeCurso(curso, i + 1, celdas(curso));
         }));
-        $("#mis-notas-tabla").prop("hidden", false);
+        $(lugar).prop("hidden", cursos.length === 0);
     }
 
     function columna(texto) {
         return $("<th></th>", { "class": "text-center", scope: "col", text: texto });
     }
 
-    function filaDeCurso(curso, numero, unidades) {
+    function celdaDePromedio(curso, unidades) {
         const promedio = celdaDeNota(curso.promedio);
         if(curso.con_nota > 0 && curso.con_nota < unidades) {
             promedio.append($("<small></small>", { "class": "text-muted", text: curso.con_nota + " de " + unidades + " unidades" }));
         }
+        return promedio;
+    }
+
+    function filaDeCurso(curso, numero, celdas) {
         return $("<tr></tr>").append(
             $("<td></td>", { text: numero }),
             // En un teléfono, la tabla no parte los textos: un nombre largo dejaría las notas fuera de la pantalla
             $("<td></td>", { style: "white-space: normal;", text: curso.nombre }),
-            curso.notas.map(celdaDeNota),
-            promedio
+            celdas
         );
     }
 
@@ -92,6 +108,12 @@ function crearNotasDelAlumno(alCargar) {
     function celdaDeNota(nota) {
         if(nota === null) return $("<td></td>", { "class": "text-muted", text: "Sin nota" });
         return $("<td></td>").append($("<h3></h3>", { style: "color: " + (nota < NOTA_MINIMA ? "#d26a5c" : "#34a263"), text: nota }));
+    }
+
+    /** Una fase no va en rojo ni en verde: un 15 de 15 no es una nota perdida. */
+    function celdaDeFase(nota) {
+        if(nota === null) return celdaDeNota(null);
+        return $("<td></td>").append($("<h3></h3>", { text: nota }));
     }
 
     // ---------- Solvencia

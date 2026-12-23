@@ -7,6 +7,7 @@ use App\Notas;
 use App\DocenteCursos;
 use App\Docencia\CierreDeNotas;
 use App\Docencia\NotaDeUnidad;
+use App\Movil\Nucleo\Notas\CursoEspecial;
 use App\CicloGrados;
 use Hashids;
 use Auth;
@@ -71,7 +72,8 @@ class NotasController extends Controller
 				$registro->grado = $docenteCurso->ciclogrado->gradocompleto;
 				$registro->semestral = $docenteCurso->ciclogrado->grado->es_semestral;
 				$registro->min_cursos_perder = $docenteCurso->ciclogrado->grado->min_cursos_perder;
-				$registro->cantidad_ingreso_notas = $cantNotasGrado->cantidad_notas;
+				$registro->especial = CursoEspecial::es($docenteCurso->curso->nombre, $docenteCurso->curso->afecta_promedio);
+				$registro->cantidad_ingreso_notas = CursoEspecial::unidades($registro->especial, $cantNotasGrado->cantidad_notas);
 				$registro->curso = $docenteCurso->curso->nombre;
 				$registro->teacher = $docenteCurso->docente->nombre_completo;
 				$registro->count_notas = $notas->count();

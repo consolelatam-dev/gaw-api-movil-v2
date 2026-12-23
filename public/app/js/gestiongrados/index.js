@@ -614,6 +614,16 @@ $(document).ready(function () {
             + '<button class="btn btn-default btn-sm btn-head-cancel-nota" data-nota="' + unidad + '" title="Volver a las notas guardadas" style="display: none;">Cancelar</button>';
     }
 
+    /** Seminario y Práctica Supervisada van por fases y sin promedio, igual que en la boleta. */
+    function tituloDeNota(unidad, especial){
+        return especial ? 'Fase ' + ['I', 'II', 'III', 'IV'][unidad - 1] : 'Nota ' + unidad;
+    }
+
+    /** Un curso especial no muestra promedio, pero al finalizar gaw igual decide quién aprueba: eso sí se dice. */
+    function celdaDeResultado(nota){
+        return '<td class="text-muted">' + (nota.fin_ingreso_notas ? nota.resultado : 'Sin finalizar') + '</td>';
+    }
+
     /** Con unidades vacías el promedio las cuenta como 0, igual que la boleta: va en gris y dice cuántas faltan. */
     function celdaDePromedio(nota, unidades){
         var faltan = nota.fin_ingreso_notas ? 0 : unidadesVacias(nota, unidades);
@@ -688,21 +698,21 @@ $(document).ready(function () {
         printHead += '<tr>';
             printHead += '<th class="text-center">Estudiante</th>';
             if(cantidadIngresoNotas == 1 || cantidadIngresoNotas == 2 || cantidadIngresoNotas == 3 || cantidadIngresoNotas == 4){
-                printHead += '<th class="text-center">Nota 1</th>';
+                printHead += '<th class="text-center">' + tituloDeNota(1, record.especial) + '</th>';
             }
 
             if(cantidadIngresoNotas == 2 || cantidadIngresoNotas == 3 || cantidadIngresoNotas == 4){
-                printHead += '<th class="text-center">Nota 2</th>';
+                printHead += '<th class="text-center">' + tituloDeNota(2, record.especial) + '</th>';
             }
 
             if(cantidadIngresoNotas == 3 || cantidadIngresoNotas == 4){
-                printHead += '<th class="text-center">Nota 3</th>';
+                printHead += '<th class="text-center">' + tituloDeNota(3, record.especial) + '</th>';
             }
 
             if(cantidadIngresoNotas == 4 ){
-                printHead += '<th class="text-center">Nota 4</th>';
+                printHead += '<th class="text-center">' + tituloDeNota(4, record.especial) + '</th>';
             }
-            printHead +='<th class="text-center">Promedio</th>';
+            printHead +='<th class="text-center">' + (record.especial ? 'Resultado' : 'Promedio') + '</th>';
         printHead +='</tr>';
 
         record.notas.forEach(function(nota){
@@ -751,10 +761,11 @@ $(document).ready(function () {
                         printBody += '</div>';
                     printBody += '</td>';
                 }
-                printBody += celdaDePromedio(nota, cantidadIngresoNotas);
+                printBody += record.especial ? celdaDeResultado(nota) : celdaDePromedio(nota, cantidadIngresoNotas);
             printBody +='</tr>';
         });
 
+        $('#table-notas-alumnos').data('especial', record.especial);
         $('#table-notas-alumnos thead').html(printHead);
         $('#table-notas-alumnos tbody').html(printBody);
 
@@ -814,7 +825,8 @@ $(document).ready(function () {
         var texto = $.trim(elemento.val());
         var grupo = elemento.parent().parent();
         grupo.removeClass("has-error has-success");
-        if(texto !== ""){
+        // Una fase no va en rojo: un 15 de 15 no es una nota perdida
+        if(texto !== "" && !elemento.closest('table').data('especial')){
             grupo.addClass(parseInt(texto) < 60 ? "has-error" : "has-success");
         }
     }
@@ -884,7 +896,7 @@ $(document).ready(function () {
     /** Finalizar ingreso de notas */
     $('#content-assign-notas #table-notas-alumnos').on('click','#btn-fin-in-notas',function( e ){
         e.preventDefault();
-        if(confirm(preguntaAntesDeFinalizar($(this).data('aprueban'), $(this).data('reprueban')))){
+        if(confirm(preguntaAntesDeFinalizar($(this).data('aprueban'), $(this).data('reprueban'), $('#table-notas-alumnos').data('especial')))){
             var notas = [];
             $('#content-assign-notas #table-notas-alumnos .fila-notas-estudiante').each(function(){
                 notas.push({idnota: $(this).attr('data-idnota')});
@@ -894,9 +906,10 @@ $(document).ready(function () {
     });
 
     /** Si nadie aprueba, lo más probable es que las notas se sumen en lugar de ser sobre 100. */
-    function preguntaAntesDeFinalizar(aprueban, reprueban){
+    function preguntaAntesDeFinalizar(aprueban, reprueban, especial){
         return "¿Está seguro de terminar el ingreso de notas al curso? \nAprueban: " + aprueban + "\nReprueban: " + reprueban
-            + (aprueban === 0 ? "\nATENCIÓN: ningún alumno aprueba. El promedio espera notas sobre 100 en cada unidad." : "")
+            + (especial ? "\nATENCIÓN: este curso va por fases, pero gaw va a promediar estas notas para decidir quién aprueba." : "")
+            + (aprueban === 0 && !especial ? "\nATENCIÓN: ningún alumno aprueba. El promedio espera notas sobre 100 en cada unidad." : "")
             + "\nYa no podrá editar las notas.";
     }
 

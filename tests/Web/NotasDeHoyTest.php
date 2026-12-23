@@ -170,6 +170,24 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame([1, 1], $this->cierre('Ana', 'Lectura'));
     }
 
+    /** W-08b: la tabla muestra las cuatro fases aunque el grado tenga tres unidades. Finalizar sigue calculando igual. */
+    public function testUnCursoEspecialTieneCuatroFases()
+    {
+        $this->crearSeccionConNotas(3);
+        $this->ponerNotas($this->fichas['Ana'], $this->clases['Seminario'], [15, 15, 15, 55]);
+        $this->ponerNotas($this->fichas['Beto'], $this->clases['Seminario'], [40, 60, 80, 0]);
+
+        $seminario = $this->verClase('Seminario');
+        $ajedrez = $this->verClase('Ajedrez');
+
+        $this->assertSame([true, 4], [$seminario['especial'], $seminario['cantidad_ingreso_notas']]);
+        $this->assertEquals([false, 3], [$ajedrez['especial'], $ajedrez['cantidad_ingreso_notas']], 'Sin el nombre, sigue igual');
+        $this->assertSame([1, 1], [$seminario['aprueban'], $seminario['reprueban']]);
+        $this->assertTrue($this->finalizar('Seminario', ['Ana', 'Beto']));
+        $this->assertSame([0, 1], $this->cierre('Ana', 'Seminario'));
+        $this->assertSame([1, 1], $this->cierre('Beto', 'Seminario'));
+    }
+
     /** W-08: lo que la pantalla muestra antes de confirmar es lo que después queda guardado. */
     public function testDiceCuantosApruebanAntesDeFinalizar()
     {

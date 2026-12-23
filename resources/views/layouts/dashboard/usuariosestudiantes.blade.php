@@ -121,6 +121,13 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                                     <tbody></tbody>
                                 </table>
                             </div>
+                            <div class="table-responsive" id="mis-notas-fases" hidden>
+                                <table class="table table-hover table-bordered">
+                                    <thead></thead>
+                                    <tbody></tbody>
+                                </table>
+                                <p class="text-muted">Estos cursos se evalúan por fases y no llevan promedio, igual que en la boleta.</p>
+                            </div>
                         </div>
                         <div class="tab-pane" id="contenido-solvencia">
                             <h3 class="text-center push-10-t push-10" id="mi-solvencia-titulo">Pagos</h3>

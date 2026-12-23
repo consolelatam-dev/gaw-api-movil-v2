@@ -12,6 +12,7 @@ use App\Movil\Nucleo\Docencia\EntregaDeAlumno;
 use App\Movil\Nucleo\Docencia\Grado;
 use App\Movil\Nucleo\Docencia\ResumenDeUnidad;
 use App\Movil\Nucleo\Docencia\TareaConResumen;
+use App\Movil\Nucleo\Notas\CursoEspecial;
 use App\Movil\Nucleo\Notas\NotasPorUnidad;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
@@ -206,7 +207,7 @@ class DocenciaEnMySql implements Docencia
     public function clase($docenteId, $ciclo, $claseId)
     {
         $filas = DB::select(
-            'SELECT dc.id, c.ciclo, cu.nombre AS curso, g.nombre AS grado, s.letra, g.cantidad_ingreso_notas AS unidades
+            'SELECT dc.id, c.ciclo, cu.nombre AS curso, cu.afecta_promedio, g.nombre AS grado, s.letra, g.cantidad_ingreso_notas AS unidades
                FROM ' . self::CURSOS . '
                JOIN grados g ON g.id = cg.grado_id
                JOIN secciones s ON s.id = cg.seccion_id
@@ -219,7 +220,10 @@ class DocenciaEnMySql implements Docencia
         }
         $fila = $filas[0];
 
-        return new ClaseConNotas($fila->id, $fila->ciclo, $fila->curso, trim($fila->grado) . ' ' . $fila->letra, $fila->unidades);
+        return new ClaseConNotas(
+            $fila->id, $fila->ciclo, $fila->curso, trim($fila->grado) . ' ' . $fila->letra, $fila->unidades,
+            CursoEspecial::es($fila->curso, $fila->afecta_promedio)
+        );
     }
 
     public function notasDeClase(ClaseConNotas $clase)

@@ -33,8 +33,8 @@ class NotasTest extends TestCase
             'unidades' => 4,
             'bloqueadas' => false,
             'cursos' => [
-                ['nombre' => 'Lectura', 'notas' => [0, null, null, null], 'promedio' => 0],
-                ['nombre' => 'Matemática', 'notas' => [58, 61, null, null], 'promedio' => 60],
+                ['nombre' => 'Lectura', 'notas' => [0, null, null, null], 'promedio' => 0, 'especial' => false],
+                ['nombre' => 'Matemática', 'notas' => [58, 61, null, null], 'promedio' => 60, 'especial' => false],
             ],
         ], $this->cuerpo());
     }
@@ -191,7 +191,7 @@ class NotasTest extends TestCase
 
         $this->assertEquals(3, $this->cuerpo()['unidades']);
         $this->assertEquals(
-            [['nombre' => 'Lectura', 'notas' => [80, 90, 100], 'promedio' => 90]],
+            [['nombre' => 'Lectura', 'notas' => [80, 90, 100], 'promedio' => 90, 'especial' => false]],
             $this->cuerpo()['cursos']
         );
     }

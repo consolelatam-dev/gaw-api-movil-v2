@@ -2,6 +2,8 @@
 
 namespace App\Movil\Nucleo\Docencia;
 
+use App\Movil\Nucleo\Notas\CursoEspecial;
+
 /** Un curso dado en una sección, como "Matemática de Primero Básico A": una fila de docente_cursos. */
 class ClaseConNotas
 {
@@ -10,18 +12,21 @@ class ClaseConNotas
     public $curso;
     /** Con la sección: "Primero Básico A". */
     public $grado;
-    /** Cuántas unidades tiene el grado: 3 o 4. */
+    /** Cuántas unidades tiene el grado: 3 o 4. Un curso especial siempre tiene 4: son sus fases. */
     public $unidades;
+    /** Sus notas son fases: no lleva promedio (ver CursoEspecial). */
+    public $especial;
     /** @var AlumnoConNotas[] */
     public $alumnos = [];
 
-    public function __construct($id, $ciclo, $curso, $grado, $unidades)
+    public function __construct($id, $ciclo, $curso, $grado, $unidades, $especial = false)
     {
         $this->id = (int) $id;
         $this->ciclo = (int) $ciclo;
         $this->curso = trim($curso);
         $this->grado = trim($grado);
-        $this->unidades = (int) $unidades;
+        $this->unidades = CursoEspecial::unidades($especial, $unidades);
+        $this->especial = (bool) $especial;
     }
 
     /**
