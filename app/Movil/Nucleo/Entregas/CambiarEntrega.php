@@ -48,7 +48,7 @@ class CambiarEntrega
             throw new Rechazo(Rechazo::SIN_ENTREGA);
         }
         // Aunque acepte atrasos: una entrega a tiempo no puede pasar a ser atrasada (regla 61)
-        if ($tarea->vence && $ahora > $tarea->vence) {
+        if ($tarea->vencio($ahora)) {
             throw new Rechazo(Rechazo::YA_VENCIO);
         }
 

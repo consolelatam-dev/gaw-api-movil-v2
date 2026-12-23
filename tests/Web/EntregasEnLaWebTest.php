@@ -196,27 +196,6 @@ class EntregasEnLaWebTest extends TestCase
         $this->assertNull($this->nota());
     }
 
-    /** Reglas 23 y 24 */
-    public function testLasRutasViejasYaNoSonDelDocente()
-    {
-        $this->actingAs($this->docente)->json('POST', 'ws/web/setScoreTask');
-        $this->assertResponseStatus(404);
-        foreach (['tasks', 'taskComments', 'addTaskComment'] as $ruta) {
-            $this->actingAs($this->docente)->json('POST', "ws/web/$ruta", ['task_id' => $this->tarea, 'content' => 'Hola']);
-            $this->assertResponseStatus(403);
-        }
-    }
-
-    /** Hasta la W-14, la pantalla del alumno sigue con sus rutas. */
-    public function testElAlumnoSigueComentandoComoSiempre()
-    {
-        $ana = App\User::find($this->ana);
-        $this->actingAs($ana)->json('POST', 'ws/web/addTaskComment', ['task_id' => $this->tarea, 'content' => '¿A mano?']);
-        $this->assertResponseStatus(200);
-        $this->actingAs($ana)->json('POST', 'ws/web/taskComments', ['task_id' => $this->tarea]);
-        $this->assertSame(['¿A mano?'], array_column($this->cuerpo()['records'], 'content'));
-    }
-
     private function rutas()
     {
         return [

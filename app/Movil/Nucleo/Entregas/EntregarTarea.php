@@ -50,13 +50,13 @@ class EntregarTarea
     private function tareaQueSePuedeEntregar(Usuario $usuario, $tareaId, DateTimeInterface $ahora)
     {
         $tarea = $this->buscarTarea->ejecutar($usuario, $tareaId, $ahora);
-        if ($tarea->abre && $ahora < $tarea->abre) {
+        if ($tarea->todaviaNoAbre($ahora)) {
             throw new Rechazo(Rechazo::TODAVIA_NO_ABRE);
         }
         if ($tarea->yaEntregada()) {
             throw new Rechazo(Rechazo::YA_ENTREGADA);
         }
-        if ($tarea->vence && $ahora > $tarea->vence && !$tarea->aceptaAtrasos) {
+        if ($tarea->yaNoSeEntrega($ahora)) {
             throw new Rechazo(Rechazo::FUERA_DE_FECHA);
         }
 

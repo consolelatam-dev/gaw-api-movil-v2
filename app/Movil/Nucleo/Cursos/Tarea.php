@@ -6,15 +6,12 @@ use DateTimeInterface;
 
 class Tarea
 {
+    use ConPlazo;
+
     public $id;
     public $titulo;
     public $instrucciones;
     public $valor;
-    /** @var DateTimeInterface|null */
-    public $abre;
-    /** @var DateTimeInterface|null */
-    public $vence;
-    public $aceptaAtrasos;
     /** @var Entrega|null null si el docente no se la asignó a este alumno */
     public $entrega;
 

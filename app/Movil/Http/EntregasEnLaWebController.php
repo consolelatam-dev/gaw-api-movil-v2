@@ -3,23 +3,19 @@
 namespace App\Movil\Http;
 
 use App\Movil\Nucleo\Comentarios\Comentar;
-use App\Movil\Nucleo\Comentarios\Comentario;
 use App\Movil\Nucleo\Comentarios\PuertaDeComentarios;
 use App\Movil\Nucleo\Comentarios\VerComentarios;
-use App\Movil\Nucleo\Cursos\Entrega;
 use App\Movil\Nucleo\Docencia\AbrirEntregaDeAlumno;
 use App\Movil\Nucleo\Docencia\CalificarEntrega;
 use App\Movil\Nucleo\Docencia\EntregaDeAlumno;
 use App\Movil\Nucleo\Docencia\VerTareaConEntregas;
 use DateTimeImmutable;
-use DateTimeInterface;
 use Illuminate\Http\Request;
 
 /** La pantalla de una tarea del docente (W-13): entregas, notas y comentarios. Las reglas son las mismas de la app. */
 class EntregasEnLaWebController
 {
-    use CuerpoJson;
-    use PedidoDeLaWeb;
+    use MuestraTareasEnLaWeb;
 
     public function ver(Request $request, VerTareaConEntregas $verTarea, $tareaId)
     {
@@ -66,48 +62,11 @@ class EntregasEnLaWebController
 
     public function comentarios(Request $request, VerComentarios $ver, $tareaId)
     {
-        $pagina = $ver->ejecutar(
-            $this->usuario($request), PuertaDeComentarios::DOCENTE, $tareaId, $request->query('antes_de'), new DateTimeImmutable()
-        );
-
-        return response()->json([
-            'comentarios' => array_map([$this, 'comentario'], $pagina->comentarios),
-            'hay_mas' => $pagina->hayMas,
-        ]);
+        return $this->paginaDeComentarios($request, $ver, PuertaDeComentarios::DOCENTE, $tareaId);
     }
 
     public function comentar(Request $request, Comentar $comentar, $tareaId)
     {
-        $comentario = $comentar->ejecutar(
-            $this->usuario($request), PuertaDeComentarios::DOCENTE, $tareaId, $this->pedido($request), new DateTimeImmutable()
-        );
-
-        return response()->json($this->comentario($comentario), 201);
-    }
-
-    private function entrega(Entrega $entrega)
-    {
-        return [
-            'estado' => $entrega->estado,
-            'nota' => $entrega->nota,
-            'entregada_el' => $this->fecha($entrega->entregadaEl),
-            'archivo' => $entrega->archivo,
-        ];
-    }
-
-    private function comentario(Comentario $comentario)
-    {
-        return [
-            'id' => $comentario->id,
-            'texto' => $comentario->texto,
-            'fecha' => $this->fecha($comentario->fecha),
-            'autor' => $comentario->autor,
-            'es_docente' => $comentario->esDelDocente,
-        ];
-    }
-
-    private function fecha(DateTimeInterface $fecha = null)
-    {
-        return $fecha ? $fecha->format('d/m/Y H:i') : null;
+        return $this->guardarComentario($request, $comentar, PuertaDeComentarios::DOCENTE, $tareaId);
     }
 }

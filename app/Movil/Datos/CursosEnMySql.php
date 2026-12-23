@@ -5,6 +5,7 @@ namespace App\Movil\Datos;
 use App\Movil\Nucleo\Cursos\Curso;
 use App\Movil\Nucleo\Cursos\Cursos;
 use App\Movil\Nucleo\Cursos\Inscripcion;
+use App\Movil\Nucleo\Cursos\TareaDelAlumno;
 use App\Movil\Nucleo\Cursos\Unidad;
 use Illuminate\Support\Facades\DB;
 
@@ -52,6 +53,7 @@ class CursosEnMySql implements Cursos
         foreach ($filas as $fila) {
             if (!isset($cursos[$fila->grupo])) {
                 $cursos[$fila->grupo] = new Curso($fila->id, $fila->nombre);
+                $cursos[$fila->grupo]->clase = (int) $fila->grupo;
             }
             if ($fila->unidad_id !== null) {
                 // Con la llave, una fila de notas repetida no repite la unidad
@@ -91,5 +93,48 @@ class CursosEnMySql implements Cursos
         return $this->armarTemas($filas, function ($fila) {
             return $this->armarTarea($fila, $fila->entrega_id === null ? null : $this->armarEntrega($fila));
         });
+    }
+
+    public function tareas(Inscripcion $inscripcion, $alumnoId)
+    {
+        return $this->tareasDonde('', [$alumnoId, $inscripcion->id]);
+    }
+
+    public function tarea(Inscripcion $inscripcion, $alumnoId, $tareaId)
+    {
+        $tareas = $this->tareasDonde('AND k.id = ?', [$alumnoId, $inscripcion->id, $tareaId]);
+
+        return $tareas ? $tareas[0] : null;
+    }
+
+    private function tareasDonde($condicion, array $valores)
+    {
+        $filas = DB::select(
+            'SELECT k.id, k.title, k.description, k.value, k.active_since, k.active_until, k.accept_delays,
+                    a.id AS entrega_id, a.status, a.score, a.delivered_at, a.path,
+                    dc.id AS grupo, cu.nombre AS curso, u.name AS unidad, t.title AS tema
+               FROM ' . NotasEnMySql::DE_CURSOS_ACTIVOS . '
+               JOIN cursos cu ON cu.id = dc.curso_id
+               JOIN course_units u ON ' . self::UNIDAD_ABIERTA . '
+               JOIN topics t ON t.course_unit_id = u.id AND t.deleted_at IS NULL
+               JOIN tasks k ON k.topic_id = t.id AND k.deleted_at IS NULL
+               LEFT JOIN assigned_tasks a ON a.task_id = k.id AND a.user_id = ?
+              WHERE n.ficha_inscripcion_id = ? AND n.deleted_at IS NULL ' . $condicion . '
+              ORDER BY k.id, a.id',
+            $valores
+        );
+
+        $tareas = [];
+        foreach ($filas as $fila) {
+            // Con notas o asignaciones repetidas la tarea sale una vez, con la misma asignación que usa EntregasEnMySql
+            if (!isset($tareas[$fila->id])) {
+                $entrega = $fila->entrega_id === null ? null : $this->armarEntrega($fila);
+                $tareas[$fila->id] = new TareaDelAlumno(
+                    $this->armarTarea($fila, $entrega), $fila->grupo, $fila->curso, $fila->unidad, $fila->tema, $fila->entrega_id
+                );
+            }
+        }
+
+        return array_values($tareas);
     }
 }

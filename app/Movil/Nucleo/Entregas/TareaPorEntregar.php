@@ -2,21 +2,19 @@
 
 namespace App\Movil\Nucleo\Entregas;
 
+use App\Movil\Nucleo\Cursos\ConPlazo;
 use DateTimeInterface;
 
 /** Una tarea asignada al alumno, con lo que hace falta para decidir si puede entregarla y dónde guardar el archivo. */
 class TareaPorEntregar
 {
+    use ConPlazo;
+
     /** El id de la tarea (tasks). */
     public $id;
     /** El id de la asignación (assigned_tasks), no el de la tarea. */
     public $asignacionId;
     public $numeroDeEstado;
-    /** @var DateTimeInterface|null */
-    public $abre;
-    /** @var DateTimeInterface|null */
-    public $vence;
-    public $aceptaAtrasos;
     /** El año del curso: un inscrito en el año siguiente guarda en la carpeta de ese año (regla 48). */
     public $ciclo;
     public $gradoId;

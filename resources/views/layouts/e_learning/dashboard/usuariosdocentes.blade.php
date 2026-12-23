@@ -103,6 +103,8 @@
 @include('layouts/e_learning/dashboard/modal_subir_imagen')
 
 <script type="text/javascript" src="{{asset('app/js/e_learning/errores-de-tareas.js')}}?version={{ config('version.numero') }}"></script>
+<script type="text/javascript" src="{{asset('app/js/e_learning/comentarios-de-tarea.js')}}?version={{ config('version.numero') }}"></script>
+<script type="text/javascript" src="{{asset('app/js/e_learning/no-perder-lo-escrito.js')}}?version={{ config('version.numero') }}"></script>
 <script type="text/javascript" src="{{asset('app/js/e_learning/tareas-del-docente.js')}}?version={{ config('version.numero') }}"></script>
 <script type="text/javascript" src="{{asset('app/js/e_learning/tarea-del-docente.js')}}?version={{ config('version.numero') }}"></script>
 <script type="text/javascript" src="{{asset('app/js/e_learning/ventanas-de-tareas.js')}}?version={{ config('version.numero') }}"></script>

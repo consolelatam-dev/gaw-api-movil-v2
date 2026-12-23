@@ -5,7 +5,6 @@ if (version_compare(PHP_VERSION, '7.2.0', '>=')) {
 
 use App\Http\Middleware\DocenteMiddleware;
 use App\Http\Middleware\SoloDisciplina;
-use App\Http\Middleware\SoloPantallaDelAlumno;
 use App\Movil\Http\SoloSecretaria;
 
 /*
@@ -250,7 +249,6 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('parametros', 'ParametrosController@get');
 
         // WEB GAM MOBILE
-        Route::get('studentCoursePerCycle', 'WebGamController@studentCoursePerCycle');
         Route::group(['prefix' => 'tareas-docente', 'middleware' => [DocenteMiddleware::class]], function () {
             Route::get('clases', '\App\Movil\Http\TareasEnLaWebController@clases');
             Route::get('unidades/{unidad}/temas', '\App\Movil\Http\TareasEnLaWebController@temas')->where('unidad', '[0-9]+');
@@ -267,13 +265,16 @@ Route::group(['middleware' => 'auth'], function () {
             Route::put('tareas/{tarea}/alumnos', '\App\Movil\Http\PlanificacionEnLaWebController@asignarATodos')->where('tarea', '[0-9]+');
             Route::put('tareas/{tarea}/alumnos/{alumno}', '\App\Movil\Http\PlanificacionEnLaWebController@asignar')->where(['tarea' => '[0-9]+', 'alumno' => '[0-9]+']);
         });
-        Route::post('topics', 'TopicController@indexWeb');
-        Route::group(['middleware' => [SoloPantallaDelAlumno::class]], function () {
-            Route::post('tasks', 'TaskController@indexWeb');
-            Route::post('taskComments', 'TaskCommentController@indexWeb');
-            Route::post('addTaskComment', 'TaskCommentController@storeWeb');
+        // Solo el alumno: el núcleo rechaza a los demás roles
+        Route::group(['prefix' => 'tareas-alumno'], function () {
+            Route::get('tareas', '\App\Movil\Http\TareasDelAlumnoEnLaWebController@listar');
+            Route::get('unidades/{unidad}/temas', '\App\Movil\Http\TareasDelAlumnoEnLaWebController@temas')->where('unidad', '[0-9]+');
+            Route::get('tareas/{tarea}', '\App\Movil\Http\TareasDelAlumnoEnLaWebController@ver')->where('tarea', '[0-9]+');
+            Route::post('tareas/{tarea}/entrega', '\App\Movil\Http\TareasDelAlumnoEnLaWebController@entregar')->where('tarea', '[0-9]+');
+            Route::post('tareas/{tarea}/entrega/cambio', '\App\Movil\Http\TareasDelAlumnoEnLaWebController@cambiar')->where('tarea', '[0-9]+');
+            Route::get('tareas/{tarea}/comentarios', '\App\Movil\Http\TareasDelAlumnoEnLaWebController@comentarios')->where('tarea', '[0-9]+');
+            Route::post('tareas/{tarea}/comentarios', '\App\Movil\Http\TareasDelAlumnoEnLaWebController@comentar')->where('tarea', '[0-9]+');
         });
-        Route::post('deliverTask', 'AssignedTaskController@deliverTaskWeb');
         Route::get('entregas/{asignacion}/archivo', '\App\Movil\Http\ArchivosController@enLaWeb')->where('asignacion', '[0-9]+');
         Route::get('user-chat', 'Chat\UserChatController@loggedInUserChatWeb');
         Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
@@ -379,8 +380,6 @@ Route::group(['middleware' => 'auth'], function () {
                 if ($role == 3) {
                     return view('layouts.e_learning.dashboard.usuariosdocentes');
                 } else if ($role == 5) {
-                    return view('layouts.e_learning.dashboard.usuariosestudiantesyencargados');
-                } else if ($role == 6) {
                     return view('layouts.e_learning.dashboard.usuariosestudiantesyencargados');
                 }
             });

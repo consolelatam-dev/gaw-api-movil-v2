@@ -13,6 +13,9 @@ function crearPantallaDeTarea(acciones) {
     let comentariosPedidos = false;
     // Si se abre otra tarea antes de que responda la primera, la respuesta vieja se descarta
     let visita = 0;
+    const comentarios = crearComentariosDeTarea(function(tareaId) {
+        return RUTA + tareaId + "/comentarios";
+    });
 
     function pedir(ruta, opciones) {
         return $.ajax($.extend({ url: RUTA + ruta, dataType: "json" }, opciones));
@@ -20,12 +23,6 @@ function crearPantallaDeTarea(acciones) {
 
     function enviar(ruta, metodo, datos) {
         return pedir(ruta, { type: metodo, contentType: "application/json", data: JSON.stringify(datos) });
-    }
-
-    function mostrarError(lugar, mensaje, reintentar) {
-        $(lugar).find("span").text(mensaje);
-        $(lugar).find("button").off("click").on("click", reintentar);
-        $(lugar).prop("hidden", false);
     }
 
     function avisar(lugar, texto) {
@@ -40,8 +37,7 @@ function crearPantallaDeTarea(acciones) {
         acciones.alMostrar(tareaId);
         $("#una-tarea-contenido, #una-tarea-acciones, #una-tarea-error").prop("hidden", true);
         $("#una-tarea-titulo").text("Tarea");
-        $("#una-tarea-comentario").val("");
-        errorAlComentar("");
+        comentarios.limpiar();
         $('a[href="#una-tarea-entregas"]').tab("show");
         avisar("#una-tarea-aviso", "Cargando tarea...");
         pedir(tareaId).done(function(respuesta) {
@@ -54,7 +50,7 @@ function crearPantallaDeTarea(acciones) {
         }).fail(function(respuesta) {
             if(esta !== visita) return;
             avisar("#una-tarea-aviso", null);
-            mostrarError("#una-tarea-error", mensajeDeError(respuesta, "No se pudo cargar la tarea. Revisa tu conexión e intenta de nuevo."), function() {
+            mostrarErrorConReintento("#una-tarea-error", mensajeDeError(respuesta, "No se pudo cargar la tarea. Revisa tu conexión e intenta de nuevo."), function() {
                 abrir(tareaId);
             });
         });
@@ -238,72 +234,6 @@ function crearPantallaDeTarea(acciones) {
         if(siguiente) siguiente.tr.find("input").focus();
     }
 
-    // ---------- Comentarios
-
-    function pedirComentarios(antesDe) {
-        const esta = visita;
-        const anteriores = $("#una-tarea-comentarios-anteriores");
-        const boton = anteriores.find("button").prop("disabled", true);
-        const lista = $("#una-tarea-comentarios-lista");
-        $("#una-tarea-comentarios-error").prop("hidden", true);
-        if(!antesDe && lista.children().length === 0) avisar("#una-tarea-comentarios-aviso", "Cargando comentarios...");
-        pedir(tarea.id + "/comentarios" + (antesDe ? "?antes_de=" + antesDe : "")).done(function(pagina) {
-            if(esta !== visita) return;
-            if(!antesDe) lista.empty();
-            lista.prepend(pagina.comentarios.map(filaDeComentario));
-            avisar("#una-tarea-comentarios-aviso", lista.children().length === 0 ? "Todavía no hay comentarios." : null);
-            anteriores.prop("hidden", !pagina.hay_mas);
-            boton.off("click").on("click", function() {
-                pedirComentarios(pagina.comentarios[0].id);
-            });
-        }).fail(function(respuesta) {
-            if(esta !== visita) return;
-            avisar("#una-tarea-comentarios-aviso", null);
-            mostrarError("#una-tarea-comentarios-error", mensajeDeError(respuesta, "No se pudieron cargar los comentarios. Revisa tu conexión e intenta de nuevo."), function() {
-                pedirComentarios(antesDe);
-            });
-        }).always(function() {
-            boton.prop("disabled", false);
-        });
-    }
-
-    function filaDeComentario(comentario) {
-        return $("<li></li>", { "class": "list-group-item" }).append(
-            $("<strong></strong>", { text: comentario.autor }), " ",
-            comentario.es_docente ? $("<span></span>", { "class": "label label-info", text: "Docente" }) : "", " ",
-            $("<small></small>", { "class": "text-muted", text: comentario.fecha }),
-            $("<div></div>", { style: "word-wrap: break-word;", text: comentario.texto })
-        );
-    }
-
-    function errorAlComentar(mensaje) {
-        $("#una-tarea-comentario-nuevo [role=alert]").text(mensaje);
-    }
-
-    function comentar() {
-        const cuadro = $("#una-tarea-comentario");
-        const boton = $("#una-tarea-comentario-enviar");
-        const texto = cuadro.val().trim();
-        if(boton.prop("disabled") || texto === "") return;
-        const esta = visita;
-        errorAlComentar("");
-        boton.prop("disabled", true).text("Enviando...");
-        cuadro.prop("readonly", true);
-        enviar(tarea.id + "/comentarios", "POST", { texto: texto }).done(function() {
-            if(esta !== visita) return;
-            cuadro.val("");
-            pedirComentarios();
-        }).fail(function(respuesta) {
-            if(esta !== visita) return;
-            errorAlComentar(mensajeDeError(respuesta, respuesta.status === 0
-                ? "Se cortó la conexión. Antes de enviar otra vez, revisa si ya aparece."
-                : "No se pudo enviar. Intenta de nuevo."));
-        }).always(function() {
-            boton.prop("disabled", false).text("Enviar");
-            cuadro.prop("readonly", false);
-        });
-    }
-
     // ---------- No perder lo escrito
 
     /** Mira la página y no las variables: si ya se fue a otra pantalla del menú, no hay nada que perder. */
@@ -313,7 +243,7 @@ function crearPantallaDeTarea(acciones) {
             const cuadro = fila.tr.find("input");
             return cuadro.length > 0 && cuadro.val().trim() !== (fila.corrigiendo ? String(fila.entrega.nota) : "");
         });
-        return nota || $("#una-tarea-comentario").val().trim() !== "";
+        return nota || comentarios.hayEscrito();
     }
 
     /** Pregunta si hay algo sin guardar. Al aceptar lo descarta, para no volver a preguntar por lo mismo. */
@@ -324,30 +254,9 @@ function crearPantallaDeTarea(acciones) {
             fila.corrigiendo = false;
             pintarFila(fila);
         });
-        $("#una-tarea-comentario").val("");
+        comentarios.descartar();
         return true;
     }
-
-    /** El enrutador (Sammy) llama aquí antes de cambiar de pantalla, sea por el menú o por Atrás. Con false, no cambia. */
-    function puedeCambiarDePantalla() {
-        if(location.hash === "#/e_learning" || puedeSalir()) return true;
-        history.replaceState(null, "", "#/e_learning");
-        // Sin esto, el enrutador cree que ya está en la otra pantalla y el siguiente clic no haría nada
-        sammy.last_location = ["get", sammy.getLocation()];
-        return false;
-    }
-
-    // Este archivo se vuelve a cargar cada vez que se entra a Tareas: se registra una sola vez y se usa la última versión
-    if(!window.guardiaDeUnaTarea) {
-        sammy.before(function() { return window.guardiaDeUnaTarea(); });
-    }
-    window.guardiaDeUnaTarea = puedeCambiarDePantalla;
-    $(window).off("beforeunload.unatarea").on("beforeunload.unatarea", function(e) {
-        if(hayEscrito()) {
-            e.preventDefault();
-            return "Hay notas o un comentario sin guardar."; // Los navegadores de hoy muestran su propio mensaje
-        }
-    });
 
     $("#una-tarea-volver").on("click", function() {
         if(puedeSalir()) acciones.alVolver();
@@ -361,16 +270,9 @@ function crearPantallaDeTarea(acciones) {
     $('a[href="#una-tarea-comentarios"]').on("shown.bs.tab", function() {
         if(comentariosPedidos || !tarea) return;
         comentariosPedidos = true;
-        $("#una-tarea-comentarios-lista").empty();
-        $("#una-tarea-comentarios-anteriores").prop("hidden", true);
-        pedirComentarios();
+        comentarios.abrir(tarea.id);
     });
-    $("#una-tarea-comentario-enviar").on("click", comentar);
-    $("#una-tarea-comentario").on("keydown", function(e) {
-        if(e.which !== 13) return;
-        e.preventDefault();
-        comentar();
-    });
+    cuidarLoEscrito(hayEscrito, puedeSalir);
 
     return { abrir: abrir, puedeSalir: puedeSalir, hayEscrito: hayEscrito };
 }

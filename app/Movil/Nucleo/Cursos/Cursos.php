@@ -15,4 +15,10 @@ interface Cursos
 
     /** @return Tema[] con sus tareas, y en cada una solo la entrega de ese alumno */
     public function temas($unidadId, $alumnoId);
+
+    /** @return TareaDelAlumno[] las de todas las unidades abiertas de sus cursos activos, sin orden */
+    public function tareas(Inscripcion $inscripcion, $alumnoId);
+
+    /** @return TareaDelAlumno|null null si no es de sus cursos */
+    public function tarea(Inscripcion $inscripcion, $alumnoId, $tareaId);
 }
