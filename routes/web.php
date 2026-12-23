@@ -276,6 +276,8 @@ Route::group(['middleware' => 'auth'], function () {
             Route::post('tareas/{tarea}/comentarios', '\App\Movil\Http\TareasDelAlumnoEnLaWebController@comentar')->where('tarea', '[0-9]+');
         });
         Route::get('notas-alumno', '\App\Movil\Http\NotasDelAlumnoEnLaWebController@ver');
+        Route::get('asistencia-alumno', '\App\Movil\Http\InicioEnLaWebController@asistencia');
+        Route::get('inicio-docente', '\App\Movil\Http\InicioEnLaWebController@docente');
         Route::get('entregas/{asignacion}/archivo', '\App\Movil\Http\ArchivosController@enLaWeb')->where('asignacion', '[0-9]+');
         Route::get('user-chat', 'Chat\UserChatController@loggedInUserChatWeb');
         Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');

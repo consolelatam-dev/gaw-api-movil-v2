@@ -13,7 +13,6 @@ use App\Recibos;
 use App\Asistencias;
 use App\CicloGrados;
 use App\Ciclos;
-use App\DocenteCursos;
 use App\Faltas;
 use App\Notas;
 
@@ -21,6 +20,7 @@ use Carbon\Carbon;
 
 use Auth;
 
+/** El Inicio de administración, secretaría y encargado. El del docente y el del alumno: InicioEnLaWebController (W-16). */
 class DashboardController extends Controller
 {
     private $message = '';
@@ -37,13 +37,6 @@ class DashboardController extends Controller
             if(Auth::user()->isAdmin() || Auth::user()->isSecretary())
             {
                 $arraydatos = $this->dashboardadmin();  
-            }
-            else if(Auth::user()->isTeacher())
-            {
-                $arraydatos = $this->dashboarddocente();
-            }
-            else if(Auth::user()->isStudent()){
-                $arraydatos = $this->dashboardEstudiante();
             }
             else if(Auth::user()->isParent())
             {
@@ -171,113 +164,6 @@ class DashboardController extends Controller
 
             return $datos;
 
-    }
-
-    private function dashboarddocente(){
-        $fecha = empty($this->request->fecha) ? Carbon::now()->format('Y-m-d') : Carbon::createFromFormat('d-m-Y', $this->request->fecha)->format('Y-m-d');
-
-        $moneda = new \NumberFormatter('es_GT',  \NumberFormatter::CURRENCY);
-        $decimal = new \NumberFormatter('es_GT', \NumberFormatter::DECIMAL);
-
-        $fechainicio = $fecha." 00:00:00";
-        $fechafin= $fecha." 23:59:59";
-
-
-
-        $totalgrados = 0;
-        $totalcursos = 0;
-        $totalestudiantes = 0;
-        $totalfaltas = 0;
-        $totalnotas = 0;
-        $totalinasistencias = 0;
-
-        $totalfaltas += Faltas::where('user_id',Auth::user()->id)->count();
-        $ciclo = Ciclos::where('ciclo', Carbon::now()->format('Y'))->firstOrFail();
-        if($ciclo)
-        {
-            $grados = CicloGrados::where('ciclo_id', $ciclo->id)->get();
-            if(count($grados)){
-
-                foreach ($grados as $key => $grado) 
-                {
-                    $cursos = DocenteCursos::where('user_id',Auth::user()->id)->where('ciclo_grado_id',$grado->id)->get();
-                    $estudiantesxgrado = FichaInscripciones::whereRaw('ciclo_grado_id = ? AND estado = 1',[$grado->id])->count();
-                    if(count($cursos) > 0){
-                        $totalgrados++;
-                        $totalcursos += count($cursos);
-                        $totalestudiantes += $estudiantesxgrado;
-                    }
-                }
-            }
-        }
-
-        return array(
-            'total_grados' => $totalgrados,
-            'total_cursos' => $totalcursos,
-            'total_estudiantes' => $totalestudiantes,
-            'total_faltas' => $totalfaltas
-            );
-    }
-
-    /** Las notas y los cobros van aparte, con sus reglas: NotasDelAlumnoEnLaWebController (W-15). */
-    private function dashboardEstudiante(){
-        $fecha = empty($this->request->fecha) ? Carbon::now()->format('Y-m-d') : Carbon::createFromFormat('d-m-Y', $this->request->fecha)->format('Y-m-d');
-
-        $ciclo = (empty($this->request->ciclo) || $this->request->ciclo == 0 )? Ciclos::where('ciclo', Carbon::now()->format('Y'))->firstOrFail() : Ciclos::find($this->request->ciclo);
-        $fechainicio = $fecha." 00:00:00";
-        $fechafin= $fecha." 23:59:59";
-        if($ciclo)
-        {
-            $grados = CicloGrados::with('grado')->where('ciclo_id', $ciclo->id)->get();
-            $datosgrado = array();
-            $ficha = array();
-            foreach ($grados as $key => $grado) 
-            {
-                $estudiantesActivos = FichaInscripciones::whereRaw('ciclo_grado_id = ? AND estado = ? AND estudiante_id = ?',[$grado->id,1,$this->request->user()->id])->first();
-
-                if($estudiantesActivos){
-                    $datosgrado = $grado;
-                    $ficha = $estudiantesActivos;
-                    break;
-                }
-            }
-            if($ficha){
-                $consultaasistencia = Asistencias::whereBetween('fechahora',[$fechainicio,$fechafin])->where('ficha_inscripcion_id',$ficha->id)->get();
-                $consultafaltas = Faltas::with('registro','resolvio','detalles','faltassanciones')->where('ficha_inscripcion_id',$ficha->id)->get();
-
-                $asistencias = array();
-                $faltas = array();
-                if(count($consultaasistencia)){
-                    foreach ($consultaasistencia as $key => $asistencia){
-                        array_push($asistencias, array(
-                            'id' => $asistencia->id,
-                            'observaciones' => $asistencia->observaciones,
-                            'estado' => $asistencia->estado,
-                            'fechahora' => Carbon::parse($asistencia->fechahora)->format('d-m-Y H:i:s')
-                        ));
-                    }
-                }
-
-                if(count($consultafaltas)){
-                    foreach ($consultafaltas as $key => $falta) {
-                        $registro = (empty($falta->registro) ? "N/T" : $falta->registro->nombre_completo);
-                        $resolvio = (empty($falta->resolvio) ? "N/T" : $falta->resolvio->nombre_completo);
-                        array_push($faltas,array(
-                            'descripcion' => (empty($falta->descripcion) ? "N/T" : $falta->descripcion),
-                            'resolucion' => (empty($falta->resolucion) ? "N/T" : $falta->resolucion),
-                            'registro' => $registro,
-                            'resolvio' => $resolvio
-                        ));
-                    }
-                }
-                return array(
-                    'grado' => $datosgrado['gradocompleto'],
-                    'carnet' => (is_null(Auth::user()->carnet) ? "N/T" : Auth::user()->carnet),
-                    'asistencias' => $asistencias,
-                    'faltas'=> $faltas,
-                );
-            }
-        }
     }
 
     private function dashboardEncargado(){

@@ -2,6 +2,8 @@
 
 namespace App\Movil\Http;
 
+use App\Movil\Nucleo\Inicio\DatosDeInicio;
+use App\Movil\Nucleo\Inicio\Falta;
 use App\Movil\Nucleo\Notas\CursoConNotas;
 use App\Movil\Nucleo\Notas\VerMisNotas;
 use App\Movil\Nucleo\Pagos\Cobro;
@@ -9,12 +11,12 @@ use App\Movil\Nucleo\Pagos\VerMiSolvencia;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** Las pestañas Notas y Solvencia del Inicio del alumno (W-15). Van juntas porque las dos dependen del ciclo elegido. */
+/** Las pestañas Notas, Solvencia y Faltas del Inicio del alumno (W-15 y W-16). Van juntas para que sean siempre del mismo ciclo. */
 class NotasDelAlumnoEnLaWebController
 {
     use PedidoDeLaWeb;
 
-    public function ver(Request $request, VerMisNotas $verNotas, VerMiSolvencia $verSolvencia)
+    public function ver(Request $request, VerMisNotas $verNotas, VerMiSolvencia $verSolvencia, DatosDeInicio $datos)
     {
         $hoy = new DateTimeImmutable();
         $usuario = $this->usuario($request);
@@ -40,6 +42,7 @@ class NotasDelAlumnoEnLaWebController
                 'por_vencer' => $this->cobros($solvencia->porVencer),
                 'pagados' => $this->cobros($solvencia->pagados),
             ],
+            'faltas' => $this->faltas($datos->faltas($inscripcion->id)),
         ]);
     }
 
@@ -75,6 +78,19 @@ class NotasDelAlumnoEnLaWebController
                 'vence' => $cobro->vence ? (new DateTimeImmutable($cobro->vence))->format('d/m/Y') : null,
             ];
         }, $cobros);
+    }
+
+    private function faltas(array $faltas)
+    {
+        return array_map(function (Falta $falta) {
+            return [
+                'descripcion' => $falta->descripcion,
+                'resolucion' => $falta->resolucion,
+                'registro' => $falta->registro,
+                'resolvio' => $falta->resolvio,
+                'estado' => $falta->estado,
+            ];
+        }, $faltas);
     }
 
     /** El colegio decide si los promedios llevan decimales. */

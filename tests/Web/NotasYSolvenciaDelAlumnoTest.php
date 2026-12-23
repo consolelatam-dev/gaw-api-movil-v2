@@ -189,8 +189,7 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->withSession(['PARAMETROS' => ['DECIMALES_REPORTE_NOTAS' => 'FALSE']]);
         $this->actingAs(User::find($ana))->get('ws/web/dashboard');
 
-        $this->assertTrue($this->cuerpo()['result'], $this->cuerpo()['message']);
-        $this->assertEquals(['grado', 'carnet', 'asistencias', 'faltas'], array_keys($this->cuerpo()['records']));
+        $this->assertSame([], $this->cuerpo()['records']);
     }
 
     private function ver($alumno, $filtros = '', $decimales = 'FALSE')

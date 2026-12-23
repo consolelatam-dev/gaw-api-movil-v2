@@ -23,7 +23,7 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                                 <h5><small>Encargado: </small>&nbsp;{{ Auth::user()->manager() ? Auth::user()->manager()->nombre_completo : '' }} </h5>
                                 <hr>
                                 <h5><small>Grado: </small> <span id="informacion-alumno-grado"> </span></h5>
-                                <h5><small>Carnet: </small> <span id="informacion-alumno-carnet"> </span></h5>
+                                <h5><small>Carnet: </small> <span id="informacion-alumno-carnet">{{ Auth::user()->carnet ?: 'N/T' }}</span></h5>
                             </div>
                         </div>
                     </div>
@@ -66,21 +66,26 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                 </div>
             </div>
         </div>
-        <div class="row" id="contenido-asistencias" hidden="">
+        <div class="row" id="contenido-asistencias" hidden>
             <div class="block block-bordered">
               <div class="block-title">
                   <h4 class="text-center">Asistencias</h4>
               </div>
               <div class="block-content">
+                <div class="alert alert-info" id="asistencias-mensaje" role="status" hidden></div>
+                <div class="alert alert-danger" id="asistencias-error" role="alert" hidden>
+                    <span></span>
+                    <button type="button" class="btn btn-sm btn-default">Reintentar</button>
+                </div>
                 <div class="row">
-                    <div class="col-sm-6" id="asistencias-asistio">
+                    <div class="col-sm-6" id="asistencias-asistio" hidden>
                         <div class="alert alert-success">
-                            <h1>Asistio  <i class="fa fa-check"></i><small><p id="hora-asistio">2017-15-23 8:23 am</p></small> </h1>
+                            <h1>Asistió  <i class="fa fa-check"></i><small><p id="hora-asistio"></p></small> </h1>
                         </div>
                     </div>
-                    <div class="col-sm-6" id="asistencias-salio">
+                    <div class="col-sm-6" id="asistencias-salio" hidden>
                         <div class="alert alert-warning">
-                            <h1>Salío  <i class="fa fa-check"></i><small> <p id="hora-salio">2017-15-23 6:23 pm </p> </small> </h1>
+                            <h1>Salió  <i class="fa fa-check"></i><small> <p id="hora-salio"></p> </small> </h1>
                         </div>
                     </div>
                 </div>
@@ -127,23 +132,28 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
                             <div class="block-content" id="mi-solvencia" hidden></div>
                         </div>
                         <div class="tab-pane" id="contenido-faltas">
-                            <table class="table table-hover table-bordered" id="Table-faltas-alumnos">
-                                <thead>
-                                    <tr>
-                                        <th colspan="5" class="text-center"><h3>Faltas asignadas</h3> </th>
-                                    </tr>
-                                    <tr>
-                                        <th>No.</th>
-                                        <th>Descripción</th>
-                                        <th>Resolución</th>
-                                        <th>usuario registro</th>
-                                        <th>usuario resolvió</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-
-                                </tbody>
-                            </table>
+                            <h3 class="text-center push-10-t push-10">Faltas asignadas</h3>
+                            <div class="alert alert-info mis-notas-aviso" role="status" hidden></div>
+                            <div class="alert alert-danger mis-notas-error" role="alert" hidden>
+                                <span></span>
+                                <button type="button" class="btn btn-sm btn-default">Reintentar</button>
+                            </div>
+                            <div class="alert alert-info" id="mis-faltas-mensaje" role="status" hidden></div>
+                            <div class="table-responsive" id="mis-faltas-tabla" hidden>
+                                <table class="table table-hover table-bordered" id="Table-faltas-alumnos">
+                                    <thead>
+                                        <tr>
+                                            <th>No.</th>
+                                            <th>Descripción</th>
+                                            <th>Estado</th>
+                                            <th>Resolución</th>
+                                            <th>Usuario registró</th>
+                                            <th>Usuario resolvió</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -155,4 +165,6 @@ $meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "
 
 <script type="text/javascript" src="{{asset('app/js/e_learning/errores-de-tareas.js')}}?version={{ config('version.numero') }}"></script>
 <script type="text/javascript" src="{{asset('app/js/dashboard/notas-del-alumno.js')}}?version={{ config('version.numero') }}"></script>
+<script type="text/javascript" src="{{asset('app/js/dashboard/faltas-del-alumno.js')}}?version={{ config('version.numero') }}"></script>
+<script type="text/javascript" src="{{asset('app/js/dashboard/asistencia-del-alumno.js')}}?version={{ config('version.numero') }}"></script>
 <script type="text/javascript" src="{{asset('app/js/dashboard/usuariosestudiantes.js')}}?version={{ config('version.numero') }}"></script>

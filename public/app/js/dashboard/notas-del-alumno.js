@@ -1,5 +1,5 @@
 /**
- * Las pestañas Notas y Solvencia del Inicio del alumno (W-15). El servidor decide el ciclo, el bloqueo y el promedio; aquí solo
+ * Las pestañas Notas y Solvencia del Inicio del alumno (W-15). Las faltas llegan en la misma respuesta (W-16). El servidor decide el ciclo, el bloqueo y el promedio; aquí solo
  * se muestran.
  *
  * alCargar(respuesta)  llegaron las notas de un ciclo
@@ -21,7 +21,7 @@ function crearNotasDelAlumno(alCargar) {
     /** Sin ciclo, el servidor elige en cuál abrir. */
     function mostrar(ciclo, semestre) {
         const pedido = ++ultimoPedido;
-        $("#mis-notas-tabla, #mis-notas-mensaje, #mi-solvencia, .mis-notas-error").prop("hidden", true);
+        $("#mis-notas-tabla, #mis-notas-mensaje, #mi-solvencia, #mis-faltas-tabla, #mis-faltas-mensaje, .mis-notas-error").prop("hidden", true);
         avisar(".mis-notas-aviso", "Cargando...");
         $.ajax({ url: "ws/web/notas-alumno", data: ciclo ? { ciclo: ciclo, semestre: semestre } : {}, dataType: "json" }).done(function(respuesta) {
             if(pedido !== ultimoPedido) return;
@@ -35,7 +35,7 @@ function crearNotasDelAlumno(alCargar) {
         }).fail(function(error) {
             if(pedido !== ultimoPedido) return;
             avisar(".mis-notas-aviso", null);
-            mostrarErrorConReintento(".mis-notas-error", mensajeDeError(error, "No se pudieron cargar tus notas y pagos. Revisa tu conexión e intenta de nuevo."), function() {
+            mostrarErrorConReintento(".mis-notas-error", mensajeDeError(error, "No se pudieron cargar tus notas, pagos y faltas. Revisa tu conexión e intenta de nuevo."), function() {
                 mostrar(ciclo, semestre);
             });
         });
