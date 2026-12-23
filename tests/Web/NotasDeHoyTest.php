@@ -10,7 +10,7 @@ require_once __DIR__ . '/UsuariosDePrueba.php';
 require_once __DIR__ . '/SeccionConNotas.php';
 
 /**
- * Qué hace el servidor cuando el docente ve, guarda, finaliza y recupera notas.
+ * Qué hace el servidor cuando el docente ve, guarda y finaliza notas. La recuperación está en RecuperacionTest.
  * Las que dicen "Defecto" van a cambiar, cada una en la rebanada que indica. Las demás no. Las de la W-07 ya cambiaron.
  */
 class NotasDeHoyTest extends TestCase
@@ -262,31 +262,6 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame(['Pérez Beto'], array_column($registro['perdieron'], 'estudiante'));
     }
 
-    /** Defecto (W-10): guardar también cierra. */
-    public function testGuardarUnaRecuperacionLaCierra()
-    {
-        $this->crearSeccionConNotas();
-
-        $this->assertTrue($this->recuperar(['Ana' => 60, 'Beto' => 59]));
-
-        $ana = $this->filaDe('Ana', 'Ciencias');
-        $beto = $this->filaDe('Beto', 'Ciencias');
-        $this->assertSame([60, 1, 1], [$ana->nota_recuperacion, $ana->resultado_recuperacion, $ana->finalizar_ingreso_recuperaciones]);
-        $this->assertSame([59, 0, 1], [$beto->nota_recuperacion, $beto->resultado_recuperacion, $beto->finalizar_ingreso_recuperaciones]);
-        $this->assertSame([55, 61, null, null], $this->notas('Ana', 'Ciencias'));
-    }
-
-    /** Defecto (W-10): no guarda la que está fuera de rango, pero responde que todo salió bien. */
-    public function testUnaRecuperacionFueraDeRangoSePierdeSinAvisar()
-    {
-        $this->crearSeccionConNotas();
-
-        $this->assertTrue($this->recuperar(['Ana' => 101, 'Beto' => 70]));
-
-        $this->assertNull($this->filaDe('Ana', 'Ciencias')->nota_recuperacion);
-        $this->assertSame(70, $this->filaDe('Beto', 'Ciencias')->nota_recuperacion);
-    }
-
     private function verClase($clase)
     {
         return $this->ver('consultarnotasxcurso', $clase);
@@ -325,11 +300,6 @@ class NotasDeHoyTest extends TestCase
     private function finalizar($clase, array $alumnos)
     {
         return $this->mandar('finalizaringresonotasbimestres', $clase, array_fill_keys($alumnos, null));
-    }
-
-    private function recuperar(array $notas)
-    {
-        return $this->mandar('asignar-notas-recuperaciones', 'Ciencias', $notas);
     }
 
     private function mandar($ruta, $clase, array $notas, array $mas = [])

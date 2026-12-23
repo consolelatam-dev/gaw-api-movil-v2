@@ -25,13 +25,6 @@ class PermisoDeClase
             && $this->notasDelDocente($usuario)->where('ficha_inscripcion_id', $fichaId)->exists());
     }
 
-    /** Si todas las notas son de clases en las que entra. */
-    public function recupera(User $usuario, array $notasIds)
-    {
-        return $usuario->isAdmin() || ($usuario->isTeacher()
-            && $this->estanTodas($this->notasDelDocente($usuario), $notasIds));
-    }
-
     /** Si todas las notas son de esa clase. Vale también para administración: evita guardar en una clase equivocada. */
     public function sonDeLaClase(DocenteCursos $clase, array $notasIds)
     {

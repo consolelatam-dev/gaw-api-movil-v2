@@ -101,13 +101,31 @@ class NotasDeOtraClaseTest extends TestCase
         list(, $clase, , $ficha) = $this->docenteConClase();
         $ajena = $this->notaDe($ficha, $clase);
         $otro = $this->usuario(3);
-        $propia = $this->notaDe($ficha, $this->curso($ficha, 'Ciencias', ['user_id' => $otro->id]));
+        $suya = $this->curso($ficha, 'Ciencias', ['user_id' => $otro->id]);
+        $propia = $this->notaDe($ficha, $suya);
 
-        $this->assertFalse($this->recuperar($otro, [$propia, $ajena], 95));
+        $this->permitirPerderUnCurso();
+        // Con las dos perdidas tendría dos cursos: la ajena queda sin reprobar
+        $this->reprobar($propia);
+
+        $this->assertFalse($this->recuperar($otro, $suya, [$propia, $ajena], 95));
         $this->assertResponseStatus(403);
-        $this->comprobarIntacta($propia);
-        $this->comprobarIntacta($ajena);
-        $this->assertTrue($this->recuperar($otro, $propia, 95));
+        foreach ([$propia, $ajena] as $nota) {
+            $this->assertNull($this->fila($nota)->nota_recuperacion);
+        }
+        $this->assertTrue($this->recuperar($otro, $suya, $propia, 95));
+    }
+
+    public function testOtroDocenteNoCierraLaRecuperacion()
+    {
+        list(, $clase, , $ficha) = $this->docenteConClase();
+        $nota = $this->notaDe($ficha, $clase);
+        $this->reprobar($nota);
+
+        $this->assertFalse($this->cerrar($this->docenteDeLaMismaMateria($clase, $ficha), $clase));
+
+        $this->assertResponseStatus(403);
+        $this->assertEmpty($this->fila($nota)->finalizar_ingreso_recuperaciones);
     }
 
     public function testNoSeGuardaUnaNotaSinIdOInventada()
@@ -115,7 +133,9 @@ class NotasDeOtraClaseTest extends TestCase
         list($mario, $clase) = $this->docenteConClase();
 
         foreach (['[{"nota":50}]', '[{"idnota":"inventada","nota":50}]', '["x"]'] as $notas) {
-            $this->assertFalse($this->mandar(User::find($mario), 'asignar-notas-recuperaciones', ['notas' => $notas]));
+            $this->assertFalse($this->mandar(User::find($mario), 'asignar-notas-recuperaciones', [
+                'docente_curso_id' => Hashids::encode($clase), 'notas' => $notas,
+            ]));
             $this->assertResponseStatus(403);
             $this->assertFalse($this->mandar(User::find($mario), 'asignarnotas', [
                 'docente_curso_id' => Hashids::encode($clase), 'nota' => 1, 'notas' => $notas,
@@ -184,13 +204,15 @@ class NotasDeOtraClaseTest extends TestCase
 
     private function comprobarQuePuedeTodo(User $usuario, $clase, $ficha)
     {
+        $this->permitirPerderUnCurso();
         $nota = $this->notaDe($ficha, $clase);
         // W-08: solo se finaliza una clase completa
         $this->ponerNotas($ficha, $clase, [null, 40, 40, 40]);
 
         $this->assertTrue($this->cargar($usuario, $clase, $nota, 40));
         $this->assertTrue($this->finalizar($usuario, $clase, $nota));
-        $this->assertTrue($this->recuperar($usuario, $nota, 70));
+        $this->assertTrue($this->recuperar($usuario, $clase, $nota, 70));
+        $this->assertTrue($this->cerrar($usuario, $clase));
 
         $fila = $this->fila($nota);
         $this->assertEquals([40, 1, 70, 1], [
@@ -220,6 +242,12 @@ class NotasDeOtraClaseTest extends TestCase
         return DB::table('notas')->where('id', $nota)->first();
     }
 
+    /** W-10: sin derecho a recuperación no se guarda. */
+    private function permitirPerderUnCurso()
+    {
+        DB::table('grados')->update(['min_cursos_perder' => 1]);
+    }
+
     private function reprobar($nota)
     {
         DB::table('notas')->where('id', $nota)->update(['resultado' => 0, 'finalizar_ingreso_bimestres' => 1]);
@@ -241,9 +269,15 @@ class NotasDeOtraClaseTest extends TestCase
         ]);
     }
 
-    private function recuperar(User $usuario, $nota, $valor)
+    private function cerrar(User $usuario, $clase)
+    {
+        return $this->mandar($usuario, 'cerrar-recuperaciones', ['docente_curso_id' => Hashids::encode($clase)]);
+    }
+
+    private function recuperar(User $usuario, $clase, $nota, $valor)
     {
         return $this->mandar($usuario, 'asignar-notas-recuperaciones', [
+            'docente_curso_id' => Hashids::encode($clase),
             'notas' => $this->enJson($nota, $valor),
         ]);
     }

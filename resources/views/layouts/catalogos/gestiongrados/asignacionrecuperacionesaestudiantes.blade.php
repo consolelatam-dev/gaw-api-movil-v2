@@ -33,6 +33,7 @@
 				por administración de acuerdo al minímo de cursos a perder . Puede ver los cursos perdidos por cada
 				estudiante dando click en el botón rojo, solo podra visualizar el nombre, si necesita mas información
 				sobre los demás cursos puede solicitar información en dirección, administración o secretaría.
+				<br><strong>Guardar no cierra:</strong> puede corregir las notas hasta que presione Cerrar.
 				<h1 id="cursos-min-perder-grado"></h1><small> cursos tiene permitido perder el estudiante.</small>
 			</div>
 			<div id="content-tabla-nota-recuperaciones">

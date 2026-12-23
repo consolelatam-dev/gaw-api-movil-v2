@@ -35,13 +35,6 @@ trait ExigePermisoDeClase
         }
     }
 
-    private function exigirRecuperarNotas($notasJson)
-    {
-        if (!$this->permisoDeClase()->recupera(Auth::user(), $this->idsDeNotas($notasJson))) {
-            $this->rechazar(403, 'Hay notas que no son de sus clases. No se guardó ninguna.');
-        }
-    }
-
     private function exigirVerAlAlumno($fichaHash)
     {
         if (!$this->permisoDeClase()->veAlAlumno(Auth::user(), $this->idDe($fichaHash))) {

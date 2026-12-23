@@ -823,21 +823,21 @@ $(document).ready(function () {
     $('#table-notas-alumnos thead').on('click','.col-head-nota .btn-head-save-nota',function(e){
         e.preventDefault();
         var bimestre = $(this).data('nota');
-        var cambiadas = notasCambiadas(bimestre);
+        var cambiadas = notasCambiadas('.input-nota-' + bimestre);
         if(cambiadas.length === 0){
             $.notify({ icon: "fa fa-info", message: "No hay cambios para guardar." }, { type: "info", z_index: 10000, delay: 5000 });
             notasByCurso(idCursoSeleccionado);
             return;
         }
         if(confirm(preguntaAntesDeGuardar(cambiadas))){
-            enviarNotas("ws/web/asignarnotas", {nota: bimestre, docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(cambiadas)}, $(this));
+            enviarNotas("ws/web/asignarnotas", {nota: bimestre, docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(cambiadas)}, $(this), notasByCurso);
         }
     });
 
     /** Solo las que el docente cambió: así no pisa las de otros ni guarda ceros que nadie puso. */
-    function notasCambiadas(bimestre){
+    function notasCambiadas(campos){
         var notas  = [];
-        $('#content-assign-notas #table-notas-alumnos tbody .input-nota-'+bimestre).each(function(){
+        $(campos).each(function(){
             var texto = $.trim($(this).val());
             if(texto !== $(this).attr('data-original')){
                 notas.push({nota: texto === "" ? null : texto, idnota: $(this).attr('data-idnota')});
@@ -852,8 +852,8 @@ $(document).ready(function () {
             + (borradas > 0 ? "\nDe ellas, quedan sin nota: " + borradas : "") + "\nPuede editar luego las notas.";
     }
 
-    /** Guarda o finaliza. Si falla, avisa, deja lo escrito en la tabla y el botón vuelve a funcionar. */
-    function enviarNotas(url, datos, boton){
+    /** Guarda, finaliza o cierra, y vuelve a pedir la tabla. Si falla, avisa, deja lo escrito y el botón vuelve a funcionar. */
+    function enviarNotas(url, datos, boton, volverAPedir){
         if(inProcess){
             $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando el registro de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
             return;
@@ -862,7 +862,7 @@ $(document).ready(function () {
         boton.prop("disabled", true);
         $.ajax({ type: "POST", url: url, data: datos, dataType: "json" }).done(function(result){
             if(result.result){
-                notasByCurso(idCursoSeleccionado);
+                volverAPedir(idCursoSeleccionado);
                 $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
             } else {
                 avisarQueNoSeGuardo(result);
@@ -889,7 +889,7 @@ $(document).ready(function () {
             $('#content-assign-notas #table-notas-alumnos .fila-notas-estudiante').each(function(){
                 notas.push({idnota: $(this).attr('data-idnota')});
             });
-            enviarNotas("ws/web/finalizaringresonotasbimestres", {docente_curso_id: idCursoSeleccionado, notas : JSON.stringify(notas)}, $(this));
+            enviarNotas("ws/web/finalizaringresonotasbimestres", {docente_curso_id: idCursoSeleccionado, notas : JSON.stringify(notas)}, $(this), notasByCurso);
         }
     });
 
@@ -902,14 +902,16 @@ $(document).ready(function () {
 
     /** Vuelve a las notas que trajo el servidor y cierra la columna. No guarda nada. */
     function descartarLoEscrito(){
-        $('#content-assign-notas #table-notas-alumnos tbody .input-nota-is-valid').each(function(){
+        $('#table-notas-alumnos, #table-recuperaciones-alumnos').find('tbody .input-nota-is-valid').each(function(){
             $(this).val($(this).attr('data-original')).prop('disabled', true).parent().parent().removeClass('has-error has-success');
         });
         $('.btn-head-save-nota, .btn-head-cancel-nota').hide();
         $('.btn-head-add-nota, #btn-fin-in-notas').show();
+        $('#btn-save-notas-recuperacion, #btn-cancel-notas-recuperacion').hide();
+        $('#btn-enable-notas-recuperacion').show();
     }
 
-    $('#table-notas-alumnos thead').on('click','.btn-head-cancel-nota',function(){
+    $('#table-notas-alumnos, #table-recuperaciones-alumnos').find('thead').on('click','.btn-head-cancel-nota, #btn-cancel-notas-recuperacion',function(){
         if(inProcess){
             $.notify({ icon: "fa fa-warning", message: "Las notas se están guardando. Espere un momento." }, { type: "warning", z_index: 10000, delay: 5000 });
             return;
@@ -921,8 +923,11 @@ $(document).ready(function () {
 
     /** Cuántas notas escritas todavía no están guardadas. Solo cuenta la columna abierta de la tabla que se ve. */
     function notasSinGuardar(){
+        if($('#btn-save-notas-recuperacion:visible').length > 0){
+            return notasCambiadas('.input-nota-recuperacion').length;
+        }
         var abierta = $('#content-assign-notas:visible .btn-head-save-nota:visible').data('nota');
-        return abierta ? notasCambiadas(abierta).length : 0;
+        return abierta ? notasCambiadas('.input-nota-' + abierta).length : 0;
     }
 
     /** Si hay notas sin guardar, pregunta. Al aceptar las descarta, para no volver a preguntar por las mismas. */
@@ -997,6 +1002,10 @@ $(document).ready(function () {
 
     /* Change value grados activos for recuperaciones */
     $('#lst-docente-cursos-recuperacion').on('change', function () {
+        if(!puedePerderLoEscrito()){
+            $(this).val(idCursoSeleccionado).trigger('change.select2');
+            return;
+        }
         idCursoSeleccionado = $(this).val();
         notasRecuperacionByCurso(idCursoSeleccionado);
     });
@@ -1038,12 +1047,7 @@ $(document).ready(function () {
         printHead += '<tr>';
             printHead += '<th class="text-center">Estudiante</th>';
             printHead += '<th class="text-center">';
-                if(record.is_close_added_notas){
-                    printHead += 'Nota de recuperación'
-                } else {
-                    printHead += record.btn_enable_inputs ;
-                    printHead += record.btn_save_notas;
-                }
+                printHead += record.manage ? botonesDeRecuperacion(record) : 'Nota de recuperación';
             printHead += '</th>';
             printHead += '<th class="text-center">Cursos perdidos</th>';
             printHead +='<th class="text-center">Resultado</th>';
@@ -1053,16 +1057,9 @@ $(document).ready(function () {
             printBody += '<tr class="fila-notas-estudiante" data-idnota='+recuperacion.id_nota+'>';
                 printBody += '<td class="font-w600">'+ recuperacion.estudiante +'</td>';
                 
-                printBody += '<td>'; 
-                    printBody += '<div>';
-                        if(record.manage)
-                            printBody += '<input type="text" value='+recuperacion.nota_recuperacion+' class="form-control form-control-sm input-nota-recuperacion input-nota-is-valid" disabled required data-idnota='+recuperacion.id_nota+' onclick="select()">';
-                        else
-                            printBody += '<h3 class="text-center" style="color :'+ recuperacion.color +'">'+recuperacion.nota_recuperacion+'</h3>';
-                    printBody += '</div>';
-                printBody += '</td>';
+                printBody += '<td>' + (recuperacion.fin_ingreso_recuperaciones ? notaDeRecuperacion(recuperacion) : campoDeRecuperacion(recuperacion)) + '</td>';
                 printBody += '<td class="text-center">'+recuperacion.btn_courses_reproach+'</td>';
-                printBody += '<td class="text-center" style="color:'+ recuperacion.color+'"><h3>'+recuperacion.resultado_recuperacion +'</h3></td>';
+                printBody += resultadoDeRecuperacion(recuperacion);
             printBody +='</tr>';
         });
 
@@ -1071,7 +1068,7 @@ $(document).ready(function () {
             record.perdieron.forEach(function(perdieron){
                 printBody += '<tr>';
                     printBody += '<td class="font-w600">'+perdieron.estudiante+'</td>';
-                    printBody += '<td><h3 class="text-center" style="color :'+ perdieron.color +'">'+perdieron.nota_recuperacion+'</h3></td>';
+                    printBody += '<td>' + notaDeRecuperacion(perdieron) + '</td>';
                     printBody += '<td class="text-center">'+perdieron.btn_courses_reproach+'</td>';
                     printBody += '<td class="text-center" style="color:'+ perdieron.color+'"><h3>'+perdieron.resultado_recuperacion +'</h3></td>';
                 printBody += '</tr>';
@@ -1083,46 +1080,63 @@ $(document).ready(function () {
 
     }
 
-    /**When click btn save nota recuperaciones */
+    function botonesDeRecuperacion(record){
+        return '<button class="btn btn-info btn-sm" id="btn-enable-notas-recuperacion" title="Agregar / Editar notas de recuperación"><i class="fa fa-pencil"></i> Editar</button> '
+            + '<button class="btn btn-success btn-sm" id="btn-save-notas-recuperacion" title="Guardar los cambios, sin cerrar" style="display: none;"><i class="fa fa-save"></i> Guardar</button> '
+            + '<button class="btn btn-default btn-sm" id="btn-cancel-notas-recuperacion" title="Volver a las notas guardadas" style="display: none;">Cancelar</button> '
+            + '<button class="btn btn-warning btn-sm" id="btn-cerrar-recuperacion" title="Terminar la recuperación de esta clase" data-aprueban="' + record.aprueban
+            + '" data-reprueban="' + record.reprueban + '" data-sin-nota="' + record.sin_nota + '"><i class="fa fa-lock"></i> Cerrar</button>';
+    }
+
+    function campoDeRecuperacion(fila){
+        var texto = textoDeNota(fila.nota_recuperacion);
+        return '<div><input type="text" value="' + texto + '" data-original="' + texto + '" class="form-control form-control-sm input-nota-recuperacion input-nota-is-valid" disabled data-idnota="'
+            + fila.id_nota + '" onclick="select()"></div>';
+    }
+
+    function notaDeRecuperacion(fila){
+        if(fila.nota_recuperacion === null){
+            return '<div class="text-center text-muted">Sin nota</div>';
+        }
+        return '<h3 class="text-center" style="color:' + fila.color + '">' + fila.nota_recuperacion + '</h3>';
+    }
+
+    /** Sin nota y sin cerrar todavía no aprobó ni reprobó. */
+    function resultadoDeRecuperacion(fila){
+        if(fila.nota_recuperacion === null && !fila.fin_ingreso_recuperaciones){
+            return '<td class="text-center text-muted">Sin nota</td>';
+        }
+        return '<td class="text-center" style="color:' + fila.color + '"><h3>' + fila.resultado_recuperacion + '</h3></td>';
+    }
+
+    /** Guardar no cierra: se puede corregir después. */
     $('#table-recuperaciones-alumnos thead').on('click','#btn-save-notas-recuperacion',function(e){
         e.preventDefault();
-        if(confirm("¿Esta seguro de registrar las notas de recuperación? \nEsta accíón registra y finaliza el ingreso de notas de recuperación de todos los estudiantes reprobados.")){ 
-            if(!inProcess){
-                inProcess = true;
-                $(this).prop("disabled",true);
-                notas = getValInputsRecuperacion();
-                data = {notas: JSON.stringify(notas)};
-                saveNotasRecuperacion(data);
-            } else {
-                $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando el registro de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
-            }
+        var cambiadas = notasCambiadas('.input-nota-recuperacion');
+        if(cambiadas.length === 0){
+            $.notify({ icon: "fa fa-info", message: "No hay cambios para guardar." }, { type: "info", z_index: 10000, delay: 5000 });
+            notasRecuperacionByCurso(idCursoSeleccionado);
+            return;
+        }
+        if(confirm(preguntaAntesDeGuardar(cambiadas))){
+            enviarNotas("ws/web/asignar-notas-recuperaciones", {docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(cambiadas)}, $(this), notasRecuperacionByCurso);
         }
     });
 
-    /** Get all values input from column selected */
-    function getValInputsRecuperacion(){
-        var notas  = [];
-        $('#content-assign-notas-recuperacion #table-recuperaciones-alumnos tbody .input-nota-recuperacion').each(function(){
-            var idNota = $(this).data('idnota');
-            var nota = $(this).val();
-            notas.push({nota: nota, idnota: idNota});
-        });
-        return notas;
-    }
-     /** Save array notas on server */
-    function saveNotasRecuperacion(notas){
-        genericAjax("POST", "ws/web/asignar-notas-recuperaciones", notas, function(result){
-            if(result.result)
-            {
-                notasRecuperacionByCurso(idCursoSeleccionado);
-                $.notify({icon: "fa fa-check" , message: result.message},{type: "success", z_index: 10000, delay: 5000});
-            }
-            else
-            {
-                $.notify({icon: "fa fa-times" , message: result.message},{type: "danger", z_index: 10000, delay: 5000});
-            }
-            inProcess = false; 
-        }); 
+    $('#table-recuperaciones-alumnos thead').on('click','#btn-cerrar-recuperacion',function(e){
+        e.preventDefault();
+        if(notasSinGuardar() > 0){
+            $.notify({ icon: "fa fa-warning", message: "Hay notas sin guardar. Guárdelas o cancele antes de cerrar." }, { type: "warning", z_index: 10000, delay: 5000 });
+            return;
+        }
+        if(confirm(preguntaAntesDeCerrar($(this).data('aprueban'), $(this).data('reprueban'), $(this).data('sin-nota')))){
+            enviarNotas("ws/web/cerrar-recuperaciones", {docente_curso_id: idCursoSeleccionado}, $(this), notasRecuperacionByCurso);
+        }
+    });
+
+    function preguntaAntesDeCerrar(aprueban, reprueban, sinNota){
+        return "¿Está seguro de cerrar la recuperación de este curso? \nAprueban: " + aprueban + "\nReprueban: " + reprueban
+            + "\nQuedan sin nota y reprobados: " + sinNota + "\nYa no podrá cambiar las notas de recuperación.";
     }
 
     $('#table-recuperaciones-alumnos').on('click','.btn-courses-reproach',function(e){
@@ -1178,14 +1192,14 @@ $(document).ready(function () {
     $('#table-recuperaciones-alumnos thead').on('click','#btn-enable-notas-recuperacion',function(e){
         e.preventDefault();
         $(this).css("display", "none");
-        $("#btn-save-notas-recuperacion").removeStyle('display');
+        $('#btn-save-notas-recuperacion, #btn-cancel-notas-recuperacion').show();
         enableInputsNotasRecuperacion();
     });
 
     /** Habilitar columna para ingreso de notas de recuperacion */
     function enableInputsNotasRecuperacion(){
-        $('.input-nota-recuperacion').removeAttr("disabled");
-        $('.input-nota-recuperacion').keyup();
+        // Solo pinta: abrir la columna no puede cambiar una nota
+        $('.input-nota-recuperacion').removeAttr("disabled").each(function(){ pintarNota($(this)); });
     }
 
     /** Validate nota input */

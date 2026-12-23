@@ -2,218 +2,133 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\repositories\RecuperacionesRepository;
-use App\Cursos;
-use App\CicloGrados;
-use App\DocenteCursos;
-use App\FichaInscripciones;
-use App\Notas;
-use Hashids;
-use Validator;
-use Auth;
-use Carbon\Carbon;
-use Illuminate\Support\Collection;
-
+use App\Docencia\NotaDeUnidad;
+use App\Docencia\RecuperacionDeClase;
 use App\Http\Requests\AsignarRecuperacionesRequest;
+use App\Notas;
+use App\Traits\ExigeNotasValidas;
 use App\Traits\ExigePermisoDeClase;
+use Hashids;
+use Illuminate\Http\Request;
+
 class RecuperacionesController extends Controller
 {
+	use ExigeNotasValidas;
 	use ExigePermisoDeClase;
 
-	protected $statusCode = 200;
-    protected $message = "";
-    protected $result = false;
-    protected $records = array();
-	protected $repositoryRecuperacion;
+	public function studentsReproachCourse($id)
+	{
+		$clase = $this->exigirClase($id);
 
-	protected $mensaje_error = '';
+		return $this->responder(function () use ($clase) {
+			$recuperacion = new RecuperacionDeClase($clase);
 
-
-    public function __construct(RecuperacionesRepository $repositoryRecuperacion){
-			$this->repositoryRecuperacion = $repositoryRecuperacion;
+			return ['Consulta exitosa.', $recuperacion->resumen() + [
+				'grado' => $clase->ciclogrado->gradocompleto,
+				'min_cursos_perder' => $recuperacion->limite(),
+				'curso' => $clase->curso->nombre,
+				'teacher' => $clase->docente->nombre_completo,
+				'manage' => !$recuperacion->abiertas()->isEmpty(),
+				'recuperacion' => $this->filas($recuperacion, $recuperacion->conDerecho()),
+				'perdieron' => $this->filas($recuperacion, $recuperacion->sinDerecho()),
+			]];
+		});
 	}
 
-	public function studentsReproachCourse($id){
-		$idDocenteCurso = $this->exigirClase($id)->id;
-
-		try {
-			$registro = new \stdClass;
-			$minCursosPerder = 0;
-			$recuperacion = new Collection();
-			$perdieron = new Collection();
-			$closedNotas = new Collection();
-			$btnEnableInNotasRecuperacion = $btnSaveNotasRecuperacion = $btnCoursesReproach = "";
-
-			$docenteCurso = DocenteCursos::with(['ciclogrado' => function($cicloGrado) use (&$minCursosPerder){
-				$minCursosPerder = $cicloGrado->first()->grado->min_cursos_perder;
-			}, 'docente', 'curso', 'studentsReproach' => function ($notas) use ($recuperacion, $perdieron, &$minCursosPerder, $closedNotas, &$btnCoursesReproach) {
-				$notas->each(function (Notas $nota) use ($recuperacion, $perdieron, &$minCursosPerder, $closedNotas, &$btnCoursesReproach) {
-					
-					$coursesLostByFicha = Notas::coursesLostByFicha($nota->ficha_inscripcion_id); 
-					
-					$btnCoursesReproach = "<button class='btn btn-warning btn-sm btn-courses-reproach' value='".$nota->fichaestudiante->id_hash."' data-student='".$nota->fichaestudiante->solo_estudiante->nombre_completo."' title='Cursos perdidos: $coursesLostByFicha'><i class='fa fa-eye'></i> Cursos perdidos</button>";
-					
-					if($minCursosPerder >= $coursesLostByFicha){
-						$closedNotas->push($nota->getOriginal('finalizar_ingreso_recuperaciones'));
-						$recuperacion->push([
-							'id_nota' => $nota->id_hash,
-							'ficha_inscripcion_id' => $nota->fichaestudiante->id_hash,
-							'carnet' => $nota->fichaestudiante->solo_estudiante->carnet,
-							'estudiante' => $nota->fichaestudiante->solo_estudiante->nombre_completo,
-							'cursos_perdidos' => $coursesLostByFicha,
-							'nota_recuperacion' => $nota->nota_recuperacion,
-							'resultado_recuperacion' => $nota->resultado_recuperacion,
-							'fecha_nota_recuperacion' => $nota->fecha_nota_recuperacion,
-							'fin_ingreso_recuperaciones' => $nota->finalizar_ingreso_recuperaciones,
-							'color' => Notas::color($nota->nota_recuperacion),
-							'btn_courses_reproach' => $btnCoursesReproach
-						]);
-					} else {
-						$perdieron->push([
-							'id_nota' => $nota->id_hash,
-							'ficha_inscripcion_id' => $nota->fichaestudiante->id_hash,
-							'carnet' => $nota->fichaestudiante->solo_estudiante->carnet,
-							'estudiante' => $nota->fichaestudiante->solo_estudiante->nombre_completo,
-							'cursos_perdidos' => $coursesLostByFicha,
-							'nota_recuperacion' => $nota->nota_recuperacion,
-							'resultado_recuperacion' => $nota->resultado_recuperacion,
-							'fecha_nota_recuperacion' => $nota->fecha_nota_recuperacion,
-							'fin_ingreso_recuperaciones' => $nota->finalizar_ingreso_recuperaciones,
-							'color' => Notas::color($nota->nota_recuperacion),
-							'btn_courses_reproach' => $btnCoursesReproach
-						]);
-					}
-					
-				});
-			}])->find($idDocenteCurso);
-
-			$isClosedInNotas = Notas::closeInNotas($closedNotas->values()->all());
-			$isManage = Auth::user()->isTeacher() || !$isClosedInNotas;
-			
-
-			$btnEnableInNotasRecuperacion = "<button class='btn btn-info btn-sm' id='btn-enable-notas-recuperacion' title='Agregar notas de recuperación'><i class='fa fa-check'></i> Habilitar</button>";
-			
-			$btnSaveNotasRecuperacion = "<button class='btn  btn-success btn-sm' id='btn-save-notas-recuperacion' title='Guardar los cambios' style='display: none;'><i class='fa fa-save'></i> Guardar</button>";
-			
-			if ($docenteCurso) {
-				$registro->grado = $docenteCurso->ciclogrado->gradocompleto;
-				$registro->min_cursos_perder = $minCursosPerder;
-				$registro->curso = $docenteCurso->curso->nombre;
-				$registro->teacher = $docenteCurso->docente->nombre_completo;
-				$registro->manage = $isManage;
-				$registro->is_close_added_notas = $isClosedInNotas;
-				$registro->btn_enable_inputs = $isManage ? $btnEnableInNotasRecuperacion : "";
-				$registro->btn_save_notas = $isManage ? $btnSaveNotasRecuperacion : "";
-				$registro->recuperacion = $recuperacion->sortBy('estudiante')->values()->all();
-				$registro->perdieron = $perdieron->sortBy('estudiante')->values()->all();
-			}
-
-			$this->result = get_object_vars($registro) ? true : false;
-			$this->message = $this->result ? "Consulta exitosa." : "No hay registros.";
-			$this->statusCode = 200;
-			$this->records = $registro;
-			
-		} catch (\Exception $e) {
-			$this->result = false;
-			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error.';
-			$this->statusCode = 500;
-		}
-		finally{
-			$response = [
-				'result' => $this->result,
-				'message' => $this->message,
-				'records' => $this->records
-			];
-
-			return response()->json($response,$this->statusCode);
-		}
-	}
-
-	public function coursesReproachByStudent($enrollment){
+	public function coursesReproachByStudent($enrollment)
+	{
 		$this->exigirVerAlAlumno($enrollment);
 
-		try {
+		return $this->responder(function () use ($enrollment) {
+			$cursos = Notas::coursesReproachByStudent(Hashids::decode($enrollment)[0]);
 
-			$idEnrollment = Hashids::decode($enrollment)[0];
+			return [$cursos->isEmpty() ? 'No se encontro ningún curso perdido' : '¡Cursos perdidos!', $cursos, !$cursos->isEmpty()];
+		});
+	}
 
-			$cursos = Notas::coursesReproachByStudent($idEnrollment);
-			
-			$this->result = $cursos->count() > 0 ? true : false;
-			$this->message = $this->result ? "¡Cursos perdidos!" : "No se encontro ningún curso perdido";
-			$this->records = $cursos;
-			$this->statusCode = 200;
-			
-		} catch (\Exception $e) {
-			$this->result = false;
-			$this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error.';
-			$this->statusCode = 500;
+	/** Guarda solo las notas que manda la pantalla. No cierra. */
+	public function asignarNotasRecuperaciones(AsignarRecuperacionesRequest $request)
+	{
+		$clase = $this->exigirClase($request->docente_curso_id);
+		$this->exigirNotasDeLaClase($clase, $request->notas);
+		$recuperacion = new RecuperacionDeClase($clase);
+		$this->exigirQueEstenAbiertas($recuperacion, $this->idsDeNotas($request->notas));
+		$this->exigirNotasValidas($request->notas);
+
+		return $this->responder(function () use ($recuperacion, $request) {
+			$abiertas = $recuperacion->abiertas()->keyBy('id');
+			foreach (json_decode($request->notas, true) as $value) {
+				$recuperacion->guardar($abiertas[$this->idDe($value['idnota'])], NotaDeUnidad::leer($value['nota']));
+			}
+
+			return ['Las notas de recuperación se guardaron. Todavía puede cambiarlas.', []];
+		});
+	}
+
+	public function cerrarRecuperaciones(Request $request)
+	{
+		$recuperacion = new RecuperacionDeClase($this->exigirClase($request->docente_curso_id));
+		if ($recuperacion->conDerecho()->isEmpty()) {
+			$this->rechazar(422, 'Ningún alumno tiene derecho a recuperación en esta clase. No cambió nada.');
 		}
-		finally{
-			$response = [
-				'result' => $this->result,
-				'message' => $this->message,
-				'records' => $this->records
-			];
+		if ($recuperacion->abiertas()->isEmpty()) {
+			$this->rechazar(409, 'La recuperación de esta clase ya estaba cerrada. No cambió nada.');
+		}
 
-			return response()->json($response,$this->statusCode);
+		return $this->responder(function () use ($recuperacion) {
+			$recuperacion->cerrar();
+
+			return ['La recuperación se cerró.', []];
+		});
+	}
+
+	private function exigirQueEstenAbiertas(RecuperacionDeClase $recuperacion, array $ids)
+	{
+		$conDerecho = $recuperacion->conDerecho()->pluck('id')->all();
+		if (array_diff($ids, $conDerecho)) {
+			$this->rechazar(422, 'Hay alumnos sin derecho a recuperación en esta clase. No se guardó ninguna nota.');
+		}
+		if (array_diff($ids, $recuperacion->abiertas()->pluck('id')->all())) {
+			$this->rechazar(409, 'La recuperación ya se cerró. No se guardó ninguna nota.');
 		}
 	}
 
-	public function asignarNotasRecuperaciones(AsignarRecuperacionesRequest $request){
-		$this->exigirRecuperarNotas($request->notas);
+	private function filas(RecuperacionDeClase $recuperacion, $notas)
+	{
+		return $notas->map(function (Notas $nota) use ($recuperacion) {
+			$ficha = $nota->fichaestudiante;
+			$estudiante = $ficha->solo_estudiante->nombre_completo;
+			$perdidos = $recuperacion->cursosPerdidos($nota);
 
-		try 
-        {
-        	\DB::beginTransaction();
-			$notas = json_decode($request->notas, true);
+			return [
+				'id_nota' => $nota->id_hash,
+				'ficha_inscripcion_id' => $ficha->id_hash,
+				'carnet' => $ficha->solo_estudiante->carnet,
+				'estudiante' => $estudiante,
+				'cursos_perdidos' => $perdidos,
+				'nota_recuperacion' => RecuperacionDeClase::notaDe($nota),
+				'resultado_recuperacion' => $nota->resultado_recuperacion,
+				'fecha_nota_recuperacion' => $nota->fecha_nota_recuperacion,
+				'fin_ingreso_recuperaciones' => $nota->finalizar_ingreso_recuperaciones,
+				'color' => Notas::color($nota->nota_recuperacion),
+				'btn_courses_reproach' => "<button class='btn btn-warning btn-sm btn-courses-reproach' value='" . $ficha->id_hash . "' data-student='" . e($estudiante) . "' title='Cursos perdidos: $perdidos'><i class='fa fa-eye'></i> Cursos perdidos</button>",
+			];
+		})->values()->all();
+	}
 
-			foreach($notas as $nota){
-				$validator = Validator::make(collect($nota)->all(), [
-					'idnota' => 'required',
-					'nota' => 'required|numeric|between:0,100',
-				]);
+	/** Corre la acción dentro de una transacción: si algo falla, no queda nada a medias. Devuelve [mensaje, registros, resultado]. */
+	private function responder(callable $accion)
+	{
+		try {
+			$respuesta = \DB::transaction($accion);
+		} catch (\Exception $e) {
+			return response()->json([
+				'result' => false, 'message' => env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error.', 'records' => [],
+			], 500);
+		}
 
-				if ($validator->fails()) {
-					$this->mensaje_error = implode(', ',$validator->errors()->all()); 
-				}else{
-					$idNota = Hashids::decode($nota['idnota'])[0];
-
-					$updateNota = Notas::find($idNota);
-					
-					$updateNota->nota_recuperacion = $nota['nota'];
-					$updateNota->resultado_recuperacion = $nota['nota'] < 60 ? false : true;
-					$updateNota->fecha_nota_recuperacion = Carbon::now();
-					$updateNota->finalizar_ingreso_recuperaciones = true;
-					$updateNota->save();
-
-					if(!$updateNota){
-						throw new \Exception("Ocurrio un error almacenando las notas.");
-					}
-				}
-			}
-
-			\DB::commit();
-			$this->message = "Notas asignadas correctamente";
-			$this->result = true;
-			$this->statusCode = 200;
-			
-         } 
-        catch (\Exception $e) 
-        {
-        	\DB::rollback();
-            $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-            $this->result = false;
-            $this->statusCode = 500;
-        }
-        finally
-        {
-            $response = [
-                'result' => $this->result,
-                'message' => $this->message,
-                'records' => $this->records
-            ];
-            return response()->json($response, $this->statusCode);
-        }	
-    }
+		return response()->json([
+			'result' => isset($respuesta[2]) ? $respuesta[2] : true, 'message' => $respuesta[0], 'records' => $respuesta[1],
+		]);
+	}
 }

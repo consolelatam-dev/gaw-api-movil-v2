@@ -27,6 +27,7 @@ class AsignarRecuperacionesRequest extends FormRequest
     public function rules()
     {
         return [
+            'docente_curso_id' => 'required',
             'notas' => 'required|json'
         ];
     }

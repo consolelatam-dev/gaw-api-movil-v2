@@ -207,6 +207,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::post('finalizaringresonotasbimestres', 'NotasController@FinalizarIngresoBimestres');
             Route::get('students-reproach-course/{idDocenteCurso}', 'RecuperacionesController@studentsReproachCourse');
             Route::post('asignar-notas-recuperaciones', 'RecuperacionesController@asignarNotasRecuperaciones');
+            Route::post('cerrar-recuperaciones', 'RecuperacionesController@cerrarRecuperaciones');
             Route::get('courses-reproach-student/{enrollment}', 'RecuperacionesController@coursesReproachByStudent');
             Route::get('teacher-coures-ciclo-grado/{id}', 'CicloGradosController@docenteCursosByCicloGrado');
         });
