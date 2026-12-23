@@ -50,6 +50,32 @@ class NombreDeEntregaTest extends TestCase
         $this->assertEquals('mi_tarea.pdf', (new Entrega(2, null, null, $direccion))->archivo);
     }
 
+    /** Code review 2, regla 4 */
+    public function testQuitaLosEmojisYNoAceptaUnaExtensionInventada()
+    {
+        $casos = [
+            ["tarea 😀.pdf", 'pdf', 'tarea', 'pdf'],
+            ["❤️😀.pdf", 'pdf', "❤", 'pdf'],
+            ["😀.pdf", 'pdf', 'entrega', 'pdf'],
+            ["mal\xFF.pdf", 'pdf', 'entrega', 'pdf'],
+            ['Matemática.PDF', 'pdf', 'Matemática', 'PDF'],
+            ['Álgebra.pdf', 'pdf', 'Álgebra', 'pdf'],
+            ['C:\\mis tareas\\Álgebra.pdf', 'pdf', 'Álgebra', 'pdf'],
+            ['tarea.html', 'txt', 'tarea', 'txt'],
+            ['tarea.pdf.html', 'txt', 'tarea.pdf', 'txt'],
+            ['tarea.', 'txt', 'tarea', 'txt'],
+            ['foto.jpg', 'jpeg', 'foto', 'jpg'],
+            ['notas.xls', 'doc', 'notas', 'xls'],
+        ];
+        foreach ($casos as list($nombre, $delContenido, $base, $extension)) {
+            $archivo = new ArchivoRecibido($nombre, $delContenido, 'x/y', 100, '/tmp/no-se-lee');
+
+            $direccion = $this->archivosConAzar([7])->subir($this->tarea(6991), $archivo, $this->ahora);
+
+            $this->assertStringEndsWith("/{$base}__179718981569910007.$extension", $direccion);
+        }
+    }
+
     public function testSinAzarFijoTambienSaleUnNombreValido()
     {
         $direccion = (new ArchivoDeEntrega($this->almacen))->subir($this->tarea(6991), $this->pdf('tarea.pdf'), $this->ahora);

@@ -7,6 +7,8 @@ use App\CicloGrados;
 use App\Ciclos;
 use App\DocenteCursos;
 use App\FichaInscripciones;
+use App\Movil\Nucleo\Sesiones\Cuentas;
+use DateTimeImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -195,7 +197,7 @@ class AuthMobileController extends Controller {
         }
     }
 
-    public function changePassword(Request $request) {
+    public function changePassword(Request $request, Cuentas $cuentas) {
         try {
             $authenticated = Auth::attempt([
                 'email' => $request->email,
@@ -210,20 +212,9 @@ class AuthMobileController extends Controller {
                 return;
             }
 
-            $user = User::find(Auth::user()->id);
-            $user->password = \Hash::make($request->newPassword);
-            $storedUser = $user->save();
-
-            if(!$storedUser) {
-                $this->statusCode = 400;
-                $this->result     = false;
-                $this->message    = 'Ha ocurrido un error, comuníquese con soporte técnico';
-                $this->records    = [];
-                return;
-            }
-
-            $user->remember_token = null;
-            $user->save();
+            $cuentas->cambiarClave(
+                Auth::user()->id, \Hash::make($request->newPassword), Cuentas::NINGUNA_SESION, new DateTimeImmutable()
+            );
 
             $this->statusCode = 200;
             $this->result     = true;

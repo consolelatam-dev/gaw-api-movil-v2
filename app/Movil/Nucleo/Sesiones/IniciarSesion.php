@@ -25,12 +25,15 @@ class IniciarSesion
     /** @return array ['token' => string, 'venceEn' => DateTimeImmutable, 'usuario' => Usuario] */
     public function ejecutar($correo, $clave)
     {
-        $espera = $this->limite->segundosDeEspera($correo);
+        $cuenta = $this->cuentas->buscarPorCorreo($correo);
+        // Los fallos son de la cuenta, no de cómo se escribió el correo: MySQL la encuentra también con tildes de más
+        $quien = $cuenta ? $cuenta['usuario']->correo : $correo;
+        $espera = $this->limite->segundosDeEspera($quien);
         if ($espera > 0) {
             throw new Rechazo(Rechazo::DEMASIADOS_INTENTOS, $espera);
         }
 
-        $usuario = $this->comprobarClave($correo, $clave);
+        $usuario = $this->comprobarClave($cuenta, $quien, $clave);
         if (!$usuario->puedeUsarLaApp()) {
             throw new Rechazo(Rechazo::ROL_SIN_ACCESO);
         }
@@ -41,19 +44,20 @@ class IniciarSesion
     /**
      * Compara la clave aunque el correo no exista: si no, la respuesta llegaría más rápido
      * y el tiempo revelaría quién tiene cuenta.
+     *
+     * @param array|null $cuenta
      */
-    private function comprobarClave($correo, $clave)
+    private function comprobarClave($cuenta, $quien, $clave)
     {
-        $cuenta = $this->cuentas->buscarPorCorreo($correo);
         $cifrada = $cuenta && $cuenta['claveCifrada'] ? $cuenta['claveCifrada'] : self::CLAVE_DE_NADIE;
         $coincide = password_verify($clave, $cifrada);
 
         if (!$coincide || $cifrada === self::CLAVE_DE_NADIE) {
-            $this->limite->anotarFallo($correo);
+            $this->limite->anotarFallo($quien);
             throw new Rechazo(Rechazo::CREDENCIALES_INCORRECTAS);
         }
 
-        $this->limite->olvidar($correo);
+        $this->limite->olvidar($quien);
 
         return $cuenta['usuario'];
     }

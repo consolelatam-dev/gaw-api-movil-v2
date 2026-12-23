@@ -4,6 +4,7 @@ namespace App\Movil\Datos;
 
 use App\Movil\Nucleo\LimiteDeIntentos;
 use Illuminate\Cache\RateLimiter;
+use Illuminate\Support\Str;
 
 /** Deja intentar [intentos] veces cada [minutos]. [accion] separa los contadores: entrar, activar, enlace. */
 class LimiteDeIntentosEnCache implements LimiteDeIntentos
@@ -40,8 +41,9 @@ class LimiteDeIntentosEnCache implements LimiteDeIntentos
         $this->contador->clear($this->clave($quien));
     }
 
+    /** Sin tildes ni mayúsculas, como compara MySQL: "rósa@..." encuentra la cuenta de "rosa@...", así que cuentan juntos. */
     private function clave($quien)
     {
-        return "movil-v2-{$this->accion}:" . sha1(mb_strtolower($quien));
+        return "movil-v2-{$this->accion}:" . sha1(mb_strtolower(Str::ascii($quien)));
     }
 }

@@ -4,6 +4,7 @@ namespace App\Movil\Datos;
 
 use App\Movil\Nucleo\Activacion\Codigos;
 use App\Movil\Nucleo\Rechazo;
+use App\Movil\Nucleo\Sesiones\Cuentas;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 use Illuminate\Database\QueryException;
@@ -13,6 +14,13 @@ class CodigosEnMySql implements Codigos
 {
     const FORMATO = 'Y-m-d H:i:s';
     const VALOR_REPETIDO = 1062;
+
+    private $cuentas;
+
+    public function __construct(Cuentas $cuentas)
+    {
+        $this->cuentas = $cuentas;
+    }
 
     public function buscarPersona($usuarioId)
     {
@@ -70,7 +78,7 @@ class CodigosEnMySql implements Codigos
             $fecha = $ahora->format(self::FORMATO);
             $this->cambiarCuenta($dueno->id, $correo, $claveCifrada, $fecha);
             DB::update('UPDATE codigos_activacion SET usado_en = ? WHERE user_id = ?', [$fecha, $dueno->id]);
-            DB::delete('DELETE FROM sesiones_movil WHERE user_id = ?', [$dueno->id]);
+            $this->cuentas->cerrarAccesos($dueno->id, Cuentas::NINGUNA_SESION, $ahora);
         });
     }
 

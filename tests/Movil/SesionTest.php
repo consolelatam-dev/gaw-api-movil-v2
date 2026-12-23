@@ -90,6 +90,22 @@ class SesionTest extends TestCase
         $this->assertResponseStatus(201);
     }
 
+    /** MySQL encuentra la misma cuenta con tildes de más: los fallos también son los mismos. Y no se nota si existe. */
+    public function testLasTildesNoDanMasIntentos()
+    {
+        $this->crearUsuario('rosa@prueba.local');
+        foreach (['rosa', 'nadie'] as $nombre) {
+            for ($i = 0; $i < 5; $i++) {
+                $this->entrar("$nombre@prueba.local", 'otra');
+                $this->assertResponseStatus(401);
+            }
+
+            $this->entrar(str_replace('a', 'á', $nombre) . '@prueba.local');
+
+            $this->comprobarError(429, 'demasiados_intentos');
+        }
+    }
+
     public function testEntrarBienOlvidaLosFallosAnteriores()
     {
         $this->crearUsuario('rosa@prueba.local');

@@ -12,6 +12,9 @@ class ArchivoDeEntrega
     const MAXIMO_BYTES = 10000000;
     const EXTENSIONES = ['jpg', 'jpeg', 'png', 'bmp', 'gif', 'pdf', 'doc', 'docx', 'txt', 'xls', 'xlsx'];
 
+    /** Un emoji no cabe en la base (utf8 de 3 bytes). Los dos últimos son los invisibles que unen o acompañan emojis. */
+    const EMOJIS = '/[\x{10000}-\x{10FFFF}\x{200D}\x{FE0F}]/u';
+
     private $almacen;
     /** @var callable devuelve un número de 0 a 9999 */
     private $azar;
@@ -62,14 +65,27 @@ class ArchivoDeEntrega
      */
     private function nombreEnElAlmacen(TareaPorEntregar $tarea, ArchivoRecibido $archivo, DateTimeInterface $ahora)
     {
-        $nombre = basename(str_replace('\\', '/', $archivo->nombre));
+        // No se usa basename: se come la primera letra si lleva tilde ("Álgebra.pdf" quedaba "lgebra.pdf")
+        $carpetas = explode('/', str_replace('\\', '/', $archivo->nombre));
+        $nombre = end($carpetas);
         $punto = strrpos($nombre, '.');
         $base = $punto === false ? $nombre : substr($nombre, 0, $punto);
-        $extension = $punto === false ? '.' . $archivo->extensionReal : substr($nombre, $punto);
+        // Si el nombre no es UTF-8 válido, preg_replace da null y queda como si no tuviera nombre
+        $base = trim(preg_replace(self::EMOJIS, '', $base));
         $base = str_replace(' ', '_', $base === '' ? 'entrega' : $base);
+        $extension = $this->extension($punto === false ? '' : substr($nombre, $punto + 1), $archivo);
 
         $unico = $ahora->getTimestamp() . $tarea->asignacionId . sprintf('%04d', call_user_func($this->azar));
 
-        return $base . '__' . $unico . $extension;
+        return $base . '__' . $unico . '.' . $extension;
+    }
+
+    /**
+     * La que escribió el alumno, si es una de las aceptadas. Si no, la del contenido: un texto llamado "tarea.html" se
+     * abriría como página web. No se usa siempre la del contenido porque confunde algunos Excel viejos con Word.
+     */
+    private function extension($escrita, ArchivoRecibido $archivo)
+    {
+        return in_array(strtolower($escrita), self::EXTENSIONES, true) ? $escrita : $archivo->extensionReal;
     }
 }

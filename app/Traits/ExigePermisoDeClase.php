@@ -6,7 +6,6 @@ use App\DocenteCursos;
 use App\Docencia\PermisoDeClase;
 use Auth;
 use Hashids;
-use Illuminate\Http\Exception\HttpResponseException;
 
 /**
  * Corta el pedido de quien no tiene permiso sobre una clase o sus notas.
@@ -14,6 +13,8 @@ use Illuminate\Http\Exception\HttpResponseException;
  */
 trait ExigePermisoDeClase
 {
+    use RechazaPedidos;
+
     /** @return DocenteCursos la clase pedida, si el usuario entra en ella */
     private function exigirClase($claseHash)
     {
@@ -61,10 +62,5 @@ trait ExigePermisoDeClase
         $id = is_scalar($hash) ? Hashids::decode((string) $hash) : [];
 
         return $id ? $id[0] : 0;
-    }
-
-    private function rechazar($estado, $mensaje)
-    {
-        throw new HttpResponseException(response()->json(['result' => false, 'message' => $mensaje, 'records' => []], $estado));
     }
 }

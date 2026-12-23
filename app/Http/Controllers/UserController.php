@@ -13,16 +13,21 @@ use App\Http\Requests\UserRequestStoreStudent;
 use App\Http\Requests\UserRequestUpdate;
 use App\Http\Requests\DeleteParentFromStudentRequest;
 use App\Http\Requests\AssocStudentFromParentsRequest;
+use App\Movil\Nucleo\Sesiones\Cuentas;
 use App\repositories\RecuperacionesRepository;
+use App\Traits\ExigePermisoDeCuenta;
 use App\User;
 use Carbon\Carbon;
 use Datatables;
+use DateTimeImmutable;
 use Hashids;
 use Illuminate\Http\Request;
 use App\UserParents;
 
 class UserController extends Controller
 {
+    use ExigePermisoDeCuenta;
+
     /**
      * Display a listing of the resource.
      *
@@ -35,11 +40,29 @@ class UserController extends Controller
     private $statusCode = 500;
     private $RecuperacionesRepository;
     private $fotos;
+    private $cuentas;
 
-    public function __construct(RecuperacionesRepository $recuperaciones, Fotos $fotos)
+    public function __construct(RecuperacionesRepository $recuperaciones, Fotos $fotos, Cuentas $cuentas)
     {
         $this->RecuperacionesRepository = $recuperaciones;
         $this->fotos = $fotos;
+        $this->cuentas = $cuentas;
+    }
+
+    /** Con una clave nueva se cierra todo lo abierto. Con otro correo se anula el enlace que se mandó al anterior. */
+    private function guardarCuenta(User $cuenta)
+    {
+        $cambiaLaClave = $cuenta->isDirty('password');
+        $cambiaElCorreo = $cuenta->isDirty('email');
+        $guardada = $cuenta->save();
+
+        if ($cambiaLaClave) {
+            $this->cuentas->cerrarAccesos($cuenta->id, Cuentas::NINGUNA_SESION, new DateTimeImmutable());
+        } elseif ($cambiaElCorreo) {
+            $this->cuentas->anularEnlaceDeClave($cuenta->id, new DateTimeImmutable());
+        }
+
+        return $guardada;
     }
 
     /** @return string|null el nombre con el que quedó, o null si no se eligió ninguna */
@@ -123,6 +146,7 @@ class UserController extends Controller
      */
     public function store(UserRequestStore $request)
     {
+        $this->exigirCrearCuenta($request->input('role'));
         $nueva = null;
         try {
             \DB::beginTransaction();
@@ -172,6 +196,7 @@ class UserController extends Controller
      */
     public function update(UserRequestUpdate $request, $id)
     {
+        $this->exigirCambiarCuenta($id, $request->input('role'));
         $nueva = null;
         try {
             \DB::beginTransaction();
@@ -203,7 +228,7 @@ class UserController extends Controller
                 $registro->role             = $request->input('role', $registro->role);
                 $registro->disciplina_tempt = (empty($request->input('disciplina_tempt')) ? 0 : 1);
                 $registro->carnet           = $request->input('carnet', $registro->carnet);
-                $registro->save();
+                $this->guardarCuenta($registro);
 
                 if (!$registro) {
                     throw new \Exception("No fue posible editar el registro.");
@@ -243,6 +268,7 @@ class UserController extends Controller
 
     public function destroy($id)
     {
+        $this->exigirCambiarCuenta($id);
         try {
 
             $idusuario = Hashids::decode($id)[0];
@@ -350,6 +376,7 @@ class UserController extends Controller
      */
     public function storeUserSystem(UserRequestStoreAdmin $request)
     {
+        $this->exigirCrearCuenta($request->input('role'));
         $nueva = null;
         try {
             \DB::beginTransaction();
@@ -470,6 +497,7 @@ class UserController extends Controller
 
     public function actualizarInformacionPorusuarios(Request $request, $id)
     {
+        $this->exigirCambiarCuenta($id);
         $nueva = null;
         try {
             \DB::beginTransaction();
@@ -478,7 +506,7 @@ class UserController extends Controller
             if ($user) {
                 $anterior = $user->foto;
                 $nueva    = $this->guardarFotoDePerfil($request);
-                $actualizado = $user->update([
+                $user->fill([
                     'municipio_id'     => $request->input('municipio_id', $user->municipio_id),
                     'first_name'       => $request->input('first_name', $user->first_name),
                     'last_name'        => $request->input('last_name', $user->last_name),
@@ -493,7 +521,7 @@ class UserController extends Controller
                     'disciplina_tempt' => $request->input('disciplina_tempt', $user->disciplina_tempt),
                     /* 'carnet'           => (($user->role < 6) && (is_null($user->carnet) || empty($user->carnet) || $user->carnet == '')) ? $this->generarCarnetUsuario() : $user->carnet, */
                 ]);
-                if ($actualizado) {
+                if ($this->guardarCuenta($user)) {
                     \DB::commit();
                     if ($nueva) {
                         $this->fotos->borrar(Fotos::PERFIL, $anterior);

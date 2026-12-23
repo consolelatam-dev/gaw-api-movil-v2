@@ -56,6 +56,19 @@ class EntregasTest extends TestCase
         $this->assertEquals($cuerpo, $this->cuerpo()['temas'][0]['tareas'][0]['entrega']);
     }
 
+    /** La base no guarda emojis: antes daba error 500 y la tarea quedaba sin entregar. */
+    public function testUnNombreConEmojiSeEntrega()
+    {
+        list(, $ana, $ficha) = $this->familia();
+        $tarea = $this->tareaAbierta($this->tema($this->unidad($this->curso($ficha, 'Lectura')), 'Tema'));
+        $this->asignar($tarea, $ana);
+
+        $this->entregar($ana, $tarea, $this->archivo("mi tarea \u{1F600}.pdf", $this->pdf()));
+
+        $this->assertResponseStatus(201);
+        $this->assertSame('mi_tarea.pdf', $this->cuerpo()['archivo']);
+    }
+
     public function testElInscritoEnElAnioSiguienteEntregaEnLaCarpetaDeEseAnio()
     {
         $siguiente = $this->anio() + 1;
