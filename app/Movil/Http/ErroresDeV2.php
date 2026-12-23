@@ -64,6 +64,11 @@ class ErroresDeV2
         // 422 y no 401: para la app, un 401 quiere decir que la sesión terminó
         Rechazo::CLAVE_ACTUAL_INCORRECTA => [422, 'La contraseña actual no es correcta.'],
         Rechazo::CLAVE_REPETIDA => [422, 'La contraseña nueva debe ser distinta de la actual.'],
+        // Solo en la web (W-17)
+        Rechazo::SIN_CUENTA_EN_LA_WEB => [404, 'No hay una cuenta de la web con ese correo.'],
+        Rechazo::DEMASIADOS_ENLACES => [429, 'Ya se pidieron 3 enlaces para esta cuenta. Espera una hora.'],
+        Rechazo::CORREO_NO_ENVIADO => [502, 'El correo no pudo salir. Intenta más tarde o avisa a soporte.'],
+        Rechazo::ENLACE_NO_SIRVE => [404, 'Este enlace ya no sirve. Pide otro.'],
     ];
 
     public function respuesta(Exception $excepcion)

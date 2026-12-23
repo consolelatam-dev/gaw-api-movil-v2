@@ -59,7 +59,7 @@
                         <ul class="block-options">
                             <li>
                                 <a data-toggle="modal"
-                                    data-target="#modal-solicitar-password" style="cursor:pointer;">Olvide mi contraseña? </a>
+                                    data-target="#modal-solicitar-password" style="cursor:pointer;">¿Olvidaste tu contraseña?</a>
                             </li>
                         </ul>
                         <h3 class="block-title">Login</h3>
@@ -123,19 +123,19 @@
                                 <button data-dismiss="modal" type="button"><i class="si si-close"></i></button>
                             </li>
                         </ul>
-                        <h3 class="block-title text-center">Olvide mi Contraseña</h3>
+                        <h3 class="block-title text-center">¿Olvidaste tu contraseña?</h3>
                     </div>
                     <div class="block-content block-content-full block-content-narrow">
                         <h1 class="h2 font-w600 push-30-t push-5"> GAW </h1>
-                        <p>Ingrese su correo electronico para recuperar su contraseña.</p>
-                        <form class="form-horizontal push-30-t push-50" novalidate="novalidate"
+                        <p>Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva. La actual no cambia hasta que elijas otra.</p>
+                        <form class="form-horizontal push-30-t push-50" method="post"
                             id="form-solicitar-password">
                             {{ csrf_field() }}
                             <div class="form-group">
                                 <div class="col-xs-12">
                                     <div class="form-material form-material-primary ">
                                         <input class="form-control" type="email" id="email_recuperacion"
-                                            name="email_recuperacion" placeholder="Ingrese su correo electronico">
+                                            name="correo" required placeholder="Ingrese su correo electronico">
                                         <label for="email_recuperacion">Correo electronico</label>
                                     </div>
                                 </div>
@@ -144,8 +144,9 @@
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cerrar</button>
-                        <button class="btn btn-primary" type="submit" id="btn-solicitar-password"><i
-                                class="si si-envelope-open pull-right"></i> Solicitar</button>
+                        <button class="btn btn-primary" type="submit" form="form-solicitar-password"
+                            id="btn-solicitar-password" data-loading-text="Enviando ..."><i
+                                class="si si-envelope-open pull-right"></i> Enviar enlace</button>
                     </div>
                 </div>
             </div>

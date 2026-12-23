@@ -6,7 +6,6 @@ use App\Establecimiento\ParametrosDePantalla;
 use App\FichaInscripciones;
 use App\Fotos\FotoRechazada;
 use App\Fotos\Fotos;
-use App\Http\Requests\LoginRequest;
 use App\Http\Requests\UserRequestStore;
 use App\Http\Requests\UserRequestStoreAdmin;
 use App\Http\Requests\UserRequestStoreParent;
@@ -14,7 +13,6 @@ use App\Http\Requests\UserRequestStoreStudent;
 use App\Http\Requests\UserRequestUpdate;
 use App\Http\Requests\DeleteParentFromStudentRequest;
 use App\Http\Requests\AssocStudentFromParentsRequest;
-use App\Mail\SolicitarPassword as SolicitarPassword;
 use App\repositories\RecuperacionesRepository;
 use App\User;
 use Auth;
@@ -22,7 +20,6 @@ use Carbon\Carbon;
 use Datatables;
 use Hashids;
 use Illuminate\Http\Request;
-use Mail;
 use App\UserParents;
 
 class UserController extends Controller
@@ -532,65 +529,6 @@ class UserController extends Controller
                 'records'                              => $this->records,
             ), $this->statusCode);
         }
-    }
-
-    public function loginAdmin(LoginRequest $request)
-    {
-        try {
-            if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
-                if ( Auth::user()->isAdminUser() ) {
-                    $cajero = User::where('role', '<', 3)->with('caja')->find(Auth::user()->id);
-
-                    if (!empty($cajero->caja)) {
-                        if (session()->exists('cajero')) {
-                            session()->forget('cajero');
-                        }
-                        $request->session()->put('cajero', $cajero);
-                    }
-
-                    $token = Auth::guard('mobile')->attempt([
-                        'email' => $request['email'],
-                        'password' => $request['password']
-                    ]);
-
-                    $user = Auth::user();
-                    $user->jwt_web = $token;
-
-                    $this->statusCode = 200;
-                    $this->records    = $user;
-                    $this->message    = 'Autenticado exitosamente';
-                    $this->result     = true;
-                } else {
-                    $this->statusCode = 200;
-                    $this->message    = 'Usted no tiene permisos para acceder a la plaforma de administración.';
-                    $this->result     = false;
-                    Auth::logout();
-                    session()->flush();
-                }
-            } else {
-                $this->statusCode = 200;
-                $this->message    = 'Datos incorrectos';
-                $this->result     = false;
-            }
-        } catch (\Exception $e) {
-            $this->statusCode = 200;
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Por el momento no es posible acceder al sistema.';
-            $this->result     = false;
-        } finally {
-            $response = [
-                'result'  => $this->result,
-                'message' => $this->message,
-                'records' => $this->records,
-            ];
-            return response()->json($response, $this->statusCode);
-        }
-    }
-
-    public function logoutAdmin()
-    {
-        Auth::logout();
-        session()->flush();
-        return \Redirect::to("/");
     }
 
     public function usuariosXrol($rol)
@@ -1218,48 +1156,6 @@ class UserController extends Controller
                 'message' => $this->message,
                 'records' => $this->records,
             ];
-            return response()->json($response, $this->statusCode);
-        }
-    }
-
-    public function solicitarPassword(Request $request)
-    {
-        try {
-            if ($request->email_recuperacion) {
-                $existe_usuario = User::where('email', $request->email_recuperacion)->first();
-
-                if ($existe_usuario) {
-                    $password = str_random(6);
-
-                    Mail::to($existe_usuario->email, $existe_usuario->first_name . " " . $existe_usuario->last_name)
-                        ->send(new SolicitarPassword($password));
-
-                    $existe_usuario->password = \Hash::make($password);
-                    $existe_usuario->save();
-                    \DB::commit();
-                    $this->message    = "El nuevo password generado ha sido enviadoa a su correo.";
-                    $this->result     = true;
-                    $this->statusCode = 200;
-                } else {
-                    $this->message    = "El correo no esta registrado en el sistema.";
-                    $this->result     = false;
-                    $this->statusCode = 200;
-                }
-            } else {
-                $this->message    = "El correo es obligatorio.";
-                $this->result     = false;
-                $this->statusCode = 200;
-            }
-        } catch (\Exception $e) {
-            $this->message    = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
-            $this->result     = false;
-            $this->statusCode = 200;
-        } finally {
-            $response = [
-                'result'  => $this->result,
-                'message' => $this->message,
-                'records' => $this->records,
-                            ];
             return response()->json($response, $this->statusCode);
         }
     }

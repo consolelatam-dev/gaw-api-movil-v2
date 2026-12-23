@@ -5,25 +5,25 @@ namespace App\Movil\Datos;
 use App\Movil\Nucleo\LimiteDeIntentos;
 use Illuminate\Cache\RateLimiter;
 
-/** Deja fallar [intentos] veces por minuto. [accion] separa los contadores: entrar, activar. */
+/** Deja intentar [intentos] veces cada [minutos]. [accion] separa los contadores: entrar, activar, enlace. */
 class LimiteDeIntentosEnCache implements LimiteDeIntentos
 {
-    const MINUTOS = 1;
-
     private $contador;
     private $accion;
     private $intentos;
+    private $minutos;
 
-    public function __construct(RateLimiter $contador, $accion, $intentos)
+    public function __construct(RateLimiter $contador, $accion, $intentos, $minutos = 1)
     {
         $this->contador = $contador;
         $this->accion = $accion;
         $this->intentos = $intentos;
+        $this->minutos = $minutos;
     }
 
     public function segundosDeEspera($quien)
     {
-        if (!$this->contador->tooManyAttempts($this->clave($quien), $this->intentos, self::MINUTOS)) {
+        if (!$this->contador->tooManyAttempts($this->clave($quien), $this->intentos, $this->minutos)) {
             return 0;
         }
 
@@ -32,7 +32,7 @@ class LimiteDeIntentosEnCache implements LimiteDeIntentos
 
     public function anotarFallo($quien)
     {
-        $this->contador->hit($this->clave($quien), self::MINUTOS);
+        $this->contador->hit($this->clave($quien), $this->minutos);
     }
 
     public function olvidar($quien)

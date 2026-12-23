@@ -2,6 +2,7 @@
 
 namespace App\Movil;
 
+use App\Http\Controllers\EntrarController;
 use App\Movil\Consola\EnviarAvisosCommand;
 use App\Movil\Consola\GenerarCodigoCommand;
 use App\Movil\Datos\AlmacenEnSpaces;
@@ -10,6 +11,7 @@ use App\Movil\Datos\AvisosEnMySql;
 use App\Movil\Datos\BandejaEnMySql;
 use App\Movil\Datos\CodigosEnMySql;
 use App\Movil\Datos\ComentariosEnMySql;
+use App\Movil\Datos\CorreoDeClaveConLaravel;
 use App\Movil\Datos\CorridasEnMySql;
 use App\Movil\Datos\CredencialDeFirebase;
 use App\Movil\Datos\CuentasEnMySql;
@@ -20,6 +22,7 @@ use App\Movil\Datos\DispositivosEnMySql;
 use App\Movil\Datos\CalificacionesEnMySql;
 use App\Movil\Datos\CargaDeNotasEnMySql;
 use App\Movil\Datos\DocenciaEnMySql;
+use App\Movil\Datos\EnlacesDeClaveEnMySql;
 use App\Movil\Datos\EntregasEnMySql;
 use App\Movil\Datos\EnviadorFirebase;
 use App\Movil\Datos\EnviadorLocal;
@@ -41,6 +44,9 @@ use App\Movil\Nucleo\Avisos\Corridas;
 use App\Movil\Nucleo\Avisos\Deudores;
 use App\Movil\Nucleo\Avisos\Dispositivos;
 use App\Movil\Nucleo\Avisos\Enviador;
+use App\Movil\Nucleo\Claves\CorreoDeClave;
+use App\Movil\Nucleo\Claves\EnlacesDeClave;
+use App\Movil\Nucleo\Claves\PedirEnlace;
 use App\Movil\Nucleo\Comentarios\Comentarios;
 use App\Movil\Nucleo\Cursos\Cursos;
 use App\Movil\Nucleo\Docencia\Calificaciones;
@@ -75,6 +81,8 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Cuentas::class, CuentasEnMySql::class);
         $this->app->bind(Sesiones::class, SesionesEnMySql::class);
         $this->app->bind(Codigos::class, CodigosEnMySql::class);
+        $this->app->bind(EnlacesDeClave::class, EnlacesDeClaveEnMySql::class);
+        $this->app->bind(CorreoDeClave::class, CorreoDeClaveConLaravel::class);
         $this->app->bind(Inscritos::class, InscritosEnMySql::class);
         $this->app->bind(Alumnos::class, AlumnosEnMySql::class);
         $this->app->bind(Notas::class, NotasEnMySql::class);
@@ -106,7 +114,9 @@ class MovilServiceProvider extends ServiceProvider
         // Cambiar la clave usa el contador de entrar: los fallos de uno cuentan para el otro (B-27, regla 8)
         $this->limitar(IniciarSesion::class, 'entrar', 5);
         $this->limitar(CambiarClave::class, 'entrar', 5);
+        $this->limitar(EntrarController::class, 'entrar', 5);
         $this->limitar(ActivarCuenta::class, 'activar', 30);
+        $this->limitar(PedirEnlace::class, 'enlace', 3, 60);
 
         $this->commands([EnviarAvisosCommand::class]);
         if ($this->app->environment('local')) {
@@ -114,10 +124,10 @@ class MovilServiceProvider extends ServiceProvider
         }
     }
 
-    private function limitar($casoDeUso, $accion, $intentos)
+    private function limitar($casoDeUso, $accion, $intentos, $minutos = 1)
     {
-        $this->app->when($casoDeUso)->needs(LimiteDeIntentos::class)->give(function ($app) use ($accion, $intentos) {
-            return new LimiteDeIntentosEnCache($app->make(RateLimiter::class), $accion, $intentos);
+        $this->app->when($casoDeUso)->needs(LimiteDeIntentos::class)->give(function ($app) use ($accion, $intentos, $minutos) {
+            return new LimiteDeIntentosEnCache($app->make(RateLimiter::class), $accion, $intentos, $minutos);
         });
     }
 

@@ -40,7 +40,7 @@ class EntrarTest extends TestCase
         $this->assertSame([$entra, $entra], [$respuesta['result'], Auth::check()]);
     }
 
-    /** Defecto: el mensaje no dice qué revisar (regla 4). */
+    /** Regla 4 */
     public function testLaClaveMalaYElCorreoDesconocidoRespondenIgual()
     {
         $this->cuenta(3);
@@ -48,19 +48,47 @@ class EntrarTest extends TestCase
         $malaClave = $this->entrar('otra-clave');
         $desconocido = $this->entrar(self::CLAVE, 'nadie@prueba.local');
 
-        $this->assertSame(['Datos incorrectos', false], [$malaClave['message'], $malaClave['result']]);
+        $this->assertSame(['Correo o contraseña incorrectos', false], [$malaClave['message'], $malaClave['result']]);
         $this->assertSame($malaClave, $desconocido);
     }
 
-    /** Defecto: se puede probar sin límite (regla 3). */
-    public function testDespuesDeCincoFallosSigueProbando()
+    /** Regla 3: el contador es el mismo de la app, y no afecta a otros correos. */
+    public function testDespuesDeCincoFallosHayQueEsperar()
     {
         $this->cuenta(3);
         for ($i = 0; $i < 5; $i++) {
             $this->entrar('otra-clave');
         }
 
-        $this->assertTrue($this->entrar(self::CLAVE)['result']);
+        $respuesta = $this->entrar(self::CLAVE);
+        $this->assertSame([false, 'Demasiados intentos. Espera un minuto y prueba de nuevo.'], [$respuesta['result'], $respuesta['message']]);
+        $this->assertFalse(Auth::check());
+        $this->assertSame('Correo o contraseña incorrectos', $this->entrar(self::CLAVE, 'nadie@prueba.local')['message']);
+        $this->json('POST', '/mobile/v2/sesiones', ['correo' => self::CORREO, 'password' => self::CLAVE]);
+        $this->assertResponseStatus(429);
+    }
+
+    public function testEntrarBienOlvidaLosFallos()
+    {
+        $this->cuenta(3);
+        for ($vuelta = 0; $vuelta < 2; $vuelta++) {
+            for ($i = 0; $i < 4; $i++) {
+                $this->entrar('otra-clave');
+            }
+            $this->assertTrue($this->entrar(self::CLAVE)['result']);
+        }
+    }
+
+    /** El chat de la web usa esta llave, y Caja lee de la sesión la caja asignada. */
+    public function testAlEntrarLlegaLaLlaveDelChatYSeRecuerdaLaCaja()
+    {
+        $id = $this->cuenta(2);
+        DB::table('cajas')->insert([
+            'user_id' => $id, 'sesion_activa' => 1, 'autorizado_por' => $id, 'codigo' => 'C1', 'clave' => 'x', 'estado' => 1,
+        ]);
+
+        $this->assertNotEmpty($this->entrar(self::CLAVE)['records']['jwt_web']);
+        $this->assertSame($id, session('cajero')->id);
     }
 
     public function testSalirCierraLaSesion()

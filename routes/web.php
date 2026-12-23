@@ -32,14 +32,14 @@ Route::get('/', function () {
 });
 
 Route::group(['prefix' => 'api/config'], function () {
-    Route::post('login', 'UserController@loginAdmin');
-    Route::get('logout', 'UserController@logoutAdmin');
-    Route::post('solicitarpassword', 'UserController@solicitarPassword');
-    Route::post('solicitudcredenciales', 'SolicitudCredencialesController@CrearSolicitud');
-    Route::get('consultarprocesosolicitudxemail', 'SolicitudCredencialesController@consultarProcesoSolicitud');
-    Route::put('editarsolicitud/{idsolicitud}', 'SolicitudCredencialesController@editarSolicitud');
-    Route::post('asignarpasswordausuariosolicitocredencial', 'SolicitudCredencialesController@asignarPasswordAUsuarioSolicito');
+    Route::post('login', 'EntrarController@entrar');
+    Route::get('logout', 'EntrarController@salir');
 });
+
+// Elegir una contraseña nueva con el enlace que llega por correo
+Route::post('clave', '\App\Movil\Http\ClaveEnLaWebController@pedir');
+Route::get('clave/{token}', '\App\Movil\Http\ClaveEnLaWebController@ver')->where('token', '[0-9a-f]{64}');
+Route::post('clave/{token}', '\App\Movil\Http\ClaveEnLaWebController@elegir')->where('token', '[0-9a-f]{64}');
 
 Route::group(['middleware' => 'auth'], function () {
 
@@ -71,8 +71,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('getcargosxgradoxciclo', 'CicloGradoCargosController@getCargosxGradoxCiclo');
             Route::get('getdocentecursos/{id}', 'DocenteCursosController@getDocenteCursos');
             Route::get('gettipofaltas', 'TipoFaltasController@getTipoFaltas');
-
-            Route::get('getsolicitudescredencial', 'SolicitudCredencialesController@getSolicitudes');
         });
         Route::get('getfrases', 'FrasesController@getFrases')->middleware(SoloSecretaria::class);
         Route::get('getfaltas', 'FaltasController@getFaltas')->middleware(SoloDisciplina::class);
@@ -192,11 +190,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('buscarestudiantessolventes', 'SolvenciasController@ConsultarAlumnosSolventesActual');
             Route::post('imprimirrecibosxsesion', 'RecibosController@imprimirRecibosXSesion');
 
-            Route::get('buscarcoincidenciasdeusuariosporcredenciales/{id}', 'SolicitudCredencialesController@BuscarCoincidenciasEnUsuarios');
-            Route::get('buscarestudiantesxfiltrosparasolicitarcredenciales', 'SolicitudCredencialesController@buscarEstudiantesXFiltros');
-
-            Route::post('resolversolicitudcredencial', 'SolicitudCredencialesController@resolverSolicitud');
-
             Route::get('parent/{id}', 'UserController@parentWithStudents');
             Route::post('parents-from-student', 'UserController@assocStudentFromParents');
             Route::post('student/{student}/parent/{parent}/delete', 'UserController@deleteParentFromStudent');
@@ -215,6 +208,7 @@ Route::group(['middleware' => 'auth'], function () {
 
         Route::group(['middleware' => [SoloSecretaria::class]], function () {
             Route::get('buscarestudiante', 'FichaInscripcionesController@BuscarFichasPorCiclosGrado');
+            Route::post('enlace-de-clave', '\App\Movil\Http\ClaveEnLaWebController@pedirParaOtro');
             Route::post('parametros-ajustes', 'ParametrosController@ajustes');
             Route::post('parametros-update', 'ParametrosController@update');
             //FEL
@@ -305,8 +299,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::resource('cajasesiones', 'CajaSesionesController');
             Route::resource('tipofalta', 'TipoFaltasController');
             Route::resource('recibos', 'RecibosController');
-
-            Route::resource('solicitudcredenciales', 'SolicitudCredencialesController');
         });
         Route::group(['middleware' => [SoloDisciplina::class]], function () {
             Route::resource('faltas', 'FaltasController', ['only' => ['store', 'show']]);
@@ -331,7 +323,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get("inscripcion", function () {return view("layouts.gestion.inscripcion.index");});
             Route::get("caja", function () {return view("layouts.gestion.caja.index");});
             Route::get('solvencia', function () {return view('layouts.gestion.solvencia.index');});
-            Route::get('solicitudescredencial', function () {return view('layouts.gestion.solicitudescredencial.index');});
 
             Route::get('cuadrodehonor', function () {return view('layouts.graficas.cuadrodehonor.index');});
 

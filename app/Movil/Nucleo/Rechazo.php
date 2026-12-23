@@ -58,6 +58,10 @@ class Rechazo extends Exception
     const CLAVE_LARGA = 'clave_larga';
     const CLAVE_ACTUAL_INCORRECTA = 'clave_actual_incorrecta';
     const CLAVE_REPETIDA = 'clave_repetida';
+    const SIN_CUENTA_EN_LA_WEB = 'sin_cuenta_en_la_web';
+    const DEMASIADOS_ENLACES = 'demasiados_enlaces';
+    const CORREO_NO_ENVIADO = 'correo_no_enviado';
+    const ENLACE_NO_SIRVE = 'enlace_no_sirve';
 
     private $motivo;
     private $esperarSegundos;

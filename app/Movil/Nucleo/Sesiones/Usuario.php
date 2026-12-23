@@ -7,6 +7,9 @@ class Usuario
 {
     const ROLES = [3 => 'docente', 5 => 'alumno', 6 => 'encargado'];
 
+    /** Administración, secretaría, docente, alumno y asistente. El encargado solo usa la app. */
+    const ROLES_DE_LA_WEB = [1, 2, 3, 5, 7];
+
     public $id;
     public $nombres;
     public $apellidos;
@@ -25,6 +28,11 @@ class Usuario
     public function puedeUsarLaApp()
     {
         return isset(self::ROLES[$this->numeroDeRol]);
+    }
+
+    public function puedeUsarLaWeb()
+    {
+        return in_array($this->numeroDeRol, self::ROLES_DE_LA_WEB, true);
     }
 
     public function activaConCodigo()

@@ -151,8 +151,8 @@ $(document).ready(function () {
             data: $(this).serialize(),
             success:
                 function (result) {
-                    sessionStorage.setItem("jwt_web", result.records.jwt_web)
                     if (result.result) {
+                        sessionStorage.setItem("jwt_web", result.records.jwt_web);
                         $.notify({ icon: "fa fa-check", message: result.message }, { type: "success" });
                         loadConfiguration();
                     }
@@ -162,22 +162,16 @@ $(document).ready(function () {
                     $('#boton-inciar-sesion').button("reset");
                 },
             error:
-                function (err) {
-                    console.error(err);
-                    $('#boton-inciar-sesion').button("reset");
-                },
-            statusCode:
-            {
-                422: function (xhr) {
-                    var errors = $.parseJSON(xhr.responseText);
-                    $.each(errors, function (key, value) {
-                        $.notify({ icon: "fa fa-times", message: value }, { type: "danger", z_index: 10000, delay: 5000 });
-                    });
+                function () {
+                    avisarFalla();
                     $('#boton-inciar-sesion').button("reset");
                 }
-            }
         });
     });
+
+    function avisarFalla() {
+        $.notify({ icon: "fa fa-times", message: "No pudimos conectarnos. Revisa tu conexión e intenta de nuevo." }, { type: "danger", z_index: 10000, delay: 5000 });
+    }
 
     function loadConfiguration() {
         $.post("ws/web/parametros", function (result) {
@@ -185,43 +179,31 @@ $(document).ready(function () {
                 sessionStorage.setItem("url_socket", JSON.stringify(result.records['URL_SOCKET']));
                 window.location.href = GLOBAL_URL;
             }
-        })
+        }).fail(avisarFalla);
 
     }
 
-    $("#btn-solicitar-password").on('click', function (e) {
+    $("#form-solicitar-password").on('submit', function (e) {
         e.preventDefault();
-        $.ajax({
-            type: "POST",
-            url: "api/config/solicitarpassword",
-            dataType: "json",
-            data: $("#form-solicitar-password").serialize(),
-            success:
-                function (result) {
-                    if (result.result) {
-                        $("#form-solicitar-password")[0].reset();
-                        $.notify({ icon: "fa fa-check", message: result.message }, { type: "success", z_index: 10000, delay: 5000 });
-                    }
-                    else {
-                        $.notify({ icon: "fa fa-times", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
-                    }
-                },
-            error:
-                function (err) {
-                    console.error(err);
-                },
-            statusCode:
-            {
-                422: function (xhr) {
-                    var errors = $.parseJSON(xhr.responseText);
-                    $.each(errors, function (key, value) {
-                        $.notify({ icon: "fa fa-times", message: value }, { type: "danger", z_index: 10000, delay: 5000 });
-                    });
-                }
+        var boton = $("#btn-solicitar-password").button("loading");
+        $.post("clave", $(this).serialize()).done(function (respuesta) {
+            $("#form-solicitar-password")[0].reset();
+            $("#modal-solicitar-password").modal("hide");
+            $.notify({ icon: "fa fa-check", message: respuesta.mensaje }, { type: "success", z_index: 10000, delay: 8000 });
+        }).fail(function (xhr) {
+            var error = xhr.responseJSON && xhr.responseJSON.error;
+            if (error) {
+                $.notify({ icon: "fa fa-times", message: error.mensaje }, { type: "danger", z_index: 10000, delay: 5000 });
+            } else {
+                avisarFalla();
             }
+        }).always(function () {
+            boton.button("reset");
         });
     });
 
-
+    // Aquí llega quien abrió un enlace vencido y toca "Pedir otro enlace"
+    if (window.location.search === "?recuperar=1") {
+        $("#modal-solicitar-password").modal("show");
+    }
 });
-
