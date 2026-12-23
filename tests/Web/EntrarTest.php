@@ -40,6 +40,15 @@ class EntrarTest extends TestCase
         $this->assertSame([$entra, $entra], [$respuesta['result'], Auth::check()]);
     }
 
+    /** Sin sesión, las páginas internas llevan a la pantalla de entrar, que sigue abriendo. */
+    public function testSinSesionLasPaginasInternasLlevanAEntrar()
+    {
+        foreach (['index', 'header', 'editarperfil'] as $pagina) {
+            $this->get('/' . $pagina)->assertRedirectedTo('/');
+        }
+        $this->get('/login')->assertResponseOk();
+    }
+
     /** Regla 4 */
     public function testLaClaveMalaYElCorreoDesconocidoRespondenIgual()
     {

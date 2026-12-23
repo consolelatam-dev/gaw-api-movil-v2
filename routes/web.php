@@ -388,6 +388,10 @@ Route::group(['middleware' => 'auth'], function () {
 Route::get('version', 'VersionController@index')->name('version');
 
 Route::get('{view}', function ($view) {
+    // Sin sesión solo se puede ver la pantalla de entrar
+    if (Auth::guest() && $view !== 'login') {
+        return redirect('/');
+    }
     if (view()->exists($view)) {
         return view($view);
     }
