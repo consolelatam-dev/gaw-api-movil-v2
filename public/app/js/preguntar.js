@@ -16,8 +16,8 @@
  */
 var preguntar = (function() {
     let ventana = null;
-    let pregunta = null; // La que está abierta. Hay una sola a la vez
-    let lista = false;   // Si ya terminó de aparecer
+    let pregunta = null;
+    let lista = false;
 
     function crear() {
         ventana = $('<div class="modal fade" id="ventana-pregunta" tabindex="-1" role="alertdialog" aria-labelledby="ventana-pregunta-titulo" aria-describedby="ventana-pregunta-texto">'

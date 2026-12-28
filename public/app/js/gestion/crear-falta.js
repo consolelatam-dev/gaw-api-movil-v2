@@ -1,8 +1,3 @@
-/**
- * La ventana "Crear faltas" de Disciplina (W-19). Las reglas las revisa el servidor: aquí se muestra lo que responde.
- *
- * alCrear()   se llama cuando la falta quedó guardada
- */
 function prepararCrearFalta(alCrear) {
     const MAXIMO = 2;
     // Las fotos elegidas viven aquí y no en el campo del formulario: el navegador no deja quitar una sola de ese campo

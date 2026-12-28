@@ -1,7 +1,3 @@
-/**
- * Muestra una lista larga en una tabla, de 25 en 25. Lo usan Cobranza y Acceso a la app.
- * Solo dibuja: la lista completa la conserva cada pantalla, para que sus totales no dependan de la página.
- */
 function crearPaginador($tabla, $controles) {
 	var POR_PAGINA = 25;
 	var lista = [];
@@ -38,7 +34,6 @@ function crearPaginador($tabla, $controles) {
 	}
 
 	return {
-		// fila(elemento, posicion) devuelve el <tr>. Sin paginaInicial empieza en la primera
 		mostrar: function (nuevaLista, fila, paginaInicial) {
 			lista = nuevaLista;
 			filaDe = fila;

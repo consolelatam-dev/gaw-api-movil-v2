@@ -1,8 +1,3 @@
-/**
- * Los comentarios de una tarea, iguales para el docente y para el alumno. Usa la vista comentarios_de_tarea.
- *
- * ruta(tareaId)   la dirección de los comentarios de esa tarea
- */
 function crearComentariosDeTarea(ruta) {
     let tareaId = null;
     // Si se abre otra tarea antes de que responda la primera, la respuesta vieja se descarta
@@ -12,7 +7,6 @@ function crearComentariosDeTarea(ruta) {
         $("#una-tarea-comentarios-aviso").text(texto || "").prop("hidden", !texto);
     }
 
-    /** Deja todo vacío, para que no se vea nada de la tarea anterior. */
     function limpiar() {
         visita++;
         tareaId = null;

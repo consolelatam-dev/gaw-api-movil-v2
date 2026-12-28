@@ -44,7 +44,6 @@ $(function() {
         });
     });
 
-    // Al recargar la página se sigue en la tarea abierta. Si no hay ninguna, en la lista
     const contenidoGuardado = JSON.parse(sessionStorage.getItem("contenidoactivo"));
     if(contenidoGuardado && contenidoGuardado.contenido == "#contenido-maestro-detalle-tarea" && contenidoGuardado.data && contenidoGuardado.data.tareaId) {
         pantallaDeTarea.abrir(contenidoGuardado.data.tareaId);

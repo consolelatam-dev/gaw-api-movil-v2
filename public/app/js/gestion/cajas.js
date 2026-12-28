@@ -250,7 +250,6 @@ $(document).ready(function () {
         $('#tabla-recibos-por-sesion tbody').html(innerHtml);
     }
 
-    /** El número y el estudiante, como se ven en la lista: para que la pregunta diga qué recibo es. */
     function reciboDeLaFila(boton) {
         const celdas = $(boton).closest('tr').children('td');
         return { no: celdas.eq(0).text(), estudiante: celdas.eq(1).text() };

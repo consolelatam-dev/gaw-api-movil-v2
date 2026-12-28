@@ -8,7 +8,7 @@ $(document).ready(function () {
 	var $botonHoja = $('#acceso-boton-hoja');
 	var configurado = $botonHoja.data('configurado') == 1;
 	var paginador = crearPaginador($tabla, $('#acceso-paginas'));
-	var paginaPendiente = 1; // a cuál volver después de generar un código
+	var paginaPendiente = 1;
 	var personas = [];
 	var consulta = 0; // para descartar una respuesta vieja si llega después de otra nueva
 	var recargar = function () {};
@@ -37,7 +37,7 @@ $(document).ready(function () {
 		var ciclo = $('#acceso-ciclo').val();
 		limpiar(ciclo ? 'Elige una sección o busca a una persona.' : 'Busca a una persona.');
 		if (!ciclo) {
-			return; // el ciclo de este año todavía no existe
+			return;
 		}
 		pedir('acceso-app/ciclos/' + ciclo + '/secciones', {}, function (secciones) {
 			$.each(secciones, function (i, seccion) {

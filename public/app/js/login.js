@@ -208,7 +208,6 @@ $(document).ready(function () {
         });
     });
 
-    // Aquí llega quien abrió un enlace vencido y toca "Pedir otro enlace"
     if (window.location.search === "?recuperar=1") {
         $("#modal-solicitar-password").modal("show");
     }

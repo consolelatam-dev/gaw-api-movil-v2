@@ -1,9 +1,3 @@
-/**
- * Las pestañas Notas y Solvencia del Inicio del alumno (W-15). Las faltas llegan en la misma respuesta (W-16). El servidor decide el ciclo, el bloqueo y el promedio; aquí solo
- * se muestran.
- *
- * alCargar(respuesta)  llegaron las notas de un ciclo
- */
 function crearNotasDelAlumno(alCargar) {
     const NOTA_MINIMA = 60;
     const FASES = ["Fase I", "Fase II", "Fase III", "Fase IV"];
@@ -19,7 +13,6 @@ function crearNotasDelAlumno(alCargar) {
         $(lugar).text(texto || "").prop("hidden", !texto);
     }
 
-    /** Sin ciclo, el servidor elige en cuál abrir. */
     function mostrar(ciclo, semestre) {
         const pedido = ++ultimoPedido;
         $("#mis-notas-tabla, #mis-notas-fases, #mis-notas-mensaje, #mi-solvencia, #mis-faltas-tabla, #mis-faltas-mensaje, .mis-notas-error").prop("hidden", true);
@@ -50,8 +43,6 @@ function crearNotasDelAlumno(alCargar) {
         $('input[name="semestre"][value="' + respuesta.semestre + '"]').prop("checked", true);
     }
 
-    // ---------- Notas
-
     function pintarNotas(respuesta) {
         $("#mis-notas-titulo").text("Notas: " + respuesta.grado + ", " + respuesta.ciclo);
         if(respuesta.bloqueadas) {
@@ -74,7 +65,6 @@ function crearNotasDelAlumno(alCargar) {
         });
     }
 
-    /** Sin cursos, la tabla no se muestra. */
     function pintarTabla(lugar, titulos, cursos, celdas) {
         $(lugar + " thead").empty().append($("<tr></tr>").append(["No.", "Curso"].concat(titulos).map(columna)));
         $(lugar + " tbody").empty().append(cursos.map(function(curso, i) {

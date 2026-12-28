@@ -11,7 +11,6 @@ function avisarErrorDeReporte() {
     $.notify({ icon: "fa fa-times", message: "No se pudo consultar el reporte. Intente de nuevo; si sigue fallando, avise al administrador." }, { type: "danger", z_index: 10000, delay: 5000 });
 }
 
-/** El motivo de un pedido rechazado, para mostrarlo. Sirve con las rutas nuevas, que responden {error: {codigo, mensaje, campo}}. */
 function mensajeDeError(respuesta, siNoSeSabe) {
     if (respuesta.status === 401) return "Tu sesión terminó. Vuelve a entrar para seguir.";
     const error = respuesta.responseJSON && respuesta.responseJSON.error;

@@ -1,5 +1,3 @@
-// Mi cuenta: las ventanas "Editar perfil" y "Cambiar contraseña" del menú de arriba. Las reglas las revisa el servidor
-// (reglas-w-18.md): aquí solo se muestra lo que responde, sin borrar lo escrito.
 $(document).ready(function () {
     function avisar(mensaje, salioBien) {
         $.notify({ icon: salioBien ? 'fa fa-check' : 'fa fa-times', message: mensaje },
@@ -24,8 +22,6 @@ $(document).ready(function () {
         });
     }
 
-    // Cambiar contraseña
-
     $('#form-cambiar-password').on('submit', function (e) {
         e.preventDefault();
         if ($('#passwordnuevo').val() !== $('#passwordconfirm').val()) {
@@ -40,8 +36,6 @@ $(document).ready(function () {
             window.location.href = GLOBAL_URL;
         });
     });
-
-    // Editar perfil
 
     var correoDeAntes = $('#emailusuario').val();
     var fotoDeAntes = $('#imagen-perfil').attr('src');

@@ -1,11 +1,3 @@
-/**
- * Una tarea del docente (W-13): sus datos, lo que entregó cada alumno con su nota al lado, y los comentarios.
- * Las reglas están en el servidor: aquí se revisa solo que la nota se entienda, y se muestra en su fila lo que el servidor rechaza.
- *
- * acciones.alMostrar(tareaId)            esta pasa a ser la pantalla visible
- * acciones.alVolver()                    volver a la lista de la unidad
- * acciones.alEditar(unidadId, tareaId), acciones.alAsignar(tareaId)   abrir la ventana
- */
 function crearPantallaDeTarea(acciones) {
     const RUTA = "ws/web/tareas-docente/tareas/";
     let tarea = null;
@@ -62,8 +54,6 @@ function crearPantallaDeTarea(acciones) {
         $("#una-tarea-fechas").text((tarea.abre || "-") + "\n" + (tarea.vence || "-"));
         $("#una-tarea-valor").text(tarea.valor + (tarea.valor === 1 ? " punto" : " puntos"));
     }
-
-    // ---------- Entregas
 
     function nombreDe(alumno) {
         return [alumno.apellidos, alumno.nombres].filter(Boolean).join(", ");
@@ -159,7 +149,6 @@ function crearPantallaDeTarea(acciones) {
         return $("<div></div>").append(cuadro, " ", guardar, fila.corrigiendo ? [" ", cancelar] : "", $("<div></div>", { "class": "text-danger", role: "alert" }));
     }
 
-    /** "8,5" o "8.5" -> 8.5. Null si no es una nota posible en esta tarea. */
     function leerNota(texto) {
         if(!/^\d+([.,]\d{1,2})?$/.test(texto)) return null;
         const nota = Number(texto.replace(",", "."));
@@ -202,7 +191,6 @@ function crearPantallaDeTarea(acciones) {
             });
     }
 
-    /** Lo escrito queda en el cuadro. Si el docente vuelve a guardar, ya sabe qué nota está reemplazando. */
     function mostrarNotaDeOtroLado(fila, error) {
         const escrito = fila.tr.find("input").val();
         fila.entrega.nota = error.nota_actual;
@@ -227,14 +215,11 @@ function crearPantallaDeTarea(acciones) {
         fila.tr.find("td:last button").prop("disabled", si).first().text(si ? "Guardando..." : "Guardar");
     }
 
-    /** El siguiente sin nota hacia abajo. Si no queda ninguno, el primero de arriba. */
     function irAlSiguiente(fila) {
         const lugar = filas.indexOf(fila);
         const siguiente = filas.slice(lugar + 1).concat(filas.slice(0, lugar)).filter(sinNota)[0];
         if(siguiente) siguiente.tr.find("input").focus();
     }
-
-    // ---------- No perder lo escrito
 
     /** Mira la página y no las variables: si ya se fue a otra pantalla del menú, no hay nada que perder. */
     function hayEscrito() {
@@ -246,7 +231,6 @@ function crearPantallaDeTarea(acciones) {
         return nota || comentarios.hayEscrito();
     }
 
-    /** Llama a seguir si no hay nada sin guardar, o si la persona acepta perderlo. */
     function siSePuedeSalir(seguir) {
         if(!hayEscrito()) return seguir();
         preguntarSiSePierde("Falta guardar", "Hay notas o un comentario sin guardar.", function() {
@@ -277,7 +261,6 @@ function crearPantallaDeTarea(acciones) {
         comentarios.abrir(tarea.id);
     });
 
-    /** Si es la tarea que se está viendo ahora. */
     function muestra(tareaId) {
         return tarea !== null && tarea.id === tareaId && $("#contenido-maestro-detalle-tarea").is(":visible");
     }

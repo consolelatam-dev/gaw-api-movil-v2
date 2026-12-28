@@ -1,4 +1,3 @@
-/** El Inicio del docente: cuántos grados, cursos y estudiantes tiene este año, y las faltas que registró. */
 $(function() {
     function mostrarTotales() {
         $("#inicio-docente-error").prop("hidden", true);

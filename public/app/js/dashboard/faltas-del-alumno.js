@@ -1,4 +1,3 @@
-/** La pestaña Faltas del Inicio del alumno (W-16). Llegan junto con las notas, para que sean del mismo ciclo. */
 function pintarFaltasDelAlumno(faltas) {
     const hay = faltas.length > 0;
     $("#mis-faltas-mensaje").text(hay ? "" : "No tienes faltas en este ciclo.").prop("hidden", hay);

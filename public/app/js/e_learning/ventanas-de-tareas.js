@@ -1,10 +1,3 @@
-/**
- * Las ventanas de crear y editar temas y tareas, y la de asignar (W-12). Las reglas están en el servidor: aquí se revisa
- * solo lo que falta o no se entiende, y se muestra en su campo lo que el servidor rechaza.
- *
- * alGuardar()              algo cambió en el servidor: hay que volver a pedir la lista
- * alAsignarTarde(tareaId)  se asignó, pero la ventana ya se había cerrado
- */
 function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
     const RUTA = "ws/web/tareas-docente/";
 
@@ -12,13 +5,11 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
         return Math.round(numero * 100) / 100;
     }
 
-    /** "2026-12-23T08:05:30" -> "23/12/2026 08:05" */
     function mostrarFecha(iso) {
         const partes = /^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(iso || "");
         return partes ? partes[3] + "/" + partes[2] + "/" + partes[1] + " " + partes[4] : "";
     }
 
-    /** "23/12/2026 08:05" -> "2026-12-23T08:05:00". Null si no es una fecha. */
     function leerFecha(texto) {
         const partes = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d)$/.exec(texto);
         return partes ? partes[3] + "-" + partes[2] + "-" + partes[1] + "T" + partes[4] + ":00" : null;
@@ -28,7 +19,6 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
         jQuery.notify({ icon: tipo === "danger" ? "fa fa-times" : "fa fa-check", message: texto }, { type: tipo, z_index: 10000, delay: 5000 });
     }
 
-    /** Lo que comparten las ventanas de tema y de tarea: errores por campo, guardar una sola vez y no perder lo escrito. */
     function crearFormulario(ventana, form) {
         const boton = ventana.find("button[type=submit]");
         let alAbrir = "";
@@ -64,7 +54,6 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
             boton.prop("disabled", si).find("span").text(si ? "Guardando..." : "Guardar");
         }
 
-        /** Llama a seguir si no hay cambios, o si la persona acepta perderlos. */
         function siSePuedeSalir(seguir) {
             if(!hayCambios()) return seguir();
             preguntarSiSePierde("Falta guardar", "Hay cambios sin guardar.", function() {
@@ -119,7 +108,6 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
             hayCambios: hayCambios,
             siSePuedeSalir: siSePuedeSalir,
             campo: function(nombre) { return form.find("[name='" + nombre + "']"); },
-            /** revisar() devuelve los errores por campo; enviar() se llama solo si no hay ninguno. */
             alEnviar: function(revisar, enviar) {
                 form.on("submit", function(e) {
                     e.preventDefault();
@@ -132,8 +120,6 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
             },
         };
     }
-
-    // ---------- Tema
 
     const formDeTema = crearFormulario($("#modal-tema"), $("#form-tema"));
     let guardarTema = null;
@@ -172,10 +158,7 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
         });
     }
 
-    // ---------- Tarea
-
     const formDeTarea = crearFormulario($("#modal-tarea"), $("#form-tarea"));
-    // La tarea que se edita, como la mandó el servidor. En una nueva, solo trae la fecha de inicio propuesta
     let original = null;
     let guardarTarea = null;
 
@@ -195,7 +178,6 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
         return texto !== "" && texto === mostrarFecha(original[nombre]) ? original[nombre] : leerFecha(texto);
     }
 
-    /** Pide los temas al abrir, para que los créditos que quedan sean los de ahora. */
     function conTemas(unidadId, usar) {
         $.ajax({ url: RUTA + "unidades/" + unidadId + "/temas", dataType: "json" })
             .done(usar)
@@ -231,7 +213,6 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
         formDeTarea.abrir(titulo);
     }
 
-    /** Decisión C: se puede cambiar el valor con notas puestas, avisando antes. */
     function avisarDeNotas() {
         const cuantas = original.calificadas || 0;
         const cambio = formDeTarea.campo("valor").val() !== String(original.valor);
@@ -295,8 +276,6 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
             });
         });
     }
-
-    // ---------- Asignar
 
     const ventanaDeAsignar = $("#modal-asignar-tarea");
     let tareaPorAsignar = null;
@@ -389,7 +368,6 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
         return formDeTema.hayCambios() || formDeTarea.hayCambios();
     }
 
-    /** Solo puede haber una ventana abierta. */
     function siSePuedeSalir(seguir) {
         formDeTema.siSePuedeSalir(function() {
             formDeTarea.siSePuedeSalir(seguir);

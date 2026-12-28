@@ -1,9 +1,3 @@
-/**
- * Pregunta antes de irse de Tareas si hay algo sin guardar: por el menú, con Atrás, o al cerrar la pestaña.
- *
- * hayEscrito()            si hay algo que se perdería
- * siSePuedeSalir(seguir)  llama a seguir si no hay nada que perder, o si la persona acepta perderlo
- */
 function cuidarLoEscrito(hayEscrito, siSePuedeSalir) {
     /**
      * El enrutador (Sammy) llama aquí antes de cambiar de pantalla, sea por el menú o por Atrás. Con false, no cambia.
@@ -38,13 +32,12 @@ function cuidarLoEscrito(hayEscrito, siSePuedeSalir) {
     });
 }
 
-/** Pregunta si se puede perder lo escrito. Con el sí lo descarta, para no volver a preguntar por lo mismo, y después sigue. */
 function preguntarSiSePierde(titulo, texto, descartar, seguir) {
     preguntar({
         titulo: titulo,
         texto: texto + "\nSi continúas, se pierden. ¿Deseas continuar?",
         boton: "Descartar",
-        peligro: true, // Lo escrito no se recupera
+        peligro: true,
     }, function() {
         descartar();
         seguir();

@@ -1,4 +1,3 @@
-// La página que abre el enlace del correo para elegir una contraseña nueva
 $(document).ready(function () {
     $('#btn-ver-clave').on('click', function () {
         var oculta = $('#password').attr('type') === 'password';

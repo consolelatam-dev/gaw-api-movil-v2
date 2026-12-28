@@ -1,9 +1,7 @@
-/** La entrada y la salida del alumno en un día (W-16). Depende solo de la fecha, no del ciclo elegido. */
 function crearAsistenciaDelAlumno() {
     // Si se elige otra fecha antes de que responda, la respuesta vieja se descarta
     let ultimoPedido = 0;
 
-    /** Sin fecha es hoy. En ese caso, si no hay registro no se dice nada: no todos los colegios lo llevan. */
     function mostrar(fecha) {
         const pedido = ++ultimoPedido;
         $("#contenido-asistencias, #asistencias-asistio, #asistencias-salio, #asistencias-mensaje, #asistencias-error").prop("hidden", true);

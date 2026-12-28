@@ -1,10 +1,3 @@
-/**
- * Una tarea del alumno (W-14): sus datos, su entrega y los comentarios.
- * Qué se puede hacer (entregar, cambiar) lo dice el servidor, y al recibir el archivo lo revisa otra vez.
- *
- * acciones.alMostrar(tareaId)   esta pasa a ser la pantalla visible
- * acciones.alVolver()           volver a la lista
- */
 function crearTareaDelAlumno(acciones) {
     const RUTA = "ws/web/tareas-alumno/tareas/";
     let tarea = null;
@@ -30,7 +23,6 @@ function crearTareaDelAlumno(acciones) {
             if(esta !== visita) return;
             pintar(respuesta);
             $("#mi-tarea-contenido").prop("hidden", false);
-            // Sin asignar no se comenta (regla 7)
             $("#mi-tarea-comentarios").prop("hidden", tarea.estado === "no_asignada");
             if(tarea.estado !== "no_asignada") comentarios.abrir(tareaId);
         }).fail(function(respuesta) {
@@ -59,8 +51,6 @@ function crearTareaDelAlumno(acciones) {
     function enPuntos(valor) {
         return valor + (valor === 1 ? " punto" : " puntos");
     }
-
-    // ---------- La entrega
 
     function pintarEntrega() {
         const mensajes = {
@@ -113,7 +103,7 @@ function crearTareaDelAlumno(acciones) {
 
     function elegir() {
         const nuevo = this.files[0];
-        if(!nuevo) return; // Cerró la ventana sin elegir: queda el que estaba
+        if(!nuevo) return;
         soltarArchivo();
         if(nuevo.size > tarea.maximo_bytes) {
             errorEnEntrega(muyGrande(tarea.maximo_bytes));
@@ -165,14 +155,11 @@ function crearTareaDelAlumno(acciones) {
         else pintarArchivo();
     }
 
-    // ---------- No perder lo que falta enviar
-
     /** Mira la página y no solo las variables: si ya se fue a otra pantalla del menú, no hay nada que perder. */
     function hayEscrito() {
         return $("#mi-tarea-contenido").length > 0 && (archivo !== null || comentarios.hayEscrito());
     }
 
-    /** Llama a seguir si no hay nada sin enviar, o si la persona acepta perderlo. */
     function siSePuedeSalir(seguir) {
         if(!hayEscrito()) return seguir();
         preguntarSiSePierde("Falta enviar", "Hay un archivo o un comentario sin enviar.", function() {

@@ -12,13 +12,6 @@ var ESTADOS_DE_MI_TAREA = {
     no_asignada: ["label-default", "No asignada"],
 };
 
-/**
- * La lista de Tareas del alumno (W-14): las tareas de todos sus cursos, con filtros, y los temas de cada unidad.
- * El servidor las manda ordenadas; aquí solo se filtran.
- *
- * acciones.alMostrar()            la lista pasa a ser la pantalla visible
- * acciones.alAbrirTarea(tareaId)  mostrar una tarea
- */
 function crearListaDelAlumno(acciones) {
     const RUTA = "ws/web/tareas-alumno/";
     const RECORDADO = "tareas_alumno";
@@ -44,7 +37,6 @@ function crearListaDelAlumno(acciones) {
         return lista.filter(function(uno) { return uno.id === id; })[0];
     }
 
-    /** Vuelve a pedir todo, porque entregar cambia los estados, y sigue con los mismos filtros. */
     function mostrar() {
         const pedido = ++ultimoPedido;
         acciones.alMostrar();
@@ -131,7 +123,6 @@ function crearListaDelAlumno(acciones) {
             });
             return $("<li></li>", { "class": una === unidad ? "active" : "" }).append(enlace);
         }));
-        // Descarta lo que se haya pedido de la unidad anterior
         ultimoPedidoDeTemas++;
         $("#mis-temas-lista").empty();
         $("#mis-temas-error").prop("hidden", true);
@@ -162,13 +153,10 @@ function crearListaDelAlumno(acciones) {
         );
     }
 
-    // ---------- Recordar los filtros
-
     function recordar() {
         sessionStorage.setItem(RECORDADO, JSON.stringify(elegido));
     }
 
-    /** Lo que ya no existe vuelve a lo de siempre: todos los cursos, por entregar. */
     function leerElegido() {
         elegido = JSON.parse(sessionStorage.getItem(RECORDADO)) || {};
         if(!buscar(cursos, elegido.curso)) elegido.curso = null;

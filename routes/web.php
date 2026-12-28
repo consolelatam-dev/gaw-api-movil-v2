@@ -36,7 +36,6 @@ Route::group(['prefix' => 'api/config'], function () {
     Route::get('logout', 'EntrarController@salir');
 });
 
-// Elegir una contraseña nueva con el enlace que llega por correo
 Route::post('clave', '\App\Movil\Http\ClaveEnLaWebController@pedir');
 Route::get('clave/{token}', '\App\Movil\Http\ClaveEnLaWebController@ver')->where('token', '[0-9a-f]{64}');
 Route::post('clave/{token}', '\App\Movil\Http\ClaveEnLaWebController@elegir')->where('token', '[0-9a-f]{64}');
@@ -239,7 +238,6 @@ Route::group(['middleware' => 'auth'], function () {
         //grados activos
         Route::get('grados-activos/{ciclo}', 'CicloGradosController@gradosActivos');
 
-        // Parametros: todos los roles los piden al entrar
         Route::post('parametros', 'ParametrosController@get');
 
         // WEB GAM MOBILE
@@ -388,7 +386,6 @@ Route::group(['middleware' => 'auth'], function () {
 Route::get('version', 'VersionController@index')->name('version');
 
 Route::get('{view}', function ($view) {
-    // Sin sesión solo se puede ver la pantalla de entrar
     if (Auth::guest() && $view !== 'login') {
         return redirect('/');
     }

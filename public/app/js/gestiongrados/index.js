@@ -427,7 +427,6 @@ $(document).ready(function () {
         });
     });
 
-    /** Pregunta el semestre del curso de esa fila; alElegir recibe 1 o 2 */
     function elegirSemestre(fila, alElegir) {
         preguntar({
             titulo: "Semestre del curso",
@@ -436,7 +435,6 @@ $(document).ready(function () {
         }, alElegir);
     }
 
-    /** Change semestre curso: solo se recuerda, se envía con el botón Guardar */
     $('#cursos-activos').on('click', '.elegir-semestre-curso', function () {
         var boton = $(this), fila = boton.closest('.busqueda-cursos-sin-asignar');
         elegirSemestre(fila, function (semestre) {
@@ -645,7 +643,6 @@ $(document).ready(function () {
             + '<button class="btn btn-default btn-sm btn-head-cancel-nota" data-nota="' + unidad + '" title="Volver a las notas guardadas" style="display: none;">Cancelar</button>';
     }
 
-    /** Seminario y Práctica Supervisada van por fases y sin promedio, igual que en la boleta. */
     function tituloDeNota(unidad, especial){
         return especial ? 'Fase ' + ['I', 'II', 'III', 'IV'][unidad - 1] : 'Nota ' + unidad;
     }
@@ -898,7 +895,6 @@ $(document).ready(function () {
         }, alAceptar);
     }
 
-    /** Guarda, finaliza o cierra, y vuelve a pedir la tabla. Si falla, avisa, deja lo escrito y el botón vuelve a funcionar. */
     function enviarNotas(url, datos, boton, volverAPedir){
         if(inProcess){
             $.notify({ icon: "fa fa-warning", message: "Informacion : Aun se esta procesando el registro de notas..." }, { type: "warning", z_index: 10000, delay: 5000 });
@@ -939,7 +935,7 @@ $(document).ready(function () {
             titulo: "Finalizar notas",
             texto: preguntaAntesDeFinalizar(boton.data('aprueban'), boton.data('reprueban'), $('#table-notas-alumnos').data('especial')),
             boton: "Finalizar",
-            peligro: true // Las notas ya no se editan
+            peligro: true
         }, function(){ enviarNotas("ws/web/finalizaringresonotasbimestres", datos, boton, notasByCurso); });
     });
 
@@ -951,7 +947,6 @@ $(document).ready(function () {
             + "\nYa no podrá editar las notas.";
     }
 
-    /** Vuelve a las notas que trajo el servidor y cierra la columna. No guarda nada. */
     function descartarLoEscrito(){
         $('#table-notas-alumnos, #table-recuperaciones-alumnos').find('tbody .input-nota-is-valid').each(function(){
             $(this).val($(this).attr('data-original')).prop('disabled', true).parent().parent().removeClass('has-error has-success');
@@ -970,7 +965,6 @@ $(document).ready(function () {
         siSePuedePerderLoEscrito(descartarLoEscrito);
     });
 
-    /** Cuántas notas escritas todavía no están guardadas. Solo cuenta la columna abierta de la tabla que se ve. */
     function notasSinGuardar(){
         if($('#btn-save-notas-recuperacion:visible').length > 0){
             return notasCambiadas('.input-nota-recuperacion').length;
@@ -979,7 +973,6 @@ $(document).ready(function () {
         return abierta ? notasCambiadas('.input-nota-' + abierta).length : 0;
     }
 
-    /** Llama a seguir si no hay nada que perder, o si la persona acepta perderlo. Antes lo descarta, para no volver a preguntar por lo mismo. */
     function siSePuedePerderLoEscrito(seguir){
         var cuantas = notasSinGuardar();
         if(cuantas === 0){
@@ -990,7 +983,7 @@ $(document).ready(function () {
             titulo: "Notas sin guardar",
             texto: "Hay notas sin guardar: " + cuantas + "\nSi continúa, se pierden. ¿Desea continuar?",
             boton: "Descartar",
-            peligro: true // Lo escrito no se recupera
+            peligro: true
         }, function(){
             descartarLoEscrito();
             seguir();
@@ -1179,7 +1172,6 @@ $(document).ready(function () {
         return '<h3 class="text-center" style="color:' + fila.color + '">' + fila.nota_recuperacion + '</h3>';
     }
 
-    /** Sin nota y sin cerrar todavía no aprobó ni reprobó. */
     function resultadoDeRecuperacion(fila){
         if(fila.nota_recuperacion === null && !fila.fin_ingreso_recuperaciones){
             return '<td class="text-center text-muted">Sin nota</td>';
@@ -1187,7 +1179,6 @@ $(document).ready(function () {
         return '<td class="text-center" style="color:' + fila.color + '"><h3>' + fila.resultado_recuperacion + '</h3></td>';
     }
 
-    /** Guardar no cierra: se puede corregir después. */
     $('#table-recuperaciones-alumnos thead').on('click','#btn-save-notas-recuperacion',function(e){
         e.preventDefault();
         var cambiadas = notasCambiadas('.input-nota-recuperacion');
@@ -1213,7 +1204,7 @@ $(document).ready(function () {
             titulo: "Cerrar recuperación",
             texto: preguntaAntesDeCerrar(boton.data('aprueban'), boton.data('reprueban'), boton.data('sin-nota')),
             boton: "Cerrar recuperación",
-            peligro: true // Las notas de recuperación ya no se cambian
+            peligro: true
         }, function(){ enviarNotas("ws/web/cerrar-recuperaciones", datos, boton, notasRecuperacionByCurso); });
     });
 

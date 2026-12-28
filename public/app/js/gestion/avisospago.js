@@ -6,11 +6,11 @@ $(document).ready(function () {
 		cancelado: { texto: 'Cancelado', clase: 'label-default' }
 	};
 	var $cuerpo = $('#avisos-tabla tbody');
-	var sePuedeAvisar = $('#avisos-boton').length > 0; // con los avisos apagados, la vista no trae el botón
+	var sePuedeAvisar = $('#avisos-boton').length > 0;
 	var paginador = crearPaginador($('#avisos-tabla'), $('#avisos-paginas'));
 	var consulta = 0; // para descartar una respuesta vieja si llega después de otra nueva
 	var familias = [];
-	var marcados = {}; // id del encargado => true
+	var marcados = {};
 
 	// Al cambiar un filtro se desmarca todo: nunca se avisa a alguien que quedó fuera de la lista
 	$('#avisos-cobros, #avisos-llega').on('change', filtrar);
@@ -60,7 +60,6 @@ $(document).ready(function () {
 		});
 	}
 
-	// Si no se puede consultar no se dice nada: la lista ya muestra ese error
 	function revisarEnvio() {
 		if (!sePuedeAvisar) {
 			return;
@@ -159,7 +158,7 @@ $(document).ready(function () {
 		if (familia.se_puede_avisar) {
 			$('<input type="checkbox" class="avisos-marcar">')
 				.data('id', familia.encargado.id)
-				.prop('checked', !!marcados[familia.encargado.id]) // al volver a una página, sigue marcada
+				.prop('checked', !!marcados[familia.encargado.id])
 				.attr('aria-label', 'Avisar a ' + familia.encargado.nombre)
 				.appendTo($celda);
 		}
@@ -188,7 +187,6 @@ $(document).ready(function () {
 		);
 	}
 
-	// Cada número es un enlace: en el teléfono, tocarlo abre la llamada
 	function telefonos(texto) {
 		if (!texto) {
 			return $('<small class="text-muted">').text('Sin teléfono registrado');

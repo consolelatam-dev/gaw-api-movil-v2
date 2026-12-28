@@ -67,8 +67,6 @@ $(document).ready(function(){
         sessionStorage.setItem("faltaabierta", idfalta || "");
     }
 
-    /* Listas */
-
     // En un teléfono quedan el alumno, la infracción y el botón: las demás columnas llevan hidden-xs, también en la vista
     var COLUMNAS = {
         rownum: { data: 'rownum', name: 'rownum', class: "text-center hidden-xs"},
@@ -120,8 +118,6 @@ $(document).ready(function(){
         $('#sancionespendientes-table').DataTable().ajax.reload();
     });
 
-    /* Una falta: si está pendiente se resuelve, y si ya se cerró se ve su boleta */
-
     $('#content-index,#tabla-historial-faltas').on('click','.btn-darseguimieno,.btn-verboleta,.btn-show-falta,.btn-show-boleta',function(){
         abrirFalta($(this).data('idregistro'));
     });
@@ -159,8 +155,6 @@ $(document).ready(function(){
     function direccionDeFoto(detalle){
         return 'disciplina/'+encodeURIComponent(detalle.archivo);
     }
-
-    /* Resolver una falta */
 
     var NIVELES = {
         1: { nombre: "Leve", color: "info" },
@@ -262,7 +256,6 @@ $(document).ready(function(){
 
     $('#boton-resolver-falta').on('click',function(){
         if($(this).prop('disabled')) return;
-        // Lo que está a la vista en "Sanciones asignadas" es lo que se guarda
         var sanciones = $('#sancionesasignadas .infomracionsancion').map(function(){
             return { id: $(this).data('informacion').id };
         }).get();
@@ -272,7 +265,7 @@ $(document).ready(function(){
             titulo: "Cerrar falta",
             texto: "No escribiste una resolución ni elegiste sanciones. ¿Cerrarla igual?",
             boton: "Cerrar falta",
-            peligro: true // Una falta cerrada no se vuelve a abrir
+            peligro: true
         }, function(){ cerrarFalta(resolucion, sanciones); });
     });
 
@@ -293,8 +286,6 @@ $(document).ready(function(){
             boton.prop('disabled', false);
         });
     }
-
-    /* Boleta */
 
     function pintarBoleta(datos){
         var estudiante = datos.informacionestudiante.estudiante, falta = datos.informacionfalta;
@@ -345,8 +336,6 @@ $(document).ready(function(){
 	          	}
 	        });
 		})
-
-    /* Al entrar o recargar: la falta que estaba abierta, o las listas */
 
     var abierta = sessionStorage.getItem("faltaabierta");
     if(abierta) abrirFalta(abierta, verListas);

@@ -17,12 +17,10 @@
 </div>
 <div class="content content-bordered" id="estudiante-contenedor-pantallas">
     <div class="block">
-        <!-- Lista de tareas y temas -->
         <div class="ocultar-pantalla" id="contenido-estudiante-tareas">
             @include('layouts/e_learning/dashboard/tareas_del_alumno')
         </div>
 
-        <!-- Una tarea, con su entrega y sus comentarios -->
         <div class="ocultar-pantalla" id="contenido-estudiante-una-tarea">
             @include('layouts/e_learning/dashboard/una_tarea_del_alumno')
         </div>

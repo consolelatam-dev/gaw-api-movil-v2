@@ -1,4 +1,3 @@
-{{-- Lo comparten Estudiantes y Profesores: envía el enlace para elegir una contraseña nueva --}}
 <div class="modal fade" id="modal-enlace-de-clave" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

@@ -26,7 +26,6 @@ $(function() {
         alVolver: listaDeTareas.mostrar,
     });
 
-    // Al recargar la página se sigue en la tarea abierta. Si no hay ninguna, en la lista
     const guardado = JSON.parse(sessionStorage.getItem("contenidoactivo"));
     if(guardado && guardado.contenido === "#contenido-estudiante-una-tarea" && guardado.data && guardado.data.tareaId) {
         pantallaDeTarea.abrir(guardado.data.tareaId);
@@ -45,7 +44,6 @@ $(function() {
             .hide().removeClass("ocultar-pantalla");
     }
 
-    // Al volver del chat
     $("#contenido-estudiante-vista-contactos #regreso-inicio, #contenido-estudiante-vista-chat-personal #regreso-inicio").on("click", function() {
         listaDeTareas.mostrar();
         $("#contenido-estudiante-boton-contactos").show();

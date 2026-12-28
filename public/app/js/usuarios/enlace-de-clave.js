@@ -1,4 +1,3 @@
-// El botón de la llave en Estudiantes y Profesores. No cambia la contraseña: envía un enlace para que la persona elija una.
 $(document).ready(function () {
     var correo = '';
 

@@ -1,12 +1,3 @@
-/**
- * La lista de Tareas del docente: elegir grado, curso y unidad, y ver las tareas agrupadas por tema.
- * Las ventanas de crear, editar y asignar están en ventanas-de-tareas.js. Una tarea, con sus entregas, en tarea-del-docente.js.
- * Las otras partes reciben el aviso por "acciones".
- *
- * acciones.alMostrar()          la lista pasa a ser la pantalla visible
- * acciones.alAbrirTarea(tareaId)  mostrar una tarea, con sus entregas
- * acciones.alCrearTema(unidadId), acciones.alCrearTarea(unidadId), acciones.alEditarTema(tema)   abrir la ventana
- */
 function crearListaDeTareas(acciones) {
     const RECORDADO = "tareas_docente";
     let clases = [];
@@ -38,7 +29,6 @@ function crearListaDeTareas(acciones) {
         $("#tareas-docente-aviso").text(texto || "").prop("hidden", !texto);
     }
 
-    /** Vuelve a pedir todo, porque calificar o editar cambia los números, y sigue en la misma clase y unidad. */
     function mostrar() {
         acciones.alMostrar();
         vaciarTabla();
@@ -57,7 +47,6 @@ function crearListaDeTareas(acciones) {
         }, mostrar);
     }
 
-    /** Un grado por cada sección, en el orden en que llegan las clases. */
     function pintarGrados() {
         const grados = [];
         clases.forEach(function(una) {
@@ -94,7 +83,6 @@ function crearListaDeTareas(acciones) {
         pintarUnidades();
         vaciarTabla();
         if(!unidad) {
-            // Descarta lo que se haya pedido de la clase anterior
             ultimoPedido++;
             $("#tareas-docente-error").prop("hidden", true);
             avisar("Este curso no tiene unidades abiertas.");
