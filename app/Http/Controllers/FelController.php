@@ -17,15 +17,36 @@ class FelController extends Controller
 
     public function certificar($id)
     {
+        // Un turno por recibo, para no mandarlo dos veces a la vez. No se bloquea la fila con lockForUpdate
+        // porque los cobros también bloquean los recibos, y se frenarían mientras la SAT responde
+        $turno = 'certificar-recibo-' . \DB::getDatabaseName() . '-' . (int) $id;
+        $tengoElTurno = false;
 
         try
         {
+            $tengoElTurno = \DB::selectOne('select get_lock(?, 0) as tomado', [$turno])->tomado == 1;
+
+            if (!$tengoElTurno) {
+                $this->result = false;
+                $this->message = "El recibo ya se está certificando. Espera un momento y revisa la lista.";
+
+                return; // La respuesta la arma el finally
+            }
+
             \DB::beginTransaction();
 
             $recibo = Recibos::find($id);
 
+            if ($recibo && ($recibo->certificate || $recibo->estado == 0)) {
+                \DB::rollback();
+                $this->result = false;
+                $this->message = "El recibo #" . $recibo->no_recibo . ($recibo->certificate ? " ya estaba certificado." : " está anulado.");
+
+                return; // La respuesta la arma el finally
+            }
+
             if (session()->get('PARAMETROS')['EMISOR_FEL'] === "TRUE") {
-                $fel = new ReciboFelImpl();
+                $fel = app(ReciboFelImpl::class);
                 $responseFel = $fel->toSign($recibo);
                 Log::info($responseFel);
                 if (!$responseFel['resultado']) {
@@ -57,6 +78,10 @@ class FelController extends Controller
             $this->result = false;
             $this->statusCode = 200;
         } finally {
+            if ($tengoElTurno) {
+                \DB::selectOne('select release_lock(?) as soltado', [$turno]);
+            }
+
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
