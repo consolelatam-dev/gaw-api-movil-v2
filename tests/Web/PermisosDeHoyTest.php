@@ -9,10 +9,6 @@ require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/../Movil/ClasesDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/**
- * Fijan quién entra a cada ruta de la web. "Defecto" en el nombre: hoy está mal, y lo cambia una rebanada
- * junto con su prueba. Las demás no se tocan. La W-02 cerró las rutas de administración. Las de Disciplina están en DisciplinaTest.
- */
 class PermisosDeHoyTest extends TestCase
 {
     use ClasesDePrueba;
@@ -44,7 +40,7 @@ class PermisosDeHoyTest extends TestCase
 
         $this->comoRol($rol)->post('ws/web/parametros');
 
-        // Los paneles y reportes los leen de la sesión: esto tiene que seguir igual al cerrar S-21
+        // Los paneles y reportes los leen de la sesión: esto tiene que seguir igual
         $this->assertSame('TRUE', session('PARAMETROS')['DECIMALES_REPORTE_NOTAS']);
     }
 
@@ -80,7 +76,6 @@ class PermisosDeHoyTest extends TestCase
 
         $this->get('ws/web/datosestudiante/' . Hashids::encode($alumno));
 
-        // La pantalla de inscripción usa los decimales
         $this->assertEquals(['DECIMALES_REPORTE_NOTAS' => 'TRUE'], $this->cuerpo()['records']['parametros']);
     }
 
@@ -96,7 +91,6 @@ class PermisosDeHoyTest extends TestCase
         $this->assertSame('TRUE', session('PARAMETROS')['IMPRIMIR_RECIBO']);
     }
 
-    /** Los nueve de la ventana "Editar ajustes". Si se agrega uno a la ventana, va también en ParametroUpdateRequest. */
     public function testSeCambianTodosLosAjustesDeLaVentana()
     {
         preg_match_all('/parametro: "([A-Z_]+)"/', file_get_contents(resource_path('views/script.blade.php')), $enLaVentana);
@@ -149,7 +143,6 @@ class PermisosDeHoyTest extends TestCase
         $this->assertNotNull(DB::table('ciclos')->where('id', $id)->value('deleted_at'));
     }
 
-    /** Es de un programa de escritorio y no pide sesión: solo puede leer (S-24). */
     public function testDesdeElEscritorioLosCiclosSoloSeLeen()
     {
         $id = $this->ciclo(2049);

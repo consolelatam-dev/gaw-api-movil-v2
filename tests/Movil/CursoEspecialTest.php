@@ -7,7 +7,6 @@ require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 require_once __DIR__ . '/ClasesDePrueba.php';
 
-/** W-08b: Seminario y Práctica Supervisada muestran cuatro fases y ningún promedio, igual que en la boleta. */
 class CursoEspecialTest extends TestCase
 {
     use ClasesDePrueba;
@@ -16,8 +15,6 @@ class CursoEspecialTest extends TestCase
     use FamiliaDePrueba;
 
     /**
-     * Regla 1
-     *
      * @dataProvider cursos
      */
     public function testHacenFaltaElNombreYLaMarca($nombre, $afectaPromedio, $esperado)
@@ -41,7 +38,6 @@ class CursoEspecialTest extends TestCase
         ];
     }
 
-    /** Reglas 2 y 7: cuatro fases en un grado de tres unidades, y el otro curso sigue igual. */
     public function testLaFamiliaVeLasCuatroFasesSinPromedio()
     {
         list($marta, $ana, $ficha) = $this->familia('Ana', null, 3);
@@ -58,7 +54,6 @@ class CursoEspecialTest extends TestCase
         ], $this->cuerpo()['cursos']);
     }
 
-    /** Regla 4 */
     public function testElDocenteVeYCargaLaCuartaFaseEnUnGradoDeTres()
     {
         list($mario, $clase, $ana, $ficha) = $this->docenteConClase('Ana', 3);

@@ -9,7 +9,6 @@ require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/../Movil/ClasesDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/** Pruebas de caracterización: quién ve y quién carga HOY las notas de una clase en la web. Ver PermisosDeHoyTest. */
 class NotasQuienEntraHoyTest extends TestCase
 {
     use ClasesDePrueba;

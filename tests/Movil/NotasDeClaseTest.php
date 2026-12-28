@@ -6,7 +6,6 @@ require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 require_once __DIR__ . '/ClasesDePrueba.php';
 
-/** Reglas 1 a 11 de la etapa 6: el docente ve las notas de una clase suya. */
 class NotasDeClaseTest extends TestCase
 {
     use ClasesDePrueba;
@@ -30,7 +29,6 @@ class NotasDeClaseTest extends TestCase
             'clase' => $clase, 'ciclo' => $this->anio(), 'curso' => 'Lectura', 'grado' => 'Tercero A', 'unidades' => 3,
             'especial' => false, 'cerrada' => false,
             'alumnos' => [
-                // Un 0 cargado cuenta; la cuarta unidad no existe en un grado de 3
                 ['id' => $ana, 'nombres' => 'Ana', 'apellidos' => 'Pérez', 'notas' => [80, 0, null], 'promedio' => 40, 'cerrada' => false],
                 ['id' => $beto, 'nombres' => 'Beto', 'apellidos' => 'Pérez', 'notas' => [59, 60, null], 'promedio' => 60, 'cerrada' => false],
                 ['id' => $ciro, 'nombres' => 'Ciro', 'apellidos' => 'Pérez', 'notas' => [null, null, null], 'promedio' => null, 'cerrada' => false],
@@ -100,7 +98,6 @@ class NotasDeClaseTest extends TestCase
 
         $rosa = $this->crearPersona('Rosa', 3);
         $otras = [
-            // Misma sección y misma materia que una suya, pero de otro docente (S-09)
             $this->curso($ficha, 'Lectura', ['user_id' => $rosa]),
             $this->curso($ficha, 'Desactivado', ['user_id' => $mario, 'estado' => 0]),
             $this->curso($ficha, 'Borrado', ['user_id' => $mario, 'deleted_at' => '2026-01-01 00:00:00']),

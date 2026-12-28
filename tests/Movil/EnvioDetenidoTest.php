@@ -16,7 +16,6 @@ class EnviadorQueNoSeUsa implements Enviador
     }
 }
 
-/** Reglas 36 a 43 de la etapa 4: Cobranza alerta si el envío automático dejó de correr. */
 class EnvioDetenidoTest extends TestCase
 {
     use DatabaseTransactions;
@@ -60,7 +59,6 @@ class EnvioDetenidoTest extends TestCase
 
     public function testSiElComandoFallaNoSeAnota()
     {
-        // Como en un servidor sin la credencial de Firebase
         $this->app->forgetInstance(Enviador::class);
         try {
             $this->assertNotSame(0, $this->comando());

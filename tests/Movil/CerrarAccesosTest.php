@@ -8,7 +8,6 @@ use Junity\Hashids\Facades\Hashids;
 
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Code review 2, regla 3: cambiar la contraseña, por cualquier camino, cierra todo lo que estaba abierto. */
 class CerrarAccesosTest extends TestCase
 {
     use DatabaseTransactions;
@@ -129,7 +128,6 @@ class CerrarAccesosTest extends TestCase
         return $id;
     }
 
-    /** Una sesión de la app con su teléfono, la de Flutter y un enlace sin usar. */
     private function abrirTodo($id)
     {
         $this->telefono($id, hash('sha256', $this->token($id)), "tel-$id");

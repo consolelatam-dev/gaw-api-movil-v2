@@ -9,9 +9,6 @@ require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/../Movil/ClasesDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/**
- * "Esta clase es mía" (W-05): el docente toca notas solo en sus clases, y administración en todas.
- */
 class NotasDeOtraClaseTest extends TestCase
 {
     use ClasesDePrueba;
@@ -105,7 +102,6 @@ class NotasDeOtraClaseTest extends TestCase
         $propia = $this->notaDe($ficha, $suya);
 
         $this->permitirPerderUnCurso();
-        // Con las dos perdidas tendría dos cursos: la ajena queda sin reprobar
         $this->reprobar($propia);
 
         $this->assertFalse($this->recuperar($otro, $suya, [$propia, $ajena], 95));
@@ -206,7 +202,6 @@ class NotasDeOtraClaseTest extends TestCase
     {
         $this->permitirPerderUnCurso();
         $nota = $this->notaDe($ficha, $clase);
-        // W-08: solo se finaliza una clase completa
         $this->ponerNotas($ficha, $clase, [null, 40, 40, 40]);
 
         $this->assertTrue($this->cargar($usuario, $clase, $nota, 40));
@@ -220,7 +215,6 @@ class NotasDeOtraClaseTest extends TestCase
         ]);
     }
 
-    /** Da la misma materia que la clase, en una sección de otro año. */
     private function docenteDeLaMismaMateria($clase, $ficha)
     {
         $otro = $this->usuario(3);
@@ -242,7 +236,6 @@ class NotasDeOtraClaseTest extends TestCase
         return DB::table('notas')->where('id', $nota)->first();
     }
 
-    /** W-10: sin derecho a recuperación no se guarda. */
     private function permitirPerderUnCurso()
     {
         DB::table('grados')->update(['min_cursos_perder' => 1]);

@@ -9,7 +9,6 @@ require_once __DIR__ . '/../Movil/ClasesDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 require_once __DIR__ . '/SeccionConNotas.php';
 
-/** Recuperación (W-10): guardar y cerrar por separado. Ana y Beto perdieron Ciencias; Carla está retirada. */
 class RecuperacionTest extends TestCase
 {
     use ClasesDePrueba;
@@ -112,7 +111,6 @@ class RecuperacionTest extends TestCase
         $this->assertFalse($this->ver()['manage']);
     }
 
-    /** Los datos de antes pueden tener unas cerradas y otras no. */
     public function testConUnaCerradaLaOtraSeSigueCargando()
     {
         $this->cambiarFila('Ana', 'Ciencias', ['nota_recuperacion' => 0, 'finalizar_ingreso_recuperaciones' => 1]);
@@ -154,7 +152,6 @@ class RecuperacionTest extends TestCase
         $this->assertNull($this->filaDe('Beto', 'Ciencias')->nota_recuperacion);
     }
 
-    /** Revisión 1, regla 2: si la tabla que se ve es de otra clase, o es vieja, no se cierra nada. */
     public function testCerrarExigeLosAlumnosQueSeVen()
     {
         $otra = [$this->idCodificado('Ana', 'Lectura'), $this->idCodificado('Beto', 'Lectura')];
@@ -169,8 +166,6 @@ class RecuperacionTest extends TestCase
     }
 
     /**
-     * Revisión 1, regla 5.
-     *
      * @dataProvider loQueCambiaLaRecuperacion
      */
     public function testBloqueaLaClaseAntesDeLeerSusNotas($accion)
@@ -233,7 +228,6 @@ class RecuperacionTest extends TestCase
         return $this->mandar('asignar-notas-recuperaciones', ['notas' => json_encode($filas)]);
     }
 
-    /** Como la pantalla: manda las que se ven y todavía se pueden cambiar. */
     private function cerrar(array $vistas = null)
     {
         $vistas = $vistas === null ? $this->abiertasQueSeVen() : $vistas;

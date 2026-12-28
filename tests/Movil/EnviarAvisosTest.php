@@ -9,7 +9,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Anota lo que se le pide enviar y responde lo que la prueba diga. Por defecto, acepta todo. */
 class EnviadorDePrueba implements Enviador
 {
     public $enviados = [];
@@ -29,7 +28,6 @@ class EnviadorDePrueba implements Enviador
     }
 }
 
-/** Reglas 8 a 13 de la etapa 4: cómo sale un aviso de pago. */
 class EnviarAvisosTest extends TestCase
 {
     use DatabaseTransactions;
@@ -188,7 +186,6 @@ class EnviarAvisosTest extends TestCase
 
         $this->assertSame(['enviado' => 100], $this->enviar('today 10:00'));
 
-        // 100 para anotar cada resultado; el resto no crece con el grupo
         $this->assertLessThanOrEqual(110, count(DB::getQueryLog()));
         $this->assertSame(['enviado' => 1], $this->enviar('today 10:01'));
         $this->assertCount(101, array_unique($this->enviador->enviados));

@@ -9,11 +9,6 @@ require_once __DIR__ . '/../Movil/ClasesDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 require_once __DIR__ . '/SeccionConNotas.php';
 
-/**
- * Pruebas de caracterización (W-07): qué notas muestran HOY el panel del encargado y la ficha de inscripción. El alumno ve las
- * suyas con otras reglas desde la W-15: NotasYSolvenciaDelAlumnoTest.
- * Junto con ReportesDeNotasTest, son todas las pantallas de la web que leen las notas de unidad.
- */
 class PanelYFichaConNotasTest extends TestCase
 {
     use ClasesDePrueba;

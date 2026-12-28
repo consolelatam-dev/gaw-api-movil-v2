@@ -1,6 +1,5 @@
 <?php
 
-/** Una clase con docente y alumnos, y sus notas de unidad. Lo usan ver (B-24) y cargar (B-25). */
 trait ClasesDePrueba
 {
     /** @return array [id del docente, id de la clase, id del alumno, id de su inscripción] */
@@ -12,7 +11,6 @@ trait ClasesDePrueba
         return [$docente, $this->curso($ficha, 'Lectura', ['user_id' => $docente]), $alumnoId, $ficha];
     }
 
-    /** Un alumno más en la misma sección que la inscripción dada, todavía sin fila de notas. */
     private function alumnoEn($fichaId, $nombre)
     {
         $id = $this->crearPersona($nombre, 5);
@@ -28,7 +26,6 @@ trait ClasesDePrueba
         return DB::table('ficha_inscripciones')->where('estudiante_id', $alumnoId)->value('id');
     }
 
-    /** Crea la fila si no existe; la que crea curso() viene vacía. */
     private function ponerNotas($fichaId, $claseId, array $notas)
     {
         $columnas = [];

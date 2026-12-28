@@ -59,7 +59,6 @@ class ErroresTest extends TestCase
         $cuerpo = json_decode($this->response->getContent(), true);
 
         $this->assertEquals($codigo, $cuerpo['error']['codigo']);
-        // El texto del mensaje puede cambiar: solo se exige que exista
         $this->assertNotEmpty($cuerpo['error']['mensaje']);
     }
 }

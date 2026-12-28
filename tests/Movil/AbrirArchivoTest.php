@@ -9,7 +9,6 @@ require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 require_once __DIR__ . '/EntregasDePrueba.php';
 
-/** Reglas 108 a 115 de la etapa 7: las entregas se abren con un enlace que vence. */
 class AbrirArchivoTest extends TestCase
 {
     use DatabaseTransactions;
@@ -93,7 +92,6 @@ class AbrirArchivoTest extends TestCase
         $noEncargado = $this->crearPersona('Tío', 6);
         $this->vincular($ana, $noEncargado, ['es_encargado' => 0]);
         $otros = [$this->hermano('Luis'), $this->familia('Eva')[0], $exEncargado, $noEncargado];
-        // Administración, secretaría y otro docente
         foreach ([1, 2, 3] as $rol) {
             $otros[] = $this->crearPersona("Rol $rol", $rol);
         }
@@ -126,7 +124,6 @@ class AbrirArchivoTest extends TestCase
         $this->assertNotEmpty($firma['X-Amz-Signature']);
         $this->assertLessThanOrEqual(300, $firma['X-Amz-Expires']);
         $this->assertGreaterThan(290, $firma['X-Amz-Expires']);
-        // Lo que no está en este almacén no se puede firmar
         $this->assertEquals('http://otro/a.pdf', $almacen->enlace('http://otro/a.pdf', new DateTimeImmutable('+5 minutes')));
     }
 

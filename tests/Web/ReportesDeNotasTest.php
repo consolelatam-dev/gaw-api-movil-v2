@@ -11,7 +11,7 @@ require_once __DIR__ . '/UsuariosDePrueba.php';
 require_once __DIR__ . '/SeccionConNotas.php';
 
 /**
- * Pruebas de caracterización (W-06): qué sale HOY en boletas, consolidados y cuadro de honor con las mismas notas.
+ * Pruebas de caracterización: qué sale HOY en boletas, consolidados y cuadro de honor con las mismas notas.
  * Son la red de la etapa de notas: si una falla al cambiar cómo se guardan, se corrige el código y no la prueba.
  * Las que dicen "Defecto" fijan algo que está mal, para notar si cambia sin querer.
  */
@@ -144,8 +144,7 @@ class ReportesDeNotasTest extends TestCase
     }
 
     /**
-     * La prueba que sostiene la W-07: cuando la pantalla deje de guardar ceros, la base va a tener vacías
-     * donde hoy hay 0, y ningún reporte tiene que notarlo.
+     * Con una unidad vacía donde antes había un 0, ningún reporte tiene que notarlo.
      *
      * @dataProvider unidades
      */

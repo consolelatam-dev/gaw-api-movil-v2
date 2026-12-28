@@ -9,7 +9,6 @@ require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 require_once __DIR__ . '/EntregasDePrueba.php';
 
-/** Reglas 59 a 66 de la etapa 7: el alumno cambia su entrega mientras no esté calificada ni vencida. */
 class CambiarEntregaTest extends TestCase
 {
     use DatabaseTransactions;
@@ -47,7 +46,6 @@ class CambiarEntregaTest extends TestCase
         $this->assertEquals(['entregada', null, 'final.pdf'], [$cuerpo['estado'], $cuerpo['nota'], $cuerpo['archivo']]);
         $guardada = DB::table('assigned_tasks')->where('task_id', $tarea)->first();
         $this->assertEquals([2, 'http://archivos/gam/' . $this->almacen->guardados[0], 'application/pdf'], [$guardada->status, $guardada->path, $guardada->mime]);
-        // La fecha pasa a ser la del cambio (regla 62)
         $this->assertGreaterThan('2020-01-01 10:00:00', $guardada->delivered_at);
         $this->assertEquals([self::VIEJO], $this->almacen->borrados);
 

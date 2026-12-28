@@ -7,7 +7,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 1 a 13 de la etapa 7: qué cursos, temas y tareas ve un alumno. */
 class CursosTest extends TestCase
 {
     use DatabaseTransactions;
@@ -83,7 +82,6 @@ class CursosTest extends TestCase
         $this->assertEquals($de2027, $ver('2027-01-01')->id);
         $this->assertNull($ver('2028-01-01'));
 
-        // Dos inscripciones del mismo año: la más nueva. Una retirada no cuenta
         $masNueva = $this->inscribir($ana, 2026);
         $this->inscribir($ana, 2026, 2);
         $this->assertEquals($masNueva, $ver('2026-12-31')->id);

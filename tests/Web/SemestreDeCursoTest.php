@@ -7,7 +7,6 @@ require_once __DIR__ . '/../Movil/CursosDePrueba.php';
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/** Un curso va en el semestre 1 o en el 2: con otro valor no sale en ninguna pestaña ni en la boleta. */
 class SemestreDeCursoTest extends TestCase
 {
     use CursosDePrueba;
@@ -40,7 +39,6 @@ class SemestreDeCursoTest extends TestCase
         $seccion = $this->seccion($this->anio(), 4);
         list($fisica, $quimica, $musica) = [$this->materia('Física'), $this->materia('Química'), $this->materia('Música')];
 
-        // Un grado que no es semestral no manda el semestre
         $respuesta = $this->asignarCursos($seccion, [[$fisica, 1], [$quimica, '2'], [$musica]]);
 
         $this->assertTrue($respuesta['result']);

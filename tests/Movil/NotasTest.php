@@ -6,7 +6,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 1 a 13 de la etapa 2: quién ve qué notas, y cuándo se bloquean. */
 class NotasTest extends TestCase
 {
     use DatabaseTransactions;
@@ -160,7 +159,6 @@ class NotasTest extends TestCase
         $this->assertEquals(2026, $ver('2026-12-31')['inscripcion']->ciclo);
         $this->assertEquals(2026, $ver('2027-01-15')['inscripcion']->ciclo);
 
-        // Una deuda del ciclo nuevo no bloquea las notas del anterior
         $this->cobrar($nueva, '2027-01-05');
         $this->assertFalse($ver('2027-01-15')['inscripcion']->bloqueada);
 

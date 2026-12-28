@@ -4,7 +4,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 18 a 26 de la etapa 3: el resumen de lo vencido de todos los hijos. */
 class InicioTest extends TestCase
 {
     use DatabaseTransactions;
@@ -39,7 +38,6 @@ class InicioTest extends TestCase
         $this->cobrar($ficha, $ayer);
         $this->cobrar($anterior, $this->dia('-400 days'), ['monto' => 100]);
         $this->cobrar($ficha, $ayer, ['estado' => 4, 'monto' => 195]);
-        // Nada de esto está vencido
         $this->cobrar($ficha, $ayer, ['estado' => 1]);
         $this->cobrar($ficha, $ayer, ['estado' => 2]);
         $this->cobrar($ficha, $ayer, ['monto' => 0]);

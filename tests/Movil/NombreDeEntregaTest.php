@@ -7,7 +7,6 @@ use App\Movil\Nucleo\Entregas\TareaPorEntregar;
 
 require_once __DIR__ . '/EntregasDePrueba.php';
 
-/** Reglas 98 a 100 de la etapa 7 (B-11): dos entregas nunca quedan con el mismo archivo. */
 class NombreDeEntregaTest extends TestCase
 {
     private $almacen;
@@ -50,7 +49,6 @@ class NombreDeEntregaTest extends TestCase
         $this->assertEquals('mi_tarea.pdf', (new Entrega(2, null, null, $direccion))->archivo);
     }
 
-    /** Code review 2, regla 4 */
     public function testQuitaLosEmojisYNoAceptaUnaExtensionInventada()
     {
         $casos = [

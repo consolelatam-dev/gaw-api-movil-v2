@@ -2,7 +2,6 @@
 
 use App\User;
 
-/** Entrar en la web con un rol, sin pasar por la contraseña. Se usa junto con FamiliaDePrueba. */
 trait UsuariosDePrueba
 {
     private function usuario($rol)

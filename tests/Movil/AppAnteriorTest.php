@@ -1,6 +1,5 @@
 <?php
 
-/** El interruptor que deja sin servicio a la app Flutter. Ninguna de estas peticiones llega a la base. */
 class AppAnteriorTest extends TestCase
 {
     const APP_NUEVA = ['App-Version' => 10];
@@ -56,7 +55,6 @@ class AppAnteriorTest extends TestCase
         }
     }
 
-    /** La llama el servidor del chat, que la web todavía usa. */
     public function testElChatSigueAvisandoQuienEstaConectado()
     {
         $this->apagar(true);
@@ -100,7 +98,6 @@ class AppAnteriorTest extends TestCase
         config(['movil.apagar_app_anterior' => $valor]);
     }
 
-    /** Sin datos ni sesión, la API anterior contesta 400 con su formato de siempre: la petición llegó. */
     private function comprobarQueAtiende()
     {
         $this->assertResponseStatus(400);

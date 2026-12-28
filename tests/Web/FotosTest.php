@@ -7,7 +7,6 @@ require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 require_once __DIR__ . '/FotosDePrueba.php';
 
-/** Los siete lugares que guardan fotos (S-20, reglas de la W-03 en R-64). */
 class FotosTest extends TestCase
 {
     use DatabaseTransactions;
@@ -213,8 +212,6 @@ class FotosTest extends TestCase
         $this->assertNull($this->anotada('usuarios'));
     }
 
-    // Cada lugar, como lo pide su pantalla. $vieja es la foto que ya tenía el usuario
-
     private function enMiCuenta($foto, $vieja = null)
     {
         $id = $this->conFoto(5, $vieja);
@@ -222,7 +219,6 @@ class FotosTest extends TestCase
         $this->mandar('ws/web/mi-cuenta', ['direccion' => 'Zona nueva'], $foto);
     }
 
-    /** Mi cuenta responde como las rutas nuevas. Se lleva a la forma de las demás para compartir las pruebas. */
     private function cuerpo()
     {
         $cuerpo = $this->cuerpoComoLlego();
@@ -295,7 +291,6 @@ class FotosTest extends TestCase
         $this->assertSame([], $this->guardadas($carpeta));
     }
 
-    /** Para no depender de la configuración de PHP del contenedor. */
     private function topeDelServidor($bytes, $descartado = false)
     {
         $tope = $this->getMockBuilder(App\Movil\Http\TopeDeSubida::class)->setMethods(['bytes', 'pedidoDescartado'])->getMock();
@@ -304,7 +299,6 @@ class FotosTest extends TestCase
         $this->app->instance(App\Movil\Http\TopeDeSubida::class, $tope);
     }
 
-    /** El nombre que quedó en la base, para el usuario o la falta de esta prueba. */
     private function anotada($carpeta)
     {
         return $carpeta === 'usuarios'

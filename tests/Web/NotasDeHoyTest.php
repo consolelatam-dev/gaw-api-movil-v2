@@ -9,10 +9,6 @@ require_once __DIR__ . '/../Movil/ClasesDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 require_once __DIR__ . '/SeccionConNotas.php';
 
-/**
- * Qué hace el servidor cuando el docente ve, guarda y finaliza notas. La recuperación está en RecuperacionTest.
- * Las que dicen "Defecto" van a cambiar, cada una en la rebanada que indica. Las demás no. Las de la W-07 ya cambiaron.
- */
 class NotasDeHoyTest extends TestCase
 {
     use ClasesDePrueba;
@@ -22,7 +18,7 @@ class NotasDeHoyTest extends TestCase
     use SeccionConNotas;
     use UsuariosDePrueba;
 
-    /** W-07: sin nota llega como null, no como 0. El promedio las sigue contando como 0, igual que la boleta. */
+    /** Sin nota llega como null, no como 0. El promedio las sigue contando como 0, igual que la boleta. */
     public function testUnaNotaVaciaLlegaVaciaALaPantalla()
     {
         $this->crearSeccionConNotas();
@@ -52,7 +48,6 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame([80, 70, 90, 100], $this->notas('Ana', 'Lectura'));
     }
 
-    /** W-07: borrar una nota la deja sin nota, y un 0 es una nota. */
     public function testGuardarVacioDejaSinNotaYUnCeroEsCero()
     {
         $this->crearSeccionConNotas();
@@ -65,7 +60,7 @@ class NotasDeHoyTest extends TestCase
     }
 
     /**
-     * W-07: si una no es un entero de 0 a 100, no se guarda ninguna y dice de quién es.
+     * Si una no es un entero de 0 a 100, no se guarda ninguna y dice de quién es.
      *
      * @dataProvider notasInvalidas
      */
@@ -86,7 +81,6 @@ class NotasDeHoyTest extends TestCase
         return [[101], ['150'], [-5], ['59.5'], [59.5], ['null'], ['8a'], [' '], ["70\n"], [true], [[70]]];
     }
 
-    /** W-07: también para administración. */
     public function testNoGuardaEnUnaClaseYaFinalizada()
     {
         $this->crearSeccionConNotas();
@@ -100,7 +94,6 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame(80, $this->filaDe('Ana', 'Lectura')->nota1);
     }
 
-    /** W-07: se finaliza solo si ningún inscrito tiene una unidad vacía, aunque la última esté completa. */
     public function testUnaVaciaEnCualquierUnidadImpideFinalizar()
     {
         $this->crearSeccionConNotas();
@@ -109,7 +102,6 @@ class NotasDeHoyTest extends TestCase
         $this->assertFalse($this->verClase('Lectura')['can_close_added_notas']);
     }
 
-    /** W-07: cualquier unidad, sin orden, hasta finalizar. */
     public function testQueSePuedeCargarSegunLoQueFalta()
     {
         $this->crearSeccionConNotas();
@@ -137,7 +129,6 @@ class NotasDeHoyTest extends TestCase
         $this->assertFalse($this->verClase('Lectura')['can_close_added_notas']);
     }
 
-    /** W-08: se exigen las unidades del grado, no siempre cuatro. */
     public function testUnGradoDeTresUnidadesSeFinalizaSinLaNotaCuatro()
     {
         $this->crearSeccionConNotas(3);
@@ -170,7 +161,6 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame([1, 1], $this->cierre('Ana', 'Lectura'));
     }
 
-    /** W-08b: la tabla muestra las cuatro fases aunque el grado tenga tres unidades. Finalizar sigue calculando igual. */
     public function testUnCursoEspecialTieneCuatroFases()
     {
         $this->crearSeccionConNotas(3);
@@ -188,7 +178,6 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame([1, 1], $this->cierre('Beto', 'Seminario'));
     }
 
-    /** Revisión 1, regla 4: un curso especial se finaliza con sus cuatro fases, aunque el grado tenga tres unidades. */
     public function testUnCursoEspecialNoSeFinalizaSinLaFaseCuatro()
     {
         $this->crearSeccionConNotas(3);
@@ -204,7 +193,7 @@ class NotasDeHoyTest extends TestCase
         $this->assertTrue($this->finalizar('Seminario', ['Ana', 'Beto']));
     }
 
-    /** Revisión 1, regla 1: inscribir a alguien en una clase finalizada no reabre las notas de los demás. */
+    /** Inscribir a alguien en una clase finalizada no reabre las notas de los demás. */
     public function testUnInscritoNuevoNoReabreLasNotasFinalizadas()
     {
         $this->crearSeccionConNotas();
@@ -221,7 +210,7 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame([70, null, null, null], $this->notas('Dora', 'Lectura'));
     }
 
-    /** Revisión 1, regla 1: ni recalcula ni frena por lo que ya está finalizado, aunque de antes tenga una unidad vacía. */
+    /** Ni recalcula ni frena por lo que ya está finalizado, aunque de antes tenga una unidad vacía. */
     public function testFinalizarDeNuevoTocaSoloAlInscritoNuevo()
     {
         $this->crearSeccionConNotas();
@@ -240,7 +229,7 @@ class NotasDeHoyTest extends TestCase
     }
 
     /**
-     * Revisión 1, regla 5: la clase se bloquea antes de leer las notas. Así, lo que se revisa es lo que se guarda.
+     * La clase se bloquea antes de leer las notas. Así, lo que se revisa es lo que se guarda.
      *
      * @dataProvider loQueCambiaLaClase
      */
@@ -260,7 +249,6 @@ class NotasDeHoyTest extends TestCase
         return [['guardar'], ['finalizar']];
     }
 
-    /** W-08: lo que la pantalla muestra antes de confirmar es lo que después queda guardado. */
     public function testDiceCuantosApruebanAntesDeFinalizar()
     {
         $this->crearSeccionConNotas();
@@ -274,7 +262,6 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame([0, 1], $this->cierre('Beto', 'Lectura'));
     }
 
-    /** W-08: una pantalla abierta desde antes puede no traer a quien se inscribió después. */
     public function testFinalizaATodosLosInscritosAunqueLaListaTraigaUno()
     {
         $this->crearSeccionConNotas();
@@ -322,7 +309,6 @@ class NotasDeHoyTest extends TestCase
         $this->assertSame([1, 1], $this->cierre('Ana', 'Lectura'));
     }
 
-    /** W-08: el servidor revisa a toda la clase, no solo a los que manda la pantalla, y dice de quién falta. */
     public function testConNotasVaciasNoFinalizaANadie()
     {
         $this->crearSeccionConNotas();
@@ -382,7 +368,6 @@ class NotasDeHoyTest extends TestCase
         ];
     }
 
-    /** Como la inscripción: crea la ficha y una fila de notas vacía, sin mirar si la clase ya se finalizó. */
     private function inscribirNuevo($nombre, $clase)
     {
         $this->fichas[$nombre] = $this->fichaDe($this->alumnoEn($this->fichas['Ana'], $nombre));

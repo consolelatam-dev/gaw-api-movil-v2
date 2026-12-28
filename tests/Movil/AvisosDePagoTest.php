@@ -5,7 +5,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 1 a 8 de la etapa 4: a quién se le puede avisar que debe, y qué pasa al hacerlo. */
 class AvisosDePagoTest extends TestCase
 {
     use DatabaseTransactions;
@@ -19,7 +18,6 @@ class AvisosDePagoTest extends TestCase
         config(['movil.avisos_de_pago' => true]);
     }
 
-    /** Sin Firebase el colegio igual ve quién debe y a qué teléfono llamar, pero no puede pedir avisos. */
     public function testConLosAvisosApagadosSeVeQuienDebePeroNoSePuedeAvisar()
     {
         $marta = $this->encargadoQueDebe();
@@ -121,7 +119,6 @@ class AvisosDePagoTest extends TestCase
         $this->cobrar($ficha, $ayer);
         $this->cobrar($this->inscribir($ana, $this->anio() - 3), $this->dia('-1000 days'), ['monto' => 100]);
         $this->cobrar($ficha, $ayer, ['estado' => 4, 'monto' => 195]);
-        // Nada de esto está vencido
         $this->cobrar($ficha, $ayer, ['estado' => 1]);
         $this->cobrar($ficha, $ayer, ['estado' => 2]);
         $this->cobrar($ficha, $ayer, ['monto' => 0]);
@@ -159,7 +156,6 @@ class AvisosDePagoTest extends TestCase
         $anterior = $actual - 1;
         list($soloAntes, , $ficha) = $this->familia('Luis', $anterior);
         $this->cobrar($ficha, $this->dia('-400 days'), ['monto' => 100]);
-        // Carla debe de tres ciclos, uno ya abierto para el año siguiente, y su hermano solo del anterior
         list($mixta, $carla, $fichaActual) = $this->familia('Carla');
         $this->cobrar($fichaActual, $this->dia('-5 days'), ['monto' => 20]);
         $this->cobrar($this->inscribir($carla, $anterior), $this->dia('-400 days'), ['monto' => 3]);
@@ -197,8 +193,8 @@ class AvisosDePagoTest extends TestCase
         list(, $ana, $ficha) = $this->familia('Ana', $actual - 1);
         $this->cobrar($ficha, $this->dia('-400 days'));
         $this->cobrar($this->inscribir($ana, $actual - 3), $this->dia('-1000 days'));
-        $this->cobrar($this->inscribir($ana, $actual - 2), $this->dia('-700 days'), ['estado' => 1]); // pagado
-        $this->cobrar($this->inscribir($ana, $actual + 1), $this->dia('+30 days')); // sin vencer
+        $this->cobrar($this->inscribir($ana, $actual - 2), $this->dia('-700 days'), ['estado' => 1]);
+        $this->cobrar($this->inscribir($ana, $actual + 1), $this->dia('+30 days'));
 
         $this->assertSame([[$actual, $actual - 1, $actual - 3, 'todos'], (string) $actual], $this->filtroDeCiclo());
     }
@@ -253,7 +249,6 @@ class AvisosDePagoTest extends TestCase
         $this->cobrar($this->inscribir($hermano, $this->anio()), $this->dia('-5 days'));
         $secretaria = $this->entrarComo(2);
 
-        // El mismo dos veces, como si la página lo mandara repetido
         $this->assertSame(['avisados' => 1, 'omitidos' => 0], $this->avisar([$marta, $marta]));
 
         $avisos = DB::table('avisos')->get();
@@ -407,7 +402,6 @@ class AvisosDePagoTest extends TestCase
         return $this->cuerpo();
     }
 
-    /** El cuerpo va en JSON, como lo manda la pantalla. */
     private function pedirWeb($metodo, $ruta, array $datos = [])
     {
         $this->call($metodo, rtrim("/avisos-pago/$ruta", '/'), [], [], [],

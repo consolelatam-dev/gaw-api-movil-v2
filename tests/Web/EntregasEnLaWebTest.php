@@ -7,10 +7,6 @@ require_once __DIR__ . '/../Movil/EntregasDePrueba.php';
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/**
- * W-13: el docente ve las entregas de una tarea, las califica y comenta desde la web. Las reglas son las de la app y se
- * prueban en CalificarTest, ComentariosTest y AbrirArchivoTest; aquí se comprueba que la web las usa.
- */
 class EntregasEnLaWebTest extends TestCase
 {
     use CursosDePrueba;
@@ -40,7 +36,6 @@ class EntregasEnLaWebTest extends TestCase
         $this->asignar($this->tarea, $this->ana, ['status' => 2, 'path' => self::GUARDADO, 'delivered_at' => '2026-12-20 09:06:00']);
     }
 
-    /** Reglas 2, 3, 5 y 9 */
     public function testLaTareaConLoQueEntregoCadaUno()
     {
         $luis = $this->hermano('Luis');
@@ -71,7 +66,6 @@ class EntregasEnLaWebTest extends TestCase
         ], $this->cuerpo());
     }
 
-    /** Reglas 11, 12 y 14: la tarea ya venció, y se corrige. */
     public function testCalificaCorrigeYRepite()
     {
         $this->calificar(8.5, null);
@@ -87,7 +81,6 @@ class EntregasEnLaWebTest extends TestCase
         $this->assertEquals(0, $this->nota());
     }
 
-    /** Regla 10 */
     public function testLaNotaVaDeCeroAlValor()
     {
         foreach ([-1, 10.01, 8.333, '8'] as $mala) {
@@ -97,7 +90,6 @@ class EntregasEnLaWebTest extends TestCase
         $this->assertNull($this->nota());
     }
 
-    /** Regla 13 */
     public function testNoPisaLaNotaQueCambioEnOtroLado()
     {
         $this->calificar(6, null);
@@ -108,7 +100,6 @@ class EntregasEnLaWebTest extends TestCase
         $this->assertEquals(6, $this->nota());
     }
 
-    /** Regla 9 */
     public function testQuienNoEntregoNoSeCalifica()
     {
         $luis = $this->hermano('Luis');
@@ -127,7 +118,6 @@ class EntregasEnLaWebTest extends TestCase
         $this->assertStringStartsWith(self::GUARDADO . '?vence=', $this->response->headers->get('Location'));
     }
 
-    /** Reglas 17 a 21 */
     public function testComentaYVeLosComentarios()
     {
         DB::table('task_comments')->insert([
@@ -151,7 +141,6 @@ class EntregasEnLaWebTest extends TestCase
         $this->assertSame('10/12/2026 14:10', $this->cuerpo()['comentarios'][0]['fecha']);
     }
 
-    /** Regla 19 */
     public function testLosComentariosLleganDeATreinta()
     {
         foreach (range(1, 31) as $numero) {
@@ -169,7 +158,6 @@ class EntregasEnLaWebTest extends TestCase
         $this->assertFalse($this->cuerpo()['hay_mas']);
     }
 
-    /** Regla 1 (S-13) */
     public function testOtroDocenteNoVeNiTocaNada()
     {
         $otro = $this->usuario(3);

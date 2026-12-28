@@ -1,6 +1,5 @@
 <?php
 
-/** Lo que comparten las pruebas de cursos del alumno y del docente. Se usa junto con FamiliaDePrueba. */
 trait CursosDePrueba
 {
     private function fecha($texto)
@@ -18,7 +17,6 @@ trait CursosDePrueba
         return DB::table('docente_cursos')->where('id', $docenteCursoId)->value('curso_id');
     }
 
-    /** El alumno queda en un curso por su fila de notas, aunque esté vacía. */
     private function curso($fichaId, $nombre, array $cambios = [])
     {
         $docenteCurso = DB::table('docente_cursos')->insertGetId($cambios + [

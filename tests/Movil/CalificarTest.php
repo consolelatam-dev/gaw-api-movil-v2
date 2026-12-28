@@ -7,7 +7,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 69 a 79 de la etapa 7: el docente califica una entrega o corrige su nota. */
 class CalificarTest extends TestCase
 {
     use CursosDePrueba;
@@ -29,7 +28,6 @@ class CalificarTest extends TestCase
         ], $this->cuerpo());
         $fila = $this->fila($tarea, $ana);
         $this->assertEquals([3, 8.5], [$fila->status, $fila->score]);
-        // Calificar no toca el archivo ni la fecha de entrega (regla 79)
         $this->assertEquals([self::DIRECCION, '2026-12-10 09:06:00'], [$fila->path, $fila->delivered_at]);
     }
 
@@ -37,7 +35,6 @@ class CalificarTest extends TestCase
     {
         list($mario, $tarea, $ana) = $this->tareaEntregada(['status' => 3, 'score' => 8.33]);
 
-        // 8.33 guardado en la base debe ser igual a 8.33 en el pedido
         $this->calificar($mario, $tarea, $ana, ['nota' => 10, 'nota_anterior' => 8.33]);
 
         $this->assertResponseStatus(200);
@@ -49,7 +46,6 @@ class CalificarTest extends TestCase
     {
         list($mario, $tarea, $ana) = $this->tareaEntregada(['status' => 3, 'score' => 7, 'updated_at' => '2026-12-11 10:00:00']);
 
-        // Como si el primer intento hubiera llegado y se cortara la respuesta: el teléfono todavía cree que no tenía nota
         $this->calificar($mario, $tarea, $ana, ['nota' => 7, 'nota_anterior' => null]);
 
         $this->assertResponseStatus(200);
@@ -134,7 +130,6 @@ class CalificarTest extends TestCase
         $this->calificar($mario, $deRosa, $ana, ['nota' => 5]);
         $this->assertEquals($noExiste, $this->response->getContent());
 
-        // De otra sección, retirado o sin la tarea asignada: como un alumno que no existe
         $deOtraSeccion = $this->familia('Eva', null, 3)[1];
         $this->asignar($tarea, $deOtraSeccion, ['status' => 2]);
         $retirado = $this->crearPersona('Retirado', 5);
@@ -177,7 +172,6 @@ class CalificarTest extends TestCase
         $this->assertTrue($calificaciones->ponerNota($id, 833, 5, $ahora));
     }
 
-    /** Antes de que CalificarEntrega guarde, alguien pone otra nota, como desde la web. */
     private function cambiarAntesDeGuardar($tarea, $alumno, $otraNota)
     {
         $this->app->instance(Calificaciones::class, new class($tarea, $alumno, $otraNota) extends CalificacionesEnMySql {

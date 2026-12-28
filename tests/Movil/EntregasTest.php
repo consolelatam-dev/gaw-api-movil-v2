@@ -10,7 +10,6 @@ require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 require_once __DIR__ . '/EntregasDePrueba.php';
 
-/** Reglas 47 a 57 de la etapa 7: el alumno entrega una tarea. */
 class EntregasTest extends TestCase
 {
     use DatabaseTransactions;
@@ -48,7 +47,6 @@ class EntregasTest extends TestCase
         $cuerpo = $this->cuerpo();
         $guardada = DB::table('assigned_tasks')->where('task_id', $tarea)->first();
         $this->assertRegExp('#\Ahttp://archivos/gam/' . $carpeta . '/mi_tarea__\d{10}' . $guardada->id . '\d{4}\.pdf\z#', $guardada->path);
-        // El nombre sale de la dirección, donde los espacios ya son guiones bajos, como en /mobile
         $this->assertEquals(['entregada', null, 'mi_tarea.pdf'], [$cuerpo['estado'], $cuerpo['nota'], $cuerpo['archivo']]);
         $this->assertEquals([2, 'application/pdf'], [$guardada->status, $guardada->mime]);
 

@@ -8,7 +8,6 @@ require_once __DIR__ . '/../Movil/CursosDePrueba.php';
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/** W-11: elegir clase y unidad, y ver sus temas y tareas con los números de cada una. */
 class ListaDeTareasTest extends TestCase
 {
     use CursosDePrueba;
@@ -49,7 +48,6 @@ class ListaDeTareasTest extends TestCase
         ]], $this->ver('clases'));
     }
 
-    /** La pantalla arma el selector de grado en el orden en que llegan las clases. */
     public function testLasClasesVanPorNivelGradoYSeccionYDespuesPorCurso()
     {
         $this->curso($this->ficha, 'Artes', ['user_id' => $this->docente->id]);
@@ -143,7 +141,6 @@ class ListaDeTareasTest extends TestCase
         foreach (['Ensayo', 'Mapa'] as $titulo) {
             $tarea = $this->tarea($tema, $titulo);
             $this->asignar($tarea, $retirado, ['status' => 2]);
-            // Asignada dos veces: vale la más avanzada, que ya tiene nota
             $this->asignar($tarea, $this->ana, ['status' => 2]);
             $this->asignar($tarea, $this->ana, ['status' => 3, 'score' => 9]);
             $this->asignar($tarea, $luis, ['status' => 2]);
@@ -186,7 +183,6 @@ class ListaDeTareasTest extends TestCase
         $this->assertResponseStatus(401);
     }
 
-    /** Con más clases y tareas hace las mismas consultas (B-09). */
     public function testNoUsaMasDeCuatroConsultas()
     {
         for ($i = 0; $i < 5; $i++) {

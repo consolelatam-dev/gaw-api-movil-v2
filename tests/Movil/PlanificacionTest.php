@@ -5,7 +5,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 24 a 39 de la etapa 7: el docente crea y edita temas y tareas, y las asigna. */
 class PlanificacionTest extends TestCase
 {
     use CursosDePrueba;
@@ -50,7 +49,6 @@ class PlanificacionTest extends TestCase
 
         $guardada = DB::table('tasks')->where('id', $tarea)->first();
         $this->assertEquals(['Ensayo', 'Una página', 10.25, 1], [$guardada->title, $guardada->description, $guardada->value, $guardada->accept_delays]);
-        // Regla 35: sin "abre", abre al guardar, con la hora de PHP en la zona del colegio
         $this->assertEquals($antes, strtotime($guardada->active_since), '', 5);
         $asignados = DB::table('assigned_tasks')->where('task_id', $tarea)->orderBy('user_id')->pluck('user_id')->all();
         $this->assertEquals([$ana, $luis], $asignados);
@@ -100,7 +98,6 @@ class PlanificacionTest extends TestCase
             $this->comprobarError(404, 'tema_no_encontrado');
             $this->enviar($mario, 'POST', "docente/temas/$tema/tareas", $this->tareaNueva());
             $this->comprobarError(404, 'tema_no_encontrado');
-            // Regla 36: tampoco se puede pasar una tarea propia a un tema ajeno
             $this->enviar($mario, 'PUT', "docente/tareas/$tareaPropia", $this->tareaEditada($tema));
             $this->comprobarError(404, 'tema_no_encontrado');
         }
@@ -134,7 +131,6 @@ class PlanificacionTest extends TestCase
                 $this->comprobarError(403, 'sin_permiso');
             }
         }
-        // S-12: la alumna no se asignó la tarea
         $this->assertSame(0, DB::table('assigned_tasks')->where('task_id', $tarea)->count());
     }
 
@@ -181,7 +177,6 @@ class PlanificacionTest extends TestCase
         $this->assertResponseStatus(201);
     }
 
-    /** B-21b: 128 en el título y 2000 en la descripción, con tildes y saltos de línea, llegan completos a la base. */
     public function testLosTextosLargosSeGuardanCompletos()
     {
         list($mario, $unidad) = $this->docenteConUnidad();
@@ -218,10 +213,8 @@ class PlanificacionTest extends TestCase
         $this->enviar($mario, 'PUT', "docente/temas/$otro", ['titulo' => 'La célula'] + $this->temaNuevo());
         $this->comprobarError(409, 'titulo_repetido');
 
-        // Ya estaba repetido: se corrige lo demás sin cambiar el título
         $this->enviar($mario, 'PUT', "docente/temas/$repetido", ['titulo' => 'La célula', 'puntos' => 20] + $this->temaNuevo());
         $this->assertResponseStatus(204);
-        // Con acento es otro título, y en otra unidad no cuenta
         foreach (['La celula', 'Mapa'] as $titulo) {
             $this->enviar($mario, 'POST', "docente/unidades/$unidad/temas", ['titulo' => $titulo, 'puntos' => 1] + $this->temaNuevo());
             $this->assertResponseStatus(201);
@@ -279,7 +272,6 @@ class PlanificacionTest extends TestCase
     {
         list($mario, $unidad) = $this->docenteConUnidad();
         $tema = $this->tema($unidad, 'Tema');
-        // Venció el 2026-12-18, como todas las de CursosDePrueba
         $vencida = $this->tarea($tema, 'Vencida');
         $ayer = $this->enDias(-1);
 
@@ -291,7 +283,6 @@ class PlanificacionTest extends TestCase
         $this->enviar($mario, 'PUT', "docente/tareas/$vencida", $this->tareaEditada($tema, ['vence' => $ayer]));
         $this->comprobarError(422, 'vence_en_el_pasado');
 
-        // Se corrige sin cambiarle la fecha, aunque ya pasó
         $this->enviar($mario, 'PUT', "docente/tareas/$vencida", $this->tareaEditada($tema, [
             'titulo' => 'Corregida', 'abre' => '2026-12-01T08:00:00', 'vence' => '2026-12-18T23:59:59',
         ]));

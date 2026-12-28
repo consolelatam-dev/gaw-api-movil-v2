@@ -4,7 +4,6 @@ use App\Movil\Nucleo\Entregas\Almacen;
 use App\Movil\Nucleo\Entregas\ArchivoRecibido;
 use Illuminate\Http\UploadedFile;
 
-/** Anota lo que se guardaría en Spaces, sin guardar nada. */
 class AlmacenDePrueba implements Almacen
 {
     public $guardados = [];
@@ -38,14 +37,12 @@ class AlmacenDePrueba implements Almacen
     }
 }
 
-/** Lo que comparten las pruebas de entregar y de cambiar una entrega. */
 trait EntregasDePrueba
 {
     /** @var AlmacenDePrueba */
     private $almacen;
     private $temporales = [];
 
-    /** Lo mínimo que PHP reconoce como PDF por su contenido. */
     private function pdf()
     {
         return "%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n";

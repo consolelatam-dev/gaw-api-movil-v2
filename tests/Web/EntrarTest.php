@@ -5,7 +5,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 
-/** W-17: entrar en la web. Las reglas están numeradas en reglas-w-17.md. */
 class EntrarTest extends TestCase
 {
     use DatabaseTransactions;
@@ -28,7 +27,6 @@ class EntrarTest extends TestCase
     }
 
     /**
-     * Reglas 1 y 2
      * @dataProvider roles
      */
     public function testQuienEntra($rol, $entra)
@@ -40,7 +38,6 @@ class EntrarTest extends TestCase
         $this->assertSame([$entra, $entra], [$respuesta['result'], Auth::check()]);
     }
 
-    /** Sin sesión, las páginas internas llevan a la pantalla de entrar, que sigue abriendo. */
     public function testSinSesionLasPaginasInternasLlevanAEntrar()
     {
         foreach (['index', 'header', 'editarperfil'] as $pagina) {
@@ -49,7 +46,6 @@ class EntrarTest extends TestCase
         $this->get('/login')->assertResponseOk();
     }
 
-    /** Regla 4 */
     public function testLaClaveMalaYElCorreoDesconocidoRespondenIgual()
     {
         $this->cuenta(3);
@@ -61,7 +57,6 @@ class EntrarTest extends TestCase
         $this->assertSame($malaClave, $desconocido);
     }
 
-    /** Regla 3: el contador es el mismo de la app, y no afecta a otros correos. */
     public function testDespuesDeCincoFallosHayQueEsperar()
     {
         $this->cuenta(3);
@@ -88,7 +83,6 @@ class EntrarTest extends TestCase
         }
     }
 
-    /** El chat de la web usa esta llave, y Caja lee de la sesión la caja asignada. */
     public function testAlEntrarLlegaLaLlaveDelChatYSeRecuerdaLaCaja()
     {
         $id = $this->cuenta(2);
@@ -109,7 +103,6 @@ class EntrarTest extends TestCase
         $this->assertFalse(Auth::check());
     }
 
-    /** Code review 3, regla 4: un enlace mal escrito o una imagen rota no puede sacar a nadie. */
     public function testUnaDireccionQueNoExisteNoCierraLaSesion()
     {
         $id = $this->cuenta(3);

@@ -2,7 +2,7 @@
 
 /**
  * Cada respuesta de v2 le pide a Apache que suelte la conexión. Si no, un teléfono que ya recibió lo suyo sigue
- * ocupando un lugar varios segundos, y con muchas familias a la vez el resto se queda esperando (B-15).
+ * ocupando un lugar varios segundos, y con muchas familias a la vez el resto se queda esperando.
  */
 class ConexionTest extends TestCase
 {

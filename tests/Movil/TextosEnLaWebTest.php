@@ -6,7 +6,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** B-21b, regla 4: la web de gaw acepta los mismos topes que v2, al crear y al editar. */
 class TextosEnLaWebTest extends TestCase
 {
     use CursosDePrueba;
@@ -30,7 +29,6 @@ class TextosEnLaWebTest extends TestCase
         $this->enviar($mario, 'PUT', "temas/$tema", ['titulo' => 'Corto', 'descripcion' => $descripcion . 'a'] + $datos);
         $this->comprobarError(422, 'texto_largo');
         $this->assertSame($titulo, DB::table('topics')->where('id', $tema)->value('title'));
-        // El rechazo de arriba era por el largo: con un carácter menos, sí guarda
         $this->enviar($mario, 'PUT', "temas/$tema", ['titulo' => 'Corto'] + $datos);
         $this->assertResponseStatus(204);
         $this->assertSame('Corto', DB::table('topics')->where('id', $tema)->value('title'));

@@ -6,7 +6,6 @@ require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 require_once __DIR__ . '/ClasesDePrueba.php';
 
-/** Reglas 13 a 27 de la etapa 6: el docente carga y corrige las notas de una unidad. */
 class CargarNotasTest extends TestCase
 {
     use ClasesDePrueba;
@@ -23,7 +22,6 @@ class CargarNotasTest extends TestCase
 
         $this->cargar($mario, $clase, 2, [
             ['alumno' => $ana, 'nota' => 85, 'nota_anterior' => null],
-            // Regla 18: null borra la nota
             ['alumno' => $beto, 'nota' => null, 'nota_anterior' => 60],
         ]);
 
@@ -64,7 +62,6 @@ class CargarNotasTest extends TestCase
         $this->assertNotNull($fila->created_at);
     }
 
-    /** Regla 15: sin orden, pero solo las unidades que tiene el grado. */
     public function testCualquierUnidadDelGrado()
     {
         list($mario, $clase, $ana, $ficha) = $this->docenteConClase('Ana', 3);
@@ -80,7 +77,6 @@ class CargarNotasTest extends TestCase
         $this->assertSame([null, null, 75, null], $this->notasEnLaBase($ficha, $clase));
     }
 
-    /** Regla 14: como la web, cerrada si todas las filas de los activos lo están. Los retirados no cuentan. */
     public function testConLaClaseCerradaNoSeCambiaNada()
     {
         list($mario, $clase, $ana, $ficha) = $this->docenteConClase();
@@ -101,7 +97,6 @@ class CargarNotasTest extends TestCase
         $this->assertFalse(DB::table('notas')->where('ficha_inscripcion_id', $this->fichaDe($sinFila))->exists());
     }
 
-    /** Revisión 1, regla 1: con un inscrito nuevo la clase vuelve a estar abierta, pero solo para esa persona. */
     public function testLoFinalizadoNoSeCambiaAunqueEntreAlguienNuevo()
     {
         list($mario, $clase, $ana, $ficha) = $this->docenteConClase();
@@ -135,7 +130,6 @@ class CargarNotasTest extends TestCase
         $this->assertFalse($this->cuerpo()['cerrada']);
     }
 
-    /** Regla 21: si alguna cambió, no se guarda ninguna, y se dice cuáles y cómo quedaron. */
     public function testSiAlgunaCambioNoSeGuardaNinguna()
     {
         list($mario, $clase, $ana, $ficha) = $this->docenteConClase();
@@ -159,7 +153,6 @@ class CargarNotasTest extends TestCase
         $this->assertSame([null, null, null, null], $this->notasEnLaBase($this->fichaDe($beto), $clase));
     }
 
-    /** Un reintento después de un corte manda lo mismo: ya está puesta, no es un choque. */
     public function testMandarLaNotaQueYaTieneNoEsUnChoque()
     {
         list($mario, $clase, $ana, $ficha) = $this->docenteConClase();
@@ -172,7 +165,6 @@ class CargarNotasTest extends TestCase
         $this->assertSame($antes, DB::table('notas')->where('ficha_inscripcion_id', $ficha)->value('updated_at'));
     }
 
-    /** Regla 17. */
     public function testNotasInvalidas()
     {
         list($mario, $clase, $ana, $ficha) = $this->docenteConClase();
@@ -200,7 +192,6 @@ class CargarNotasTest extends TestCase
         $this->assertSame([null, null, null, null], $this->notasEnLaBase($ficha, $clase));
     }
 
-    /** Regla 19: el retirado, el de otra sección o uno que no existe. Y no se guarda nada de los demás. */
     public function testSoloAlumnosActivosDeLaClase()
     {
         list($mario, $clase, $ana, $ficha) = $this->docenteConClase();
@@ -216,7 +207,6 @@ class CargarNotasTest extends TestCase
         $this->assertSame([null, null, null, null], $this->notasEnLaBase($ficha, $clase));
     }
 
-    /** Regla 13. */
     public function testLaClaseAjenaRespondeIgualQueLaQueNoExiste()
     {
         list($mario, $propia, $ana, $ficha) = $this->docenteConClase();
@@ -249,7 +239,6 @@ class CargarNotasTest extends TestCase
         }
     }
 
-    /** 30 alumnos, la mitad sin fila: las consultas no crecen con la clase. */
     public function testNoUsaMasDeCincoConsultas()
     {
         list($mario, $clase, , $ficha) = $this->docenteConClase();

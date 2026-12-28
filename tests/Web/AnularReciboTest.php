@@ -7,7 +7,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/** Anular devuelve el dinero al saldo del cargo y lo resta de la caja, una sola vez. */
 class AnularReciboTest extends TestCase
 {
     use DatabaseTransactions;
@@ -106,11 +105,10 @@ class AnularReciboTest extends TestCase
         $this->assertFalse($respuesta['result']);
         $this->assertEquals('El recibo se está procesando en otro lugar. Espera un momento y revisa la lista.', $respuesta['message']);
 
-        $otra = null; // Al cerrarse la conexión se suelta el turno
+        $otra = null;
         $this->assertTrue($this->anular($recibo, 'TRUE')['result']);
     }
 
-    /** Un cargo de 295 con un abono de 100: quedan 195 por pagar, y 100 en la caja. */
     private function reciboDeUnAbono()
     {
         list(, , $ficha) = $this->familia();

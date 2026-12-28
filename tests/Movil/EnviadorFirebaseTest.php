@@ -15,7 +15,6 @@ use GuzzleHttp\Psr7\Response;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
 
-/** Reglas 20 a 27 de la etapa 4. Google es simulado: ninguna prueba sale de esta computadora. */
 class EnviadorFirebaseTest extends TestCase
 {
     const TELEFONO = 'telefono-de-marta-0123456789';
@@ -183,7 +182,6 @@ class EnviadorFirebaseTest extends TestCase
         return $enviador->enviar(self::TELEFONO, Mensaje::pagoPendiente());
     }
 
-    /** Lo que se decide cuando Google contesta este error al aviso. */
     private function responder($estado, $status, $codigo)
     {
         $error = ['code' => $estado, 'status' => $status, 'details' => $codigo ? [['errorCode' => $codigo]] : []];

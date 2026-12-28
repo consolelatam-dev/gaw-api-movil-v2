@@ -4,7 +4,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 17 a 19 de la etapa 4: a qué teléfonos le llegan los avisos a un encargado. */
 class DispositivoTest extends TestCase
 {
     use DatabaseTransactions;
@@ -52,7 +51,6 @@ class DispositivoTest extends TestCase
         $this->avisar($this->token($rosa), true);
         $this->assertSame([$rosa], $this->duenos());
 
-        // Cerrar la sesión vieja de Marta no debe quitarle los avisos a Rosa
         $this->cerrar($deMarta);
         $this->assertSame([$rosa], $this->duenos());
     }

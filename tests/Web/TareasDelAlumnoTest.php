@@ -9,10 +9,6 @@ require_once __DIR__ . '/../Movil/EntregasDePrueba.php';
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/**
- * W-14: el alumno ve sus tareas, las entrega y comenta desde la web. Las reglas de entregar y comentar son las de la app y se
- * prueban en EntregasTest, CambiarEntregaTest y ComentariosTest; aquí se comprueba que la web las usa.
- */
 class TareasDelAlumnoTest extends TestCase
 {
     use CursosDePrueba;
@@ -48,7 +44,6 @@ class TareasDelAlumnoTest extends TestCase
         parent::tearDown();
     }
 
-    /** Reglas 3, 4, 6, 7 y 8: con el estado, el orden y si se puede entregar. */
     public function testLaListaJuntaTodosSusCursosEnOrden()
     {
         $ciencias = $this->tema($this->unidad($this->curso($this->ficha, 'Ciencias')), 'El agua');
@@ -80,7 +75,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->assertEquals($this->curso, $tareas[1]['curso_id']);
     }
 
-    /** Con más tareas no hace más consultas: la lista de un alumno real tiene más de cien. */
     public function testLaListaNoConsultaTareaPorTarea()
     {
         $this->crear('Una');
@@ -103,7 +97,6 @@ class TareasDelAlumnoTest extends TestCase
         return count(DB::getQueryLog());
     }
 
-    /** Regla 1: ni las de otra sección, ni las de un curso desactivado, ni las de una unidad cerrada. */
     public function testLaListaTraeSoloLoSuyo()
     {
         $this->tareaAjena();
@@ -119,7 +112,6 @@ class TareasDelAlumnoTest extends TestCase
         }, $this->cuerpo()['tareas']));
     }
 
-    /** Regla 2 */
     public function testElInscritoSoloEnElAnioSiguienteVeSusCursos()
     {
         list(, $luis, $ficha) = $this->familia('Luis', $this->anio() + 1);
@@ -130,7 +122,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->assertEquals(['Tercero A, ' . ($this->anio() + 1), ['Ciencias']], [$this->cuerpo()['grado'], array_column($this->cuerpo()['cursos'], 'nombre')]);
     }
 
-    /** Regla 9 */
     public function testSinInscripcionNoEsUnError()
     {
         $this->como($this->crearPersona('Nueva', 5), 'GET', 'tareas');
@@ -139,7 +130,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->assertSame(['grado' => null, 'cursos' => [], 'tareas' => []], $this->cuerpo());
     }
 
-    /** Decisión B */
     public function testLosTemasDeUnaUnidad()
     {
         $this->como($this->ana, 'GET', "unidades/{$this->unidad}/temas");
@@ -147,7 +137,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->assertSame(['temas' => [['titulo' => 'La célula', 'descripcion' => 'Partes', 'creditos' => 30]]], $this->cuerpo());
     }
 
-    /** Reglas 10, 15 y 18: entregada y sin vencer, se puede cambiar. */
     public function testUnaTareaEntregada()
     {
         $this->tope(2000000);
@@ -168,7 +157,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->assertContains('ensayo__1797189815.pdf', $this->response->headers->get('Location'));
     }
 
-    /** Regla 15: aunque acepte atrasos, vencida o calificada ya no se cambia. */
     public function testCuandoNoSePuedeCambiar()
     {
         $vencida = $this->crear('Vencida', ['active_until' => $this->hora('-1 hour'), 'accept_delays' => 1], ['status' => 2]);
@@ -183,7 +171,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->assertSame([], $this->almacen->guardados);
     }
 
-    /** Reglas 15 y 16: responde con la tarea como quedó. */
     public function testEntregaYDespuesCambia()
     {
         $tarea = $this->crear('Ensayo');
@@ -202,7 +189,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->comprobarError(409, 'ya_entregada');
     }
 
-    /** Reglas 8, 12, 13 y 14 */
     public function testLoQueNoSeEntrega()
     {
         $proxima = $this->crear('Próxima', ['active_since' => $this->hora('+1 hour')]);
@@ -222,7 +208,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->assertSame([], $this->almacen->guardados);
     }
 
-    /** Regla 7: se puede leer, pero no entregar ni comentar. */
     public function testUnaTareaSinAsignar()
     {
         $tarea = $this->tareaAbierta($this->tema);
@@ -236,7 +221,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->comprobarError(404, 'tarea_no_encontrada');
     }
 
-    /** Regla 19 */
     public function testComentaEnSuTarea()
     {
         $tarea = $this->crear('Ensayo');
@@ -251,7 +235,6 @@ class TareasDelAlumnoTest extends TestCase
         }, $this->cuerpo()['comentarios']));
     }
 
-    /** Regla 1 (S-18): lo ajeno responde como si no existiera. */
     public function testLoAjenoNoExiste()
     {
         list($unidad, $tarea) = $this->tareaAjena();
@@ -263,7 +246,6 @@ class TareasDelAlumnoTest extends TestCase
         $this->assertSame(0, DB::table('task_comments')->where('task_id', $tarea)->count());
     }
 
-    /** Regla 1 y decisión C */
     public function testSoloEntraElAlumno()
     {
         $tarea = $this->crear('Ensayo');
@@ -278,7 +260,6 @@ class TareasDelAlumnoTest extends TestCase
         }
     }
 
-    /** Regla 21 */
     public function testLasRutasViejasYaNoExisten()
     {
         foreach (['topics', 'tasks', 'deliverTask', 'taskComments', 'addTaskComment', 'setScoreTask'] as $ruta) {
@@ -301,7 +282,6 @@ class TareasDelAlumnoTest extends TestCase
         ];
     }
 
-    /** Una tarea abierta y asignada a Ana. */
     private function crear($titulo, array $cambios = [], array $asignacion = [], $tema = null)
     {
         $tarea = $this->tareaAbierta($tema ?: $this->tema, $cambios + ['title' => $titulo]);

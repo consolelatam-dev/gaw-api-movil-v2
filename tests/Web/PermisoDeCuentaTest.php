@@ -7,7 +7,6 @@ use Junity\Hashids\Facades\Hashids;
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/** Code review 2, regla 1: solo un administrador maneja las cuentas de administrador y de secretaría, y cambia roles. */
 class PermisoDeCuentaTest extends TestCase
 {
     use DatabaseTransactions;

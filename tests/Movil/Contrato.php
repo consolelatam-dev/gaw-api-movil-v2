@@ -209,7 +209,6 @@ class Contrato
         return isset($descripcion['content']['application/json']) ? $descripcion['content']['application/json']['schema'] : null;
     }
 
-    /** Reemplaza los "$ref" y junta los "allOf" en un solo esquema. */
     public function resolver(array $esquema)
     {
         $esquema = $this->seguir($esquema);
@@ -220,7 +219,6 @@ class Contrato
         return call_user_func_array('array_replace_recursive', array_map([$this, 'resolver'], $esquema['allOf']));
     }
 
-    /** Un "$ref" es una dirección dentro del mismo archivo, como #/components/schemas/Error. */
     private function seguir(array $parte)
     {
         while (isset($parte['$ref'])) {

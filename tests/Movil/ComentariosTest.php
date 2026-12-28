@@ -5,7 +5,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 81 a 97 de la etapa 7: los comentarios de una tarea, para el alumno y el docente. */
 class ComentariosTest extends TestCase
 {
     use CursosDePrueba;
@@ -19,7 +18,6 @@ class ComentariosTest extends TestCase
         $this->comentarioGuardado($tarea, $ana, '¿Puede ser a color?', '2026-12-10 14:10:00');
         $this->comentarioGuardado($tarea, $mario, 'Sí, como prefieran.', '2026-12-10 14:32:00');
         $this->comentarioGuardado($tarea, $luis, 'Gracias', '2026-12-10 15:00:00');
-        // Ocultos o borrados desde la web: no salen (regla 86)
         $this->comentarioGuardado($tarea, $luis, 'Oculto', '2026-12-10 15:01:00', ['status' => 1]);
         $this->comentarioGuardado($tarea, $luis, 'Borrado', '2026-12-10 15:02:00', ['deleted_at' => '2026-12-10 15:03:00']);
 
@@ -201,7 +199,6 @@ class ComentariosTest extends TestCase
         return [$docente, $tarea, $alumnoId];
     }
 
-    /** Otro alumno de la misma sección, con la misma tarea. */
     private function companero($tarea)
     {
         $luis = $this->hermano('Luis');

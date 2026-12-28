@@ -82,7 +82,6 @@ class CertificarReciboTest extends TestCase
         $this->assertEquals('El recibo #77 está anulado.', $respuesta['message']);
     }
 
-    /** Mientras la SAT responde al primer pedido, llega otro por el mismo recibo desde otra conexión. */
     public function testMientrasSeCertificaNadieMasPuedeTomarElTurno()
     {
         $recibo = $this->recibo();

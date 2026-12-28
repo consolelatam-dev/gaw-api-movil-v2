@@ -7,7 +7,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 14 a 22 de la etapa 7: qué cursos, tareas y entregas ve un docente. */
 class DocenteTest extends TestCase
 {
     use CursosDePrueba;
@@ -184,7 +183,6 @@ class DocenteTest extends TestCase
             $this->assertEquals($noExisten['tarea'], $this->response->getContent());
         }
 
-        // Lo mismo, pedido por su dueño, sí se ve
         $this->pedir($rosa, "docente/unidades/$deRosa/temas");
         $this->assertResponseStatus(200);
         $this->pedir($mario, "docente/tareas/$propia/entregas");

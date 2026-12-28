@@ -41,7 +41,6 @@ trait SeccionConNotas
         $this->ponerFila('Carla', [$cien, $cien, $cien, $cien]);
     }
 
-    /** Las notas van en el orden de $this->clases. */
     private function ponerFila($alumno, array $notasPorClase)
     {
         foreach (array_values($this->clases) as $i => $clase) {
@@ -56,7 +55,6 @@ trait SeccionConNotas
             ->first();
     }
 
-    /** Lo que hace hoy la pantalla con las vacías (B-13): las convierte en 0 en la base. */
     private function convertirVaciasEnCero()
     {
         foreach (['nota1', 'nota2', 'nota3', 'nota4'] as $columna) {

@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Mail;
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/** W-17: recuperar la contraseña en la web (S-04). Las reglas están numeradas en reglas-w-17.md. */
 class RecuperarClaveTest extends TestCase
 {
     use DatabaseTransactions;
@@ -26,7 +25,6 @@ class RecuperarClaveTest extends TestCase
         Mail::fake();
     }
 
-    /** Regla 6 (S-04) */
     public function testPedirElEnlaceNoCambiaLaClave()
     {
         $id = $this->cuenta(3);
@@ -37,7 +35,6 @@ class RecuperarClaveTest extends TestCase
         Mail::assertSentTo(self::CORREO, EnlaceDeClave::class);
     }
 
-    /** Regla 7 */
     public function testLaRespuestaNoDiceSiElCorreoExiste()
     {
         $this->cuenta(3);
@@ -48,7 +45,6 @@ class RecuperarClaveTest extends TestCase
         $this->assertSame($existe, $this->pedir('nadie@prueba.local'));
     }
 
-    /** Regla 7: si el envío falla, la respuesta es igual y el enlace anterior sigue sirviendo. */
     public function testSiElCorreoNoSaleLaRespuestaEsIgual()
     {
         $this->cuenta(3);
@@ -61,7 +57,6 @@ class RecuperarClaveTest extends TestCase
         $this->see('id="form-clave"');
     }
 
-    /** Regla 8: a la cuarta no sale nada, y la respuesta no cambia. */
     public function testComoMaximoTresCorreosPorHora()
     {
         $this->cuenta(3);
@@ -73,7 +68,6 @@ class RecuperarClaveTest extends TestCase
         $this->assertSame($respuesta, $this->pedir('nadie@prueba.local'));
     }
 
-    /** Regla 9 */
     public function testAlEncargadoNoSeLeEnvia()
     {
         $this->cuenta(6);
@@ -83,7 +77,6 @@ class RecuperarClaveTest extends TestCase
         Mail::assertNotSent(EnlaceDeClave::class);
     }
 
-    /** Regla 10: el pedido llega con una dirección inventada y el enlace no la usa. */
     public function testElEnlaceUsaLaDireccionDelColegio()
     {
         config(['app.url' => 'https://colegio.prueba/']);
@@ -94,7 +87,6 @@ class RecuperarClaveTest extends TestCase
         $this->assertRegExp('#^https://colegio\.prueba/clave/[0-9a-f]{64}$#', Mail::sent(EnlaceDeClave::class)->last()->mailable->enlace);
     }
 
-    /** Reglas 11 y 14 */
     public function testElegirLaClaveCierraLasSesionesDeLaApp()
     {
         $id = $this->cuenta(5);
@@ -115,7 +107,6 @@ class RecuperarClaveTest extends TestCase
         $this->assertFalse(Auth::check());
     }
 
-    /** Regla 11: sirve una vez, y abrir la página no lo gasta. */
     public function testElEnlaceSirveUnaSolaVez()
     {
         $id = $this->cuenta(3);
@@ -132,7 +123,6 @@ class RecuperarClaveTest extends TestCase
         $this->assertTrue($this->sirve($id, self::NUEVA));
     }
 
-    /** Regla 11 */
     public function testPedirOtroAnulaElAnterior()
     {
         $this->cuenta(3);
@@ -146,7 +136,6 @@ class RecuperarClaveTest extends TestCase
         $this->assertResponseStatus(200);
     }
 
-    /** Regla 11 */
     public function testElEnlaceVenceEnUnaHora()
     {
         $id = $this->cuenta(3);
@@ -161,7 +150,6 @@ class RecuperarClaveTest extends TestCase
         $this->assertTrue($this->sirve($id, self::CLAVE));
     }
 
-    /** Regla 13 */
     public function testUnEnlaceInventadoDaElMismoMensaje()
     {
         $this->elegir(str_repeat('a', 64));
@@ -169,7 +157,6 @@ class RecuperarClaveTest extends TestCase
         $this->comprobarQueNoSirve(str_repeat('a', 64));
     }
 
-    /** Regla 12: una clave que no se acepta no gasta el enlace. */
     public function testLaClaveNuevaTieneDeOchoASesentaYCuatro()
     {
         $this->cuenta(3);
@@ -184,7 +171,7 @@ class RecuperarClaveTest extends TestCase
         $this->assertResponseStatus(200);
     }
 
-    /** En la base queda la huella, no el enlace: quien la lea no puede usarlo (decisión A). */
+    /** En la base queda la huella, no el enlace: quien la lea no puede usarlo. */
     public function testEnLaBaseNoQuedaElEnlace()
     {
         $this->cuenta(3);
@@ -194,7 +181,6 @@ class RecuperarClaveTest extends TestCase
         $this->dontSeeInDatabase('enlaces_de_clave', ['huella' => $this->token()]);
     }
 
-    /** Decisión B */
     public function testElAlumnoSinClaveConsigueUna()
     {
         $id = $this->cuenta(5);
@@ -206,7 +192,6 @@ class RecuperarClaveTest extends TestCase
         $this->assertTrue($this->sirve($id, self::NUEVA));
     }
 
-    /** Regla 15 */
     public function testSecretariaVePorQueNoSalio()
     {
         $this->cuenta(3);
@@ -233,7 +218,6 @@ class RecuperarClaveTest extends TestCase
     }
 
     /**
-     * Regla 15
      * @dataProvider sinPermiso
      */
     public function testLosDemasNoUsanElBotonDeSecretaria($rol)
@@ -258,7 +242,6 @@ class RecuperarClaveTest extends TestCase
     }
 
     /**
-     * Regla 16
      * @dataProvider rutasBorradas
      */
     public function testLasRutasViejasYaNoExisten($metodo, $ruta)
@@ -294,7 +277,6 @@ class RecuperarClaveTest extends TestCase
         Mail::shouldReceive('to')->andThrow(new RuntimeException('Sin conexión'));
     }
 
-    /** El del último correo */
     private function token()
     {
         return substr(Mail::sent(EnlaceDeClave::class)->last()->mailable->enlace, -64);
@@ -311,7 +293,6 @@ class RecuperarClaveTest extends TestCase
         $this->call('POST', "clave/$token", ['password' => $clave]);
     }
 
-    /** Al guardar lo dice, y la página ofrece pedir otro en lugar del formulario. */
     private function comprobarQueNoSirve($token)
     {
         $this->assertResponseStatus(404);

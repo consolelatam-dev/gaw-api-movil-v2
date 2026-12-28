@@ -6,10 +6,6 @@ require_once __DIR__ . '/../Movil/CursosDePrueba.php';
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/**
- * W-12: el docente crea, edita y asigna desde la web. Las reglas son las de la app y se prueban en PlanificacionTest;
- * aquí se comprueba que la web las usa, y lo que es solo de la web.
- */
 class PlanificarEnLaWebTest extends TestCase
 {
     use CursosDePrueba;
@@ -37,7 +33,6 @@ class PlanificarEnLaWebTest extends TestCase
         $tema = DB::table('topics')->where('id', $this->cuerpo()['id'])->first();
         $this->assertEquals([$this->unidad, 'La célula', 'Partes', 30], [$tema->course_unit_id, $tema->title, $tema->description, $tema->credits]);
 
-        // Decisión A: sin descripción, y con un título de menos de 4 letras
         $this->enviar('PUT', "temas/{$tema->id}", ['titulo' => 'ADN', 'descripcion' => '', 'puntos' => 40]);
         $this->assertResponseStatus(204);
         $tema = DB::table('topics')->where('id', $tema->id)->first();
@@ -78,7 +73,6 @@ class PlanificarEnLaWebTest extends TestCase
         $this->assertSame(0, DB::table('tasks')->where('topic_id', $tema)->count());
     }
 
-    /** S-11 */
     public function testOtroDocenteNoTocaUnaClaseAjena()
     {
         $tema = $this->tema($this->unidad, 'Tema');
@@ -104,7 +98,6 @@ class PlanificarEnLaWebTest extends TestCase
         $this->assertSame([], $this->asignados($tarea));
     }
 
-    /** S-12: ni el alumno ni los demás roles, y sin sesión tampoco. */
     public function testSoloEntraElDocente()
     {
         $tema = $this->tema($this->unidad, 'Tema');
@@ -166,7 +159,6 @@ class PlanificarEnLaWebTest extends TestCase
         $this->comprobarRechazo(422, 'vence_en_el_pasado', 'vence');
     }
 
-    /** Regla 15: la ventana recibe las fechas con segundos, y al devolverlas igual una tarea vencida se puede corregir. */
     public function testCorrigeUnaTareaVencidaConLoQueRecibioLaVentana()
     {
         $tema = $this->tema($this->unidad, 'Tema');
@@ -180,7 +172,6 @@ class PlanificarEnLaWebTest extends TestCase
             'abre' => '2020-01-01T08:00:00', 'vence' => '2020-02-01T23:59:59', 'calificadas' => 1,
         ], $edicion);
 
-        // Decisión C: el valor sube aunque ya haya notas, y la nota no cambia
         unset($edicion['calificadas']);
         $this->enviar('PUT', "tareas/$tarea", ['tema_id' => $tema, 'titulo' => 'Corregida', 'valor' => 20] + $edicion);
         $this->assertResponseStatus(204);
@@ -192,7 +183,6 @@ class PlanificarEnLaWebTest extends TestCase
         $this->comprobarRechazo(409, 'menos_que_una_nota', 'valor');
     }
 
-    /** Regla 19: la hora de inicio que se propone es la del servidor. */
     public function testDiceLaHoraDelColegio()
     {
         $ahora = $this->ver("unidades/{$this->unidad}/temas")['ahora'];
@@ -201,7 +191,6 @@ class PlanificarEnLaWebTest extends TestCase
         $this->assertEquals(time(), strtotime($ahora), '', 5);
     }
 
-    /** Decisión B */
     public function testAsignaDeAUnoYATodosLosQueFaltan()
     {
         $tarea = $this->tarea($this->tema($this->unidad, 'Tema'), 'Mapa');
@@ -227,7 +216,6 @@ class PlanificarEnLaWebTest extends TestCase
         $this->assertResponseStatus(204);
         $this->assertSame([$persona($luis, 'Luis')], $this->ver("tareas/$tarea/alumnos")['faltan']);
 
-        // Repetirlo no asigna dos veces ni toca lo que ya estaba
         foreach ([1, 2] as $vez) {
             $this->enviar('PUT', "tareas/$tarea/alumnos");
             $this->assertResponseStatus(204);

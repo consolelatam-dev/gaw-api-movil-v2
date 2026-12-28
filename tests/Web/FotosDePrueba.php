@@ -2,7 +2,6 @@
 
 use Illuminate\Http\UploadedFile;
 
-/** Una carpeta pública de mentira, para que ninguna prueba escriba en la de verdad. Se usa junto con FamiliaDePrueba. */
 trait FotosDePrueba
 {
     private $publica;

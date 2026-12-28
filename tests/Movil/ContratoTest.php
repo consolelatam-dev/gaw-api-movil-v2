@@ -3,13 +3,8 @@
 use App\Movil\Http\ErroresDeV2;
 use App\Movil\Http\ExigirSesion;
 
-/**
- * Reglas 24 a 32 de la etapa 8: el contrato dice lo mismo que la API.
- * Las respuestas no se revisan aquí: TestCase compara cada una que reciben las demás pruebas.
- */
 class ContratoTest extends TestCase
 {
-    /** Los que no salen de una regla sino de una falla. */
     const FALLAS = ['error_interno' => 500, 'en_mantenimiento' => 503];
 
     public function testDescribeTodasLasRutasYNingunaDeMas()

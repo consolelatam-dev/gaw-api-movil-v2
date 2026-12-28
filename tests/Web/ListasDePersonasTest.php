@@ -5,7 +5,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/** Code review 3, regla 1: lo que una persona escribe en sus datos se muestra como texto y nunca se ejecuta. */
 class ListasDePersonasTest extends TestCase
 {
     use DatabaseTransactions;
@@ -15,7 +14,6 @@ class ListasDePersonasTest extends TestCase
     const CODIGO = '<img src=x onerror=alert(1)>';
     const COMO_TEXTO = '&lt;img src=x onerror=alert(1)&gt;';
 
-    /** Lista, rol de quien aparece y si pone cada teléfono en su línea. */
     public function listas()
     {
         return [
@@ -57,7 +55,6 @@ class ListasDePersonasTest extends TestCase
         $this->assertNotContains('<img', $encargado['chooseManager']);
     }
 
-    /** Las cajas se asignan a administradores y secretarias, que sí pueden cambiar su nombre. */
     public function testLaListaParaAsignarCajasTambien()
     {
         $id = $this->personaConCodigo(2);
@@ -75,7 +72,6 @@ class ListasDePersonasTest extends TestCase
         $id = $this->crearPersona('CodigoDePrueba', $rol);
         DB::table('users')->where('id', $id)->update([
             'last_name' => self::CODIGO, 'direccion' => 'Zona ' . self::CODIGO, 'telefonos' => $telefono . ',5555',
-            // Primera de su lista
             'created_at' => '2099-01-01 00:00:00',
         ]);
 

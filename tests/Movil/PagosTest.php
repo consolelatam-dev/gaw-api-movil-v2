@@ -6,7 +6,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 1 a 17 de la etapa 3: qué cobros ve el encargado y cómo se agrupan. */
 class PagosTest extends TestCase
 {
     use DatabaseTransactions;
@@ -77,7 +76,6 @@ class PagosTest extends TestCase
         $this->cobrarPor($siguiente, 'Enero', '2027-01-05');
         $this->cobrarPor($siguiente, 'Carné', '2027-01-05', [], ['tipo_cargo' => 0]);
 
-        // De lo próximo, solo la fecha más cercana
         $this->assertEquals(
             [['Colegiatura de octubre'], ['Colegiatura de enero', 'Carné']],
             $this->grupos($marta, $ana, '2026-12-19')
@@ -194,7 +192,6 @@ class PagosTest extends TestCase
         $this->cobrar($fichaId, $vence, $cambios + ['cargo_id' => $this->crearCargo($nombre, $cargo)]);
     }
 
-    /** Como las colegiaturas reales: el nombre se encuentra pasando por el cobro del grado. */
     private function cobrarPorGrado($fichaId, $nombre, $vence)
     {
         $seccion = DB::table('ficha_inscripciones')->where('id', $fichaId)->value('ciclo_grado_id');

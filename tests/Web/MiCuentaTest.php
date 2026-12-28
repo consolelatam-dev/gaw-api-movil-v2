@@ -5,17 +5,15 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 
-/** W-18: Mi cuenta en la web. Las reglas están numeradas en reglas-w-18.md. La foto se prueba en FotosTest. */
 class MiCuentaTest extends TestCase
 {
     use DatabaseTransactions;
     use FamiliaDePrueba;
 
-    /** Corta a propósito (regla 12): las de hoy pueden tener 6 caracteres. */
+    /** Corta a propósito: las de hoy pueden tener 6 caracteres. */
     const CLAVE = 'abc123';
     const NUEVA = 'nueva-clave';
 
-    /** Reglas 10, 15 y 16 */
     public function testCambiarLaClaveCierraEstaSesionYLasDeLaApp()
     {
         $id = $this->entrarComo(3);
@@ -40,7 +38,6 @@ class MiCuentaTest extends TestCase
         $this->assertTrue(Auth::check());
     }
 
-    /** Regla 11 */
     public function testLaNuevaVaDe8A64YEsDistinta()
     {
         $id = $this->entrarComo(3);
@@ -55,7 +52,6 @@ class MiCuentaTest extends TestCase
         $this->rechazado(422, 'clave_repetida', 'clave_nueva');
     }
 
-    /** Regla 13 */
     public function testLosEspaciosCuentan()
     {
         $id = $this->entrarComo(3);
@@ -74,7 +70,6 @@ class MiCuentaTest extends TestCase
         }
     }
 
-    /** Regla 14: los fallos de las dos ventanas y los de entrar se suman. */
     public function testDespuesDeCincoFallosHayQueEsperar()
     {
         $id = $this->entrarComo(3);
@@ -93,7 +88,7 @@ class MiCuentaTest extends TestCase
         $this->assertContains('Demasiados intentos', $this->cuerpo()['message']);
     }
 
-    /** Regla 5. @dataProvider roles */
+    /** @dataProvider roles */
     public function testQuienCambiaSuNombre($rol, $puede)
     {
         $id = $this->entrarComo($rol);
@@ -112,7 +107,6 @@ class MiCuentaTest extends TestCase
         ];
     }
 
-    /** Regla 4 */
     public function testElNombreYElCorreoNoQuedanVacios()
     {
         $id = $this->entrarComo(2);
@@ -125,7 +119,6 @@ class MiCuentaTest extends TestCase
         $this->dontSeeInDatabase('users', ['id' => $id, 'direccion' => 'Zona 1']);
     }
 
-    /** Reglas 6 y 7 */
     public function testCambiarElCorreoPideLaClave()
     {
         $id = $this->entrarComo(5);
@@ -143,7 +136,7 @@ class MiCuentaTest extends TestCase
         $this->seeInDatabase('users', ['id' => $id, 'email' => 'otro@prueba.local']);
     }
 
-    /** Regla 7: con el mismo correo no se pide, aunque la ventana lo mande siempre. */
+    /** Con el mismo correo no se pide, aunque la ventana lo mande siempre. */
     public function testConElMismoCorreoNoPideLaClave()
     {
         $id = $this->entrarComo(3);
@@ -154,7 +147,7 @@ class MiCuentaTest extends TestCase
         $this->seeInDatabase('users', ['id' => $id, 'direccion' => 'Zona 1']);
     }
 
-    /** Regla 6: también si es de alguien borrado, porque la base no deja repetirlo. */
+    /** También si es de alguien borrado, porque la base no deja repetirlo. */
     public function testElCorreoDeOtraPersonaSeRechaza()
     {
         $otra = $this->crearPersona('Otra', 5);
@@ -166,7 +159,6 @@ class MiCuentaTest extends TestCase
         $this->rechazado(409, 'correo_ocupado', 'correo');
     }
 
-    /** Regla 8 */
     public function testLosTopesDeTelefonosYDireccion()
     {
         $id = $this->entrarComo(5);
@@ -181,7 +173,6 @@ class MiCuentaTest extends TestCase
         $this->seeInDatabase('users', ['id' => $id, 'telefonos' => '', 'direccion' => '']);
     }
 
-    /** Reglas 2 y 9 */
     public function testSoloCambiaLoSuyoYSoloLoPermitido()
     {
         $otra = $this->crearPersona('Otra', 5);
@@ -195,7 +186,6 @@ class MiCuentaTest extends TestCase
         $this->dontSeeInDatabase('users', ['id' => $otra, 'direccion' => 'Zona 9']);
     }
 
-    /** Regla 16: cambie desde donde cambie. */
     public function testSiLaClaveCambiaEnOtroLadoEstaSesionSeCierra()
     {
         $id = $this->abrirSesion();
@@ -207,7 +197,7 @@ class MiCuentaTest extends TestCase
         $this->assertNotEmpty(session()->token());
     }
 
-    /** Regla 16: las que ya estaban abiertas al instalar no tienen la huella. */
+    /** Las que ya estaban abiertas al instalar no tienen la huella. */
     public function testUnaSesionDeAntesDeInstalarSigueAbiertaYQuedaCuidada()
     {
         $id = $this->abrirSesion();

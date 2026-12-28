@@ -7,7 +7,6 @@ require_once __DIR__ . '/../Movil/ClasesDePrueba.php';
 require_once __DIR__ . '/../Movil/CursosDePrueba.php';
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 
-/** W-16: el Inicio del docente y del alumno. Las reglas están numeradas en reglas-w-16.md. */
 class InicioTest extends TestCase
 {
     use ClasesDePrueba;
@@ -15,7 +14,6 @@ class InicioTest extends TestCase
     use DatabaseTransactions;
     use FamiliaDePrueba;
 
-    /** Reglas 1 a 3: solo lo suyo, solo este año y sin las clases desactivadas. */
     public function testLosTotalesDelDocente()
     {
         list($docente, , , $ficha) = $this->docenteConClase();
@@ -32,7 +30,6 @@ class InicioTest extends TestCase
         $this->assertSame(['grados' => 1, 'cursos' => 2, 'estudiantes' => 2, 'faltas' => 2], $this->ver($docente, 'inicio-docente'));
     }
 
-    /** Regla 16 */
     public function testSinElCicloDelAnioNoFalla()
     {
         $this->assertFalse(DB::table('ciclos')->where('ciclo', $this->anio())->exists());
@@ -46,7 +43,6 @@ class InicioTest extends TestCase
         $this->assertSame(['entrada' => null, 'salida' => null], $this->ver($ana, 'asistencia-alumno'));
     }
 
-    /** Reglas 13 y 17: cada una con su estado, y lo escrito viaja tal cual (la pantalla lo muestra como texto). */
     public function testLasFaltasDicenSuEstado()
     {
         list(, $ana, $ficha) = $this->familia();
@@ -67,7 +63,6 @@ class InicioTest extends TestCase
         );
     }
 
-    /** Regla 7 y decisión B: el grado y las faltas son del ciclo de las notas, también en enero. */
     public function testElGradoYLasFaltasSonDelCicloDeLasNotas()
     {
         list(, $ana, $vieja) = $this->familia('Ana', $this->anio() - 1);
@@ -83,7 +78,6 @@ class InicioTest extends TestCase
         $this->assertSame([$this->anio(), ['La nueva']], [$elegido['ciclo'], array_column($elegido['faltas'], 'descripcion')]);
     }
 
-    /** Reglas 9 a 11 y decisión C: en enero, con notas del año anterior, la entrada de hoy se ve igual. */
     public function testLaAsistenciaDependeSoloDeLaFecha()
     {
         list(, $ana, $vieja) = $this->familia('Ana', $this->anio() - 1);
@@ -113,7 +107,6 @@ class InicioTest extends TestCase
         }
     }
 
-    /** Regla 8 */
     public function testInscritoSoloEnElCicloSiguienteVeSuGradoYSuCarnet()
     {
         list(, $ana) = $this->familia('Ana', $this->anio() + 1);
@@ -124,7 +117,6 @@ class InicioTest extends TestCase
         $this->assertContains('C-2027', $this->response->getContent());
     }
 
-    /** Reglas 1 y 6 */
     public function testCadaInicioEsSoloDeSuRol()
     {
         foreach (['inicio-docente' => [1, 2, 5, 6], 'asistencia-alumno' => [1, 2, 3, 6]] as $ruta => $roles) {
@@ -135,7 +127,6 @@ class InicioTest extends TestCase
         }
     }
 
-    /** Regla 18 */
     public function testElPanelViejoYaNoRespondeAlDocenteNiAlAlumno()
     {
         list($docente, , $ana) = $this->docenteConClase();
@@ -143,7 +134,6 @@ class InicioTest extends TestCase
         $this->assertSame([[], []], [$this->panel($docente)['records'], $this->panel($ana)['records']]);
     }
 
-    /** Regla 19: administración y secretaría no cambian. */
     public function testElInicioDeAdministracionYSecretaria()
     {
         list(, , $ficha) = $this->familia();

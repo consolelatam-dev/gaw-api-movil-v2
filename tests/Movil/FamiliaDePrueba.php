@@ -1,6 +1,5 @@
 <?php
 
-/** Lo que comparten las pruebas de notas y pagos: crear una familia inscrita y pedir como uno de ellos. */
 trait FamiliaDePrueba
 {
     private $secciones = [];
@@ -42,7 +41,6 @@ trait FamiliaDePrueba
         return (new DateTimeImmutable($cuando))->format('Y-m-d');
     }
 
-    /** Abre una sesión sin pasar por la contraseña: eso ya lo prueba SesionTest. */
     private function token($usuarioId)
     {
         $token = bin2hex(random_bytes(32));

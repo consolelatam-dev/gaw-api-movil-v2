@@ -8,7 +8,6 @@ use Junity\Hashids\Facades\Hashids;
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 require_once __DIR__ . '/UsuariosDePrueba.php';
 
-/** Quién ve, crea y resuelve una falta en la web (S-21, reglas de la W-04 en R-65). */
 class DisciplinaTest extends TestCase
 {
     use DatabaseTransactions;
@@ -117,7 +116,6 @@ class DisciplinaTest extends TestCase
         $this->seeInDatabase('faltas', ['id' => $falta, 'estado' => 3]);
     }
 
-    /** Lo que su pantalla usa para la boleta. */
     public function testElDocenteAbreLaBoletaDeUnaFaltaSuya()
     {
         $yo = $this->crearPersona('Docente', 3);
@@ -155,7 +153,6 @@ class DisciplinaTest extends TestCase
         $this->seeInDatabase('faltas', ['id' => $falta, 'estado' => 1, 'resolucion' => null]);
     }
 
-    /** Tampoco un alumno con una falta anotada a su nombre: el autor solo cuenta si es docente. */
     public function testSerElAutorNoAlcanzaSiNoEsDocente()
     {
         $alumno = $this->crearPersona('Alumno', 5);
@@ -278,7 +275,6 @@ class DisciplinaTest extends TestCase
         $this->assertContains('btn-verboleta', $fila['action']);
     }
 
-    /** Un retirado ya no se puede elegir, pero lo que hizo no se borra. */
     public function testLaListaConservaLasFaltasDeUnRetirado()
     {
         $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
@@ -360,7 +356,6 @@ class DisciplinaTest extends TestCase
         $this->noSeCreo('no tiene una inscripción activa');
     }
 
-    /** Lo que se eligió en la pantalla manda, aunque no sea el ciclo de este año. */
     public function testSeCreaUnaFaltaEnOtroCicloSiEsElElegido()
     {
         list(, , $ficha) = $this->familia('Ana', $this->anio() - 1);
@@ -416,7 +411,6 @@ class DisciplinaTest extends TestCase
         ], $this->cuerpo()['records']['informacionestudiante']['estudiante']['telefonos']);
     }
 
-    /** Antes, si faltaba quien resolvió otra falta del alumno, no se abría ninguna de las suyas. */
     public function testAbreLaFaltaAunqueNoSeSepaQuienResolvioOtra()
     {
         $falta = $this->faltaConHistorial($this->crearPersona('Otra docente', 3));
@@ -427,7 +421,6 @@ class DisciplinaTest extends TestCase
         $this->assertSame('RESUELTO', $this->cuerpo()['records']['informacionestudiante']['historialfaltas'][0]['resolve']);
     }
 
-    /** Cerrar sin escribir nada se permite: la pantalla pregunta antes (decisión A de la W-19). */
     public function testSePuedeCerrarSinResolucionNiSanciones()
     {
         $falta = $this->faltaDe($this->crearPersona('Otra docente', 3));
@@ -472,7 +465,6 @@ class DisciplinaTest extends TestCase
         return Ciclos::where('ciclo', $this->anio())->first();
     }
 
-    /** Con $busqueda, manda lo mismo que DataTables cuando alguien escribe en "Buscar". */
     private function pedirLista($estado = 1, $busqueda = null)
     {
         $datos = ['estado' => $estado];

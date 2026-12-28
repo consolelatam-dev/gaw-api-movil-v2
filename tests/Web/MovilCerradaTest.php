@@ -4,7 +4,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 
-/** La API vieja /movil no pedía sesión y está apagada (S-01). No confundir con /mobile ni con /mobile/v2. */
+/** La API vieja /movil no pedía sesión y está apagada. No confundir con /mobile ni con /mobile/v2. */
 class MovilCerradaTest extends TestCase
 {
     use DatabaseTransactions;

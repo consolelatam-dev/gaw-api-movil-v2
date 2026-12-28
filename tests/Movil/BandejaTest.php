@@ -4,7 +4,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** Reglas 1 a 13 de la etapa 5: la bandeja de avisos del encargado. */
 class BandejaTest extends TestCase
 {
     use DatabaseTransactions;

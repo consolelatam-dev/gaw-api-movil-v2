@@ -4,7 +4,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
-/** B-27: perfil (reglas 1 a 4) y cambiar la contraseña (reglas 6 a 10). */
 class PerfilTest extends TestCase
 {
     use DatabaseTransactions;
@@ -180,7 +179,6 @@ class PerfilTest extends TestCase
         $this->comprobarError(401, 'sesion_invalida');
     }
 
-    /** Quien tiene sesión entró con su correo: las personas de FamiliaDePrueba no tienen. */
     private function verPerfil($usuarioId)
     {
         DB::table('users')->where('id', $usuarioId)->update(['email' => "u$usuarioId@prueba.local"]);

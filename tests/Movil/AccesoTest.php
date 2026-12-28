@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 
-/** La pantalla Gestión > Acceso a la app y la hoja con los códigos. */
 class AccesoTest extends TestCase
 {
     use DatabaseTransactions;
@@ -63,7 +62,6 @@ class AccesoTest extends TestCase
     {
         $actual = (int) date('Y');
         $casos = [
-            // ciclos que existen => opciones que salen, y si hay algo que elegir
             [[$actual - 1, $actual, $actual + 1, $actual + 2], ["$actual (actual)", (string) ($actual + 1)], true],
             [[$actual - 1, $actual], ["$actual (actual)"], false],
             [[$actual - 1], [], false],
@@ -221,7 +219,6 @@ class AccesoTest extends TestCase
 
         $this->assertStringStartsWith('%PDF', $this->response->getContent());
         $this->assertContains('no-store', $this->response->headers->get('Cache-Control'));
-        // 12 filas, de a 5 por página
         $this->assertEquals(3, preg_match_all('#/Type /Page\b#', $this->response->getContent()));
     }
 

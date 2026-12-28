@@ -7,10 +7,6 @@ require_once __DIR__ . '/../Movil/ClasesDePrueba.php';
 require_once __DIR__ . '/../Movil/CursosDePrueba.php';
 require_once __DIR__ . '/../Movil/FamiliaDePrueba.php';
 
-/**
- * W-15: el alumno ve sus notas y su solvencia en la web. Cuándo se bloquean y en qué ciclo abre son reglas de la app y se prueban
- * en NotasTest; aquí se comprueba que la web las usa, y lo que es solo de la web.
- */
 class NotasYSolvenciaDelAlumnoTest extends TestCase
 {
     use ClasesDePrueba;
@@ -18,7 +14,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
     use DatabaseTransactions;
     use FamiliaDePrueba;
 
-    /** Reglas 9 y 10, y decisión A: una vacía no es 0, y el promedio no la cuenta. */
     public function testUnaVaciaNoEsCeroNiBajaElPromedio()
     {
         list(, $ana, $ficha) = $this->familia();
@@ -37,7 +32,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertSame([4, 'Tercero A', $this->anio()], [$respuesta['unidades'], $respuesta['grado'], $respuesta['ciclo']]);
     }
 
-    /** Regla 10: con todas las unidades del grado puestas. */
     public function testUnGradoDeTresUnidadesNoMuestraLaCuarta()
     {
         list(, $ana, $ficha) = $this->familia('Ana', null, 3);
@@ -48,7 +42,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertSame([[80, 90, 100], 90, 3], [$curso['notas'], $curso['promedio'], $curso['con_nota']]);
     }
 
-    /** W-08b: como en la boleta. La marca es "Suma al promedio" apagado y el nombre del curso. */
     public function testUnCursoEspecialTraeSusCuatroFasesSinPromedio()
     {
         list(, $ana, $ficha) = $this->familia('Ana', null, 3);
@@ -62,7 +55,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         );
     }
 
-    /** Regla 11 */
     public function testElPromedioLlevaDecimalesSoloSiElColegioLosActivo()
     {
         list(, $ana, $ficha) = $this->familia();
@@ -72,7 +64,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertSame(83.33, $this->ver($ana, '', 'TRUE')['cursos'][0]['promedio']);
     }
 
-    /** Reglas 2, 3 y 5: ya no importa el mes en curso, y bloqueadas no salen del servidor. */
     public function testUnCobroVencidoBloqueaYLasNotasNoViajan()
     {
         list(, $ana, $ficha) = $this->familia();
@@ -89,7 +80,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertNotContains('88', $this->response->getContent());
     }
 
-    /** Regla 4 */
     public function testUnAbonoVencidoNoBloquea()
     {
         list(, $ana, $ficha) = $this->familia();
@@ -101,7 +91,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertEquals(['Uniforme'], array_column($respuesta['solvencia']['vencidos'], 'nombre'));
     }
 
-    /** Reglas 13 a 15 y decisión C: todos los del ciclo, con su fecha y sin montos. */
     public function testLaSolvenciaVaEnTresGruposYSinMontos()
     {
         list(, $ana, $ficha) = $this->familia();
@@ -128,7 +117,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertNotContains('650', $this->response->getContent());
     }
 
-    /** Decisión B: cualquier ciclo suyo, y cada uno con su propia deuda. */
     public function testSePuedeVerUnCicloViejoBloqueadoSoloPorSuDeuda()
     {
         list(, $ana, $ficha) = $this->familia();
@@ -146,7 +134,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertFalse($this->ver($ana)['bloqueadas']);
     }
 
-    /** Revisión 1, regla 3: con dos inscripciones en el ciclo, al elegirlo se ve la misma que al abrir: la que tiene notas. */
     public function testConDosInscripcionesEnElCicloSiempreSeVeLaQueTieneNotas()
     {
         list(, $ana, $ficha) = $this->familia();
@@ -159,7 +146,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertSame($alAbrir, $this->ver($ana, '?ciclo=' . $alAbrir['ciclo_id']));
     }
 
-    /** Regla 1: ni eligiendo un ciclo donde no está inscrito, ni entrando con otro rol. */
     public function testNoSeVeNadaAjeno()
     {
         list(, $ana) = $this->familia();
@@ -174,7 +160,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         }
     }
 
-    /** Reglas 7 y 8, y el graduado, que abre en su último ciclo. */
     public function testEnQueCicloAbre()
     {
         list(, $luis) = $this->familia('Luis', $this->anio() + 1);
@@ -184,13 +169,11 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertEquals($this->anio() - 4, $this->ver($eva)['ciclo']);
     }
 
-    /** Regla 18 */
     public function testSinInscripcionNoHayCiclos()
     {
         $this->assertSame(['ciclos' => []], $this->ver($this->crearPersona('Nuevo', 5)));
     }
 
-    /** Regla 12 */
     public function testElSegundoSemestreEsSoloDeLosGradosSemestrales()
     {
         list(, $ana, $ficha) = $this->familia();
@@ -206,7 +189,6 @@ class NotasYSolvenciaDelAlumnoTest extends TestCase
         $this->assertEquals(['Lectura'], array_column($this->ver($ana)['cursos'], 'nombre'));
     }
 
-    /** Regla 19: si el panel viejo las mandara, el bloqueo se podría saltar. */
     public function testElPanelViejoYaNoMandaNotasNiCobros()
     {
         list(, $ana, $ficha) = $this->familia();
