@@ -186,14 +186,14 @@ $(function() {
 
     $("#contenido-estudiante-boton-contactos").on("click", function(e) {
         e.preventDefault();
-        if(!pantallaDeTarea.puedeSalir()) return;
-
-        $("#contenido-estudiante-boton-contactos").prop("disabled", true);
-        ocultarPantallas();
-        $("#estudiante-contenedor-pantallas").hide();
-        contactos();
-        $("#contenido-estudiante-boton-contactos").prop("disabled", false);
-        $("#contenido-estudiante-vista-contactos").show();
+        pantallaDeTarea.siSePuedeSalir(function() {
+            $("#contenido-estudiante-boton-contactos").prop("disabled", true);
+            ocultarPantallas();
+            $("#estudiante-contenedor-pantallas").hide();
+            contactos();
+            $("#contenido-estudiante-boton-contactos").prop("disabled", false);
+            $("#contenido-estudiante-vista-contactos").show();
+        });
     });
 
     $("input#buscar-contacto").on("keyup", function(e) {

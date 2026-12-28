@@ -246,26 +246,30 @@ function crearPantallaDeTarea(acciones) {
         return nota || comentarios.hayEscrito();
     }
 
-    /** Pregunta si hay algo sin guardar. Al aceptar lo descarta, para no volver a preguntar por lo mismo. */
-    function puedeSalir() {
-        if(!hayEscrito()) return true;
-        if(!confirm("Hay notas o un comentario sin guardar. ¿Salir y perderlos?")) return false;
-        filas.forEach(function(fila) {
-            fila.corrigiendo = false;
-            pintarFila(fila);
-        });
-        comentarios.descartar();
-        return true;
+    /** Llama a seguir si no hay nada sin guardar, o si la persona acepta perderlo. */
+    function siSePuedeSalir(seguir) {
+        if(!hayEscrito()) return seguir();
+        preguntarSiSePierde("Falta guardar", "Hay notas o un comentario sin guardar.", function() {
+            filas.forEach(function(fila) {
+                fila.corrigiendo = false;
+                pintarFila(fila);
+            });
+            comentarios.descartar();
+        }, seguir);
     }
 
     $("#una-tarea-volver").on("click", function() {
-        if(puedeSalir()) acciones.alVolver();
+        siSePuedeSalir(acciones.alVolver);
     });
     $("#contenido-maestro-detalle-tarea-editar-tarea").on("click", function() {
-        if(puedeSalir()) acciones.alEditar(tarea.unidad, tarea.id);
+        siSePuedeSalir(function() {
+            acciones.alEditar(tarea.unidad, tarea.id);
+        });
     });
     $("#contenido-maestro-detalle-tarea-asignar-tarea").on("click", function() {
-        if(puedeSalir()) acciones.alAsignar(tarea.id);
+        siSePuedeSalir(function() {
+            acciones.alAsignar(tarea.id);
+        });
     });
     $('a[href="#una-tarea-comentarios"]').on("shown.bs.tab", function() {
         if(comentariosPedidos || !tarea) return;
@@ -278,5 +282,5 @@ function crearPantallaDeTarea(acciones) {
         return tarea !== null && tarea.id === tareaId && $("#contenido-maestro-detalle-tarea").is(":visible");
     }
 
-    return { abrir: abrir, muestra: muestra, puedeSalir: puedeSalir, hayEscrito: hayEscrito };
+    return { abrir: abrir, muestra: muestra, siSePuedeSalir: siSePuedeSalir, hayEscrito: hayEscrito };
 }

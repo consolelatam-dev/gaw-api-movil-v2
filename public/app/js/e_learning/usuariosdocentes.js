@@ -38,8 +38,10 @@ $(function() {
     });
     cuidarLoEscrito(function() {
         return pantallaDeTarea.hayEscrito() || ventanas.hayCambios();
-    }, function() {
-        return pantallaDeTarea.puedeSalir() && ventanas.puedeSalir();
+    }, function(seguir) {
+        pantallaDeTarea.siSePuedeSalir(function() {
+            ventanas.siSePuedeSalir(seguir);
+        });
     });
 
     // Al recargar la página se sigue en la tarea abierta. Si no hay ninguna, en la lista
@@ -218,14 +220,14 @@ $(function() {
 
     $("#contenido-maestro-boton-contactos").on("click", function(e) {
         e.preventDefault();
-        if(!pantallaDeTarea.puedeSalir()) return;
-
-        $("#contenido-maestro-boton-contactos").prop("disabled", true);
-        ocultarPantallas();
-        $("#maestro-contenedor-pantallas").hide();
-        contactos();
-        $("#contenido-maestro-boton-contactos").prop("disabled", false);
-        $("#contenido-maestro-vista-contactos").show();
+        pantallaDeTarea.siSePuedeSalir(function() {
+            $("#contenido-maestro-boton-contactos").prop("disabled", true);
+            ocultarPantallas();
+            $("#maestro-contenedor-pantallas").hide();
+            contactos();
+            $("#contenido-maestro-boton-contactos").prop("disabled", false);
+            $("#contenido-maestro-vista-contactos").show();
+        });
     });
 
     $("input#buscar-contacto").on("keyup", function(e) {

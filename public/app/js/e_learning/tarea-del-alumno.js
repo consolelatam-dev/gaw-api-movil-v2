@@ -172,24 +172,24 @@ function crearTareaDelAlumno(acciones) {
         return $("#mi-tarea-contenido").length > 0 && (archivo !== null || comentarios.hayEscrito());
     }
 
-    /** Pregunta si hay algo sin enviar. Al aceptar lo descarta, para no volver a preguntar por lo mismo. */
-    function puedeSalir() {
-        if(!hayEscrito()) return true;
-        if(!confirm("Hay un archivo o un comentario sin enviar. ¿Salir y perderlos?")) return false;
-        soltarArchivo();
-        comentarios.descartar();
-        return true;
+    /** Llama a seguir si no hay nada sin enviar, o si la persona acepta perderlo. */
+    function siSePuedeSalir(seguir) {
+        if(!hayEscrito()) return seguir();
+        preguntarSiSePierde("Falta enviar", "Hay un archivo o un comentario sin enviar.", function() {
+            soltarArchivo();
+            comentarios.descartar();
+        }, seguir);
     }
 
     $("#mi-tarea-volver").on("click", function() {
-        if(puedeSalir()) acciones.alVolver();
+        siSePuedeSalir(acciones.alVolver);
     });
     $("#mi-entrega-buscar").on("click", function() {
         $("#mi-entrega-input").trigger("click");
     });
     $("#mi-entrega-input").on("change", elegir);
     $("#mi-entrega-enviar").on("click", enviar);
-    cuidarLoEscrito(hayEscrito, puedeSalir);
+    cuidarLoEscrito(hayEscrito, siSePuedeSalir);
 
-    return { abrir: abrir, puedeSalir: puedeSalir, hayEscrito: hayEscrito };
+    return { abrir: abrir, siSePuedeSalir: siSePuedeSalir, hayEscrito: hayEscrito };
 }

@@ -341,6 +341,13 @@ $(document).ajaxError(function(e, respuesta, pedido) {
     window.location.href = GLOBAL_URL;
 });
 
+/** Si una tabla no carga, DataTables abría un alert en inglés. El detalle técnico queda en la consola. */
+$.fn.dataTable.ext.errMode = function(tabla, numero, detalle) {
+    console.error(detalle);
+    const mensaje = mensajeDeError(tabla.jqXHR || {}, 'No se pudo cargar la tabla. Intente de nuevo; si sigue fallando, avise al administrador.');
+    $.notify({ icon: 'fa fa-times', message: mensaje }, { type: 'danger', z_index: 10000, delay: 5000 });
+};
+
 $(function() {
     sammy.run('#/dashboard');
 });

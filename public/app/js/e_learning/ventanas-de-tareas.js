@@ -64,12 +64,12 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
             boton.prop("disabled", si).find("span").text(si ? "Guardando..." : "Guardar");
         }
 
-        /** Pregunta si hay cambios. Al aceptar los descarta, para no volver a preguntar por lo mismo. */
-        function puedeSalir() {
-            if(!hayCambios()) return true;
-            if(!confirm("Hay cambios sin guardar. ¿Salir y perderlos?")) return false;
-            guardado = true;
-            return true;
+        /** Llama a seguir si no hay cambios, o si la persona acepta perderlos. */
+        function siSePuedeSalir(seguir) {
+            if(!hayCambios()) return seguir();
+            preguntarSiSePierde("Falta guardar", "Hay cambios sin guardar.", function() {
+                guardado = true;
+            }, seguir);
         }
 
         function abrir(titulo) {
@@ -105,14 +105,19 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
         ventana.on("hide.bs.modal", function(e) {
             // El calendario también avisa "hide" y llega hasta aquí
             if(e.target !== ventana[0]) return;
-            if(guardando || (hayCambios() && !confirm("Hay cambios sin guardar. ¿Cerrar y perderlos?"))) e.preventDefault();
+            if(!guardando && !hayCambios()) return;
+            e.preventDefault();
+            if(guardando) return;
+            siSePuedeSalir(function() {
+                ventana.modal("hide");
+            });
         });
 
         return {
             abrir: abrir,
             marcar: marcar,
             hayCambios: hayCambios,
-            puedeSalir: puedeSalir,
+            siSePuedeSalir: siSePuedeSalir,
             campo: function(nombre) { return form.find("[name='" + nombre + "']"); },
             /** revisar() devuelve los errores por campo; enviar() se llama solo si no hay ninguno. */
             alEnviar: function(revisar, enviar) {
@@ -385,9 +390,11 @@ function crearVentanasDeTareas(alGuardar, alAsignarTarde) {
     }
 
     /** Solo puede haber una ventana abierta. */
-    function puedeSalir() {
-        return formDeTema.puedeSalir() && formDeTarea.puedeSalir();
+    function siSePuedeSalir(seguir) {
+        formDeTema.siSePuedeSalir(function() {
+            formDeTarea.siSePuedeSalir(seguir);
+        });
     }
 
-    return { hayCambios: hayCambios, puedeSalir: puedeSalir, nuevoTema: nuevoTema, editarTema: editarTema, nuevaTarea: nuevaTarea, editarTarea: editarTarea, asignar: asignar };
+    return { hayCambios: hayCambios, siSePuedeSalir: siSePuedeSalir, nuevoTema: nuevoTema, editarTema: editarTema, nuevaTarea: nuevaTarea, editarTarea: editarTarea, asignar: asignar };
 }
