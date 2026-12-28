@@ -1917,7 +1917,7 @@ components:
           nullable: true
           required: [id, nombre]
           properties:
-            id: { type: integer, description: 'Ya no se usa para entregar (desde la B-22). Se mantiene por la regla 28.' }
+            id: { type: integer, description: 'Ya no se usa para entregar. Se mantiene para no romper los teléfonos que no han actualizado.' }
             nombre: { type: string, description: 'Con la sección.' }
         cursos:
           type: array
@@ -2027,7 +2027,7 @@ components:
             properties:
               id: { type: integer }
               nombre: { type: string }
-        clase: { type: integer, description: 'El curso en esa sección. Con él se piden las notas (desde la B-24).' }
+        clase: { type: integer, description: 'El curso en esa sección. Con él se piden las notas.' }
 
     NotasDeClase:
       type: object
