@@ -261,15 +261,23 @@ $(document).ready(function(){
     });
 
     $('#boton-resolver-falta').on('click',function(){
-        var boton = $(this), idfalta = idfaltaabierta;
-        if(boton.prop('disabled')) return;
+        if($(this).prop('disabled')) return;
         // Lo que está a la vista en "Sanciones asignadas" es lo que se guarda
         var sanciones = $('#sancionesasignadas .infomracionsancion').map(function(){
             return { id: $(this).data('informacion').id };
         }).get();
         var resolucion = $.trim($('#resolucion-crear').val());
-        if(!resolucion && !sanciones.length && !confirm("No escribiste una resolución ni elegiste sanciones. ¿Cerrarla igual?")) return;
+        if(resolucion || sanciones.length) return cerrarFalta(resolucion, sanciones);
+        preguntar({
+            titulo: "Cerrar falta",
+            texto: "No escribiste una resolución ni elegiste sanciones. ¿Cerrarla igual?",
+            boton: "Cerrar falta",
+            peligro: true // Una falta cerrada no se vuelve a abrir
+        }, function(){ cerrarFalta(resolucion, sanciones); });
+    });
 
+    function cerrarFalta(resolucion, sanciones){
+        var boton = $('#boton-resolver-falta'), idfalta = idfaltaabierta;
         boton.prop('disabled', true);
         $.post("ws/web/resolverfalta/"+idfalta, {
             sanciones: JSON.stringify(sanciones),
@@ -284,7 +292,7 @@ $(document).ready(function(){
         }).always(function(){
             boton.prop('disabled', false);
         });
-    });
+    }
 
     /* Boleta */
 

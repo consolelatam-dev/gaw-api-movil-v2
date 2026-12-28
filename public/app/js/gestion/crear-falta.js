@@ -73,7 +73,8 @@ function prepararCrearFalta(alCrear) {
     });
 
     $("#GaleriaDeFotos").on("click", ".botoneleiminar", function() {
-        if(confirm("¿Quitar esta foto?")) soltarFotos([$(this).data("foto")]);
+        const foto = $(this).data("foto");
+        preguntar({ titulo: "Quitar foto", texto: "¿Quitar esta foto?", boton: "Quitar" }, function() { soltarFotos([foto]); });
     });
 
     $("#form-add-falta").on("submit", function(e) {

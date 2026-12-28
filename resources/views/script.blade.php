@@ -57,6 +57,7 @@
 <script src="{{ asset('app/js/scriptsglobales.js') }}?version={{ config('version.numero') }}"></script>
 <script src="{{ asset('app/js/content.js') }}?version={{ config('version.numero') }}"></script>
 <script src="{{ asset('app/js/generic.js') }}?version={{ config('version.numero') }}"></script>
+<script src="{{ asset('app/js/preguntar.js') }}?version={{ config('version.numero') }}"></script>
 <script>gradeLevels = gradeLevels.slice(0, {{ $ultimoNivel }}); // solo los niveles que usa este cliente</script>
 
 <script src="{{asset('assets/js/plugins/rxjs/Rx.js')}}"></script>

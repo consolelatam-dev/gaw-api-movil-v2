@@ -99,5 +99,6 @@ class VersionProyectoTest extends TestCase
 
         $this->assertContains('app/js/generic.js?version=9.8.7', $html);
         $this->assertContains('app/js/content.js?version=9.8.7', $html);
+        $this->assertContains('app/js/preguntar.js?version=9.8.7', $html);
     }
 }
