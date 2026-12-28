@@ -22,6 +22,14 @@ class DocenteCursosController extends Controller
     private $records = array();
     private $statusCode = 500;
 
+    const SEMESTRE_INVALIDO = 'El semestre debe ser 1 o 2.';
+
+    /** Con otro valor el curso no sale en ninguna pestaña ni en la boleta. */
+    private function esSemestre($valor)
+    {
+        return in_array($valor, [1, 2, '1', '2'], true);
+    }
+
     public function show($id)
     {
         try 
@@ -68,6 +76,10 @@ class DocenteCursosController extends Controller
                $arraycursosasignados = array(); 
                 
                foreach ($cursos as  $value) {
+                    // Un grado que no es semestral no manda el semestre: va en el primero
+                    $semestre = isset($value['semestre']) ? $value['semestre'] : 1;
+                    if(!$this->esSemestre($semestre)) throw new \Exception(self::SEMESTRE_INVALIDO);
+
                     $idcurso = Hashids::decode($value['id'])[0];
                     $existegradosxciclo = DocenteCursos::where('curso_id','=',$idcurso)
                                                  ->where('ciclo_grado_id','=',$idgrado)
@@ -77,7 +89,7 @@ class DocenteCursosController extends Controller
                         $nuevodocentecursos = DocenteCursos::create([
                             'curso_id' => $idcurso,
                             'ciclo_grado_id' => $idgrado,
-                            'periodo' => (!empty($value['semestre']) ? $value['semestre'] : 1)
+                            'periodo' => $semestre
                         ]);
 
                         if($nuevodocentecursos) {
@@ -414,6 +426,13 @@ class DocenteCursosController extends Controller
             if(empty($registro))
             {
                 $this->message = 'No existe el registro.';
+                $this->result = false;
+                $this->statusCode = 200;
+            }
+            elseif(!$this->esSemestre($request->semestre))
+            {
+                \DB::rollback();
+                $this->message = self::SEMESTRE_INVALIDO;
                 $this->result = false;
                 $this->statusCode = 200;
             }

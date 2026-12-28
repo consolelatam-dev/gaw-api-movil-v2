@@ -3,8 +3,9 @@
  *
  * preguntar({ titulo, texto, boton, peligro }, alAceptar)
  *   boton      lo que hace, no "Aceptar": "Quitar", "Anular"
+ *   botones    en lugar de boton, para elegir entre varios: [{ texto, valor }]. alAceptar recibe el valor del elegido
  *   peligro    true si no se puede deshacer o se pierde algo: el botón sale en rojo
- *   alAceptar  se llama una sola vez, y solo con el botón. Cancelar, Esc, la X, un clic afuera y Atrás valen como No
+ *   alAceptar  se llama una sola vez, y solo con un botón que confirma. Cancelar, Esc, la X, un clic afuera y Atrás valen como No
  *
  * confirm() detenía el código hasta que la persona contestaba; esta ventana no. Por eso lo que depende del sí va dentro
  * de alAceptar, y no en la línea de abajo.
@@ -26,7 +27,6 @@ var preguntar = (function() {
             + '</div>'
             + '<div class="modal-footer">'
             + '<button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cancelar</button>'
-            + '<button class="btn btn-sm" type="button" data-confirmar></button>'
             + '</div>'
             + '</div></div></div>').appendTo("body");
 
@@ -35,8 +35,9 @@ var preguntar = (function() {
             if(e.target === this && !lista) e.stopImmediatePropagation();
         });
         ventana.on("click", "[data-confirmar]", function() {
-            $(this).prop("disabled", true);
+            ventana.find("[data-confirmar]").prop("disabled", true);
             pregunta.acepto = true;
+            pregunta.valor = $(this).data("valor");
             ventana.modal("hide");
         });
         ventana.on("shown.bs.modal", function() {
@@ -58,7 +59,16 @@ var preguntar = (function() {
             abajo.data("bs.modal").enforceFocus();
         }
         $(contestada.cursor).focus();
-        if(contestada.acepto) contestada.alAceptar();
+        if(contestada.acepto) contestada.alAceptar(contestada.valor);
+    }
+
+    /** Nacen bloqueados: se habilitan cuando la ventana termina de aparecer. */
+    function ponerBotones(botones, peligro) {
+        ventana.find("[data-confirmar]").remove();
+        ventana.find(".modal-footer").append(botones.map(function(boton) {
+            return $('<button class="btn btn-sm" type="button" data-confirmar disabled></button>')
+                .addClass(peligro ? "btn-danger" : "btn-info").text(boton.texto).data("valor", boton.valor);
+        }));
     }
 
     return function(opciones, alAceptar) {
@@ -69,8 +79,7 @@ var preguntar = (function() {
         ventana.find(".block-header").toggleClass("bg-danger", !!opciones.peligro).toggleClass("bg-info", !opciones.peligro);
         ventana.find("#ventana-pregunta-titulo").text(opciones.titulo);
         ventana.find("#ventana-pregunta-texto").text(opciones.texto);
-        ventana.find("[data-confirmar]").text(opciones.boton).prop("disabled", true)
-            .toggleClass("btn-danger", !!opciones.peligro).toggleClass("btn-info", !opciones.peligro);
+        ponerBotones(opciones.botones || [{ texto: opciones.boton }], opciones.peligro);
         ventana.modal("show");
         // Si hay otra ventana abierta (1050), el fondo oscuro tiene que taparla también a ella
         ventana.css("z-index", 1061).data("bs.modal").$backdrop.css("z-index", 1060);

@@ -427,20 +427,22 @@ $(document).ready(function () {
         });
     });
 
-    /** Change semestre curso */
-    $('#cursos-activos').on('click', '.elegir-semestre-curso', function () {
-        var idcurso = $(this).data('idcurso')
-        var semestre = window.prompt("Ingrese el semestre");
-        if (semestre >= 3 || isNaN(semestre) || semestre == null) {
-            $.notify({ icon: "fa fa-times", message: "el semestre debe ser menor a 6 ó debe contener solo números de 1-9" }, { type: "info", z_index: 10000, delay: 5000 });
-        } else {
-            $('#idcurso_lista' + idcurso).removeData("semestre");
-            $('#idcurso_lista' + idcurso).data("semestre")
-            $('#idcurso_lista' + idcurso).data("semestre", semestre)
-            $(this).text("");
-            $(this).text(semestre + " Semestre");
-        }
+    /** Pregunta el semestre del curso de esa fila; alElegir recibe 1 o 2 */
+    function elegirSemestre(fila, alElegir) {
+        preguntar({
+            titulo: "Semestre del curso",
+            texto: "¿En qué semestre va " + fila.attr("data-busqueda") + "?",
+            botones: [{ texto: "Primer semestre", valor: 1 }, { texto: "Segundo semestre", valor: 2 }]
+        }, alElegir);
+    }
 
+    /** Change semestre curso: solo se recuerda, se envía con el botón Guardar */
+    $('#cursos-activos').on('click', '.elegir-semestre-curso', function () {
+        var boton = $(this), fila = boton.closest('.busqueda-cursos-sin-asignar');
+        elegirSemestre(fila, function (semestre) {
+            fila.data("semestre", semestre);
+            boton.text(semestre + " Semestre");
+        });
     });
 
     /** Modal habilitar o deshabilitar curso del grado */
@@ -522,11 +524,8 @@ $(document).ready(function () {
 
     /** Update semestre to curso from grado */
     $('#cursos-grado').on('click', '.editar-semestre-curso', function () {
-        var idcurso = $(this).data('idcurso')
-        var semestre = window.prompt("Ingrese el semestre");
-        if (semestre >= 3 || isNaN(semestre) || semestre == null) {
-            $.notify({ icon: "fa fa-times", message: "el semestre debe ser menor a 6 ó debe contener solo números de 1-9" }, { type: "info", z_index: 10000, delay: 5000 });
-        } else {
+        var idcurso = $(this).data('idcurso');
+        elegirSemestre($(this).closest('.busqueda-cursos-grado'), function (semestre) {
             genericAjax("PUT", "crud/docentecursos/" + idcurso, { semestre: semestre }, function (result) {
                 if (result.result) {
                     $.notify({ icon: "fa fa-check", message: result.message }, { type: "success", z_index: 10000, delay: 5000 });
@@ -536,7 +535,7 @@ $(document).ready(function () {
                     $.notify({ icon: "fa fa-times", message: result.message }, { type: "danger", z_index: 10000, delay: 5000 });
                 }
             });
-        }
+        });
     });
 
     /** show / hide btn save cursos assignees grado */
