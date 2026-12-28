@@ -1559,14 +1559,22 @@ $(document).ready(function() {
         });
     }
     $('#table-cargos-estudiante-edit tbody').on('click', '.btn-eliminarcargoestudiantes', function() {
-        var idcargo = $(this).val();
-        var aceptar = confirm("Esta seguro que desea eliminar este cargo ?");
-        if (aceptar) {
-            EliminarCargoFichaEditar(idcargo);
-        }
+        const idcargo = $(this).val();
+        const fila = $(this).closest('tr');
+        const cargo = fila.children('td').eq(1).text();
+        const monto = fila.find('input').prop('defaultValue'); // El guardado, no el que se esté escribiendo
+        const estudiante = $('#nombre-cargos-estudiante-edit').text();
+        preguntar({
+            titulo: "Eliminar cargo",
+            texto: "¿Eliminar el cargo \"" + cargo + "\", de Q. " + monto + ", de " + estudiante + "?\nNo se puede deshacer.",
+            boton: "Eliminar",
+            peligro: true
+        }, function() {
+            EliminarCargoFichaEditar(idcargo, cargo);
+        });
     });
 
-    function EliminarCargoFichaEditar(id) {
+    function EliminarCargoFichaEditar(id, cargo) {
         $.get("ws/web/eliminarcargoxfichaestudiante/" + id, function(result) {
             if (result.result) {
                 getCargosXfichaDeEstudianteEdit(result.records);
@@ -1588,6 +1596,8 @@ $(document).ready(function() {
                     delay: 5000
                 });
             }
+        }).fail(function(respuesta) {
+            avisarSinRespuesta(respuesta, "vuelve a abrir los cargos y revisa si se eliminó \"" + cargo + "\".");
         });
     }
     /* Fin edicion cargos */
@@ -2021,11 +2031,12 @@ $(document).ready(function() {
         $('#modal-crear-pago #efectivo-pago').focus();
     })
     $('#Boton-cancelar-tabla').on('click', function() {
-        if (confirm("Seguro que desea cancelar el pago")) {
-            TablaIndexListado();
-            //AgregarContenidoASessionStorage('#content-listado',JSON.stringify({datos : "_"}));
-            //$('#main-container').load("layouts/inscripcion");
-        }
+        preguntar({
+            titulo: "Salir del cobro",
+            texto: "¿Salir sin cobrarle a " + $('#estudiante-pago-nombre-completo').text() + "?\nSe pierden los cargos que elegiste. No se ha cobrado nada.",
+            boton: "Salir sin cobrar",
+            peligro: true
+        }, TablaIndexListado);
     })
     //Modal-mostrar-total-pagos
     $('#btn-guardar-pago').on('click', function(e) {
@@ -2367,41 +2378,37 @@ $(document).ready(function() {
         $('#boton-anularrecibo').html(botonanularrecibo);
     }
     $('#boton-anularrecibo').on('click', '#boton-confirar-anular-recibo', function() {
-        var id = $(this).val();
-        if (confirm("ESTA SEGURO DE ANULAR EL RECIBO")) {
-            AnularRecibo(id);
-        }
+        const id = $(this).val();
+        const no = $('#numero-recibo-anular').text();
+        preguntar({
+            titulo: "Anular recibo",
+            texto: "¿Anular el recibo No. " + no + " de " + $('#Nombre-estudiante-anular').text() + "?\nNo se puede deshacer.",
+            boton: "Anular",
+            peligro: true
+        }, function() {
+            AnularRecibo(id, no);
+        });
     })
 
-    function AnularRecibo(id) {
+    function AnularRecibo(id, no) {
         if (!anulacionreciboenproceso) {
             anulacionreciboenproceso = true;
             $('#boton-confirar-anular-recibo').button("loading");
-            $.post("ws/web/anularrecibo",{ id: id, motivo: "Recibo anulado" }, function(result) {
-                if (result.result) {
-                    $.notify({
-                        icon: "fa fa-times",
-                        message: result.message
-                    }, {
-                        type: "success",
-                        z_index: 10000,
-                        delay: 5000
-                    });
-                    $('#boton-confirar-anular-recibo').button("reset");
-                    anulacionreciboenproceso = false;
-                    ConsultarRecibo(result.records);
-                } else {
-                    $('#boton-confirar-anular-recibo').button("reset");
-                    anulacionreciboenproceso = false;
-                    $.notify({
-                        icon: "fa fa-times",
-                        message: result.message
-                    }, {
-                        type: "danger",
-                        z_index: 10000,
-                        delay: 5000
-                    });
-                }
+            $.post("ws/web/anularrecibo", { id: id, motivo: "Recibo anulado" }).done(function(result) {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: result.result ? "success" : "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }).fail(function(respuesta) {
+                avisarSinRespuesta(respuesta, "revisa si el recibo No. " + no + " quedó anulado.");
+            }).always(function() {
+                $('#boton-confirar-anular-recibo').button("reset");
+                anulacionreciboenproceso = false;
+                ConsultarRecibo(id); // Muestra cómo quedó de verdad, también si falló
             });
         } else {
             $.notify({

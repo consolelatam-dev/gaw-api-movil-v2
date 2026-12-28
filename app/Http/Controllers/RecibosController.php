@@ -702,11 +702,20 @@ class RecibosController extends Controller
         {
             \DB::beginTransaction();
 
-            $recibo = Recibos::with('cajasesion', 'detalle', 'estudiante')->find($request->id);
+            // Con el recibo bloqueado, un segundo pedido espera al primero y lo encuentra ya anulado
+            $recibo = Recibos::with('cajasesion', 'detalle', 'estudiante')->lockForUpdate()->find($request->id);
+
+            if ($recibo && $recibo->estado == 0) {
+                \DB::rollback();
+                $this->result = false;
+                $this->message = "El recibo #" . $recibo->no_recibo . " ya estaba anulado.";
+
+                return; // La respuesta la arma el finally
+            }
 
             if (session()->get('PARAMETROS')['EMISOR_FEL'] === "TRUE") {
 
-                $fel = new ReciboFelImpl();
+                $fel = app(ReciboFelImpl::class);
                 $responseFel = $fel->toCancelSign($recibo, $request->motivo);
 
                 Log::info($responseFel);

@@ -250,44 +250,45 @@ $(document).ready(function () {
         $('#tabla-recibos-por-sesion tbody').html(innerHtml);
     }
 
+    /** El número y el estudiante, como se ven en la lista: para que la pregunta diga qué recibo es. */
+    function reciboDeLaFila(boton) {
+        const celdas = $(boton).closest('tr').children('td');
+        return { no: celdas.eq(0).text(), estudiante: celdas.eq(1).text() };
+    }
+
     $('#tabla-recibos-por-sesion tbody').on('click', '.btn-anular', function () {
-        var idrecibo = $(this).data('idrecibo');
-        if (confirm("ESTA SEGURO DE ANULAR EL RECIBO")) {
-            AnularRecibo(idrecibo);
-        }
+        const id = $(this).data('idrecibo');
+        const recibo = reciboDeLaFila(this);
+        preguntar({
+            titulo: "Anular recibo",
+            texto: "¿Anular el recibo No. " + recibo.no + " de " + recibo.estudiante + "?\nNo se puede deshacer.",
+            boton: "Anular",
+            peligro: true
+        }, function () {
+            AnularRecibo(id, recibo.no);
+        });
     });
 
     processAnular = false;
-    function AnularRecibo(id) {
+    function AnularRecibo(id, no) {
         if (!processAnular) {
             processAnular = true;
             $('.btn-anular').attr("disabled", true);
-            $.post("ws/web/anularrecibo", { id: id, motivo: "Recibo anulado" }, function (result) {
-                if (result.result) {
-                    $.notify({
-                        icon: "fa fa-times",
-                        message: result.message
-                    }, {
-                        type: "success",
-                        z_index: 10000,
-                        delay: 5000
-                    });
-                    $('.btn-anular').attr("disabled", false);
-                    processAnular = false;
-                    consultarRecibosXSesion(idSesion);
-                } else {
-                    $('.btn-anular').attr("disabled", false);
-                    processAnular = false;
-                    $.notify({
-                        icon: "fa fa-times",
-                        message: result.message
-                    }, {
-                        type: "danger",
-                        z_index: 10000,
-                        delay: 5000
-                    });
-                    consultarRecibosXSesion(idSesion);
-                }
+            $.post("ws/web/anularrecibo", { id: id, motivo: "Recibo anulado" }).done(function (result) {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: result.result ? "success" : "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }).fail(function (respuesta) {
+                avisarSinRespuesta(respuesta, "revisa si el recibo No. " + no + " quedó anulado.");
+            }).always(function () {
+                $('.btn-anular').attr("disabled", false);
+                processAnular = false;
+                consultarRecibosXSesion(idSesion);
             });
         } else {
             $.notify({
@@ -302,43 +303,38 @@ $(document).ready(function () {
     }
 
     $('#tabla-recibos-por-sesion tbody').on('click', '.btn-certificar', function () {
-        var idrecibo = $(this).data('idrecibo');
-        if (confirm("ESTA SEGURO DE CERTIFICAR EL RECIBO")) {
-            certificarRecibo(idrecibo);
-        }
+        const id = $(this).data('idrecibo');
+        const recibo = reciboDeLaFila(this);
+        preguntar({
+            titulo: "Certificar recibo",
+            texto: "¿Certificar ante la SAT el recibo No. " + recibo.no + " de " + recibo.estudiante + "?\nNo se puede deshacer: si tiene un error, habrá que anularlo.",
+            boton: "Certificar",
+            peligro: true
+        }, function () {
+            certificarRecibo(id, recibo.no);
+        });
     });
 
     processCertificar = false;
-    function certificarRecibo(id) {
+    function certificarRecibo(id, no) {
         if (!processCertificar) {
             processCertificar = true;
             $('.btn-certificar').attr("disabled", true);
-            $.post("ws/web/certificar-recibo/" + id, function (result) {
-                if (result.result) {
-                    $.notify({
-                        icon: "fa fa-times",
-                        message: result.message
-                    }, {
-                        type: "success",
-                        z_index: 10000,
-                        delay: 5000
-                    });
-                    $('.btn-certificar').attr("disabled", false);
-                    processCertificar = false;
-                    consultarRecibosXSesion(idSesion);
-                } else {
-                    $('.btn-certificar').attr("disabled", false);
-                    processCertificar = false;
-                    $.notify({
-                        icon: "fa fa-times",
-                        message: result.message
-                    }, {
-                        type: "danger",
-                        z_index: 10000,
-                        delay: 5000
-                    });
-                    consultarRecibosXSesion(idSesion);
-                }
+            $.post("ws/web/certificar-recibo/" + id).done(function (result) {
+                $.notify({
+                    icon: "fa fa-times",
+                    message: result.message
+                }, {
+                    type: result.result ? "success" : "danger",
+                    z_index: 10000,
+                    delay: 5000
+                });
+            }).fail(function (respuesta) {
+                avisarSinRespuesta(respuesta, "revisa si el recibo No. " + no + " quedó certificado.");
+            }).always(function () {
+                $('.btn-certificar').attr("disabled", false);
+                processCertificar = false;
+                consultarRecibosXSesion(idSesion);
             });
         } else {
             $.notify({
@@ -351,8 +347,6 @@ $(document).ready(function () {
             });
         }
     }
-
-
 
     $('#tabla-recibos-por-sesion tbody').on('change', '.agregarreciboalistadeimpresion', function () {
         if ($(this).is(":checked")) {

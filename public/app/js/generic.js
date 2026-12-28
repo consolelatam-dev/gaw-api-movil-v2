@@ -18,6 +18,12 @@ function mensajeDeError(respuesta, siNoSeSabe) {
     return error && error.mensaje ? error.mensaje : siNoSeSabe;
 }
 
+/** Al cortarse la conexión no se sabe si el servidor llegó a hacerlo: en dinero, primero se revisa y después se reintenta. */
+function avisarSinRespuesta(respuesta, queRevisar) {
+    const mensaje = mensajeDeError(respuesta, "No hubo respuesta del servidor. Antes de intentar de nuevo, " + queRevisar);
+    $.notify({ icon: "fa fa-times", message: mensaje }, { type: "danger", z_index: 10000, delay: 10000 });
+}
+
 function genericAjax(method, url, data, funcion) {
     data = !data ? "" : data;
     $.ajax({
