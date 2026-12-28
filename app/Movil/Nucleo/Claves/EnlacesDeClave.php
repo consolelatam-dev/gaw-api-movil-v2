@@ -4,10 +4,8 @@ namespace App\Movil\Nucleo\Claves;
 
 use DateTimeInterface;
 
-/** Los enlaces para elegir una contraseña nueva, uno por persona. Nunca recibe el enlace, solo su huella. */
 interface EnlacesDeClave
 {
-    /** Reemplaza el enlace anterior de esa persona, si tenía. */
     public function guardar($usuarioId, $huella, DateTimeInterface $ahora, DateTimeInterface $venceEn);
 
     /** @return bool si todavía se puede usar */

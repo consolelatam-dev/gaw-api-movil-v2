@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Inicio;
 use App\Movil\Nucleo\Alumnos\Alumno;
 use App\Movil\Nucleo\Pagos\EstadoDePagos;
 
-/** Lo que el encargado ve de un hijo al abrir la app: si debe algo y desde cuándo. */
 class ResumenDeHijo
 {
     public $alumno;

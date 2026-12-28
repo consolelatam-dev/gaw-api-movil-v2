@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Entregas\CambiarEntrega;
 use App\Movil\Nucleo\Entregas\EntregarTarea;
 use Illuminate\Http\Request;
 
-/** El alumno entrega una tarea o la cambia. Las reglas están en el núcleo; aquí solo se lee lo que mandó el teléfono. */
 class EntregasController
 {
     use MuestraCursos;

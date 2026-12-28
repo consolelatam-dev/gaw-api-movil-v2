@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Dice de qué inscripción ve cursos un alumno. La lista y los temas preguntan aquí, para que coincidan. */
 class ElegirInscripcion
 {
     private $cursos;

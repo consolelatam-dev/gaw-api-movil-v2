@@ -73,7 +73,6 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/** Une cada interfaz del núcleo con la clase que la cumple. */
 class MovilServiceProvider extends ServiceProvider
 {
     public function register()
@@ -111,7 +110,7 @@ class MovilServiceProvider extends ServiceProvider
         });
 
         // Al entrar se cuenta por correo. Al activar, por conexión: ahí puede estar el colegio entero.
-        // Comprobar la clave actual usa el contador de entrar: los fallos de uno cuentan para el otro (B-27, regla 8)
+        // Comprobar la clave actual usa el contador de entrar: los fallos de uno cuentan para el otro
         $this->limitar(IniciarSesion::class, 'entrar', 5);
         $this->limitar(ComprobarClave::class, 'entrar', 5);
         $this->limitar(EntrarController::class, 'entrar', 5);
@@ -131,7 +130,7 @@ class MovilServiceProvider extends ServiceProvider
         });
     }
 
-    /** La app Flutter abre las entregas por su dirección fija: solo se guardan privadas si ya está apagada (regla 115). */
+    /** La app Flutter abre las entregas por su dirección fija: solo se guardan privadas si ya está apagada. */
     private function almacen($app)
     {
         $visibleEn = $app['config']->get('movil.almacen_visible') ?: null;
@@ -167,7 +166,6 @@ class MovilServiceProvider extends ServiceProvider
         );
     }
 
-    /** Todo lo que iría a Google va a esta dirección, con la misma ruta. */
     private function clienteHacia($simulado)
     {
         $destino = new Uri($simulado);

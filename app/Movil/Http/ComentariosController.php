@@ -9,7 +9,6 @@ use App\Movil\Nucleo\Comentarios\VerComentarios;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** Los comentarios de una tarea, para el alumno y para el docente. Las reglas están en el núcleo. */
 class ComentariosController
 {
     use MuestraCursos;

@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Activacion;
 use App\Movil\Nucleo\Rechazo;
 use DateTimeImmutable;
 
-/** Crea de una vez los códigos que faltan en una sección. */
 class GenerarHoja
 {
     private $inscritos;

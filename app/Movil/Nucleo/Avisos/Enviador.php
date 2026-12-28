@@ -2,14 +2,10 @@
 
 namespace App\Movil\Nucleo\Avisos;
 
-/** Quien lleva el aviso hasta el teléfono. En un servidor es Firebase. */
 interface Enviador
 {
-    /** Lo recibió quien lo entrega. No quiere decir que la persona lo vio. */
     const ACEPTADO = 'aceptado';
-    /** Ese teléfono ya no tiene la app: no hay que volver a usar la dirección. */
     const YA_NO_EXISTE = 'ya_no_existe';
-    /** Algo falló ahora, pero más tarde puede funcionar. */
     const NO_SE_PUDO = 'no_se_pudo';
 
     /**

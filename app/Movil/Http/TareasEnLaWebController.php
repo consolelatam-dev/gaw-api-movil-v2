@@ -13,7 +13,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Http\Request;
 
-/** La pantalla Tareas del docente. Es parte de la web de gaw, no de la API. Solo entra el docente (DocenteMiddleware). */
 class TareasEnLaWebController extends Controller
 {
     use PedidoDeLaWeb;

@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Docencia;
 
 use App\Movil\Nucleo\Cursos\Curso;
 
-/** Un grado con su sección, como "Primero Básico A", y los cursos que el docente da ahí. */
 class Grado
 {
     /** El de la sección: dos secciones del mismo grado tienen distinto id. */

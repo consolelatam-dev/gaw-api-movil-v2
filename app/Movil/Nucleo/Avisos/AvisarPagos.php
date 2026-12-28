@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Avisos;
 use App\Movil\Nucleo\Rechazo;
 use DateTimeInterface;
 
-/** Deja en espera un aviso de pago para cada encargado elegido. No envía nada. */
 class AvisarPagos
 {
     private $verQuienDebe;

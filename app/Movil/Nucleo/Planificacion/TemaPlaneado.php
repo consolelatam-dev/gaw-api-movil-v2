@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Planificacion;
 
-/** Un tema como está guardado, con lo que valen sus tareas. Sirve para revisar si algo cabe. */
 class TemaPlaneado
 {
     public $id;

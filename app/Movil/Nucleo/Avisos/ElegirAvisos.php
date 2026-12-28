@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** El teléfono dice si quiere recibir avisos. Repetirlo no cambia nada: la app lo manda cada vez que se abre. */
 class ElegirAvisos
 {
     /** Las direcciones de Firebase no tienen un largo fijo. Solo se acepta texto sin espacios ni acentos. */

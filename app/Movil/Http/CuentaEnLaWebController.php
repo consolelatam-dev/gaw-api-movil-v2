@@ -12,7 +12,6 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-/** Mi cuenta en la web (W-18): mis datos y mi contraseña. Siempre la de quien tiene la sesión. */
 class CuentaEnLaWebController
 {
     use PedidoDeLaWeb;
@@ -37,7 +36,6 @@ class CuentaEnLaWebController
                 $nueva
             );
         } catch (Exception $e) {
-            // Nada quedó guardado: que tampoco quede la foto suelta
             $fotos->borrar(Fotos::PERFIL, $nueva);
             throw $e;
         }

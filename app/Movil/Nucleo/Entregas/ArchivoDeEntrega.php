@@ -5,10 +5,8 @@ namespace App\Movil\Nucleo\Entregas;
 use App\Movil\Nucleo\Rechazo;
 use DateTimeInterface;
 
-/** Revisa y sube el archivo de una entrega. Lo usan entregar y cambiar, para que acepten lo mismo (reglas 52 a 54 y 63). */
 class ArchivoDeEntrega
 {
-    /** Lo que /mobile anuncia desde siempre. El servidor puede tener un tope menor. */
     const MAXIMO_BYTES = 10000000;
     const EXTENSIONES = ['jpg', 'jpeg', 'png', 'bmp', 'gif', 'pdf', 'doc', 'docx', 'txt', 'xls', 'xlsx'];
 
@@ -58,7 +56,7 @@ class ArchivoDeEntrega
     }
 
     /**
-     * "mi tarea.pdf" queda "mi_tarea__1797189815" + asignación + 4 cifras al azar + ".pdf" (reglas 98 y 99).
+     * "mi tarea.pdf" queda "mi_tarea__1797189815" + asignación + 4 cifras al azar + ".pdf".
      * La asignación es distinta para cada alumno: dos compañeros nunca chocan, aunque lleguen en el mismo segundo.
      * El azar cubre dos cambios del mismo alumno en el mismo segundo. Después de "__" van solo cifras, como en
      * /mobile, para que Entrega saque el nombre original igual que antes.

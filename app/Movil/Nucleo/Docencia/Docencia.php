@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Docencia;
 use App\Movil\Nucleo\Cursos\Tema;
 use DateTimeInterface;
 
-/** Lo que da un docente. Un curso suyo es uno activo que tiene a su nombre, en ese año. */
 interface Docencia
 {
     /** @return int|null el primero de esos años en que da algún curso */
@@ -17,10 +16,8 @@ interface Docencia
     /** @return ResumenDeUnidad[] por id de unidad, solo de las que tienen alguna tarea */
     public function resumenDeUnidades($docenteId, $ciclo, DateTimeInterface $ahora);
 
-    /** Si es una unidad abierta de un curso suyo. */
     public function tieneUnidad($docenteId, $ciclo, $unidadId);
 
-    /** Si es una tarea de una unidad abierta de un curso suyo. */
     public function tieneTarea($docenteId, $ciclo, $tareaId);
 
     /** @return int|null la unidad del tema, si es de una unidad abierta de un curso suyo */

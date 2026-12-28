@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Planificacion;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Decisión B de la W-12: asigna la tarea a todos los de la sección que no la tienen. Repetirlo no hace nada. */
 class AsignarATodos
 {
     private $loSuyo;

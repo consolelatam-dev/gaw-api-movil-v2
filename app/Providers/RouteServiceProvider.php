@@ -110,7 +110,7 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Apagada (S-01): no pide sesión, así que map() no la llama y /movil responde 404.
+     * Apagada: no pide sesión, así que map() no la llama y /movil responde 404.
      * No volver a encenderla: si un colegio la usaba, pasa a algo con sesión. Falta borrarla, con routes/movil.php y ApiMovilController.
      *
      * @return void
@@ -162,9 +162,6 @@ class RouteServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Rutas de la API nueva de la app móvil (v2).
-     */
     protected function mapMobileV2Routes()
     {
         Route::group([
@@ -176,9 +173,6 @@ class RouteServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Pantalla web donde secretaría genera los códigos de la app.
-     */
     protected function mapAccesoAppRoutes()
     {
         Route::group([
@@ -190,9 +184,6 @@ class RouteServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Pantalla Cobranza: el colegio ve quién debe y le avisa a su app.
-     */
     protected function mapAvisosDePagoRoutes()
     {
         Route::group([

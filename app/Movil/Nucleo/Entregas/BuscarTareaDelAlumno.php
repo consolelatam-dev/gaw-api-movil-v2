@@ -7,7 +7,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Una tarea del alumno, como la ve por la B-19. Lo ajeno responde igual que lo que no existe (reglas 47 y 59). */
 class BuscarTareaDelAlumno
 {
     private $elegirInscripcion;

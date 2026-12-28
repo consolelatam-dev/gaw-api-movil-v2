@@ -22,7 +22,6 @@ class InscritosEnMySql implements Inscritos
         JOIN ciclos c ON c.id = cg.ciclo_id
        WHERE cg.deleted_at IS NULL';
 
-    /** Para los selectores de la pantalla. No es una regla: por eso no está en la interfaz. */
     /** El ciclo de ese año y el siguiente, si ya existen. Los anteriores no: sus secciones ya terminaron. */
     public function ciclos($anio)
     {
@@ -67,7 +66,6 @@ class InscritosEnMySql implements Inscritos
             [self::ALUMNO, self::ENCARGADO, $seccionId]
         );
 
-        // Sale una fila por encargado: se juntan las del mismo alumno
         $alumnos = $encargados = [];
         foreach ($filas as $fila) {
             $alumnos[$fila->id] = $this->comoPersona($fila);

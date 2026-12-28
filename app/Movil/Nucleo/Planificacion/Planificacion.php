@@ -4,10 +4,8 @@ namespace App\Movil\Nucleo\Planificacion;
 
 use App\Movil\Nucleo\Alumnos\Alumno;
 
-/** Guardar temas y tareas, y asignarlas. Quién puede hacerlo lo revisa Docencia antes. */
 interface Planificacion
 {
-    /** Corre todo junto o nada. Devuelve lo que devuelva $trabajo. */
     public function transaccion(callable $trabajo);
 
     /**
@@ -25,8 +23,6 @@ interface Planificacion
     public function cambiarTema($temaId, DatosDeTema $datos);
 
     /**
-     * Regla 37: la asigna a los alumnos con inscripción activa en la sección.
-     *
      * @return int el id de la tarea nueva
      */
     public function crearTarea($temaId, DatosDeTarea $datos);
@@ -39,9 +35,7 @@ interface Planificacion
     /** @return int[] los alumnos que ya tienen la tarea, también los retirados */
     public function idsConLaTarea($tareaId);
 
-    /** Regla 38: si ya la tenía, no hace nada. */
     public function asignar($tareaId, $alumnoId);
 
-    /** La asigna a los alumnos activos de la sección que no la tienen. */
     public function asignarATodos($tareaId);
 }

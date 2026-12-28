@@ -5,7 +5,7 @@ namespace App\Movil\Nucleo\Entregas;
 use DateTimeImmutable;
 use DateTimeInterface;
 
-/** Regla 109: el enlace dura 5 minutos. No revisa permisos: eso lo hace antes quien la llama. */
+/** El enlace dura 5 minutos. No revisa permisos: eso lo hace antes quien la llama. */
 class DarEnlace
 {
     const SEGUNDOS = 300;

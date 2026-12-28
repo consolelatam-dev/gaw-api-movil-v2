@@ -5,7 +5,7 @@ namespace App\Movil\Nucleo\Planificacion;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Regla 30: el tema se queda en su unidad. Por eso el pedido no la trae. */
+/** El tema se queda en su unidad. Por eso el pedido no la trae. */
 class EditarTema
 {
     private $loSuyo;

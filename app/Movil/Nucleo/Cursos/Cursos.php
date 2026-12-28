@@ -10,7 +10,6 @@ interface Cursos
     /** @return Curso[] los cursos activos con sus unidades abiertas, por nombre */
     public function deInscripcion(Inscripcion $inscripcion);
 
-    /** Si es una unidad abierta de uno de los cursos activos de esa inscripción. */
     public function tieneUnidad(Inscripcion $inscripcion, $unidadId);
 
     /** @return Tema[] con sus tareas, y en cada una solo la entrega de ese alumno */

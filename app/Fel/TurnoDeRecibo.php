@@ -16,7 +16,6 @@ class TurnoDeRecibo
         $this->nombre = 'recibo-' . \DB::getDatabaseName() . '-' . (int) $idRecibo;
     }
 
-    /** No espera: si otro pedido lo tiene, devuelve false. */
     public function tomar()
     {
         $this->tomado = \DB::selectOne('select get_lock(?, 0) as tomado', [$this->nombre])->tomado == 1;

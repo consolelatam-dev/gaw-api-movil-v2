@@ -16,7 +16,7 @@ class CrearTarea
         $this->planificacion = $planificacion;
     }
 
-    /** @return int el id de la tarea nueva, ya asignada a la sección (regla 37) */
+    /** @return int el id de la tarea nueva, ya asignada a la sección */
     public function ejecutar(Usuario $usuario, $temaId, array $pedido, DateTimeInterface $ahora)
     {
         $unidadId = $this->loSuyo->unidadDeTema($usuario, $temaId, $ahora);

@@ -18,8 +18,6 @@ class VerEntregas
     }
 
     /**
-     * Una tarea ajena responde igual que una que no existe.
-     *
      * @return EntregaDeAlumno[]
      */
     public function ejecutar(Usuario $usuario, $tareaId, DateTimeInterface $hoy)

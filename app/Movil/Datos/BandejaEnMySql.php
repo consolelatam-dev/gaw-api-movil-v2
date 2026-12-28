@@ -9,7 +9,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 
-/** Las tres consultas usan la llave avisos_persona (user_id, tipo): cada persona tiene pocas filas. */
 class BandejaEnMySql implements Bandeja
 {
     public function recibidos($usuarioId, $cuantos)

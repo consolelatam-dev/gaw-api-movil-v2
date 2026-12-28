@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Sesiones;
 
 use App\Movil\Nucleo\Rechazo;
 
-/** El largo que se acepta en una contraseña nueva. Activar la cuenta usa el mismo mínimo. */
 class Clave
 {
     const MINIMA = 8;

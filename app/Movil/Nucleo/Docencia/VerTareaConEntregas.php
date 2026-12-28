@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Reglas 1 a 5 de la W-13: todo lo que muestra la pantalla de una tarea, en un solo pedido. */
 class VerTareaConEntregas
 {
     private $elegirCiclo;

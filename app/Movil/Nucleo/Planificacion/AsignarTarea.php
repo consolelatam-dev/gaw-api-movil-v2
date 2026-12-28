@@ -7,7 +7,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Reglas 25 y 38: solo a un alumno activo en la sección. Repetirlo no hace nada. */
 class AsignarTarea
 {
     private $verAlumnos;

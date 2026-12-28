@@ -12,7 +12,6 @@ use App\Movil\Nucleo\Planificacion\VerAlumnosDeTarea;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** El docente crea y edita temas y tareas, y las asigna. Las reglas están en el núcleo. */
 class PlanificacionController
 {
     use CuerpoJson;

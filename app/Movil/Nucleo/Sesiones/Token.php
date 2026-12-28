@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Sesiones;
 
-/** La llave que lleva el teléfono en cada petición. */
 class Token
 {
     public static function nuevo()

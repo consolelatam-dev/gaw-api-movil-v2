@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Planificacion;
 
 use App\Movil\Nucleo\Rechazo;
 
-/** Lo que el docente mandó para un tema, ya revisado campo por campo (reglas 26 y 28). */
 class DatosDeTema
 {
     public $titulo;

@@ -10,12 +10,10 @@ use App\Movil\Nucleo\Sesiones\Cuentas;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeImmutable;
 
-/** W-18, reglas 4 a 8: la persona cambia sus propios datos en la web. */
 class EditarDatos
 {
     const LARGO_DE_TELEFONOS = 100;
     const LARGO_DE_DIRECCION = 255;
-    /** La columna no tiene tope propio. Es holgado: el más largo de la demo tiene 21. */
     const LARGO_DE_NOMBRE = 100;
 
     private $cuentas;
@@ -28,8 +26,6 @@ class EditarDatos
     }
 
     /**
-     * Lo que no viene en el pedido queda como estaba.
-     *
      * @param array $pedido nombres, apellidos, correo, telefonos y direccion, como los escribió la persona
      * @param string|null $foto el nombre de la foto nueva, ya guardada
      */
@@ -49,7 +45,7 @@ class EditarDatos
         }
     }
 
-    /** Regla 5: a quien no puede cambiarlo se le ignora. Su pantalla tampoco lo manda. */
+    /** A quien no puede cambiarlo se le ignora. Su pantalla tampoco lo manda. */
     private function nombre(Usuario $usuario, array $pedido)
     {
         $datos = [];
@@ -78,7 +74,7 @@ class EditarDatos
         return $datos;
     }
 
-    /** Regla 7: con el correo se recupera la contraseña. Quien lo cambia se queda con la cuenta. */
+    /** Con el correo se recupera la contraseña. Quien lo cambia se queda con la cuenta. */
     private function permitirCambioDeCorreo(Usuario $usuario, $correo, $claveActual)
     {
         Correo::revisar($correo, 'correo');

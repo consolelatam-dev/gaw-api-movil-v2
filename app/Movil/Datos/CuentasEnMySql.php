@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 class CuentasEnMySql implements Cuentas
 {
-    /** Cómo se llama cada dato en la tabla users. */
     const COLUMNAS = [
         'nombres' => 'first_name', 'apellidos' => 'last_name', 'correo' => 'email',
         'telefonos' => 'telefonos', 'direccion' => 'direccion', 'foto' => 'foto',

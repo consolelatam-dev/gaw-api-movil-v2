@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Reglas 1 a 9 de la etapa 5: la bandeja del encargado. */
 class VerBandeja
 {
     /** Un aviso no se repite antes de 7 días: 50 son casi un año */
@@ -30,7 +29,6 @@ class VerBandeja
         ];
     }
 
-    /** Para el número de la campana, que viaja con Inicio. */
     public function sinLeer(Usuario $usuario)
     {
         $this->soloEncargado($usuario);

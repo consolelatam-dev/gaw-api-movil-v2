@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Inicio;
 
-/** A qué hora entró y salió un alumno en un día. Null es que no se registró. */
 class AsistenciaDelDia
 {
     public $entrada;

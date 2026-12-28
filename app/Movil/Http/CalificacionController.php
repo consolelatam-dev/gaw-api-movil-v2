@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Docencia\CalificarEntrega;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** El docente califica una entrega o corrige la nota. Las reglas están en el núcleo. */
 class CalificacionController
 {
     use MuestraCursos;

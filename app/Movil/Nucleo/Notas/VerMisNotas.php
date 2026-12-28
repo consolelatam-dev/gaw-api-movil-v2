@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Las notas del alumno en la web (W-15). A diferencia de la app, puede elegir cualquiera de sus ciclos. */
 class VerMisNotas
 {
     private $notas;
@@ -40,7 +39,6 @@ class VerMisNotas
         ];
     }
 
-    /** Quien ya se graduó no tiene ninguna reciente: abre en la última. */
     private function alAbrir(array $inscripciones, DateTimeInterface $hoy)
     {
         return $this->elegir->ejecutar($inscripciones, $hoy) ?: (reset($inscripciones) ?: null);

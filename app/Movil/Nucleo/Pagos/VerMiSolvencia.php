@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Qué pagó y qué debe el alumno en un ciclo (W-15). Quien lo muestre no debe incluir los montos: esos son del encargado. */
 class VerMiSolvencia
 {
     private $pagos;

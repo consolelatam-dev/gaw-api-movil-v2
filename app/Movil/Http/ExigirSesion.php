@@ -5,7 +5,6 @@ namespace App\Movil\Http;
 use App\Movil\Nucleo\Sesiones\IdentificarUsuario;
 use Closure;
 
-/** Portero de las rutas privadas: sin un token vigente, la petición no llega al controlador. */
 class ExigirSesion
 {
     const SESION = 'sesionMovil';

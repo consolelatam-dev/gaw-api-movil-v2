@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Comentarios;
 
-/** Una página de comentarios, del más viejo al más nuevo, y si hay más viejos todavía (regla 88). */
 class PaginaDeComentarios
 {
     /** @var Comentario[] */

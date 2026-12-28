@@ -9,7 +9,7 @@ use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
 /**
- * Regla 24: el docente cambia solo lo que ve por la B-20. Lo ajeno responde igual que lo que no existe.
+ * El docente cambia solo lo de sus clases. Lo ajeno responde igual que lo que no existe.
  * Cada método devuelve la unidad, porque ahí se revisa si algo cabe.
  */
 class LoSuyo

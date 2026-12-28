@@ -7,7 +7,6 @@ use App\Movil\Nucleo\Inicio\VerMiAsistencia;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** Los Inicios del docente y del alumno en la web (W-16). Lo que depende del ciclo va en NotasDelAlumnoEnLaWebController. */
 class InicioEnLaWebController
 {
     use PedidoDeLaWeb;

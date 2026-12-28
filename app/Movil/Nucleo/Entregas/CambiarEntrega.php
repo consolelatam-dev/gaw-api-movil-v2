@@ -8,7 +8,6 @@ use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 use Exception;
 
-/** Reglas 59 a 66 de la etapa 7: el alumno cambia el archivo de una entrega sin calificar ni vencida. */
 class CambiarEntrega
 {
     private $buscarTarea;
@@ -31,7 +30,7 @@ class CambiarEntrega
         $tarea = $this->tareaQueSePuedeCambiar($usuario, $tareaId, $ahora);
         $this->archivos->revisar($archivo, $topeDelServidor);
 
-        // Subir el nuevo, cambiar la fila y recién entonces borrar el viejo: nunca se pierde la entrega (regla 64)
+        // Subir el nuevo, cambiar la fila y recién entonces borrar el viejo: nunca se pierde la entrega
         $nueva = $this->archivos->subir($tarea, $archivo, $ahora);
         $this->reemplazar($usuario, $tarea, $nueva, $archivo->tipo, $ahora);
 
@@ -47,7 +46,7 @@ class CambiarEntrega
         if (!$tarea->yaEntregada()) {
             throw new Rechazo(Rechazo::SIN_ENTREGA);
         }
-        // Aunque acepte atrasos: una entrega a tiempo no puede pasar a ser atrasada (regla 61)
+        // Aunque acepte atrasos: una entrega a tiempo no puede pasar a ser atrasada
         if ($tarea->vencio($ahora)) {
             throw new Rechazo(Rechazo::YA_VENCIO);
         }
@@ -66,7 +65,7 @@ class CambiarEntrega
         if ($reemplazada) {
             return;
         }
-        // Algo cambió mientras se subía: o la calificaron o entró otro cambio antes (regla 66)
+        // Algo cambió mientras se subía: o la calificaron o entró otro cambio antes
         $this->borrarNueva($tarea, $nueva);
         $ahoraEsta = $this->buscarTarea->ejecutar($usuario, $tarea->id, $ahora);
         throw new Rechazo($ahoraEsta->calificada() ? Rechazo::YA_CALIFICADA : Rechazo::ENTREGA_CAMBIADA);
@@ -81,7 +80,7 @@ class CambiarEntrega
     }
 
     /**
-     * El cambio ya quedó guardado: si el archivo viejo no se puede borrar, no se le dice al alumno que falló (regla 65).
+     * El cambio ya quedó guardado: si el archivo viejo no se puede borrar, no se le dice al alumno que falló.
      *
      * @return Exception|null la falla, para que quede en el registro
      */

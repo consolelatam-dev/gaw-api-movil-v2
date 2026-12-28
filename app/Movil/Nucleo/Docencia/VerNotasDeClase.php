@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Reglas 1 a 7 de la etapa 6: el docente ve las notas de una clase suya. Sin bloqueo por deuda. */
 class VerNotasDeClase
 {
     private $elegirCiclo;

@@ -9,10 +9,6 @@ use Illuminate\Http\File;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
-/**
- * Los mismos lugares que usa /mobile: el disco do_spaces, la carpeta de FILE_DIRECTORY y la dirección de
- * DO_SPACES_ENDPOINT_CDN. En local, el servicio "archivos" de Docker imita a Spaces.
- */
 class AlmacenEnSpaces implements Almacen
 {
     const DISCO = 'do_spaces';

@@ -7,7 +7,6 @@ use App\Faltas;
 use App\FichaInscripciones;
 use App\User;
 
-/** Las faltas y los alumnos del ciclo elegido en Disciplina (W-19). */
 class FaltasDelCiclo
 {
     private $permiso;
@@ -17,7 +16,6 @@ class FaltasDelCiclo
         $this->permiso = $permiso;
     }
 
-    /** El que se eligió en la pantalla. Si todavía no se abrió, el de este año. */
     public function cicloElegido()
     {
         $ciclo = session()->get('ciclosesiondisciplina') ?: Ciclos::currentCycle();
@@ -25,7 +23,6 @@ class FaltasDelCiclo
         return $ciclo ? $ciclo->id : null;
     }
 
-    /** De la más nueva a la más vieja, solo las que el usuario puede ver. Las de un alumno retirado también salen. */
     public function lista(User $usuario, $estado)
     {
         $faltas = $this->permiso->soloLasQueVe($usuario, Faltas::with('registro', 'resolvio'))
@@ -55,7 +52,6 @@ class FaltasDelCiclo
         });
     }
 
-    /** A quién se le puede crear una falta. Solo lo que la pantalla muestra: el docente no recibe datos del encargado. */
     public function alumnos()
     {
         return $this->activas()->with('estudiante')->get()->filter(function ($ficha) {

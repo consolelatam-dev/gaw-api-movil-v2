@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Planificacion;
 
 use App\Movil\Nucleo\Rechazo;
 
-/** Una unidad con sus temas y tareas. Aquí se revisa si un tema o una tarea caben (reglas 27 a 29, 32 y 36). */
 class UnidadPlaneada
 {
     public $id;
@@ -28,7 +27,7 @@ class UnidadPlaneada
         $otros = $this->temas;
         unset($otros[$temaId]);
         $antes = $temaId === null ? null : $this->temas[$temaId]->titulo;
-        // Regla 27: si ya estaba repetido de antes, no impide corregir lo demás
+        // Si ya estaba repetido de antes, no impide corregir lo demás
         if (!$this->igual($datos->titulo, $antes) && $this->hayTitulo($otros, $datos->titulo)) {
             throw Rechazo::enCampo(Rechazo::TITULO_REPETIDO, 'titulo');
         }

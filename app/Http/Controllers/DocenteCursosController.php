@@ -76,7 +76,6 @@ class DocenteCursosController extends Controller
                $arraycursosasignados = array(); 
                 
                foreach ($cursos as  $value) {
-                    // Un grado que no es semestral no manda el semestre: va en el primero
                     $semestre = isset($value['semestre']) ? $value['semestre'] : 1;
                     if(!$this->esSemestre($semestre)) throw new \Exception(self::SEMESTRE_INVALIDO);
 

@@ -8,7 +8,6 @@ use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 use Exception;
 
-/** Reglas 47 a 56 de la etapa 7: el alumno entrega una tarea. */
 class EntregarTarea
 {
     private $buscarTarea;
@@ -31,7 +30,7 @@ class EntregarTarea
         $tarea = $this->tareaQueSePuedeEntregar($usuario, $tareaId, $ahora);
         $this->archivos->revisar($archivo, $topeDelServidor);
 
-        // Primero el archivo y después la base: nunca queda "entregada" sin archivo (regla 55)
+        // Primero el archivo y después la base: nunca queda "entregada" sin archivo
         $direccion = $this->archivos->subir($tarea, $archivo, $ahora);
         try {
             $marcada = $this->entregas->marcarEntregada($tarea->asignacionId, $direccion, $archivo->tipo, $ahora);

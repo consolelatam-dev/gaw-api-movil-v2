@@ -24,7 +24,6 @@ trait CambiaNotasDeClase
                 return $cambiar(DocenteCursos::where('id', $clase->id)->lockForUpdate()->firstOrFail());
             });
         } catch (HttpResponseException $rechazo) {
-            // Una regla no dejó seguir (ver rechazar): ya trae su respuesta
             throw $rechazo;
         } catch (\Exception $e) {
             Log::error('No se pudieron cambiar las notas', [

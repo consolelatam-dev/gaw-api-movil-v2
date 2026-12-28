@@ -11,12 +11,10 @@ use Illuminate\Support\Facades\DB;
 
 class ComentariosEnMySql implements Comentarios
 {
-    /** El número de rol de los docentes en users.role. */
     const ROL_DOCENTE = 3;
 
     public function anteriores($tareaId, $antesDe, $cuantos)
     {
-        // El índice de task_id ya trae el id adentro: MySQL no tiene que ordenar nada
         $filas = DB::select(
             'SELECT c.id, c.content, c.created_at, u.first_name, u.last_name, u.role
                FROM task_comments c

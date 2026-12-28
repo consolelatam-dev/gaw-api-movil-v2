@@ -16,7 +16,7 @@ class CorreoDeClaveConLaravel implements CorreoDeClave
 {
     public function enviar(Usuario $usuario, $token)
     {
-        // La dirección sale de APP_URL y no del pedido: quien pide podría inventarla y recibir él el enlace (regla 10)
+        // La dirección sale de APP_URL y no del pedido: quien pide podría inventarla y recibir él el enlace
         $enlace = rtrim(config('app.url'), '/') . '/clave/' . $token;
         $colegio = Parametros::where('parametro', 'ESTABLECIMIENTO')->value('valor') ?: 'Tu colegio';
 

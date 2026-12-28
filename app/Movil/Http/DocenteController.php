@@ -12,7 +12,6 @@ use App\Movil\Nucleo\Docencia\VerTemasConResumen;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** Los cursos que da un docente. */
 class DocenteController
 {
     use MuestraCursos;
@@ -52,7 +51,6 @@ class DocenteController
         }, $entregas)]);
     }
 
-    /** Lo mismo que ve el alumno, más la clase: con ella se piden las notas. */
     private function cursosConClase(array $cursos)
     {
         $cursos = array_values($cursos);

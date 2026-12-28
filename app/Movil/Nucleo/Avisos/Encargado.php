@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Avisos;
 
 use DateTimeInterface;
 
-/** A quien se le avisa, visto por el colegio. */
 class Encargado
 {
     public $id;
@@ -12,7 +11,6 @@ class Encargado
     public $apellidos;
     /** Como los escribió el colegio: pueden ser varios, separados por comas. */
     public $telefonos;
-    /** Tiene la app en algún teléfono y ahí aceptó los avisos. */
     public $leLlega;
     /** @var Aviso|null */
     public $ultimoAviso;

@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Avisos;
 
 use DateTimeInterface;
 
-/** Los avisos pedidos: es la cola de los que esperan y el historial de los que ya terminaron. */
 interface Avisos
 {
     /**

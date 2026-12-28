@@ -9,7 +9,6 @@ class ParametroUpdateRequest extends FormRequest
 {
     use ValidateAbleTrait;
 
-    /** Los de la ventana "Editar ajustes". Ningún otro parámetro se cambia desde la web. */
     const AJUSTES = [
         'DECIMALES_REPORTE_NOTAS',
         'ENCABEZADO_REPORTES',

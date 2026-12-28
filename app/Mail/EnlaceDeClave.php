@@ -4,7 +4,6 @@ namespace App\Mail;
 
 use Illuminate\Mail\Mailable;
 
-/** El correo con el enlace para elegir una contraseña nueva. Lleva el nombre del colegio, no el de Xecasoft. */
 class EnlaceDeClave extends Mailable
 {
     public $enlace;

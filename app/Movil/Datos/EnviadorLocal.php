@@ -5,10 +5,6 @@ namespace App\Movil\Datos;
 use App\Movil\Nucleo\Avisos\Enviador;
 use App\Movil\Nucleo\Avisos\Mensaje;
 
-/**
- * Para desarrollar sin Firebase: anota el aviso en un archivo y nada sale de esta computadora.
- * entorno/enviar-avisos.py lee ese archivo y lo muestra en el emulador.
- */
 class EnviadorLocal implements Enviador
 {
     private $archivo;

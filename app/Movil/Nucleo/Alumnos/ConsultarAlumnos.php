@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Dice de qué alumnos puede ver datos una persona. Notas y pagos preguntan aquí antes de mostrar algo. */
 class ConsultarAlumnos
 {
     private $alumnos;

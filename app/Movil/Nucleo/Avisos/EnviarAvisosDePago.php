@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Avisos;
 
 use DateTimeImmutable;
 
-/** Saca un grupo de los avisos en espera. Se llama cada minuto. */
 class EnviarAvisosDePago
 {
     const POR_GRUPO = 100;
@@ -13,7 +12,6 @@ class EnviarAvisosDePago
     const HORAS_DE_VIDA = 24;
 
     const INTENTOS = 3;
-    /** Minutos de espera después del primer intento y del segundo. */
     const ESPERAS = [1 => 5, 2 => 60];
     /** Si el proceso muere a la mitad, el aviso queda apartado este tiempo y después otro lo retoma. */
     const MINUTOS_APARTADO = 30;

@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Planificacion;
 
 use App\Movil\Nucleo\Alumnos\Alumno;
 
-/** Los alumnos activos de la sección, separados en quienes ya tienen la tarea y a quienes les falta. */
 class AlumnosPorAsignar
 {
     /** @var Alumno[] */

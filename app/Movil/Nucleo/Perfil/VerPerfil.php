@@ -7,7 +7,6 @@ use App\Movil\Nucleo\Notas\Notas;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** B-27, reglas 1 a 4: lo justo para que la persona confirme que está en su cuenta. Solo lectura. */
 class VerPerfil
 {
     private $alumnos;
@@ -40,7 +39,6 @@ class VerPerfil
     {
         $anio = (int) $hoy->format('Y');
         $siguiente = null;
-        // Vienen de la más nueva a la más vieja
         foreach ($this->notas->inscripciones($alumnoId, $hoy) as $inscripcion) {
             if ($inscripcion->ciclo === $anio) {
                 return $inscripcion->grado;

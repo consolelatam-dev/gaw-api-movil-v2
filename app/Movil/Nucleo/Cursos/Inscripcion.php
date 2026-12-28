@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Cursos;
 
-/** Un alumno en un grado, durante un ciclo. */
 class Inscripcion
 {
     public $id;

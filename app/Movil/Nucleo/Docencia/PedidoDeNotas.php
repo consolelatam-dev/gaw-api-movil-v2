@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Docencia;
 
 use App\Movil\Nucleo\Rechazo;
 
-/** Lee el cuerpo que manda la app al cargar notas de unidad. Solo revisa la forma, no a quién pertenecen. */
 class PedidoDeNotas
 {
     /** Más que cualquier sección: 36 alumnos como máximo en la demo. */
@@ -33,7 +32,6 @@ class PedidoDeNotas
         return $leidas;
     }
 
-    /** Regla 17: entera de 0 a 100. Null la borra (regla 18), pero tiene que venir escrito. */
     private static function nota(array $una, $alumno)
     {
         $nota = array_key_exists('nota', $una) ? $una['nota'] : false;
@@ -44,7 +42,6 @@ class PedidoDeNotas
         return $nota;
     }
 
-    /** La que veía el docente. Null o sin mandar: no tenía. */
     private static function anterior(array $una)
     {
         $anterior = isset($una['nota_anterior']) ? $una['nota_anterior'] : null;

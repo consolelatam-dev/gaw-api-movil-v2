@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Dice de qué año ve cursos un docente. La lista, los temas y las entregas preguntan aquí, para que coincidan. */
 class ElegirCiclo
 {
     private $docencia;

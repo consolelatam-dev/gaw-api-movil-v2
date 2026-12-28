@@ -6,7 +6,6 @@ use App\Movil\Nucleo\LimiteDeIntentos;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Support\Str;
 
-/** Deja intentar [intentos] veces cada [minutos]. [accion] separa los contadores: entrar, activar, enlace. */
 class LimiteDeIntentosEnCache implements LimiteDeIntentos
 {
     private $contador;

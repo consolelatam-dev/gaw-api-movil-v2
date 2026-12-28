@@ -9,7 +9,6 @@ use App\Movil\Nucleo\Docencia\VerNotasDeClase;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** Las notas de unidad de una clase del docente: verlas (B-24) y cargarlas (B-25). Las reglas están en el núcleo. */
 class NotasDeClaseController
 {
     use MuestraCursos;
@@ -21,7 +20,6 @@ class NotasDeClaseController
         return response()->json($this->clase($clase));
     }
 
-    /** Responde la clase completa como quedó: la app no tiene que pedirla otra vez. */
     public function cargar(Request $request, CargarNotasDeUnidad $cargar, $claseId, $unidad)
     {
         // Solo el cuerpo JSON: así un número llega como número y no como texto

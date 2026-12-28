@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Activacion;
 
-/** Quién está en cada sección y quién es su encargado. */
 interface Inscritos
 {
     /** @return Seccion|null */

@@ -163,7 +163,7 @@ class PlanificacionEnMySql implements Planificacion
     }
 
     /**
-     * Regla 35: la hora la pone PHP, en la zona del colegio, como la guarda la web.
+     * La hora la pone PHP, en la zona del colegio, como la guarda la web.
      * NOW() de MySQL puede estar en otra zona: en local va 6 horas adelantado.
      */
     private function local(DateTimeInterface $fecha)

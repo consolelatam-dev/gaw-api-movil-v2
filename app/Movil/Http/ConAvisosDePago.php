@@ -4,7 +4,6 @@ namespace App\Movil\Http;
 
 use Closure;
 
-/** Con los avisos de pago apagados (config/movil.php) no se pueden pedir. La pantalla sí se ve. */
 class ConAvisosDePago
 {
     public function handle($request, Closure $next)

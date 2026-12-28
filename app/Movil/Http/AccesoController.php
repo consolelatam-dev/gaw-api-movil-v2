@@ -13,7 +13,6 @@ use DateTimeImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** La pantalla Gestión > Acceso a la app. Es parte de la web de gaw, no de la API. */
 class AccesoController extends Controller
 {
     const LETRAS_MINIMAS = 3;

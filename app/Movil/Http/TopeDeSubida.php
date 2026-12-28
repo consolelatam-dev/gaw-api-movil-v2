@@ -3,12 +3,11 @@
 namespace App\Movil\Http;
 
 /**
- * Lo más grande que deja pasar PHP en este servidor: upload_max_filesize y post_max_size (B-08 de hallazgos.md).
+ * Lo más grande que deja pasar PHP en este servidor: upload_max_filesize y post_max_size.
  * Las pruebas lo reemplazan para no depender de la configuración del contenedor.
  */
 class TopeDeSubida
 {
-    /** Lo que ocupa el pedido además del archivo: los encabezados de la parte. */
     const MARGEN = 8192;
 
     public function bytes()

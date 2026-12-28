@@ -4,14 +4,12 @@ namespace App\Movil\Nucleo\Comentarios;
 
 use DateTimeInterface;
 
-/** Un comentario de una tarea, como lo ve cualquiera de la clase (regla 85). */
 class Comentario
 {
     public $id;
     public $texto;
     /** @var DateTimeInterface */
     public $fecha;
-    /** Nombres y apellidos de quien lo escribió (regla 87). */
     public $autor;
     public $esDelDocente;
 

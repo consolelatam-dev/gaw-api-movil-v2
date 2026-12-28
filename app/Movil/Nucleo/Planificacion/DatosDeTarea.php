@@ -7,7 +7,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 
-/** Lo que el docente mandó para una tarea, ya revisado campo por campo (reglas 31, 32, 34 y 35). */
 class DatosDeTarea
 {
     /** Lo más que guarda la columna value, double(8,2). */
@@ -33,8 +32,6 @@ class DatosDeTarea
     }
 
     /**
-     * Sin "abre", abre ahora.
-     *
      * @param DateTimeInterface|null $venceGuardado el de la tarea que se edita; null si es nueva
      */
     public static function desde(array $pedido, DateTimeInterface $ahora, DateTimeInterface $venceGuardado = null)
@@ -46,7 +43,7 @@ class DatosDeTarea
         }
         $abre = self::fecha(self::campo($pedido, 'abre'), true) ?: DateTimeImmutable::createFromFormat('U', $ahora->getTimestamp());
         $vence = self::fecha(self::campo($pedido, 'vence'), false);
-        // Regla 34: una tarea ya vencida se puede corregir sin cambiarle la fecha
+        // Una tarea ya vencida se puede corregir sin cambiarle la fecha
         $cambiaVence = $venceGuardado === null || $vence->getTimestamp() !== $venceGuardado->getTimestamp();
         if ($cambiaVence && $vence->getTimestamp() <= $ahora->getTimestamp()) {
             throw Rechazo::enCampo(Rechazo::VENCE_EN_EL_PASADO, 'vence');

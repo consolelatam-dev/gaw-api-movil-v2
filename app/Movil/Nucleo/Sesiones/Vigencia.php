@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Sesiones;
 
 use DateTimeImmutable;
 
-/** Una sesión dura 30 días desde el último uso. */
 class Vigencia
 {
     const DIAS = 30;

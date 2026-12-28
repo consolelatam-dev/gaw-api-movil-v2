@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Avisos;
 use App\Movil\Nucleo\Inicio\ResumenDeHijo;
 use DateTimeInterface;
 
-/** Una fila de la pantalla: un encargado con los hijos que deben algo vencido. */
 class FamiliaQueDebe
 {
     /** @var Encargado|null null si el alumno no tiene a nadie marcado como encargado */

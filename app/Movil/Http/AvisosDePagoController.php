@@ -14,7 +14,6 @@ use App\Movil\Nucleo\Rechazo;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** La pantalla Gestión > Cobranza. Es parte de la web de gaw, no de la API. */
 class AvisosDePagoController extends Controller
 {
     public function pantalla(VerQuienDebe $verQuienDebe)
@@ -51,7 +50,6 @@ class AvisosDePagoController extends Controller
         );
     }
 
-    /** Si los avisos están saliendo. Con ellos apagados no hay nada que alertar (ConAvisosDePago). */
     public function envio(RevisarEnvio $revisarEnvio)
     {
         $estado = $revisarEnvio->ejecutar(new DateTimeImmutable());

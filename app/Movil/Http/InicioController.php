@@ -25,7 +25,6 @@ class InicioController
                     'vencido_desde' => $hijo->vencidoDesde,
                 ];
             }, $hijos),
-            // Viaja aquí y no en una ruta aparte: Inicio ya se pide cada vez que se abre la app (regla 11)
             'avisos_sin_leer' => $verBandeja->sinLeer($usuario),
         ]);
     }

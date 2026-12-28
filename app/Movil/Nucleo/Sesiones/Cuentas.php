@@ -6,7 +6,6 @@ use DateTimeInterface;
 
 interface Cuentas
 {
-    /** Al cambiar la clave desde la web no hay ninguna sesión de la app que deba seguir abierta. */
     const NINGUNA_SESION = '';
 
     /** @return array|null ['usuario' => Usuario, 'claveCifrada' => string|null] */
@@ -18,7 +17,6 @@ interface Cuentas
     /** @param array $datos los que cambian: nombres, apellidos, correo, telefonos, direccion y foto */
     public function guardarDatos($usuarioId, array $datos, DateTimeInterface $ahora);
 
-    /** Guarda la clave nueva y cierra lo demás: ver cerrarAccesos. */
     public function cambiarClave($usuarioId, $claveCifrada, $huellaQueSigue, DateTimeInterface $ahora);
 
     /**
@@ -27,6 +25,5 @@ interface Cuentas
      */
     public function cerrarAccesos($usuarioId, $huellaQueSigue, DateTimeInterface $ahora);
 
-    /** El enlace que se mandó por correo y todavía no se usó deja de servir. */
     public function anularEnlaceDeClave($usuarioId, DateTimeInterface $ahora);
 }

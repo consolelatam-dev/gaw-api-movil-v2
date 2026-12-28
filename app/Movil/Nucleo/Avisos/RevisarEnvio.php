@@ -7,7 +7,6 @@ use DateTimeImmutable;
 /** Dice si el envío automático dejó de correr: con el programador apagado, los avisos quedarían en espera sin que nadie lo note. */
 class RevisarEnvio
 {
-    /** Corre cada minuto, también de noche: más de esto ya no es un atraso normal. */
     const MINUTOS_SIN_CORRER = 10;
 
     private $corridas;

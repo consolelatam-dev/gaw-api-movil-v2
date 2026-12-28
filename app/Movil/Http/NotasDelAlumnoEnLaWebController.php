@@ -11,7 +11,6 @@ use App\Movil\Nucleo\Pagos\VerMiSolvencia;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** Las pestañas Notas, Solvencia y Faltas del Inicio del alumno (W-15 y W-16). Van juntas para que sean siempre del mismo ciclo. */
 class NotasDelAlumnoEnLaWebController
 {
     use PedidoDeLaWeb;
@@ -46,7 +45,6 @@ class NotasDelAlumnoEnLaWebController
         ]);
     }
 
-    /** Uno por ciclo, aunque el alumno tenga dos inscripciones en el mismo. */
     private function ciclos(array $inscripciones)
     {
         $ciclos = [];
@@ -94,7 +92,6 @@ class NotasDelAlumnoEnLaWebController
         }, $faltas);
     }
 
-    /** El colegio decide si los promedios llevan decimales. */
     private function decimales()
     {
         $parametros = session('PARAMETROS');

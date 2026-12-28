@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Cursos;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Reglas 2 a 8 de la W-14: las tareas de todos los cursos del alumno, en una sola lista. */
 class VerMisTareas
 {
     private $elegirInscripcion;
@@ -32,7 +31,6 @@ class VerMisTareas
         ];
     }
 
-    /** Las que están a tiempo, desde la que vence antes; después las atrasadas y el resto, desde la más reciente (regla 6). */
     private function ordenar(array $tareas, DateTimeInterface $ahora)
     {
         usort($tareas, function (TareaDelAlumno $una, TareaDelAlumno $otra) use ($ahora) {
@@ -48,7 +46,6 @@ class VerMisTareas
         $grupos = [TareaDelAlumno::PENDIENTE => 0, TareaDelAlumno::ATRASADA => 1];
         $estado = $de->estado($ahora);
         $grupo = isset($grupos[$estado]) ? $grupos[$estado] : 2;
-        // Sin fecha límite no hay apuro: va al final de su grupo
         $vence = $de->tarea->vence ? $de->tarea->vence->getTimestamp() : null;
         $porFecha = $vence === null ? PHP_INT_MAX : ($grupo === 0 ? $vence : -$vence);
 

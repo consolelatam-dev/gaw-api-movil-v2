@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Avisos;
 
 use DateTimeImmutable;
 
-/** Un aviso ya pedido: en qué va y desde cuándo se le puede mandar otro a la misma persona. */
 class Aviso
 {
     const PAGO_PENDIENTE = 'pago_pendiente';

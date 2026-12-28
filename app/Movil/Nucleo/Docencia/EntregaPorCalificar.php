@@ -4,11 +4,9 @@ namespace App\Movil\Nucleo\Docencia;
 
 use App\Movil\Nucleo\Cursos\Entrega;
 
-/** La entrega de un alumno, con lo que hace falta para calificarla. */
 class EntregaPorCalificar
 {
     public $asignacionId;
-    /** Lo que vale la tarea: la nota no puede pasar de ahí. */
     public $valor;
     /** @var Entrega */
     public $entrega;

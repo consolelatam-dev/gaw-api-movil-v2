@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Planificacion;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Decisión B de la W-12: al asignar se ve a quién le falta la tarea y quién ya la tiene. */
 class VerAlumnosPorAsignar
 {
     private $verAlumnos;

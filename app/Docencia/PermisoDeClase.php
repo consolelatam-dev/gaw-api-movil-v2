@@ -12,13 +12,11 @@ use App\User;
  */
 class PermisoDeClase
 {
-    /** Ver, cargar, finalizar y recuperar notas: administración en todas, el docente solo en las suyas. */
     public function entra(User $usuario, DocenteCursos $clase = null)
     {
         return $usuario->isAdmin() || ($usuario->isTeacher() && $clase && $clase->user_id == $usuario->id);
     }
 
-    /** Ver los cursos perdidos de un alumno: el docente, solo si le da alguna clase. */
     public function veAlAlumno(User $usuario, $fichaId)
     {
         return $usuario->isAdmin() || ($usuario->isTeacher()

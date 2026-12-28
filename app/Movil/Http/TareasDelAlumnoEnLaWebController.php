@@ -18,10 +18,6 @@ use App\Movil\Nucleo\Entregas\EntregarTarea;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/**
- * La pantalla Tareas del alumno (W-14). Las reglas son las mismas de la app, y ahí se revisa que quien pide sea alumno.
- * El archivo entregado se abre con la ruta "entregas", de ArchivosController.
- */
 class TareasDelAlumnoEnLaWebController
 {
     use MuestraTareasEnLaWeb;
@@ -69,7 +65,6 @@ class TareasDelAlumnoEnLaWebController
         ]);
     }
 
-    /** Responde con la tarea como quedó, para que la pantalla no tenga que pedirla otra vez. */
     public function entregar(Request $request, EntregarTarea $entregar, VerMiTarea $verTarea, TopeDeSubida $tope, $tareaId)
     {
         $this->guardarEntrega($request, $entregar, $tope, $tareaId);

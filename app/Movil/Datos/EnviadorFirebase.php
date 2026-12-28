@@ -20,7 +20,6 @@ class EnviadorFirebase implements Enviador
 {
     const SOLO_AVISOS = 'https://www.googleapis.com/auth/firebase.messaging';
     const SEGUNDOS_DE_ESPERA = 5;
-    /** Con el teléfono apagado, Google lo guarda un día. Después ya no llega. */
     const GUARDAR = '86400s';
 
     private $credencial;

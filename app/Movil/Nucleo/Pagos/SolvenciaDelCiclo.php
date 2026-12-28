@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Pagos;
 
 use DateTimeInterface;
 
-/** Los cobros de un ciclo como los ve el alumno en la web: todos los meses, y no solo el próximo como en EstadoDePagos. */
 class SolvenciaDelCiclo
 {
     /** @var Cobro[] del más viejo al más nuevo, igual que los demás */

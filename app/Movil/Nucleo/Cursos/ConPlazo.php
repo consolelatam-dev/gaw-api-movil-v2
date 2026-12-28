@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Cursos;
 
 use DateTimeInterface;
 
-/** Hasta cuándo se puede entregar. Lo comparten lo que se muestra y lo que se revisa al recibir un archivo. */
 trait ConPlazo
 {
     /** @var DateTimeInterface|null */

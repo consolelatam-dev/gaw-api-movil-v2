@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Avisos;
 
 use DateTimeInterface;
 
-/** Los avisos que ya le llegaron a una persona, vistos desde su teléfono. Solo cuentan los enviados. */
 interface Bandeja
 {
     /**

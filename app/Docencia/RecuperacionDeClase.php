@@ -5,10 +5,6 @@ namespace App\Docencia;
 use App\DocenteCursos;
 use App\Notas;
 
-/**
- * La recuperación de una clase finalizada: quién tiene derecho, qué nota sacó y cuándo se cierra.
- * Guardar y cerrar son pasos distintos. Lo cerrado no se cambia ni se reabre.
- */
 class RecuperacionDeClase
 {
     const NOTA_MINIMA = 60;
@@ -32,7 +28,6 @@ class RecuperacionDeClase
         });
     }
 
-    /** Cuántos cursos puede perder un alumno de este grado sin quedarse sin recuperación. */
     public function limite()
     {
         return $this->limite;
@@ -53,7 +48,6 @@ class RecuperacionDeClase
         return $this->cursosPerdidos[$nota->id];
     }
 
-    /** Las que todavía se pueden cambiar. */
     public function abiertas()
     {
         return $this->conDerecho->filter(function (Notas $nota) {
@@ -67,7 +61,6 @@ class RecuperacionDeClase
         return is_null($nota->getOriginal('nota_recuperacion')) ? null : $nota->nota_recuperacion;
     }
 
-    /** Cómo quedarían las abiertas si se cierra ahora. */
     public function resumen()
     {
         $notas = $this->abiertas()->map(function (Notas $nota) {
@@ -92,7 +85,6 @@ class RecuperacionDeClase
         $nota->save();
     }
 
-    /** Quien no tiene nota queda sin nota y reprobado. */
     public function cerrar()
     {
         foreach ($this->abiertas() as $nota) {

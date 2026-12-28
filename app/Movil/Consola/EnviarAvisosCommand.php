@@ -7,7 +7,6 @@ use App\Movil\Nucleo\Avisos\EnviarAvisosDePago;
 use DateTimeImmutable;
 use Illuminate\Console\Command;
 
-/** Lo corre el programador de tareas cada minuto (app/Console/Kernel.php). */
 class EnviarAvisosCommand extends Command
 {
     protected $signature = 'movil:enviar-avisos

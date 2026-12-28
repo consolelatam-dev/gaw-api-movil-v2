@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Activacion;
 
 use DateTimeInterface;
 
-/** Un alumno o encargado, visto por secretaría: aquí sí va el nombre completo. */
 class Persona
 {
     const SIN_CODIGO = 'sin_codigo';
@@ -14,9 +13,7 @@ class Persona
     public $id;
     public $nombres;
     public $apellidos;
-    /** Lo que ayuda a distinguirla: la sección del alumno o los hijos del encargado. */
     public $detalle;
-    /** Nivel de su sección, o null si no tiene o si sus hijos están en varios. */
     public $nivel;
     public $venceEn;
     private $usadoEn;

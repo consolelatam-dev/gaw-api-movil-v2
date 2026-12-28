@@ -20,7 +20,6 @@ use Carbon\Carbon;
 
 use Auth;
 
-/** El Inicio de administración, secretaría y encargado. El del docente y el del alumno: InicioEnLaWebController (W-16). */
 class DashboardController extends Controller
 {
     private $message = '';

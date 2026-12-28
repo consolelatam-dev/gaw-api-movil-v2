@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Inicio;
 
-/** Los números del Inicio del docente. Las faltas son las que registró en cualquier año; lo demás, de un solo ciclo. */
 class TotalesDelDocente
 {
     public $grados;

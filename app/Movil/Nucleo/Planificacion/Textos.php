@@ -5,7 +5,7 @@ namespace App\Movil\Nucleo\Planificacion;
 use App\Movil\Nucleo\Rechazo;
 
 /**
- * Reglas 26 y 31: lo que cabe en las columnas de temas y tareas. Desde la B-21b, la web y /mobile usan los mismos
+ * Lo que cabe en las columnas de temas y tareas. La web y /mobile usan los mismos
  * topes: si cambian aquí, cambian en todos lados.
  */
 class Textos
@@ -38,8 +38,6 @@ class Textos
     }
 
     /**
-     * Lo comparten los comentarios (regla 90 de la etapa 7): la misma base, los mismos límites.
-     *
      * @return string sin espacios al principio ni al final; puede quedar vacío
      */
     public static function revisado($valor, $campo, $maximo)

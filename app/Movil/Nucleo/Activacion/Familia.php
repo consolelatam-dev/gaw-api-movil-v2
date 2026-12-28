@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Activacion;
 
-/** Un alumno y quienes están marcados como sus encargados: ninguno, uno o varios. */
 class Familia
 {
     public $alumno;

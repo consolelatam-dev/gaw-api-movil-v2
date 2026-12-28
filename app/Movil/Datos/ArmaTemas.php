@@ -7,12 +7,9 @@ use App\Movil\Nucleo\Cursos\Tarea;
 use App\Movil\Nucleo\Cursos\Tema;
 use DateTimeImmutable;
 
-/** Convierte filas de MySQL en temas con sus tareas, para el alumno y para el docente. */
 trait ArmaTemas
 {
     /**
-     * Cada fila es una tarea. Un tema sin tareas trae una sola fila, con la tarea en null.
-     *
      * @param callable $aTarea recibe una fila y devuelve lo que se guarda en $tema->tareas
      */
     private function armarTemas(array $filas, callable $aTarea)

@@ -21,7 +21,6 @@ class DocenciaEnMySql implements Docencia
 {
     use ArmaTemas;
 
-    /** Los cursos activos, con su año. El periodo 2 es solo de grados semestrales, que hoy no hay. */
     const CURSOS = 'docente_cursos dc
         JOIN ciclo_grados cg ON cg.id = dc.ciclo_grado_id AND cg.deleted_at IS NULL
         JOIN ciclos c ON c.id = cg.ciclo_id';
@@ -34,7 +33,7 @@ class DocenciaEnMySql implements Docencia
 
     /**
      * Las notas de la clase empiezan por las inscripciones y no por las notas: así no salen los retirados,
-     * y quien no tenga fila sale con guiones. Lo usan ver (B-24) y cargar (B-25), para que hablen de los mismos alumnos.
+     * y quien no tenga fila sale con guiones. Lo usan ver y cargar, para que hablen de los mismos alumnos.
      */
     const COLUMNAS_DE_NOTAS = 'al.id, al.first_name, al.last_name, f.id AS ficha_id,
         n.id AS nota_id, n.nota1, n.nota2, n.nota3, n.nota4, n.finalizar_ingreso_bimestres AS cerrada';
@@ -55,7 +54,6 @@ class DocenciaEnMySql implements Docencia
         return $filas[0]->ciclo === null ? null : (int) $filas[0]->ciclo;
     }
 
-    /** Cada fila es una unidad. Un curso sin unidades trae una sola fila, con la unidad en null. */
     public function grados($docenteId, $ciclo)
     {
         $filas = DB::select(

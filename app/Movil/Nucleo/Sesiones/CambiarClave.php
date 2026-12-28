@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Sesiones;
 use App\Movil\Nucleo\Rechazo;
 use DateTimeImmutable;
 
-/** Cambiar la contraseña desde la app (B-27, reglas 6 a 10) y desde la web (W-18, reglas 10 a 16). */
 class CambiarClave
 {
     private $cuentas;

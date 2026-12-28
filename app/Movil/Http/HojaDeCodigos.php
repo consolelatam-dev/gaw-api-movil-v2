@@ -10,7 +10,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Dompdf\Dompdf;
 
-/** Arma los papeles para recortar: el alumno a la izquierda y su encargado a la derecha. */
 class HojaDeCodigos
 {
     const FILAS_POR_PAGINA = 5;
@@ -78,7 +77,6 @@ class HojaDeCodigos
         return $filas;
     }
 
-    /** Con dos encargados salen dos filas. Las que no llevan ningún código no gastan papel. */
     private function emparejar(array $izquierda, array $derecha)
     {
         $filas = [];
@@ -104,7 +102,6 @@ class HojaDeCodigos
         return $hijos;
     }
 
-    /** Con varios hijos van solo los nombres, para que quepan en el papel. */
     private function encargadoDe(array $hijos)
     {
         return InscritosEnMySql::encargadoDe(array_map(function (Persona $hijo) use ($hijos) {

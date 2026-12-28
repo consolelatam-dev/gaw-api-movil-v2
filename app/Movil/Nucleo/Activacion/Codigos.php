@@ -4,15 +4,12 @@ namespace App\Movil\Nucleo\Activacion;
 
 use DateTimeInterface;
 
-/** Un código por persona. Nunca recibe el código, solo su huella. */
 interface Codigos
 {
     /** @return \App\Movil\Nucleo\Sesiones\Usuario|null */
     public function buscarPersona($usuarioId);
 
     /**
-     * Reemplaza el código anterior de cada persona, si tenía, y anota quién los generó: todo o nada.
-     *
      * @param string[] $huellas la clave es el id de la persona
      * @param int|null $autorId null si se generó desde la consola
      */

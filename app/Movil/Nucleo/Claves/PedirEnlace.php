@@ -8,7 +8,6 @@ use App\Movil\Nucleo\Sesiones\Cuentas;
 use App\Movil\Nucleo\Sesiones\Token;
 use DateTimeImmutable;
 
-/** W-17, reglas 6 a 11. Pedir el enlace no cambia la contraseña: eso lo hace ElegirClave. */
 class PedirEnlace
 {
     const DURACION = '+1 hour';

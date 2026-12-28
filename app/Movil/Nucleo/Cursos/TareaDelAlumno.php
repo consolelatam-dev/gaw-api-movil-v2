@@ -4,13 +4,11 @@ namespace App\Movil\Nucleo\Cursos;
 
 use DateTimeInterface;
 
-/** Una tarea como la ve el alumno en la web: de qué curso y unidad es, en qué va y qué puede hacer con ella. */
 class TareaDelAlumno
 {
     const NO_ASIGNADA = 'no_asignada';
     const PROXIMA = 'proxima';
     const PENDIENTE = 'pendiente';
-    /** Venció, pero acepta atrasos. */
     const ATRASADA = 'atrasada';
     const VENCIDA = 'vencida';
 
@@ -21,7 +19,6 @@ class TareaDelAlumno
     public $curso;
     public $unidad;
     public $tema;
-    /** El id de assigned_tasks, con el que la web abre el archivo. Null si no se la asignaron. */
     public $asignacionId;
 
     public function __construct(Tarea $tarea, $grupoId, $curso, $unidad, $tema, $asignacionId)
@@ -34,7 +31,6 @@ class TareaDelAlumno
         $this->asignacionId = $asignacionId === null ? null : (int) $asignacionId;
     }
 
-    /** Los de aquí, o los de Entrega cuando ya entregó: "entregada" y "calificada". */
     public function estado(DateTimeInterface $ahora)
     {
         $entrega = $this->tarea->entrega;

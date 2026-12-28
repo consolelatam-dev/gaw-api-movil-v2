@@ -63,7 +63,6 @@ class FaltasController extends Controller
         return '<h3><label class="label label-info ">En espera a seguimiento</label></h3>';
     }
 
-    /** Los alumnos que se pueden elegir en "Crear faltas". */
     public function alumnos()
     {
         $alumnos = $this->faltas->alumnos();

@@ -8,7 +8,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Regla 110: el docente abre el archivo que entregó un alumno de su clase. */
 class AbrirEntregaDeAlumno
 {
     private $buscarEntrega;

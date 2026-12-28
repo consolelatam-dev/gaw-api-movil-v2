@@ -2,12 +2,10 @@
 
 namespace App\Movil\Nucleo\Sesiones;
 
-/** Solo los datos que la app muestra. */
 class Usuario
 {
     const ROLES = [3 => 'docente', 5 => 'alumno', 6 => 'encargado'];
 
-    /** Administración, secretaría, docente, alumno y asistente. El encargado solo usa la app. */
     const ROLES_DE_LA_WEB = [1, 2, 3, 5, 7];
 
     /** Administración y secretaría. A los demás se lo corrige secretaría: su nombre sale en boletas y listas. */

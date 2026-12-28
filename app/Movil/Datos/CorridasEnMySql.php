@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 
 class CorridasEnMySql implements Corridas
 {
-    /** La tabla tiene siempre una sola fila. */
     const FILA = 1;
 
     public function anotar(DateTimeInterface $terminoEn)

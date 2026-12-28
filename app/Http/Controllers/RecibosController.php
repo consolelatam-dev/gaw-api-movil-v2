@@ -854,7 +854,6 @@ class RecibosController extends Controller
         }
     }
 
-    /** Lo que hay que guardar en el recibo, o nada si el colegio no usa factura electrónica. */
     private function anularEnLaSat($recibo, $motivo)
     {
         if (session()->get('PARAMETROS')['EMISOR_FEL'] !== "TRUE") {

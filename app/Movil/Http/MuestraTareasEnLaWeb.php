@@ -10,7 +10,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Http\Request;
 
-/** Lo que las pantallas de una tarea muestran igual al docente y al alumno: la entrega, los comentarios y las fechas. */
 trait MuestraTareasEnLaWeb
 {
     use CuerpoJson;

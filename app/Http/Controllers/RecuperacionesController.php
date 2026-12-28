@@ -49,7 +49,6 @@ class RecuperacionesController extends Controller
 		});
 	}
 
-	/** Guarda solo las notas que manda la pantalla. No cierra. */
 	public function asignarNotasRecuperaciones(AsignarRecuperacionesRequest $request)
 	{
 		$clase = $this->exigirClase($request->docente_curso_id);
@@ -135,7 +134,6 @@ class RecuperacionesController extends Controller
 		})->values()->all();
 	}
 
-	/** Solo para leer: lo que cambia notas va por cambiarNotas. La acción devuelve [mensaje, registros, resultado]. */
 	private function responder(callable $accion)
 	{
 		try {

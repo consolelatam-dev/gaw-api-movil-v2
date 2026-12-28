@@ -17,7 +17,6 @@ class EditarTarea
         $this->planificacion = $planificacion;
     }
 
-    /** "tema_id" puede ser otro tema, pero de la misma unidad (regla 36). */
     public function ejecutar(Usuario $usuario, $tareaId, array $pedido, DateTimeInterface $ahora)
     {
         $unidadId = $this->loSuyo->unidadDeTarea($usuario, $tareaId, $ahora);
@@ -31,7 +30,6 @@ class EditarTarea
             $guardada = $this->planificacion->tarea($tareaId);
             $datos = DatosDeTarea::desde($pedido, $ahora, $guardada->vence);
             $unidad->revisarTarea($temaId, $guardada->id, $datos->centesimas);
-            // Regla 33
             if ($guardada->notaMasAlta !== null && $datos->centesimas < $guardada->notaMasAlta) {
                 throw Rechazo::enCampo(Rechazo::MENOS_QUE_UNA_NOTA, 'valor');
             }

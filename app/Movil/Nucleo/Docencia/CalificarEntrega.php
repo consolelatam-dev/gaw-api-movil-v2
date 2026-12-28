@@ -7,7 +7,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Reglas 69 a 79 de la etapa 7: el docente califica una entrega o corrige su nota. */
 class CalificarEntrega
 {
     private $buscarEntrega;
@@ -29,7 +28,7 @@ class CalificarEntrega
         $nota = $this->notaValida($pedido, $porCalificar->valor);
         $notaAnterior = $this->notaAnterior($pedido);
 
-        // Repetir la misma nota, por ejemplo después de un corte, no es un choque (regla 78)
+        // Repetir la misma nota, por ejemplo después de un corte, no es un choque
         if ($porCalificar->centavos() === Centavos::de($nota)) {
             return $porCalificar->entrega;
         }
@@ -45,7 +44,6 @@ class CalificarEntrega
         return new Entrega(3, $nota, $antes->entregadaEl, $antes->direccion);
     }
 
-    /** Regla 72: un número de 0 al valor de la tarea, con 2 decimales como máximo. */
     private function notaValida(array $pedido, $valor)
     {
         $nota = isset($pedido['nota']) ? $pedido['nota'] : null;
@@ -57,7 +55,6 @@ class CalificarEntrega
         return (float) $nota;
     }
 
-    /** Si no viene, es que el docente no veía ninguna nota. */
     private function notaAnterior(array $pedido)
     {
         $anterior = isset($pedido['nota_anterior']) ? $pedido['nota_anterior'] : null;
@@ -68,7 +65,6 @@ class CalificarEntrega
         return $anterior === null ? null : (float) $anterior;
     }
 
-    /** El UPDATE no cambió nada: se lee otra vez para saber por qué. */
     private function despuesDeUnChoque($tareaId, $alumnoId, $nota)
     {
         $ahoraEsta = $this->calificaciones->entregaDe($tareaId, $alumnoId);

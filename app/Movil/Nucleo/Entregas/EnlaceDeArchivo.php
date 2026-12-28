@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Entregas;
 
 use DateTimeInterface;
 
-/** Con esto se abre una entrega sin sesión, hasta que vence. */
 class EnlaceDeArchivo
 {
     public $direccion;

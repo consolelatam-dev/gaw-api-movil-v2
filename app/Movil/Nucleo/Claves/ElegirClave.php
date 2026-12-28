@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Sesiones\Clave;
 use App\Movil\Nucleo\Sesiones\Token;
 use DateTimeImmutable;
 
-/** W-17, reglas 11 a 14: la persona abre su enlace y elige la contraseña. */
 class ElegirClave
 {
     private $enlaces;

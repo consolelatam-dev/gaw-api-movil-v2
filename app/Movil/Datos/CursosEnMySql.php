@@ -36,7 +36,6 @@ class CursosEnMySql implements Cursos
         }, $filas);
     }
 
-    /** Cada fila es una unidad. Un curso sin unidades trae una sola fila, con la unidad en null. */
     public function deInscripcion(Inscripcion $inscripcion)
     {
         $filas = DB::select(

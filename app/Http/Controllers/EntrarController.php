@@ -10,7 +10,6 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
-/** Entrar y salir de la web. Los fallos se cuentan junto con los de la app: ver MovilServiceProvider. */
 class EntrarController extends Controller
 {
     private $limite;
@@ -59,13 +58,11 @@ class EntrarController extends Controller
         }
         CerrarSesionSiCambioLaClave::recordar(session(), $usuario->password);
         $this->recordarCaja($usuario);
-        // La llave del chat: la pantalla la guarda al entrar
         $usuario->jwt_web = Auth::guard('mobile')->login($usuario);
 
         return $this->respuesta(true, 'Autenticado exitosamente', $usuario);
     }
 
-    /** Caja lee de la sesión qué caja tiene asignada esta persona. */
     private function recordarCaja(User $usuario)
     {
         $cajero = User::where('role', '<', 3)->with('caja')->find($usuario->id);

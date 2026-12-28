@@ -7,10 +7,8 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Reglas 84 y 89 a 93: escribir un comentario en una tarea. */
 class Comentar
 {
-    /** Lo que cabe en task_comments.content. */
     const MAXIMO = 255;
 
     private $puerta;
@@ -23,8 +21,8 @@ class Comentar
     }
 
     /**
-     * El autor es quien tiene la sesión, nunca un id que mande el teléfono (regla 84).
-     * Se comenta aunque la tarea esté vencida o calificada (regla 91).
+     * El autor es quien tiene la sesión, nunca un id que mande el teléfono.
+     * Se comenta aunque la tarea esté vencida o calificada.
      *
      * @param string $paraQuien PuertaDeComentarios::ALUMNO o DOCENTE
      * @param array $pedido texto, como llegó en el JSON

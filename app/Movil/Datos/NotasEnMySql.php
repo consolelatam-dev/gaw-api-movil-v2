@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 class NotasEnMySql implements Notas
 {
-    /** Los cursos que el colegio tiene activos. */
     const DE_CURSOS_ACTIVOS = 'notas n
         JOIN docente_cursos dc ON dc.id = n.docente_curso_id AND dc.estado = 1 AND dc.deleted_at IS NULL';
 

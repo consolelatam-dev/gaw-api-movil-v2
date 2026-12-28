@@ -5,7 +5,6 @@ namespace App\Traits;
 use App\Docencia\NotaDeUnidad;
 use App\Notas;
 
-/** Rechaza todo el pedido si una nota no sirve, y dice de quién es. Se usa junto con ExigePermisoDeClase, que da idDe y rechazar. */
 trait ExigeNotasValidas
 {
     private function exigirNotasValidas($notasJson)

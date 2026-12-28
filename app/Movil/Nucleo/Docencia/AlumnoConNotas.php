@@ -9,9 +9,7 @@ class AlumnoConNotas
 {
     public $alumno;
     public $notas;
-    /** La inscripción activa en la sección: con ella se crea la fila de notas si falta. */
     public $fichaId;
-    /** La fila de notas; null si no tiene. */
     public $notaId;
     /** La web cerró sus notas (finalizar_ingreso_bimestres). */
     public $cerrada;

@@ -7,7 +7,6 @@ use App\User;
 use Auth;
 use Hashids;
 
-/** Corta el pedido de quien no puede crear o cambiar esa cuenta. Se llama fuera del try de cada método. */
 trait ExigePermisoDeCuenta
 {
     use RechazaPedidos;
@@ -19,7 +18,6 @@ trait ExigePermisoDeCuenta
         }
     }
 
-    /** Si la cuenta no existe, sigue: cada método ya responde a eso. */
     private function exigirCambiarCuenta($cuentaHash, $rolNuevo = null)
     {
         $id = Hashids::decode($cuentaHash);

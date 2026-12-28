@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Alumnos\Alumno;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Regla 25: los alumnos a quienes se puede asignar la tarea. Solo id y nombre. */
 class VerAlumnosDeTarea
 {
     private $loSuyo;

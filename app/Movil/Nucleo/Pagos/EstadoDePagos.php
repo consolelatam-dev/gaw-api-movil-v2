@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Pagos;
 
 use DateTimeInterface;
 
-/** Los cobros de un alumno, separados por lo que significan para quien paga. */
 class EstadoDePagos
 {
     /** @var Cobro[] del más viejo al más nuevo */

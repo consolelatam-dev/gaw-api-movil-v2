@@ -9,9 +9,6 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-/**
- * Convierte una excepción en el error JSON que promete el contrato de /mobile/v2.
- */
 class ErroresDeV2
 {
     const RECHAZOS = [
@@ -64,12 +61,10 @@ class ErroresDeV2
         // 422 y no 401: para la app, un 401 quiere decir que la sesión terminó
         Rechazo::CLAVE_ACTUAL_INCORRECTA => [422, 'La contraseña actual no es correcta.'],
         Rechazo::CLAVE_REPETIDA => [422, 'La contraseña nueva debe ser distinta de la actual.'],
-        // Solo en la web (W-17)
         Rechazo::SIN_CUENTA_EN_LA_WEB => [404, 'No hay una cuenta de la web con ese correo.'],
         Rechazo::DEMASIADOS_ENLACES => [429, 'Ya se pidieron 3 enlaces para esta cuenta. Espera una hora.'],
         Rechazo::CORREO_NO_ENVIADO => [502, 'El correo no pudo salir. Intenta más tarde o avisa a soporte.'],
         Rechazo::ENLACE_NO_SIRVE => [404, 'Este enlace ya no sirve. Pide otro.'],
-        // Solo en la web (W-18)
         Rechazo::NOMBRE_VACIO => [422, 'Escribe tus nombres y tus apellidos.'],
         Rechazo::FALTA_LA_CLAVE => [422, 'Para cambiar tu correo, escribe tu contraseña actual.'],
     ];

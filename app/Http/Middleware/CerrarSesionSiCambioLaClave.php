@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Cierra las sesiones de la web que quedaron abiertas en otras computadoras cuando la contraseña cambia, sin importar
- * desde dónde: Mi cuenta, el enlace del correo, la app o secretaría (W-18, regla 16).
+ * desde dónde: Mi cuenta, el enlace del correo, la app o secretaría.
  *
  * La sesión guarda un resumen de la contraseña cifrada: no permite leerla, pero cambia cuando ella cambia.
  */

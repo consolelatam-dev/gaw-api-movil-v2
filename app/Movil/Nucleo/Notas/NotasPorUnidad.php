@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Notas;
 
-/** Las notas de un curso, una por unidad, y su promedio. Lo usan la familia y el docente, para que vean lo mismo. */
 class NotasPorUnidad
 {
     /** @var array una por unidad; null si el docente todavía no la ha puesto */

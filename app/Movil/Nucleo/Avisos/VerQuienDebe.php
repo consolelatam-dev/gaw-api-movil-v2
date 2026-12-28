@@ -9,7 +9,6 @@ use App\Movil\Nucleo\Pagos\EstadoDePagos;
 use App\Movil\Nucleo\Pagos\Pagos;
 use DateTimeInterface;
 
-/** Lo vencido de todo el colegio, agrupado por la persona a la que se le avisa. */
 class VerQuienDebe
 {
     private $deudores;

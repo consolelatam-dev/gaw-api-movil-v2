@@ -7,7 +7,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Reglas 13 a 23 de la etapa 6: el docente carga o corrige las notas de una unidad de su clase. */
 class CargarNotasDeUnidad
 {
     private $elegirCiclo;
@@ -46,7 +45,6 @@ class CargarNotasDeUnidad
         });
     }
 
-    /** Regla 15: cualquiera, sin orden, mientras el grado la tenga (3 o 4). Un curso especial siempre tiene 4. */
     private function unidadDelGrado(ClaseConNotas $clase, $unidad)
     {
         $unidad = (int) $unidad;
@@ -58,7 +56,7 @@ class CargarNotasDeUnidad
     }
 
     /**
-     * Reglas 19 y 21: solo alumnos activos de la clase, y ninguno con una nota distinta de la que veía el docente.
+     * Solo alumnos activos de la clase, y ninguno con una nota distinta de la que veía el docente.
      * Repetir la nota que ya tiene no es un choque: así un reintento después de un corte no falla.
      *
      * @return array [AlumnoConNotas, nota nueva]

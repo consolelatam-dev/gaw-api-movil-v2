@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Sesiones;
 
 use App\Movil\Nucleo\Avisos\Dispositivos;
 
-/** Salir también apaga los avisos de ese teléfono. Si la sesión solo vence, siguen llegando. */
 class CerrarSesion
 {
     private $sesiones;

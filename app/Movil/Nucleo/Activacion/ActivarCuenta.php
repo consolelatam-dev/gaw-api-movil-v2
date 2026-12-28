@@ -8,7 +8,6 @@ use App\Movil\Nucleo\Sesiones\Clave;
 use App\Movil\Nucleo\Sesiones\Correo;
 use DateTimeImmutable;
 
-/** Alumnos y encargados ponen su correo y su clave con el código que les dio el colegio. */
 class ActivarCuenta
 {
     private $codigos;

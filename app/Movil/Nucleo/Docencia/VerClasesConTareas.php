@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Docencia;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Las clases del docente, cada una con su grado, para elegir grado, curso y unidad en la pantalla Tareas. */
 class VerClasesConTareas
 {
     private $verGrados;

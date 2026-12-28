@@ -8,10 +8,9 @@ use App\Movil\Nucleo\Rechazo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-/** Recuperar la contraseña desde la web (W-17). Los números son de las reglas aprobadas. */
 class ClaveEnLaWebController
 {
-    /** Regla 7: sin sesión, la respuesta es la misma pase lo que pase. Si el correo falló, ya quedó en el registro. */
+    /** Sin sesión, la respuesta es la misma pase lo que pase. Si el correo falló, ya quedó en el registro. */
     public function pedir(Request $request, PedirEnlace $pedirEnlace)
     {
         try {
@@ -25,7 +24,6 @@ class ClaveEnLaWebController
         return response()->json(['mensaje' => 'Si el correo está registrado, te enviamos un enlace.']);
     }
 
-    /** Regla 15: secretaría sí ve por qué no salió. */
     public function pedirParaOtro(Request $request, PedirEnlace $pedirEnlace)
     {
         $pedirEnlace->ejecutar($this->texto($request, 'correo'));
@@ -41,7 +39,7 @@ class ClaveEnLaWebController
             ->withHeaders(['Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer']);
     }
 
-    /** Regla 14: también se cierra la sesión de este navegador, para volver a la pantalla de entrar. */
+    /** También se cierra la sesión de este navegador, para volver a la pantalla de entrar. */
     public function elegir(Request $request, ElegirClave $elegirClave, $token)
     {
         $elegirClave->ejecutar($token, $this->texto($request, 'password'));

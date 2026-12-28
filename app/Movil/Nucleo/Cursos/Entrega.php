@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Cursos;
 
 use DateTimeInterface;
 
-/** En qué va la tarea de un alumno. */
 class Entrega
 {
     const SIN_ENTREGAR = 'sin_entregar';
@@ -15,9 +14,8 @@ class Entrega
     public $nota;
     /** @var DateTimeInterface|null */
     public $entregadaEl;
-    /** El nombre que tenía el archivo en el teléfono. */
     public $archivo;
-    /** Dónde está guardado. No se manda al teléfono: para abrirlo se pide un enlace (regla 111). */
+    /** Dónde está guardado. No se manda al teléfono: para abrirlo se pide un enlace. */
     public $direccion;
 
     public function __construct($numeroDeEstado, $nota, DateTimeInterface $entregadaEl = null, $direccion = null)

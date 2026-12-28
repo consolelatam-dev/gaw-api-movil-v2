@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Reglas 85 a 88: una página de los comentarios de la tarea. */
 class VerComentarios
 {
     const POR_PAGINA = 30;
@@ -29,7 +28,6 @@ class VerComentarios
     {
         $this->puerta->revisar($usuario, $paraQuien, $tareaId, $ahora);
 
-        // Se pide uno de más: si llega, es que quedan comentarios más viejos
         $filas = $this->comentarios->anteriores($tareaId, $this->idValido($antesDe), self::POR_PAGINA + 1);
         $hayMas = count($filas) > self::POR_PAGINA;
 

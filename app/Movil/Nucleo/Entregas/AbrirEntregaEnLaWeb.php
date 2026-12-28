@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Entregas;
 
 use DateTimeInterface;
 
-/** Regla 113: en la web la abren el alumno, su encargado y el docente de la clase. Nadie más. */
 class AbrirEntregaEnLaWeb
 {
     private $entregas;

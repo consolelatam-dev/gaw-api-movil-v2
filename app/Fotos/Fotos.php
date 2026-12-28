@@ -8,7 +8,7 @@ use Illuminate\Http\UploadedFile;
 
 /**
  * El único lugar que guarda y borra fotos de perfil y de faltas. Quedan en una carpeta pública: por eso nunca se
- * usa el nombre ni la extensión que trae el archivo. Un "foto.php" ahí adentro lo ejecutaría el servidor (S-20).
+ * usa el nombre ni la extensión que trae el archivo. Un "foto.php" ahí adentro lo ejecutaría el servidor.
  */
 class Fotos
 {
@@ -25,9 +25,6 @@ class Fotos
     }
 
     /**
-     * Las fotos de un campo, ya revisadas. Si una no se acepta, no se acepta ninguna.
-     * Un texto en ese campo no es una foto: se ignora.
-     *
      * @return UploadedFile[] vacío si no se eligió ninguna
      * @throws FotoRechazada
      */
@@ -87,7 +84,7 @@ class Fotos
         }
     }
 
-    /** Sale del contenido, no del nombre. @return string|null null si no es JPG ni PNG */
+    /** @return string|null null si no es JPG ni PNG */
     private function extension(UploadedFile $foto)
     {
         $datos = @getimagesize($foto->getPathname());

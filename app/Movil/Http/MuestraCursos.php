@@ -10,7 +10,6 @@ use App\Movil\Nucleo\Cursos\Unidad;
 use DateTimeInterface;
 use Illuminate\Http\Request;
 
-/** Lo que se manda igual al alumno y al docente. */
 trait MuestraCursos
 {
     private function cursos(array $cursos)

@@ -16,7 +16,6 @@ class CierreDeNotas
     const PROMEDIO_MINIMO = 60;
 
     private $notas;
-    /** Entre cuántas se divide el promedio: las del grado. */
     private $unidades;
     /** Cuántas tienen que estar puestas. Un curso especial lleva sus cuatro fases, también en un grado de tres. */
     private $exigidas;
@@ -39,7 +38,6 @@ class CierreDeNotas
         return Notas::closeInNotas($this->notas->pluck('finalizar_ingreso_bimestres')->all());
     }
 
-    /** Las que todavía no se finalizaron. */
     public function abiertas()
     {
         return $this->notas->filter(function (Notas $nota) {
@@ -61,7 +59,6 @@ class CierreDeNotas
         });
     }
 
-    /** De las abiertas: son las que va a cambiar finalizar(). */
     public function cuantosAprueban()
     {
         return $this->abiertas()->filter(function (Notas $nota) {

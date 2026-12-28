@@ -12,7 +12,6 @@ use App\Movil\Nucleo\Docencia\VerTareaConEntregas;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** La pantalla de una tarea del docente (W-13): entregas, notas y comentarios. Las reglas son las mismas de la app. */
 class EntregasEnLaWebController
 {
     use MuestraTareasEnLaWeb;
@@ -52,7 +51,6 @@ class EntregasEnLaWebController
         return response()->json($this->entrega($entrega));
     }
 
-    /** El navegador va directo al archivo, con un enlace que vence. */
     public function archivo(Request $request, AbrirEntregaDeAlumno $abrir, $tareaId, $alumnoId)
     {
         $enlace = $abrir->ejecutar($this->usuario($request), $tareaId, $alumnoId, new DateTimeImmutable());

@@ -11,7 +11,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
-/** Recibe el archivo de una entrega. Lo usan la app y la web; cada una dice quién pide con su usuario(). */
 trait RecibeEntregas
 {
     /** @return \App\Movil\Nucleo\Cursos\Entrega */
@@ -29,7 +28,7 @@ trait RecibeEntregas
             $this->usuario($request), $tareaId, $this->archivo($request, $tope), $tope->bytes(), new DateTimeImmutable()
         );
         if ($cambio->fallaAlBorrarElAnterior) {
-            // El alumno ya tiene su entrega nueva: queda un archivo huérfano en el almacén, no un error suyo (regla 65)
+            // El alumno ya tiene su entrega nueva: queda un archivo huérfano en el almacén, no un error suyo
             Log::warning("No se pudo borrar una entrega reemplazada de la tarea {$tareaId}", [
                 'excepcion' => get_class($cambio->fallaAlBorrarElAnterior),
                 'mensaje' => $cambio->fallaAlBorrarElAnterior->getMessage(),

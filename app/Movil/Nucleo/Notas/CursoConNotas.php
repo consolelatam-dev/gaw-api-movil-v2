@@ -7,7 +7,6 @@ class CursoConNotas
     public $nombre;
     /** @var array una por unidad; null si el docente todavía no la ha puesto */
     public $notas;
-    /** Sus notas son fases: no lleva promedio (ver CursoEspecial). */
     public $especial;
 
     public function __construct($nombre, array $notas, $especial = false)

@@ -6,7 +6,6 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Una tarea del alumno, también si todavía no se la asignaron (regla 7 de la W-14). */
 class VerMiTarea
 {
     private $elegirInscripcion;

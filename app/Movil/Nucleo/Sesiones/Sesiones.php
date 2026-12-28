@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Sesiones;
 
 use DateTimeInterface;
 
-/** Una sesión por teléfono. Nunca recibe el token, solo su huella. */
 interface Sesiones
 {
     public function abrir($usuarioId, $huella, DateTimeInterface $ahora, DateTimeInterface $venceEn);

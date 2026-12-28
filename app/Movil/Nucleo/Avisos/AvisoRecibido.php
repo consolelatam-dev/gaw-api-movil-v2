@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Avisos;
 
 use DateTimeImmutable;
 
-/** Una fila de la bandeja. */
 class AvisoRecibido
 {
     public $id;

@@ -4,11 +4,9 @@ namespace App\Movil\Nucleo\Docencia;
 
 use App\Movil\Nucleo\Cursos\Unidad;
 
-/** Una clase del docente: un curso, como "Ciencias Naturales", en un grado, como "Primero Básico A", con sus unidades abiertas. */
 class ClaseConTareas
 {
     public $id;
-    /** El del curso */
     public $nombre;
     /** @var Grado */
     public $grado;

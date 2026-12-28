@@ -13,7 +13,6 @@ use App\Movil\Nucleo\Planificacion\VerAlumnosPorAsignar;
 use DateTimeImmutable;
 use Illuminate\Http\Request;
 
-/** Las ventanas de crear, editar y asignar de la pantalla Tareas (W-12). Las reglas son las mismas de la app. */
 class PlanificacionEnLaWebController
 {
     use CuerpoJson;

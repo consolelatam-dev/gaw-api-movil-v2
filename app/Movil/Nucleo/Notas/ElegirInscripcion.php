@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Notas;
 use App\Movil\Nucleo\Alumnos\ConsultarAlumnos;
 use DateTimeInterface;
 
-/** De qué ciclo se muestran las notas cuando nadie eligió uno. Lo usan la app y la web, para que abran en el mismo. */
 class ElegirInscripcion
 {
     /**

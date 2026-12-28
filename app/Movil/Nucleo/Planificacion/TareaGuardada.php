@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Planificacion;
 
 use DateTimeInterface;
 
-/** Lo que hace falta de una tarea ya guardada para revisar un cambio. */
 class TareaGuardada
 {
     public $id;

@@ -16,7 +16,6 @@ class Cobro
     public $pagado;
     public $conAbono;
     public $puedeTenerRecargo;
-    /** Año del ciclo al que pertenece, aunque venza en otro. */
     public $ciclo;
 
     public function __construct($nombre, $centavos, $vence, $pagado, $conAbono, $puedeTenerRecargo, $ciclo)
