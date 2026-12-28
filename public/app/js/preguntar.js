@@ -10,6 +10,9 @@
  *
  * confirm() detenía el código hasta que la persona contestaba; esta ventana no. Por eso lo que depende del sí va dentro
  * de alAceptar, y no en la línea de abajo.
+ *
+ * Hay una sola pregunta a la vez: si ya hay una abierta, la segunda no sale. preguntar.cerrar(seguir) contesta No a la que
+ * esté abierta y después llama a seguir.
  */
 var preguntar = (function() {
     let ventana = null;
@@ -72,7 +75,7 @@ var preguntar = (function() {
         }));
     }
 
-    return function(opciones, alAceptar) {
+    function abrir(opciones, alAceptar) {
         if(pregunta) return;
         if(!ventana) crear();
         pregunta = { alAceptar: alAceptar, acepto: false, cursor: document.activeElement };
@@ -84,5 +87,12 @@ var preguntar = (function() {
         ventana.modal("show");
         // Si hay otra ventana abierta (1050), el fondo oscuro tiene que taparla también a ella
         ventana.css("z-index", 1061).data("bs.modal").$backdrop.css("z-index", 1060);
+    }
+
+    abrir.cerrar = function(seguir) {
+        if(!pregunta) return seguir();
+        ventana.one("hidden.bs.modal", seguir).modal("hide");
     };
+
+    return abrir;
 })();

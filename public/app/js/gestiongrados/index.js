@@ -574,15 +574,23 @@ $(document).ready(function () {
 
     /* Change value grados activos */
     $('#lst-docente-cursos').on('change', function () {
-        if(!puedePerderLoEscrito()){
-            // change.select2 solo actualiza lo que muestra la lista: no vuelve a entrar acá
-            $(this).val(idCursoSeleccionado).trigger('change.select2');
-            return;
-        }
-        idCursoSeleccionado = $(this).val();
-        vaciarNotas();
-        notasByCurso(idCursoSeleccionado);
+        cambiarDeCurso($(this), function(){
+            vaciarNotas();
+            notasByCurso(idCursoSeleccionado);
+        });
     });
+
+    /** La lista vuelve al curso de antes mientras se pregunta: solo pasa al elegido si se puede perder lo escrito. */
+    function cambiarDeCurso(lista, mostrar){
+        var elegido = lista.val();
+        // change.select2 solo actualiza lo que muestra la lista: no vuelve a entrar acá
+        lista.val(idCursoSeleccionado).trigger('change.select2');
+        siSePuedePerderLoEscrito(function(){
+            lista.val(elegido).trigger('change.select2');
+            idCursoSeleccionado = elegido;
+            mostrar();
+        });
+    }
 
     /** Mientras llega la otra clase no queda a la vista la anterior: se leerían como notas de la clase elegida. */
     function vaciarNotas(){
@@ -959,9 +967,7 @@ $(document).ready(function () {
             $.notify({ icon: "fa fa-warning", message: "Las notas se están guardando. Espere un momento." }, { type: "warning", z_index: 10000, delay: 5000 });
             return;
         }
-        if(puedePerderLoEscrito()){
-            descartarLoEscrito();
-        }
+        siSePuedePerderLoEscrito(descartarLoEscrito);
     });
 
     /** Cuántas notas escritas todavía no están guardadas. Solo cuenta la columna abierta de la tabla que se ve. */
@@ -973,28 +979,43 @@ $(document).ready(function () {
         return abierta ? notasCambiadas('.input-nota-' + abierta).length : 0;
     }
 
-    /** Si hay notas sin guardar, pregunta. Al aceptar las descarta, para no volver a preguntar por las mismas. */
-    function puedePerderLoEscrito(){
+    /** Llama a seguir si no hay nada que perder, o si la persona acepta perderlo. Antes lo descarta, para no volver a preguntar por lo mismo. */
+    function siSePuedePerderLoEscrito(seguir){
         var cuantas = notasSinGuardar();
         if(cuantas === 0){
-            return true;
+            seguir();
+            return;
         }
-        var acepta = confirm("Hay notas sin guardar: " + cuantas + ". \nSi continúa, se pierden. ¿Desea continuar?");
-        if(acepta){
+        preguntar({
+            titulo: "Notas sin guardar",
+            texto: "Hay notas sin guardar: " + cuantas + "\nSi continúa, se pierden. ¿Desea continuar?",
+            boton: "Descartar",
+            peligro: true // Lo escrito no se recupera
+        }, function(){
             descartarLoEscrito();
-        }
-        return acepta;
+            seguir();
+        });
     }
 
-    /** El enrutador (Sammy) llama acá antes de cambiar de pantalla, sea por el menú, por Atrás o por la dirección. Con false, no cambia. */
+    /**
+     * El enrutador (Sammy) llama acá antes de cambiar de pantalla, sea por el menú, por Atrás o por la dirección. Con false, no cambia.
+     * Necesita la respuesta en el momento: se le dice que no, se pregunta y, con el sí, se va al destino guardado.
+     */
     function puedeCambiarDePantalla(){
-        if(location.hash === '#/gestiongrados' || puedePerderLoEscrito()){
+        if(location.hash === '#/gestiongrados' || notasSinGuardar() === 0){
             return true;
         }
-        $('#ventana-pregunta').modal('hide'); // Atrás con una pregunta abierta vale como No, también si la persona se queda
+        var destino = sammy.getLocation();
         history.replaceState(null, '', '#/gestiongrados');
         // Sin esto, el enrutador cree que ya está en la otra pantalla y el siguiente clic no haría nada
         sammy.last_location = ['get', sammy.getLocation()];
+        // Atrás con una pregunta abierta vale como No: se cierra antes de preguntar por la salida
+        preguntar.cerrar(function(){
+            siSePuedePerderLoEscrito(function(){
+                history.replaceState(null, '', destino);
+                sammy.trigger('location-changed');
+            });
+        });
         return false;
     }
 
@@ -1047,13 +1068,10 @@ $(document).ready(function () {
 
     /* Change value grados activos for recuperaciones */
     $('#lst-docente-cursos-recuperacion').on('change', function () {
-        if(!puedePerderLoEscrito()){
-            $(this).val(idCursoSeleccionado).trigger('change.select2');
-            return;
-        }
-        idCursoSeleccionado = $(this).val();
-        vaciarRecuperacion();
-        notasRecuperacionByCurso(idCursoSeleccionado);
+        cambiarDeCurso($(this), function(){
+            vaciarRecuperacion();
+            notasRecuperacionByCurso(idCursoSeleccionado);
+        });
     });
 
     /** Mientras llega la otra clase no queda a la vista la anterior: Cerrar no se deshace. */
@@ -1274,15 +1292,14 @@ $(document).ready(function () {
 
     /** Btn hide content cursos disponibles and show content grado */
     $('.btn-content-grado').on('click', function () {
-        if(!puedePerderLoEscrito()){
-            return;
-        }
-        hideContent();
-        idCursoSeleccionado = 0; // Una clase que venía en camino ya no se abre
-        $("#grado-seleccionado").show();
-        listCursosToRecordGrado = [];
-        inProcess = false;
-        dataGradoSeleccionado(idGradoSeleccionado);
+        siSePuedePerderLoEscrito(function(){
+            hideContent();
+            idCursoSeleccionado = 0; // Una clase que venía en camino ya no se abre
+            $("#grado-seleccionado").show();
+            listCursosToRecordGrado = [];
+            inProcess = false;
+            dataGradoSeleccionado(idGradoSeleccionado);
+        });
     });
 
     /** Visible / Invisible btn head action notas */
