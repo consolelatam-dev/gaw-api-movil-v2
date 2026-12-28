@@ -11,14 +11,16 @@ require_once __DIR__ . '/UsuariosDePrueba.php';
 class CertificarReciboTest extends TestCase
 {
     use DatabaseTransactions;
-    use FamiliaDePrueba;
+    use FamiliaDePrueba {
+        setUp as protected prepararFamilia;
+    }
     use UsuariosDePrueba;
 
     private $sat;
 
-    public function setUp()
+    protected function setUp()
     {
-        parent::setUp();
+        $this->prepararFamilia();
         $this->sat = new SatQueCertifica();
         $this->app->instance(ReciboFelImpl::class, $this->sat);
     }
@@ -84,7 +86,7 @@ class CertificarReciboTest extends TestCase
     public function testMientrasSeCertificaNadieMasPuedeTomarElTurno()
     {
         $recibo = $this->recibo();
-        $nombre = 'certificar-recibo-' . DB::getDatabaseName() . '-' . $recibo;
+        $nombre = 'recibo-' . DB::getDatabaseName() . '-' . $recibo;
         $otra = $this->otraConexion();
         $turno = function () use ($otra, $nombre) {
             return (int) $otra->query("select get_lock('$nombre', 0)")->fetchColumn();
@@ -103,7 +105,7 @@ class CertificarReciboTest extends TestCase
     public function testSiOtroPedidoLoEstaCertificandoAvisaYNoLlamaALaSat()
     {
         $recibo = $this->recibo();
-        $nombre = 'certificar-recibo-' . DB::getDatabaseName() . '-' . $recibo;
+        $nombre = 'recibo-' . DB::getDatabaseName() . '-' . $recibo;
         $otra = $this->otraConexion();
         $otra->query("select get_lock('$nombre', 0)")->fetchColumn();
 

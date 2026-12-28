@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Recibos;
 use Log;
 use App\Impl\ReciboFelImpl;
+use App\Fel\TurnoDeRecibo;
 
 class FelController extends Controller
 {
@@ -17,16 +18,11 @@ class FelController extends Controller
 
     public function certificar($id)
     {
-        // Un turno por recibo, para no mandarlo dos veces a la vez. No se bloquea la fila con lockForUpdate
-        // porque los cobros también bloquean los recibos, y se frenarían mientras la SAT responde
-        $turno = 'certificar-recibo-' . \DB::getDatabaseName() . '-' . (int) $id;
-        $tengoElTurno = false;
+        $turno = new TurnoDeRecibo($id);
 
         try
         {
-            $tengoElTurno = \DB::selectOne('select get_lock(?, 0) as tomado', [$turno])->tomado == 1;
-
-            if (!$tengoElTurno) {
+            if (!$turno->tomar()) {
                 $this->result = false;
                 $this->message = "El recibo ya se está certificando. Espera un momento y revisa la lista.";
 
@@ -78,9 +74,7 @@ class FelController extends Controller
             $this->result = false;
             $this->statusCode = 200;
         } finally {
-            if ($tengoElTurno) {
-                \DB::selectOne('select release_lock(?) as soltado', [$turno]);
-            }
+            $turno->soltar();
 
             $response = [
                 'result' => $this->result,

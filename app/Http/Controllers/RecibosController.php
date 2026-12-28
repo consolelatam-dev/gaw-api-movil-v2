@@ -11,6 +11,7 @@ use App\FichaInscripcionCargos;
 use App\FichaInscripciones;
 use App\FichaTraslados;
 use App\Http\Requests\CrearCobroRequest;
+use App\Fel\TurnoDeRecibo;
 use App\Impl\ReciboFelImpl;
 use App\PrintTransacciones;
 use App\ReciboDetalles;
@@ -697,42 +698,37 @@ class RecibosController extends Controller
 
     public function AnularRecibo(Request $request)
     {
+        $turno = new TurnoDeRecibo($request->id);
+        $enTransaccion = false;
 
         try
         {
-            \DB::beginTransaction();
+            if (!$turno->tomar()) {
+                $this->result = false;
+                $this->message = "El recibo se está procesando en otro lugar. Espera un momento y revisa la lista.";
 
-            // Con el recibo bloqueado, un segundo pedido espera al primero y lo encuentra ya anulado
-            $recibo = Recibos::with('cajasesion', 'detalle', 'estudiante')->lockForUpdate()->find($request->id);
+                return; // La respuesta la arma el finally
+            }
+
+            $recibo = Recibos::find($request->id);
 
             if ($recibo && $recibo->estado == 0) {
-                \DB::rollback();
                 $this->result = false;
                 $this->message = "El recibo #" . $recibo->no_recibo . " ya estaba anulado.";
 
                 return; // La respuesta la arma el finally
             }
 
-            if (session()->get('PARAMETROS')['EMISOR_FEL'] === "TRUE") {
+            $anulacionEnSat = $this->anularEnLaSat($recibo, $request->motivo);
 
-                $fel = app(ReciboFelImpl::class);
-                $responseFel = $fel->toCancelSign($recibo, $request->motivo);
+            // La transacción empieza después de la SAT: así los cobros no esperan, y el saldo y la caja se leen recién ahora
+            \DB::beginTransaction();
+            $enTransaccion = true;
 
-                Log::info($responseFel);
+            $recibo = Recibos::with('cajasesion', 'detalle', 'estudiante')->lockForUpdate()->find($request->id);
 
-                if (!$responseFel['resultado']) {
-                    throw new \Exception("No fue posible anular el recibo en la SAT. " . $responseFel['mensaje']);
-                } else {
-                    $reciboAnulado = $recibo->update([
-                        'motivo_anulacion' => $request->motivo,
-                        'xml_anulacion' => $responseFel['records']['xml_enviado'],
-                        'fecha_anulacion' => Carbon::now(),
-                    ]);
-
-                    if (!$reciboAnulado) {
-                        throw new \Exception("No fue posible actualizar la anulacion del recibo.");
-                    }
-                }
+            if ($anulacionEnSat && !$recibo->update($anulacionEnSat)) {
+                throw new \Exception("No fue posible actualizar la anulacion del recibo.");
             }
 
             if (count($recibo) > 0) {
@@ -840,11 +836,15 @@ class RecibosController extends Controller
                 $this->statusCode = 200;
             }
         } catch (\Exception $e) {
-            \DB::rollback();
+            if ($enTransaccion) {
+                \DB::rollback();
+            }
             $this->message = env('APP_DEBUG') ? $e->getMessage() : 'Ocurrio un error!';
             $this->result = false;
             $this->statusCode = 200;
         } finally {
+            $turno->soltar();
+
             $response = [
                 'result' => $this->result,
                 'message' => $this->message,
@@ -852,6 +852,28 @@ class RecibosController extends Controller
             ];
             return response()->json($response, $this->statusCode);
         }
+    }
+
+    /** Lo que hay que guardar en el recibo, o nada si el colegio no usa factura electrónica. */
+    private function anularEnLaSat($recibo, $motivo)
+    {
+        if (session()->get('PARAMETROS')['EMISOR_FEL'] !== "TRUE") {
+            return [];
+        }
+
+        $responseFel = app(ReciboFelImpl::class)->toCancelSign($recibo, $motivo);
+
+        Log::info($responseFel);
+
+        if (!$responseFel['resultado']) {
+            throw new \Exception("No fue posible anular el recibo en la SAT. " . $responseFel['mensaje']);
+        }
+
+        return [
+            'motivo_anulacion' => $motivo,
+            'xml_anulacion' => $responseFel['records']['xml_enviado'],
+            'fecha_anulacion' => Carbon::now(),
+        ];
     }
 
     private function actualizarSesionReciboAnulado($receipt)
