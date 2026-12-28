@@ -2,6 +2,7 @@
  * La ventana que reemplaza a confirm(): muestra una pregunta y espera la respuesta.
  *
  * preguntar({ titulo, texto, boton, peligro }, alAceptar)
+ *   texto      cada \n empieza un renglón
  *   boton      lo que hace, no "Aceptar": "Quitar", "Anular"
  *   botones    en lugar de boton, para elegir entre varios: [{ texto, valor }]. alAceptar recibe el valor del elegido
  *   peligro    true si no se puede deshacer o se pierde algo: el botón sale en rojo
@@ -23,7 +24,7 @@ var preguntar = (function() {
             + '<ul class="block-options"><li><button data-dismiss="modal" type="button" aria-label="Cerrar"><i class="si si-close"></i></button></li></ul>'
             + '<h3 class="block-title text-center" id="ventana-pregunta-titulo"></h3>'
             + '</div>'
-            + '<div class="block-content"><p id="ventana-pregunta-texto"></p></div>'
+            + '<div class="block-content"><p id="ventana-pregunta-texto" style="white-space: pre-line"></p></div>'
             + '</div>'
             + '<div class="modal-footer">'
             + '<button class="btn btn-sm btn-default" type="button" data-dismiss="modal">Cancelar</button>'

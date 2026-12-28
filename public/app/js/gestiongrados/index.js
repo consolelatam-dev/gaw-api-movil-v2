@@ -864,9 +864,8 @@ $(document).ready(function () {
             notasByCurso(idCursoSeleccionado);
             return;
         }
-        if(confirm(preguntaAntesDeGuardar(cambiadas))){
-            enviarNotas("ws/web/asignarnotas", {nota: bimestre, docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(cambiadas)}, $(this), notasByCurso);
-        }
+        var boton = $(this), datos = {nota: bimestre, docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(cambiadas)};
+        preguntarAntesDeGuardar(cambiadas, function(){ enviarNotas("ws/web/asignarnotas", datos, boton, notasByCurso); });
     });
 
     /** Solo las que el docente cambió: así no pisa las de otros ni guarda ceros que nadie puso. */
@@ -881,10 +880,14 @@ $(document).ready(function () {
         return notas;
     }
 
-    function preguntaAntesDeGuardar(cambiadas){
+    function preguntarAntesDeGuardar(cambiadas, alAceptar){
         var borradas = cambiadas.filter(function(cambio){ return cambio.nota === null; }).length;
-        return "¿Esta seguro de registrar el ingreso de notas al curso? \nNotas que cambian: " + cambiadas.length
-            + (borradas > 0 ? "\nDe ellas, quedan sin nota: " + borradas : "") + "\nPuede editar luego las notas.";
+        preguntar({
+            titulo: "Guardar notas",
+            texto: "¿Está seguro de registrar el ingreso de notas al curso?\nNotas que cambian: " + cambiadas.length
+                + (borradas > 0 ? "\nDe ellas, quedan sin nota: " + borradas : "") + "\nPuede editar luego las notas.",
+            boton: "Guardar"
+        }, alAceptar);
     }
 
     /** Guarda, finaliza o cierra, y vuelve a pedir la tabla. Si falla, avisa, deja lo escrito y el botón vuelve a funcionar. */
@@ -919,18 +922,22 @@ $(document).ready(function () {
     /** Finalizar ingreso de notas */
     $('#content-assign-notas #table-notas-alumnos').on('click','#btn-fin-in-notas',function( e ){
         e.preventDefault();
-        if(confirm(preguntaAntesDeFinalizar($(this).data('aprueban'), $(this).data('reprueban'), $('#table-notas-alumnos').data('especial')))){
-            var notas = [];
-            $('#content-assign-notas #table-notas-alumnos .fila-notas-estudiante').each(function(){
-                notas.push({idnota: $(this).attr('data-idnota')});
-            });
-            enviarNotas("ws/web/finalizaringresonotasbimestres", {docente_curso_id: idCursoSeleccionado, notas : JSON.stringify(notas)}, $(this), notasByCurso);
-        }
+        var boton = $(this), notas = [];
+        $('#content-assign-notas #table-notas-alumnos .fila-notas-estudiante').each(function(){
+            notas.push({idnota: $(this).attr('data-idnota')});
+        });
+        var datos = {docente_curso_id: idCursoSeleccionado, notas : JSON.stringify(notas)};
+        preguntar({
+            titulo: "Finalizar notas",
+            texto: preguntaAntesDeFinalizar(boton.data('aprueban'), boton.data('reprueban'), $('#table-notas-alumnos').data('especial')),
+            boton: "Finalizar",
+            peligro: true // Las notas ya no se editan
+        }, function(){ enviarNotas("ws/web/finalizaringresonotasbimestres", datos, boton, notasByCurso); });
     });
 
     /** Si nadie aprueba, lo más probable es que las notas se sumen en lugar de ser sobre 100. */
     function preguntaAntesDeFinalizar(aprueban, reprueban, especial){
-        return "¿Está seguro de terminar el ingreso de notas al curso? \nAprueban: " + aprueban + "\nReprueban: " + reprueban
+        return "¿Está seguro de terminar el ingreso de notas al curso?\nAprueban: " + aprueban + "\nReprueban: " + reprueban
             + (especial ? "\nATENCIÓN: este curso va por fases, pero gaw va a promediar estas notas para decidir quién aprueba." : "")
             + (aprueban === 0 && !especial ? "\nATENCIÓN: ningún alumno aprueba. El promedio espera notas sobre 100 en cada unidad." : "")
             + "\nYa no podrá editar las notas.";
@@ -984,6 +991,7 @@ $(document).ready(function () {
         if(location.hash === '#/gestiongrados' || puedePerderLoEscrito()){
             return true;
         }
+        $('#ventana-pregunta').modal('hide'); // Atrás con una pregunta abierta vale como No, también si la persona se queda
         history.replaceState(null, '', '#/gestiongrados');
         // Sin esto, el enrutador cree que ya está en la otra pantalla y el siguiente clic no haría nada
         sammy.last_location = ['get', sammy.getLocation()];
@@ -1170,9 +1178,8 @@ $(document).ready(function () {
             notasRecuperacionByCurso(idCursoSeleccionado);
             return;
         }
-        if(confirm(preguntaAntesDeGuardar(cambiadas))){
-            enviarNotas("ws/web/asignar-notas-recuperaciones", {docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(cambiadas)}, $(this), notasRecuperacionByCurso);
-        }
+        var boton = $(this), datos = {docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(cambiadas)};
+        preguntarAntesDeGuardar(cambiadas, function(){ enviarNotas("ws/web/asignar-notas-recuperaciones", datos, boton, notasRecuperacionByCurso); });
     });
 
     $('#table-recuperaciones-alumnos thead').on('click','#btn-cerrar-recuperacion',function(e){
@@ -1181,15 +1188,19 @@ $(document).ready(function () {
             $.notify({ icon: "fa fa-warning", message: "Hay notas sin guardar. Guárdelas o cancele antes de cerrar." }, { type: "warning", z_index: 10000, delay: 5000 });
             return;
         }
-        if(confirm(preguntaAntesDeCerrar($(this).data('aprueban'), $(this).data('reprueban'), $(this).data('sin-nota')))){
-            // Van los alumnos que se ven: si no son los de la clase, el servidor no cierra
-            var vistas = $('.input-nota-recuperacion').map(function(){ return {idnota: $(this).attr('data-idnota')}; }).get();
-            enviarNotas("ws/web/cerrar-recuperaciones", {docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(vistas)}, $(this), notasRecuperacionByCurso);
-        }
+        // Van los alumnos que se ven: si no son los de la clase, el servidor no cierra
+        var vistas = $('.input-nota-recuperacion').map(function(){ return {idnota: $(this).attr('data-idnota')}; }).get();
+        var boton = $(this), datos = {docente_curso_id: idCursoSeleccionado, notas: JSON.stringify(vistas)};
+        preguntar({
+            titulo: "Cerrar recuperación",
+            texto: preguntaAntesDeCerrar(boton.data('aprueban'), boton.data('reprueban'), boton.data('sin-nota')),
+            boton: "Cerrar recuperación",
+            peligro: true // Las notas de recuperación ya no se cambian
+        }, function(){ enviarNotas("ws/web/cerrar-recuperaciones", datos, boton, notasRecuperacionByCurso); });
     });
 
     function preguntaAntesDeCerrar(aprueban, reprueban, sinNota){
-        return "¿Está seguro de cerrar la recuperación de este curso? \nAprueban: " + aprueban + "\nReprueban: " + reprueban
+        return "¿Está seguro de cerrar la recuperación de este curso?\nAprueban: " + aprueban + "\nReprueban: " + reprueban
             + "\nQuedan sin nota y reprobados: " + sinNota + "\nYa no podrá cambiar las notas de recuperación.";
     }
 
