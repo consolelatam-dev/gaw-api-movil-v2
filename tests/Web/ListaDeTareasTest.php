@@ -40,12 +40,29 @@ class ListaDeTareasTest extends TestCase
         $this->curso($this->ficha, 'Desactivada', ['user_id' => $this->docente->id, 'estado' => 0]);
         $sinUnidades = $this->curso($this->ficha, 'Matemática', ['user_id' => $this->docente->id]);
 
+        $grado = ['id' => (int) $this->seccionDe($this->ficha), 'nombre' => 'Tercero A'];
         $this->assertSame(['ciclo' => $this->anio(), 'clases' => [
-            ['id' => $this->clase, 'nombre' => 'Tercero A - Lectura', 'unidad_inicial' => $unidad, 'unidades' => [
+            ['id' => $this->clase, 'nombre' => 'Lectura', 'grado' => $grado, 'unidad_inicial' => $unidad, 'unidades' => [
                 ['id' => $unidad, 'nombre' => 'Unidad 1', 'por_calificar' => 0],
             ]],
-            ['id' => $sinUnidades, 'nombre' => 'Tercero A - Matemática', 'unidad_inicial' => null, 'unidades' => []],
+            ['id' => $sinUnidades, 'nombre' => 'Matemática', 'grado' => $grado, 'unidad_inicial' => null, 'unidades' => []],
         ]], $this->ver('clases'));
+    }
+
+    /** La pantalla arma el selector de grado en el orden en que llegan las clases. */
+    public function testLasClasesVanPorNivelGradoYSeccionYDespuesPorCurso()
+    {
+        $this->curso($this->ficha, 'Artes', ['user_id' => $this->docente->id]);
+        $fichaDeOtroGrado = $this->inscribir($this->crearPersona('Eva', 5), $this->anio(), 1, false, 3);
+        $this->curso($fichaDeOtroGrado, 'Ciencias', ['user_id' => $this->docente->id]);
+        $otraSeccion = $this->seccionDe($fichaDeOtroGrado);
+        $otroGrado = DB::table('ciclo_grados')->where('id', $otraSeccion)->value('grado_id');
+        $seccion = $this->seccionDe($this->ficha);
+
+        $this->assertEquals([[$seccion, 'Artes'], [$seccion, 'Lectura'], [$otraSeccion, 'Ciencias']], $this->gradosYCursos());
+
+        DB::table('grados')->where('id', $otroGrado)->update(['nivel' => 1]);
+        $this->assertEquals([[$otraSeccion, 'Ciencias'], [$seccion, 'Artes'], [$seccion, 'Lectura']], $this->gradosYCursos());
     }
 
     public function testSinClasesNoEsUnError()
@@ -192,6 +209,13 @@ class ListaDeTareasTest extends TestCase
         $this->assertResponseStatus(200);
 
         return $this->cuerpo();
+    }
+
+    private function gradosYCursos()
+    {
+        return array_map(function ($clase) {
+            return [$clase['grado']['id'], $clase['nombre']];
+        }, $this->ver('clases')['clases']);
     }
 
     private function unidadInicial()

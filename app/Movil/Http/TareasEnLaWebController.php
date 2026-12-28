@@ -44,6 +44,7 @@ class TareasEnLaWebController extends Controller
         return [
             'id' => $clase->id,
             'nombre' => $clase->nombre,
+            'grado' => ['id' => $clase->grado->id, 'nombre' => $clase->grado->nombre],
             'unidad_inicial' => $inicial ? $inicial->id : null,
             'unidades' => array_map(function ($unidad) use ($clase) {
                 return ['id' => $unidad->id, 'nombre' => $unidad->nombre, 'por_calificar' => $clase->porCalificar($unidad)];

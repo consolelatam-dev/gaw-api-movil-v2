@@ -5,7 +5,7 @@ namespace App\Movil\Nucleo\Docencia;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
-/** Las clases del docente en una sola lista, para elegir una y su unidad en la pantalla Tareas. */
+/** Las clases del docente, cada una con su grado, para elegir grado, curso y unidad en la pantalla Tareas. */
 class VerClasesConTareas
 {
     private $verGrados;
@@ -26,9 +26,7 @@ class VerClasesConTareas
         $clases = [];
         foreach ($resultado['grados'] as $grado) {
             foreach ($grado->cursos as $curso) {
-                $clases[] = new ClaseConTareas(
-                    $curso->clase, "$grado->nombre - $curso->nombre", $curso->unidades, $resumenes
-                );
+                $clases[] = new ClaseConTareas($curso->clase, $curso->nombre, $grado, $curso->unidades, $resumenes);
             }
         }
 

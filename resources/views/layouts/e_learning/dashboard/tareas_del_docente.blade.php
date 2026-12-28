@@ -4,11 +4,15 @@
 <div class="block-content">
     <div id="tareas-docente-contenido" hidden>
         <div class="row push-15">
-            <div class="col-sm-6">
+            <div class="col-sm-6 col-lg-4">
+                <label for="tareas-docente-grado">Grado y sección</label>
+                <select id="tareas-docente-grado" class="form-control"></select>
+            </div>
+            <div class="col-sm-6 col-lg-4">
                 <label for="tareas-docente-clase">Curso</label>
                 <select id="tareas-docente-clase" class="form-control"></select>
             </div>
-            <div class="col-sm-6 text-right" style="padding-top: 25px;">
+            <div class="col-sm-12 col-lg-4 text-right" style="padding-top: 25px;">
                 <button id="contenido-maestro-temas-abrir-modal-nuevo-tema" type="button" class="btn btn-default" disabled>
                     <i class="fa fa-plus"></i> Nuevo tema
                 </button>

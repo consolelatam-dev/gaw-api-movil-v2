@@ -1,5 +1,5 @@
 /**
- * La lista de Tareas del docente: elegir curso y unidad, y ver las tareas agrupadas por tema.
+ * La lista de Tareas del docente: elegir grado, curso y unidad, y ver las tareas agrupadas por tema.
  * Las ventanas de crear, editar y asignar están en ventanas-de-tareas.js. Una tarea, con sus entregas, en tarea-del-docente.js.
  * Las otras partes reciben el aviso por "acciones".
  *
@@ -51,15 +51,28 @@ function crearListaDeTareas(acciones) {
                 avisar("No tienes cursos asignados.");
                 return;
             }
-            pintarClases();
+            pintarGrados();
             const recordado = leerRecordado();
             elegirClase(recordado.clase, recordado.unidad);
         }, mostrar);
     }
 
-    function pintarClases() {
-        $("#tareas-docente-clase").empty().append(clases.map(function(una) {
-            return $("<option></option>", { value: una.id, text: una.nombre });
+    /** Un grado por cada sección, en el orden en que llegan las clases. */
+    function pintarGrados() {
+        const grados = [];
+        clases.forEach(function(una) {
+            if(!buscar(grados, una.grado.id)) grados.push(una.grado);
+        });
+        pintarOpciones("#tareas-docente-grado", grados);
+    }
+
+    function clasesDelGrado(gradoId) {
+        return clases.filter(function(una) { return una.grado.id === gradoId; });
+    }
+
+    function pintarOpciones(selector, lista) {
+        $(selector).empty().append(lista.map(function(uno) {
+            return $("<option></option>", { value: uno.id, text: uno.nombre });
         }));
     }
 
@@ -69,6 +82,8 @@ function crearListaDeTareas(acciones) {
 
     function elegirClase(claseId, unidadId) {
         clase = buscar(clases, claseId) || clases[0];
+        $("#tareas-docente-grado").val(clase.grado.id);
+        pintarOpciones("#tareas-docente-clase", clasesDelGrado(clase.grado.id));
         $("#tareas-docente-clase").val(clase.id);
         elegirUnidad(buscar(clase.unidades, unidadId) ? unidadId : clase.unidad_inicial);
     }
@@ -172,6 +187,10 @@ function crearListaDeTareas(acciones) {
     function leerRecordado() {
         return JSON.parse(sessionStorage.getItem(RECORDADO)) || {};
     }
+
+    $("#tareas-docente-grado").on("change", function() {
+        elegirClase(clasesDelGrado(Number(this.value))[0].id, null);
+    });
 
     $("#tareas-docente-clase").on("change", function() {
         elegirClase(Number(this.value), null);

@@ -4,20 +4,24 @@ namespace App\Movil\Nucleo\Docencia;
 
 use App\Movil\Nucleo\Cursos\Unidad;
 
-/** Una clase del docente, como "Primero Básico A - Ciencias Naturales", con sus unidades abiertas. */
+/** Una clase del docente: un curso, como "Ciencias Naturales", en un grado, como "Primero Básico A", con sus unidades abiertas. */
 class ClaseConTareas
 {
     public $id;
+    /** El del curso */
     public $nombre;
+    /** @var Grado */
+    public $grado;
     /** @var Unidad[] de la primera a la última */
     public $unidades;
     /** @var ResumenDeUnidad[] por id de unidad. Una unidad sin tareas no está */
     private $resumenes;
 
-    public function __construct($id, $nombre, array $unidades, array $resumenes)
+    public function __construct($id, $nombre, Grado $grado, array $unidades, array $resumenes)
     {
         $this->id = (int) $id;
         $this->nombre = $nombre;
+        $this->grado = $grado;
         $this->unidades = array_values($unidades);
         $this->resumenes = $resumenes;
     }
