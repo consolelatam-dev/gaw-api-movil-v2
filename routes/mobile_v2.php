@@ -21,6 +21,8 @@ Route::group(['middleware' => ExigirSesion::class], function () {
     Route::get('avisos', 'BandejaController@ver');
     Route::post('avisos/leidos', 'BandejaController@marcarLeidos');
     Route::get('chats/sin-leer', 'ChatController@sinLeer');
+    Route::get('chats/contactos', 'ChatController@contactos');
+    Route::post('chats', 'ChatController@abrir');
     Route::get('alumnos', 'AlumnosController@listar');
     Route::get('alumnos/{alumno}/notas', 'AlumnosController@notas')->where('alumno', '[0-9]+');
     Route::get('alumnos/{alumno}/pagos', 'AlumnosController@pagos')->where('alumno', '[0-9]+');

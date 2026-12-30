@@ -6,16 +6,13 @@ use App\Movil\Nucleo\Sesiones\Usuario;
 
 class VerSinLeer
 {
-    const ROLES_CON_CHAT = ['alumno', 'docente'];
-
+    private $puerta;
     private $conversaciones;
-    private $encendido;
 
-    /** @param bool $encendido si el colegio tiene el chat encendido */
-    public function __construct(Conversaciones $conversaciones, $encendido)
+    public function __construct(PuertaDelChat $puerta, Conversaciones $conversaciones)
     {
+        $this->puerta = $puerta;
         $this->conversaciones = $conversaciones;
-        $this->encendido = $encendido;
     }
 
     /**
@@ -25,7 +22,7 @@ class VerSinLeer
      */
     public function ejecutar(Usuario $usuario)
     {
-        if (!$this->encendido || !in_array($usuario->rol(), self::ROLES_CON_CHAT, true)) {
+        if (!$this->puerta->abiertaPara($usuario)) {
             return ['activo' => false, 'sinLeer' => 0];
         }
 

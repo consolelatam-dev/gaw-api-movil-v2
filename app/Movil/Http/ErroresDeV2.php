@@ -67,6 +67,7 @@ class ErroresDeV2
         Rechazo::ENLACE_NO_SIRVE => [404, 'Este enlace ya no sirve. Pide otro.'],
         Rechazo::NOMBRE_VACIO => [422, 'Escribe tus nombres y tus apellidos.'],
         Rechazo::FALTA_LA_CLAVE => [422, 'Para cambiar tu correo, escribe tu contraseña actual.'],
+        Rechazo::CHAT_APAGADO => [404, 'Tu colegio no tiene el chat encendido.'],
     ];
 
     public function respuesta(Exception $excepcion)

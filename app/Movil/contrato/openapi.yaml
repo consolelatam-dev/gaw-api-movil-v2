@@ -1166,6 +1166,77 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /chats/contactos:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verContactosDelChat
+      tags: [Chat]
+      summary: A quién le puedo escribir
+      description: |
+        El alumno recibe un contacto por cada curso, con su docente, por nombre del curso. El docente pide una clase suya con
+        `clase` y recibe a sus alumnos activos, por nombre. Si el alumno ve al docente, el docente lo ve a él.
+        Solo clases de este año y del primer semestre: quien se inscribió solo en el siguiente recibe la lista vacía hasta enero.
+        Deber una cuota no quita contactos.
+      parameters:
+        - name: clase
+          in: query
+          required: false
+          description: Obligatoria para el docente. Es `clase` en `GET /docente/cursos`. Al alumno se le ignora.
+          schema: { type: integer }
+          example: 5120
+      responses:
+        '200':
+          description: Los contactos, o una lista vacía
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactosDelChat' }
+              example: { contactos: [{ clase: 5120, alumno: 4179, nombre: Luis Paz, curso: Matemática, chat: 15 }] }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/ClaseDelChatNoEncontrada' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /chats:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    post:
+      operationId: abrirChat
+      tags: [Chat]
+      summary: Abrir la conversación con un contacto
+      description: |
+        Solo con alguien que sale en `GET /chats/contactos`. Repetirlo devuelve la misma, también si los dos la abren a la vez.
+        Si la clase cambió de docente, con el nuevo es otra conversación. No avisa a nadie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChatPorAbrir' }
+            example: { clase: 5120, alumno: 4179 }
+      responses:
+        '200':
+          description: Ya existía
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatAbierto' }
+              example: { id: 15 }
+        '201':
+          description: Es nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatAbierto' }
+              example: { id: 15 }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/ContactoNoEncontrado' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
 components:
   securitySchemes:
     sesion:
@@ -1610,6 +1681,30 @@ components:
                       codigo: { enum: [alumno_sin_entrega, nota_cambiada] }
                       nota_actual: { type: number, nullable: true }
           example: { error: { codigo: nota_cambiada, mensaje: 'Alguien cambió esta nota mientras escribías. Revisa la que quedó.', nota_actual: 7 } }
+    ClaseDelChatNoEncontrada:
+      description: La clase no existe o no es suya, igual en los dos casos, o el colegio tiene el chat apagado
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [clase_no_encontrada, chat_apagado] }
+          example: { error: { codigo: chat_apagado, mensaje: 'Tu colegio no tiene el chat encendido.' } }
+    ContactoNoEncontrado:
+      description: La clase o el alumno no existen o no son suyos, igual en los dos casos, o el colegio tiene el chat apagado
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [clase_no_encontrada, alumno_no_encontrado, chat_apagado] }
+          example: { error: { codigo: alumno_no_encontrado, mensaje: 'No encontramos a ese alumno entre los tuyos.' } }
     ClaseUnidadOAlumnoNoEncontrado:
       description: La clase no es suya, el grado no tiene esa unidad, o el alumno no está activo en la sección. En alumno_no_encontrado, `alumno` dice cuál
       content:
@@ -1878,6 +1973,35 @@ components:
       properties:
         activo: { type: boolean }
         sin_leer: { type: integer, description: 'Conversaciones, no mensajes. Cuenta también las de solo lectura. 0 si no está activo.' }
+
+    ContactosDelChat:
+      type: object
+      required: [contactos]
+      properties:
+        contactos:
+          type: array
+          items:
+            type: object
+            required: [clase, alumno, nombre, curso, chat]
+            properties:
+              clase: { type: integer }
+              alumno: { type: integer, description: 'Siempre el alumno, también cuando el que pide es él.' }
+              nombre: { type: string, description: 'De la otra persona. No se entrega ningún otro dato suyo.' }
+              curso: { type: string }
+              chat: { type: integer, nullable: true, description: 'Null si todavía no abrieron la conversación.' }
+
+    ChatPorAbrir:
+      type: object
+      required: [clase]
+      properties:
+        clase: { type: integer }
+        alumno: { type: integer, description: 'Obligatorio para el docente. Al alumno se le ignora: es quien tiene la sesión.' }
+
+    ChatAbierto:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
 
     Alumnos:
       type: object

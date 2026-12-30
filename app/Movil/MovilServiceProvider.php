@@ -11,6 +11,7 @@ use App\Movil\Datos\AvisosEnMySql;
 use App\Movil\Datos\BandejaEnMySql;
 use App\Movil\Datos\CodigosEnMySql;
 use App\Movil\Datos\ComentariosEnMySql;
+use App\Movil\Datos\ContactosEnMySql;
 use App\Movil\Datos\ConversacionesEnMySql;
 use App\Movil\Datos\CorreoDeClaveConLaravel;
 use App\Movil\Datos\CorridasEnMySql;
@@ -45,8 +46,9 @@ use App\Movil\Nucleo\Avisos\Corridas;
 use App\Movil\Nucleo\Avisos\Deudores;
 use App\Movil\Nucleo\Avisos\Dispositivos;
 use App\Movil\Nucleo\Avisos\Enviador;
+use App\Movil\Nucleo\Chat\Contactos;
 use App\Movil\Nucleo\Chat\Conversaciones;
-use App\Movil\Nucleo\Chat\VerSinLeer;
+use App\Movil\Nucleo\Chat\PuertaDelChat;
 use App\Movil\Nucleo\Claves\CorreoDeClave;
 use App\Movil\Nucleo\Claves\EnlacesDeClave;
 use App\Movil\Nucleo\Claves\PedirEnlace;
@@ -96,8 +98,9 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Planificacion::class, PlanificacionEnMySql::class);
         $this->app->bind(Entregas::class, EntregasEnMySql::class);
         $this->app->bind(Comentarios::class, ComentariosEnMySql::class);
+        $this->app->bind(Contactos::class, ContactosEnMySql::class);
         $this->app->bind(Conversaciones::class, ConversacionesEnMySql::class);
-        $this->app->when(VerSinLeer::class)->needs('$encendido')->give(function ($app) {
+        $this->app->when(PuertaDelChat::class)->needs('$encendido')->give(function ($app) {
             return $app['config']->get('movil.chat');
         });
         $this->app->bind(Almacen::class, function ($app) {
