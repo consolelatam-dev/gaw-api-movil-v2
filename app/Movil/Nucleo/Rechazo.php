@@ -70,6 +70,7 @@ class Rechazo extends Exception
     const MENSAJE_VACIO = 'mensaje_vacio';
     const MOTIVO_CORTO = 'motivo_corto';
     const REVISION_VENCIDA = 'revision_vencida';
+    const SIN_TIEMPO_REAL = 'sin_tiempo_real';
 
     private $motivo;
     private $esperarSegundos;

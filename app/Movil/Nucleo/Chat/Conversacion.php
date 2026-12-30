@@ -23,4 +23,9 @@ class Conversacion
     {
         return in_array((int) $usuarioId, [$this->alumnoId, $this->docenteId], true);
     }
+
+    public function elOtro($usuarioId)
+    {
+        return (int) $usuarioId === $this->alumnoId ? $this->docenteId : $this->alumnoId;
+    }
 }

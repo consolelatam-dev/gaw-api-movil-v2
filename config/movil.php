@@ -43,6 +43,17 @@ return [
     */
     'chat' => filter_var(env('MOVIL_CHAT'), FILTER_VALIDATE_BOOLEAN),
 
+    /*
+    | El socket, para que los mensajes del chat lleguen al instante. Sin los tres datos, o con una clave de menos de 32
+    | caracteres, el chat funciona sin él. La clave es secreta y es la misma del socket (REVERB_APP_SECRET).
+    | servidor: por dónde llega gaw, como http://127.0.0.1:8080. direccion: por dónde llega la app, con wss://.
+    */
+    'tiempo_real' => [
+        'clave' => env('MOVIL_TIEMPO_REAL_CLAVE'),
+        'servidor' => env('MOVIL_TIEMPO_REAL_SERVIDOR'),
+        'direccion' => env('MOVIL_TIEMPO_REAL_DIRECCION'),
+    ],
+
     /* Solo en local: cómo se llega al almacén de archivos desde afuera de Docker. En un servidor va vacío. */
     'almacen_visible' => env('MOVIL_ALMACEN_VISIBLE'),
 

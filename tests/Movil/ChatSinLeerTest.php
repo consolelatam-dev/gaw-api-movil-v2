@@ -130,7 +130,7 @@ class ChatSinLeerTest extends TestCase
     {
         $this->pedir($usuarioId, 'chats/sin-leer');
         $this->assertResponseStatus(200);
-        $this->assertSame(['activo' => $activo, 'sin_leer' => $sinLeer], $this->cuerpo());
+        $this->assertSame(['activo' => $activo, 'sin_leer' => $sinLeer, 'tiempo_real' => null], $this->cuerpo());
     }
 
     private function conversacion($claseId, $alumnoId, $docenteId, $sinLeerDelAlumno, $sinLeerDelDocente)

@@ -16,12 +16,18 @@ class EnviarMensaje
     private $puerta;
     private $mensajes;
     private $limite;
+    private $tiempoReal;
 
-    public function __construct(PuertaDeConversacion $puerta, Mensajes $mensajes, LimiteDeIntentos $limite)
-    {
+    public function __construct(
+        PuertaDeConversacion $puerta,
+        Mensajes $mensajes,
+        LimiteDeIntentos $limite,
+        TiempoReal $tiempoReal
+    ) {
         $this->puerta = $puerta;
         $this->mensajes = $mensajes;
         $this->limite = $limite;
+        $this->tiempoReal = $tiempoReal;
     }
 
     /**
@@ -54,6 +60,7 @@ class EnviarMensaje
         $this->deEsta($conversacion, $guardado['mensaje']);
         if ($guardado['nuevo']) {
             $this->limite->anotarFallo($usuario->id);
+            $this->tiempoReal->avisar($conversacion->elOtro($usuario->id), $conversacion->id);
         }
 
         return $guardado;

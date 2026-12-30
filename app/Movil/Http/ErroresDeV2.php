@@ -73,6 +73,7 @@ class ErroresDeV2
         Rechazo::MENSAJE_VACIO => [422, 'Escribe tu mensaje.'],
         Rechazo::MOTIVO_CORTO => [422, 'Escribe el motivo, con al menos 10 letras.'],
         Rechazo::REVISION_VENCIDA => [409, 'Ya pasó una hora desde que la abriste. Ábrela de nuevo, con su motivo.'],
+        Rechazo::SIN_TIEMPO_REAL => [404, 'Tu colegio no tiene avisos al instante.'],
     ];
 
     public function respuesta(Exception $excepcion)

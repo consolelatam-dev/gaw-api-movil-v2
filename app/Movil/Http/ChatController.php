@@ -8,6 +8,7 @@ use App\Movil\Nucleo\Chat\ConversacionEnLista;
 use App\Movil\Nucleo\Chat\EnviarMensaje;
 use App\Movil\Nucleo\Chat\MarcarLeido;
 use App\Movil\Nucleo\Chat\Mensaje;
+use App\Movil\Nucleo\Chat\PedirPase;
 use App\Movil\Nucleo\Chat\VerContactos;
 use App\Movil\Nucleo\Chat\VerConversaciones;
 use App\Movil\Nucleo\Chat\VerMensajes;
@@ -24,7 +25,16 @@ class ChatController
     {
         $chat = $verSinLeer->ejecutar($this->usuario($request));
 
-        return response()->json(['activo' => $chat['activo'], 'sin_leer' => $chat['sinLeer']]);
+        return response()->json([
+            'activo' => $chat['activo'],
+            'sin_leer' => $chat['sinLeer'],
+            'tiempo_real' => $chat['tiempoReal'],
+        ]);
+    }
+
+    public function pase(Request $request, PedirPase $pedirPase)
+    {
+        return response()->json($pedirPase->ejecutar($this->usuario($request), $this->pedido($request)));
     }
 
     public function lista(Request $request, VerConversaciones $verConversaciones)

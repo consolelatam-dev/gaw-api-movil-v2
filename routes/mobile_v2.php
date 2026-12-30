@@ -22,6 +22,7 @@ Route::group(['middleware' => ExigirSesion::class], function () {
     Route::post('avisos/leidos', 'BandejaController@marcarLeidos');
     Route::get('chats/sin-leer', 'ChatController@sinLeer');
     Route::get('chats/contactos', 'ChatController@contactos');
+    Route::post('chats/pase', 'ChatController@pase');
     Route::get('chats', 'ChatController@lista');
     Route::post('chats', 'ChatController@abrir');
     Route::get('chats/{chat}/mensajes', 'ChatController@mensajes')->where('chat', '[0-9]+');

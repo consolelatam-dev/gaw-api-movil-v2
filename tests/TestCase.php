@@ -21,6 +21,8 @@ abstract class TestCase extends Illuminate\Foundation\Testing\TestCase
         $app = require __DIR__.'/../bootstrap/app.php';
 
         $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        // Sin esto, cada mensaje de prueba avisaría al socket del entorno
+        $app['config']->set('movil.tiempo_real', []);
 
         return $app;
     }

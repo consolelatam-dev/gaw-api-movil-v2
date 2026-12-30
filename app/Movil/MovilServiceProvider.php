@@ -38,6 +38,8 @@ use App\Movil\Datos\PagosEnMySql;
 use App\Movil\Datos\PlanificacionEnMySql;
 use App\Movil\Datos\RevisionesEnMySql;
 use App\Movil\Datos\SesionesEnMySql;
+use App\Movil\Datos\SinTiempoReal;
+use App\Movil\Datos\SocketReverb;
 use App\Movil\Http\ApagarAppAnterior;
 use App\Movil\Nucleo\Activacion\ActivarCuenta;
 use App\Movil\Nucleo\Activacion\Codigos;
@@ -57,6 +59,7 @@ use App\Movil\Nucleo\Chat\EnviarMensaje;
 use App\Movil\Nucleo\Chat\Mensajes;
 use App\Movil\Nucleo\Chat\PuertaDelChat;
 use App\Movil\Nucleo\Chat\Revision\Revisiones;
+use App\Movil\Nucleo\Chat\TiempoReal;
 use App\Movil\Nucleo\Claves\CorreoDeClave;
 use App\Movil\Nucleo\Claves\EnlacesDeClave;
 use App\Movil\Nucleo\Claves\PedirEnlace;
@@ -114,6 +117,9 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->when(PuertaDelChat::class)->needs('$encendido')->give(function ($app) {
             return $app['config']->get('movil.chat');
         });
+        $this->app->bind(TiempoReal::class, function ($app) {
+            return $this->tiempoReal($app);
+        });
         $this->app->bind(Almacen::class, function ($app) {
             return $this->almacen($app);
         });
@@ -163,6 +169,22 @@ class MovilServiceProvider extends ServiceProvider
         return new AlmacenEnSpaces(
             ApagarAppAnterior::estaEncendido() ? 'private' : 'public',
             $visibleEn ? str_replace('{servidor}', $app['request']->getHost(), $visibleEn) : null
+        );
+    }
+
+    private function tiempoReal($app)
+    {
+        $datos = (array) $app['config']->get('movil.tiempo_real') + ['clave' => '', 'servidor' => '', 'direccion' => ''];
+        if (strlen($datos['clave']) < SocketReverb::LARGO_DE_LA_CLAVE || !$datos['servidor'] || !$datos['direccion']) {
+            return new SinTiempoReal();
+        }
+
+        return new SocketReverb(
+            $datos['clave'],
+            $datos['servidor'],
+            str_replace('{servidor}', $app['request']->getHost(), $datos['direccion']),
+            new Client(),
+            $app->make(LoggerInterface::class)
         );
     }
 

@@ -1159,8 +1159,39 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChatsSinLeer' }
-              example: { activo: true, sin_leer: 2 }
+              example: { activo: true, sin_leer: 2, tiempo_real: 'wss://tiempo-real.colegio.edu.gt/app/gam' }
         '401': { $ref: '#/components/responses/SesionInvalida' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
+  /chats/pase:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    post:
+      operationId: pedirPaseDelChat
+      tags: [Chat]
+      summary: El pase para escuchar el socket
+      description: |
+        Se pide uno por cada conexión. El canal es siempre el de la persona de la sesión. El socket solo manda
+        `hay-novedad` con `{"chat": 15}`: el mensaje se pide con `GET /chats/{chat}/mensajes`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoDePase' }
+            example: { conexion: '123.456' }
+      responses:
+        '200':
+          description: El canal y su pase
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pase' }
+              example: { canal: private-persona-4179, pase: 'gam:5f0c' }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/SinTiempoReal' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
         '426': { $ref: '#/components/responses/VersionVieja' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
@@ -1850,6 +1881,18 @@ components:
                     properties:
                       codigo: { enum: [chat_apagado] }
           example: { error: { codigo: chat_apagado, mensaje: 'Tu colegio no tiene el chat encendido.' } }
+    SinTiempoReal:
+      description: El colegio no tiene socket, o tiene el chat apagado
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [sin_tiempo_real, chat_apagado] }
+          example: { error: { codigo: sin_tiempo_real, mensaje: 'Tu colegio no tiene avisos al instante.' } }
     ClaseDelChatNoEncontrada:
       description: La clase no existe o no es suya, igual en los dos casos, o el colegio tiene el chat apagado
       content:
@@ -2177,10 +2220,24 @@ components:
 
     ChatsSinLeer:
       type: object
-      required: [activo, sin_leer]
+      required: [activo, sin_leer, tiempo_real]
       properties:
         activo: { type: boolean }
         sin_leer: { type: integer, description: 'Conversaciones, no mensajes. Cuenta también las de solo lectura. 0 si no está activo.' }
+        tiempo_real: { type: string, nullable: true, description: 'A dónde se conecta la app para enterarse al instante. null si el colegio no tiene socket.' }
+
+    PedidoDePase:
+      type: object
+      required: [conexion]
+      properties:
+        conexion: { type: string, maxLength: 41, description: 'El `socket_id` que da el socket al conectarse, como 123.456.' }
+
+    Pase:
+      type: object
+      required: [canal, pase]
+      properties:
+        canal: { type: string, description: 'El único canal que puede escuchar.' }
+        pase: { type: string, description: 'Va en `auth` al suscribirse. Solo sirve para esa conexión.' }
 
     Chats:
       type: object
