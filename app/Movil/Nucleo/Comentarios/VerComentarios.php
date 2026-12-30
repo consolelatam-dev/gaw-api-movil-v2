@@ -2,7 +2,7 @@
 
 namespace App\Movil\Nucleo\Comentarios;
 
-use App\Movil\Nucleo\Rechazo;
+use App\Movil\Nucleo\IdDePagina;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
@@ -28,21 +28,9 @@ class VerComentarios
     {
         $this->puerta->revisar($usuario, $paraQuien, $tareaId, $ahora);
 
-        $filas = $this->comentarios->anteriores($tareaId, $this->idValido($antesDe), self::POR_PAGINA + 1);
+        $filas = $this->comentarios->anteriores($tareaId, IdDePagina::leer($antesDe, 'antes_de'), self::POR_PAGINA + 1);
         $hayMas = count($filas) > self::POR_PAGINA;
 
         return new PaginaDeComentarios(array_reverse(array_slice($filas, 0, self::POR_PAGINA)), $hayMas);
-    }
-
-    private function idValido($antesDe)
-    {
-        if ($antesDe === null) {
-            return null;
-        }
-        if (!is_string($antesDe) || !preg_match('/\A[1-9][0-9]{0,9}\z/', $antesDe)) {
-            throw Rechazo::enCampo(Rechazo::DATOS_INVALIDOS, 'antes_de');
-        }
-
-        return (int) $antesDe;
     }
 }

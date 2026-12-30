@@ -1237,6 +1237,88 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /chats/{chat}/mensajes:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Chat'
+    get:
+      operationId: verMensajesDelChat
+      tags: [Chat]
+      summary: Leer los mensajes de una conversación
+      description: |
+        Solo el alumno y el docente de esa conversación. Llegan de a 30, del más viejo al más nuevo. Sin parámetros, los últimos.
+        Con `despues_de`, los que llegaron después, y `hay_mas` dice si quedan más nuevos. En los otros casos, `hay_mas` dice
+        si quedan más viejos. No se pueden mandar los dos juntos. Leer no marca nada como leído.
+      parameters:
+        - name: antes_de
+          in: query
+          required: false
+          description: El id del primer mensaje que se tiene, para pedir los anteriores.
+          schema: { type: integer }
+          example: 50
+        - name: despues_de
+          in: query
+          required: false
+          description: El id del último mensaje que se tiene, para pedir lo nuevo.
+          schema: { type: integer }
+          example: 79
+      responses:
+        '200':
+          description: Una página, o una lista vacía
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajesDelChat' }
+              example:
+                mensajes:
+                  - { id: 79, texto: '¿Hay tarea?', fecha: '2027-02-02T10:12:00-06:00', mio: false }
+                  - { id: 80, texto: 'Sí, la página 40', fecha: '2027-02-02T10:15:00-06:00', mio: true }
+                hay_mas: false
+                solo_lectura: false
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/ConversacionNoEncontrada' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+    post:
+      operationId: enviarMensaje
+      tags: [Chat]
+      summary: Enviar un mensaje
+      description: |
+        De 1 a 1000 caracteres sin contar los espacios de los extremos, y sin emojis. Los saltos de línea se guardan.
+        La app inventa un `numero_unico` por mensaje. Si no sabe si llegó, lo reenvía con el mismo número: no se guarda dos veces,
+        y contesta con el primero aunque la conversación ya se haya cerrado. Todavía no avisa a nadie.
+        Hasta 30 mensajes por minuto por persona, entre todas sus conversaciones. Los rechazados y los reenvíos no cuentan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MensajePorEnviar' }
+            example: { texto: 'Sí, la página 40', numero_unico: 7c2e4a10-5b7e-4c57-9d0e-2f1f0a6f9b11 }
+      responses:
+        '200':
+          description: Ya había llegado. Es el que se guardó la primera vez
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajeDelChat' }
+              example: { id: 80, texto: 'Sí, la página 40', fecha: '2027-02-02T10:15:00-06:00', mio: true }
+        '201':
+          description: Guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajeDelChat' }
+              example: { id: 80, texto: 'Sí, la página 40', fecha: '2027-02-02T10:15:00-06:00', mio: true }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/ConversacionNoEncontrada' }
+        '409': { $ref: '#/components/responses/ConversacionCerrada' }
+        '422': { $ref: '#/components/responses/MensajeInvalido' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
 components:
   securitySchemes:
     sesion:
@@ -1275,6 +1357,14 @@ components:
       description: El campo `clase` que da `GET /docente/cursos`.
       schema: { type: integer }
       example: 5120
+
+    Chat:
+      name: chat
+      in: path
+      required: true
+      description: El id que da `POST /chats`, o `chat` en `GET /chats/contactos`.
+      schema: { type: integer }
+      example: 15
 
     UnidadDelGrado:
       name: unidad
@@ -1705,6 +1795,45 @@ components:
                     properties:
                       codigo: { enum: [clase_no_encontrada, alumno_no_encontrado, chat_apagado] }
           example: { error: { codigo: alumno_no_encontrado, mensaje: 'No encontramos a ese alumno entre los tuyos.' } }
+    ConversacionNoEncontrada:
+      description: La conversación no existe o no es suya, igual en los dos casos, o el colegio tiene el chat apagado
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [conversacion_no_encontrada, chat_apagado] }
+          example: { error: { codigo: conversacion_no_encontrada, mensaje: 'No encontramos esa conversación entre las tuyas.' } }
+
+    ConversacionCerrada:
+      description: Terminó el año, el alumno ya no está en el curso o cambió el docente. Los mensajes se siguen leyendo
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [conversacion_cerrada] }
+          example: { error: { codigo: conversacion_cerrada, mensaje: 'Esta conversación quedó solo para leer.' } }
+
+    MensajeInvalido:
+      description: El texto falta, queda vacío, pasa de 1000 caracteres o lleva emojis, o el número no sirve. `campo` dice cuál
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [datos_invalidos, mensaje_vacio, texto_largo, texto_con_emoji] }
+          example: { error: { codigo: mensaje_vacio, mensaje: 'Escribe tu mensaje.', campo: texto } }
+
     ClaseUnidadOAlumnoNoEncontrado:
       description: La clase no es suya, el grado no tiene esa unidad, o el alumno no está activo en la sección. En alumno_no_encontrado, `alumno` dice cuál
       content:
@@ -2002,6 +2131,32 @@ components:
       required: [id]
       properties:
         id: { type: integer }
+
+    MensajesDelChat:
+      type: object
+      required: [mensajes, hay_mas, solo_lectura]
+      properties:
+        mensajes:
+          type: array
+          items: { $ref: '#/components/schemas/MensajeDelChat' }
+        hay_mas: { type: boolean, description: 'Quedan más en la dirección que se pidió.' }
+        solo_lectura: { type: boolean, description: 'Si es true, la app no muestra dónde escribir.' }
+
+    MensajeDelChat:
+      type: object
+      required: [id, texto, fecha, mio]
+      properties:
+        id: { type: integer }
+        texto: { type: string }
+        fecha: { type: string, format: date-time }
+        mio: { type: boolean, description: 'Lo escribió quien tiene la sesión.' }
+
+    MensajePorEnviar:
+      type: object
+      required: [texto, numero_unico]
+      properties:
+        texto: { type: string, maxLength: 1000, description: 'Sin emojis.' }
+        numero_unico: { type: string, description: 'Un UUID que inventa la app para este mensaje. No sirve uno ya usado en otra conversación.' }
 
     Alumnos:
       type: object

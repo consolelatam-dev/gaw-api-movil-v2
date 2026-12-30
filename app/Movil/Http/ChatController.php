@@ -4,9 +4,13 @@ namespace App\Movil\Http;
 
 use App\Movil\Nucleo\Chat\AbrirConversacion;
 use App\Movil\Nucleo\Chat\Contacto;
+use App\Movil\Nucleo\Chat\EnviarMensaje;
+use App\Movil\Nucleo\Chat\Mensaje;
 use App\Movil\Nucleo\Chat\VerContactos;
+use App\Movil\Nucleo\Chat\VerMensajes;
 use App\Movil\Nucleo\Chat\VerSinLeer;
 use DateTimeImmutable;
+use DateTimeInterface;
 use Illuminate\Http\Request;
 
 class ChatController
@@ -41,6 +45,40 @@ class ChatController
         $chat = $abrirConversacion->ejecutar($this->usuario($request), $this->pedido($request), new DateTimeImmutable());
 
         return response()->json(['id' => $chat['id']], $chat['nueva'] ? 201 : 200);
+    }
+
+    public function mensajes(Request $request, VerMensajes $verMensajes, $chatId)
+    {
+        $usuario = $this->usuario($request);
+        $pagina = $verMensajes->ejecutar(
+            $usuario, $chatId, $request->query('antes_de'), $request->query('despues_de'), new DateTimeImmutable()
+        );
+
+        return response()->json([
+            'mensajes' => array_map(function (Mensaje $mensaje) use ($usuario) {
+                return $this->mensaje($mensaje, $usuario->id);
+            }, $pagina->mensajes),
+            'hay_mas' => $pagina->hayMas,
+            'solo_lectura' => $pagina->soloLectura,
+        ]);
+    }
+
+    public function enviar(Request $request, EnviarMensaje $enviarMensaje, $chatId)
+    {
+        $usuario = $this->usuario($request);
+        $envio = $enviarMensaje->ejecutar($usuario, $chatId, $this->pedido($request), new DateTimeImmutable());
+
+        return response()->json($this->mensaje($envio['mensaje'], $usuario->id), $envio['nuevo'] ? 201 : 200);
+    }
+
+    private function mensaje(Mensaje $mensaje, $usuarioId)
+    {
+        return [
+            'id' => $mensaje->id,
+            'texto' => $mensaje->texto,
+            'fecha' => $mensaje->fecha->format(DateTimeInterface::ATOM),
+            'mio' => $mensaje->autorId === (int) $usuarioId,
+        ];
     }
 
     private function usuario(Request $request)

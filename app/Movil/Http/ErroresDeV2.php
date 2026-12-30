@@ -68,6 +68,9 @@ class ErroresDeV2
         Rechazo::NOMBRE_VACIO => [422, 'Escribe tus nombres y tus apellidos.'],
         Rechazo::FALTA_LA_CLAVE => [422, 'Para cambiar tu correo, escribe tu contraseña actual.'],
         Rechazo::CHAT_APAGADO => [404, 'Tu colegio no tiene el chat encendido.'],
+        Rechazo::CONVERSACION_NO_ENCONTRADA => [404, 'No encontramos esa conversación entre las tuyas.'],
+        Rechazo::CONVERSACION_CERRADA => [409, 'Esta conversación quedó solo para leer.'],
+        Rechazo::MENSAJE_VACIO => [422, 'Escribe tu mensaje.'],
     ];
 
     public function respuesta(Exception $excepcion)

@@ -65,6 +65,9 @@ class Rechazo extends Exception
     const NOMBRE_VACIO = 'nombre_vacio';
     const FALTA_LA_CLAVE = 'falta_la_clave';
     const CHAT_APAGADO = 'chat_apagado';
+    const CONVERSACION_NO_ENCONTRADA = 'conversacion_no_encontrada';
+    const CONVERSACION_CERRADA = 'conversacion_cerrada';
+    const MENSAJE_VACIO = 'mensaje_vacio';
 
     private $motivo;
     private $esperarSegundos;

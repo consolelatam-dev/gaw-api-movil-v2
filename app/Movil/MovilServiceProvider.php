@@ -30,6 +30,7 @@ use App\Movil\Datos\EnviadorFirebase;
 use App\Movil\Datos\EnviadorLocal;
 use App\Movil\Datos\InscritosEnMySql;
 use App\Movil\Datos\LimiteDeIntentosEnCache;
+use App\Movil\Datos\MensajesEnMySql;
 use App\Movil\Datos\NotasEnMySql;
 use App\Movil\Datos\PagosEnMySql;
 use App\Movil\Datos\PlanificacionEnMySql;
@@ -48,6 +49,8 @@ use App\Movil\Nucleo\Avisos\Dispositivos;
 use App\Movil\Nucleo\Avisos\Enviador;
 use App\Movil\Nucleo\Chat\Contactos;
 use App\Movil\Nucleo\Chat\Conversaciones;
+use App\Movil\Nucleo\Chat\EnviarMensaje;
+use App\Movil\Nucleo\Chat\Mensajes;
 use App\Movil\Nucleo\Chat\PuertaDelChat;
 use App\Movil\Nucleo\Claves\CorreoDeClave;
 use App\Movil\Nucleo\Claves\EnlacesDeClave;
@@ -100,6 +103,7 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Comentarios::class, ComentariosEnMySql::class);
         $this->app->bind(Contactos::class, ContactosEnMySql::class);
         $this->app->bind(Conversaciones::class, ConversacionesEnMySql::class);
+        $this->app->bind(Mensajes::class, MensajesEnMySql::class);
         $this->app->when(PuertaDelChat::class)->needs('$encendido')->give(function ($app) {
             return $app['config']->get('movil.chat');
         });
@@ -126,6 +130,7 @@ class MovilServiceProvider extends ServiceProvider
         $this->limitar(EntrarController::class, 'entrar', 5);
         $this->limitar(ActivarCuenta::class, 'activar', 30);
         $this->limitar(PedirEnlace::class, 'enlace', 3, 60);
+        $this->limitar(EnviarMensaje::class, 'chat', 30);
 
         $this->commands([EnviarAvisosCommand::class]);
         if ($this->app->environment('local')) {

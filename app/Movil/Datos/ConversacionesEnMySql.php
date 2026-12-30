@@ -3,6 +3,7 @@
 namespace App\Movil\Datos;
 
 use App\Movil\Nucleo\Chat\Contacto;
+use App\Movil\Nucleo\Chat\Conversacion;
 use App\Movil\Nucleo\Chat\Conversaciones;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
@@ -41,5 +42,14 @@ class ConversacionesEnMySql implements Conversaciones
 
             return ['id' => $id, 'nueva' => $nueva];
         });
+    }
+
+    public function buscar($id)
+    {
+        $fila = DB::selectOne(
+            'SELECT id, docente_curso_id, alumno_id, docente_id FROM chat_conversaciones WHERE id = ?', [$id]
+        );
+
+        return $fila ? new Conversacion($fila->id, $fila->docente_curso_id, $fila->alumno_id, $fila->docente_id) : null;
     }
 }

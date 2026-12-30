@@ -15,4 +15,7 @@ interface Conversaciones
      * @return array ['id' => int, 'nueva' => bool]
      */
     public function abrir(Contacto $contacto, DateTimeInterface $ahora);
+
+    /** @return Conversacion|null */
+    public function buscar($id);
 }
