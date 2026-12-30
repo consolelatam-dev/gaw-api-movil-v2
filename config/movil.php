@@ -36,6 +36,12 @@ return [
     */
     'firebase_credencial' => env('MOVIL_FIREBASE_CREDENCIAL'),
 
+    /*
+    | El chat entre alumnos y docentes, en la app. Vacío o false: nadie lo ve. Encenderlo solo después de crear sus
+    | tablas (database/sql/movil/5-chat.sql). Apagarlo no borra ningún mensaje.
+    */
+    'chat' => filter_var(env('MOVIL_CHAT'), FILTER_VALIDATE_BOOLEAN),
+
     /* Solo en local: cómo se llega al almacén de archivos desde afuera de Docker. En un servidor va vacío. */
     'almacen_visible' => env('MOVIL_ALMACEN_VISIBLE'),
 

@@ -30,6 +30,7 @@ tags:
   - name: Docente
   - name: Comentarios
   - name: Avisos
+  - name: Chat
 
 paths:
   /estado:
@@ -1143,6 +1144,28 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /chats/sin-leer:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verChatsSinLeer
+      tags: [Chat]
+      summary: El número de la pestaña del chat, y si hay chat
+      description: |
+        Para cualquier rol. Con `activo` en false la app esconde la pestaña: el colegio tiene el chat apagado, o es un
+        encargado. No marca nada como leído.
+      responses:
+        '200':
+          description: Si hay chat y cuántas conversaciones tienen algo sin leer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatsSinLeer' }
+              example: { activo: true, sin_leer: 2 }
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
 components:
   securitySchemes:
     sesion:
@@ -1848,6 +1871,13 @@ components:
       required: [hasta]
       properties:
         hasta: { type: integer, description: 'El id más alto de la bandeja que vio la persona.' }
+
+    ChatsSinLeer:
+      type: object
+      required: [activo, sin_leer]
+      properties:
+        activo: { type: boolean }
+        sin_leer: { type: integer, description: 'Conversaciones, no mensajes. Cuenta también las de solo lectura. 0 si no está activo.' }
 
     Alumnos:
       type: object
