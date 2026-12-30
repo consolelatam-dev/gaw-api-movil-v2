@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Chat;
 
-/** Quién puede escribirse con quién. Todos los métodos usan la misma condición: si el alumno ve al docente, el docente lo ve a él. */
 interface Contactos
 {
     /** @return Contacto[] uno por clase, por curso */

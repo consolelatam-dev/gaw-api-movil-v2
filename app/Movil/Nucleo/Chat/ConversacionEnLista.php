@@ -2,14 +2,12 @@
 
 namespace App\Movil\Nucleo\Chat;
 
-/** Una fila de la lista, como la ve una de las dos personas. */
 class ConversacionEnLista
 {
     public $id;
     public $curso;
     public $grado;
     public $ciclo;
-    /** El nombre de la otra persona. */
     public $con;
     public $sinLeer;
     /** @var Mensaje */

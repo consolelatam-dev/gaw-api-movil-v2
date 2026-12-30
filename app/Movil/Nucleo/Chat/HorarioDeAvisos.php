@@ -4,12 +4,10 @@ namespace App\Movil\Nucleo\Chat;
 
 use DateTimeImmutable;
 
-/** Cuándo puede sonar el teléfono por un mensaje: de 7 a 18, los días que tocan según el plan de la clase. */
 class HorarioDeAvisos
 {
     const ABRE = 7;
     const CIERRA = 18;
-    /** Los de grados.nivel que tienen clases en fin de semana. Los demás son de lunes a viernes. */
     const NIVELES_DE_FIN_DE_SEMANA = [7, 8, 9, 10];
 
     /** @return DateTimeImmutable ese mismo momento si se puede avisar; si no, la próxima vez que abre */

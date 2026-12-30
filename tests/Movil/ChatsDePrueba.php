@@ -1,6 +1,5 @@
 <?php
 
-/** Va con ClasesDePrueba, CursosDePrueba y FamiliaDePrueba. */
 trait ChatsDePrueba
 {
     /** @return array [id del docente, id del alumno, id de la conversación, id de la clase] */
@@ -39,7 +38,6 @@ trait ChatsDePrueba
         return $this->cuerpo();
     }
 
-    /** Directo en la base, para una conversación cerrada o para pasar el límite por minuto. */
     private function ponerMensaje($chatId, $autorId, $texto)
     {
         $id = DB::table('chat_mensajes')->insertGetId([

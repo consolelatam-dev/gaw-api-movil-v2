@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Chat\Revision;
 
 use DateTimeInterface;
 
-/** Una vez que un administrador abrió una conversación ajena. */
 class Revision
 {
     public $id;

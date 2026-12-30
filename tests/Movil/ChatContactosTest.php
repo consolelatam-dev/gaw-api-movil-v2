@@ -45,7 +45,6 @@ class ChatContactosTest extends TestCase
         ], $this->contactos($mario, $clase));
     }
 
-    /** La regla central: con cada cambio, o se ven los dos o no se ve ninguno, y tampoco se puede abrir. */
     public function testLoQueQuitaElContactoLoQuitaDeLosDosLados()
     {
         $cambios = [
@@ -174,7 +173,6 @@ class ChatContactosTest extends TestCase
         }
     }
 
-    /** El otro la crea entre la consulta de contactos y el guardado. */
     public function testSiElOtroLaAbrioEnElMedioDaLaMisma()
     {
         list($mario, $clase, $luis) = $this->docenteConClase('Luis');
@@ -295,7 +293,6 @@ class ChatContactosTest extends TestCase
         $this->comprobarError($estado, $codigo);
     }
 
-    /** Otro alumno en la misma sección y con el mismo curso. */
     private function companero($claseId, $alumnoId, $nombre)
     {
         $id = $this->alumnoEn($this->fichaDe($alumnoId), $nombre);

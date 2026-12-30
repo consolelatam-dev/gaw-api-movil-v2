@@ -37,7 +37,6 @@ class ChatAvisosTest extends TestCase
     public function testLaHoraDelAvisoDependeDelPlanDeLaClase()
     {
         $casos = [
-            // momento, entre semana, fin de semana
             ['2027-03-02 10:16', '2027-03-02 10:16', '2027-03-02 10:16'],
             ['2027-03-02 06:59', '2027-03-02 07:00', '2027-03-02 07:00'],
             ['2027-03-02 07:00', '2027-03-02 07:00', '2027-03-02 07:00'],
@@ -144,7 +143,6 @@ class ChatAvisosTest extends TestCase
 
         $this->escribe($chat, $luis, '2027-03-02 10:30');
         $this->assertSame(['enviado' => 1], $this->avisar('2027-03-02 10:31'));
-        // Sin haber abierto el chat, otro mensaje vuelve a avisar
         $this->escribe($chat, $luis, '2027-03-02 10:40');
         $this->assertSame(['enviado' => 1], $this->avisar('2027-03-02 10:41'));
     }
@@ -223,7 +221,6 @@ class ChatAvisosTest extends TestCase
         $this->assertCount(1, $this->enviador->enviados);
     }
 
-    /** El programador estuvo apagado: el mensaje nuevo no se descarta junto con el viejo. */
     public function testUnMensajeNuevoNoSePierdeConUnAvisoVencido()
     {
         list($mario, $luis, $chat) = $this->conversacion();
@@ -377,7 +374,6 @@ class ChatAvisosTest extends TestCase
         return $this->app->make(Kernel::class)->call('movil:enviar-avisos-de-chat', ['--a-las' => $cuando]);
     }
 
-    /** Como EnviarMensaje, sin revisar que sigan siendo contactos: las fechas son de un año fijo. */
     private function escribe($chatId, $autorId, $cuando)
     {
         $conversacion = app(Conversaciones::class)->buscar($chatId);

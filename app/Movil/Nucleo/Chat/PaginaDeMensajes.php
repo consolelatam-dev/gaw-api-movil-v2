@@ -6,7 +6,6 @@ class PaginaDeMensajes
 {
     /** @var Mensaje[] del más viejo al más nuevo */
     public $mensajes;
-    /** Quedan más en la dirección que se pidió: más nuevos con `despues_de`, más viejos en los otros casos. */
     public $hayMas;
     public $soloLectura;
 

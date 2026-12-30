@@ -21,8 +21,6 @@ class VerMensajes
     }
 
     /**
-     * No marca nada como leído.
-     *
      * @param string|null $antesDe para ver los anteriores, como llegó en la dirección
      * @param string|null $despuesDe para traer lo nuevo, como llegó en la dirección
      * @return PaginaDeMensajes
@@ -36,7 +34,6 @@ class VerMensajes
             throw Rechazo::enCampo(Rechazo::DATOS_INVALIDOS, 'antes_de');
         }
 
-        // Se pide uno de más: si llega, quedan otros
         $filas = $despuesDe === null
             ? $this->mensajes->anteriores($conversacion->id, $antesDe, self::POR_PAGINA + 1)
             : $this->mensajes->posteriores($conversacion->id, $despuesDe, self::POR_PAGINA + 1);

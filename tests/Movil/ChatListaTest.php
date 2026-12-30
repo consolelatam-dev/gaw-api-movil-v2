@@ -63,7 +63,6 @@ class ChatListaTest extends TestCase
         $this->assertSame([], $this->ids($this->crearPersona('Rosa', 3)));
     }
 
-    /** La lista y la conversación tienen que decir lo mismo. */
     public function testSoloLecturaDiceLoMismoQueLaConversacion()
     {
         $rosa = $this->crearPersona('Rosa', 3);

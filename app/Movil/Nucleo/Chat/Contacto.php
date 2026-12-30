@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Chat;
 
-/** Un alumno y el docente de una de sus clases, que hoy se pueden escribir. */
 class Contacto
 {
     public $claseId;
@@ -25,7 +24,6 @@ class Contacto
         $this->chatId = $chatId === null ? null : (int) $chatId;
     }
 
-    /** El nombre de la otra persona. */
     public function nombrePara($usuarioId)
     {
         return $usuarioId === $this->docenteId ? $this->alumno : $this->docente;

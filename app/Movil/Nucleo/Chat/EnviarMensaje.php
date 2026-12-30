@@ -49,12 +49,10 @@ class EnviarMensaje
             throw new Rechazo(Rechazo::DEMASIADOS_INTENTOS, $espera);
         }
 
-        // Un minuto después: los que llegan seguidos son un solo aviso, y quien está mirando el chat alcanza a leerlo
         $avisarDesde = HorarioDeAvisos::desde($ahora->modify('+1 minute'), $conversacion->nivel);
         $guardado = $this->mensajes->guardar($conversacion, $usuario->id, $texto, $numero, $ahora, $avisarDesde);
         $this->deEsta($conversacion, $guardado['mensaje']);
         if ($guardado['nuevo']) {
-            // Aquí el límite cuenta mensajes guardados, no fallos
             $this->limite->anotarFallo($usuario->id);
         }
 

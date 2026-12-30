@@ -19,9 +19,6 @@ interface Mensajes
     public function conNumero($autorId, $numeroUnico);
 
     /**
-     * Guarda el mensaje, suma uno a los sin leer del otro y anota desde cuándo avisarle, o ninguna de las tres cosas.
-     * Si esa persona ya usó el número, no guarda nada y devuelve el primero.
-     *
      * @return array ['mensaje' => Mensaje, 'nuevo' => bool]
      */
     public function guardar(

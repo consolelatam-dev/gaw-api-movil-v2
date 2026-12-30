@@ -8,7 +8,6 @@ class AlumnoEncontrado
     public $nombre;
     public $carnet;
     public $deBaja;
-    /** Cuántas conversaciones con mensajes tiene. */
     public $conversaciones;
 
     public function __construct($id, $nombre, $carnet, $deBaja, $conversaciones)

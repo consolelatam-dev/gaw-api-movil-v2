@@ -8,7 +8,6 @@ class Conversacion
     public $claseId;
     public $alumnoId;
     public $docenteId;
-    /** El grados.nivel de la clase: decide qué días se avisa. */
     public $nivel;
 
     public function __construct($id, $claseId, $alumnoId, $docenteId, $nivel)

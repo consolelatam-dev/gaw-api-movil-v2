@@ -7,7 +7,6 @@ class Mensaje
 {
     public $titulo;
     public $texto;
-    /** Le dice a la app qué abrir y dónde mostrarlo. El de pago no lo lleva: es el único que existía. */
     public $tipo;
 
     /** @return array lo que viaja al teléfono */

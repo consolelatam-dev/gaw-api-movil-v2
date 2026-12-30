@@ -70,7 +70,6 @@ class ChatMensajesTest extends TestCase
         $this->assertSame(0, DB::table('chat_mensajes')->count());
     }
 
-    /** Cada caso deja de ser contacto: los dos leen, nadie escribe. */
     public function testCerradaSeLeePeroNoSeEscribe()
     {
         $cambios = [
@@ -124,7 +123,6 @@ class ChatMensajesTest extends TestCase
         $this->assertSame($primero, $this->envia($luis, $chat, 'Otro texto', strtoupper(self::NUMERO), 200));
         $this->assertSame(1, DB::table('chat_mensajes')->count());
         $this->assertSame(1, $this->participante($chat, $mario)[2]);
-        // El número es de cada persona: el otro puede coincidir
         $this->envia($mario, $chat, 'Buenas', self::NUMERO);
     }
 
@@ -149,7 +147,6 @@ class ChatMensajesTest extends TestCase
         $this->assertSame(1, DB::table('chat_mensajes')->count());
     }
 
-    /** El mismo envío llega dos veces a la vez: los dos pasaron la primera consulta. */
     public function testSiElMismoEnvioLlegaDosVecesALaVezQuedaUno()
     {
         list($mario, $luis, $chat) = $this->conversacion();
@@ -168,7 +165,6 @@ class ChatMensajesTest extends TestCase
     {
         list($mario, $luis, $chat) = $this->conversacion();
         $otro = $this->abierta($this->curso($this->fichaDe($luis), 'Arte', ['user_id' => $mario]), $luis, $mario);
-        // Ni los rechazados ni los reenvíos cuentan
         for ($i = 0; $i < 31; $i++) {
             $this->noEnvia($luis, $chat, ['texto' => ''], 422, 'mensaje_vacio');
         }
@@ -184,7 +180,6 @@ class ChatMensajesTest extends TestCase
         $espera = (int) $this->response->headers->get('Retry-After');
         $this->assertTrue($espera >= 1 && $espera <= 60, "Espera: $espera");
         $this->assertSame(30, DB::table('chat_mensajes')->count());
-        // El límite es de cada persona, y un reenvío contesta igual
         $this->envia($mario, $chat, 'Yo sí puedo');
         $this->envia($luis, $chat, 'Primero', self::NUMERO, 200);
     }
@@ -295,7 +290,6 @@ class ChatMensajesTest extends TestCase
         return $this->cuerpo();
     }
 
-    /** Las llaves de cada mensaje en el orden en que se comparan. */
     private function ordenado(array $pagina)
     {
         $pagina['mensajes'][0] = ['mio' => $pagina['mensajes'][0]['mio']] + $pagina['mensajes'][0];

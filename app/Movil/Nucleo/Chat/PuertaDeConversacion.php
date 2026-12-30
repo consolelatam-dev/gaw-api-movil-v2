@@ -35,7 +35,6 @@ class PuertaDeConversacion
         return $conversacion;
     }
 
-    /** Se escribe mientras los dos sigan siendo contactos. Si la clase cambió de docente, el anterior solo lee. */
     public function dejaEscribir(Conversacion $conversacion, DateTimeInterface $ahora)
     {
         $contacto = $this->contactos->buscar(

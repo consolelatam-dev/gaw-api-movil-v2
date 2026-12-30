@@ -7,9 +7,6 @@ use DateTimeInterface;
 interface AvisosDeChat
 {
     /**
-     * Aparta los que ya tocan, de hasta $personas personas y siempre todos los de cada una, para que otra corrida no
-     * los tome. Los que llevan más tiempo esperando, primero.
-     *
      * @return AvisoDeChat[] como estaban antes de apartarlos
      */
     public function tomar($personas, DateTimeInterface $ahora, DateTimeInterface $apartadosHasta);

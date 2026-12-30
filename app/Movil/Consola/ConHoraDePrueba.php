@@ -4,7 +4,6 @@ namespace App\Movil\Consola;
 
 use DateTimeImmutable;
 
-/** La opción --a-las, para probar en local como si fuera otra hora. */
 trait ConHoraDePrueba
 {
     /** @return DateTimeImmutable|null null si se pidió otra hora fuera de local: no se debe enviar nada */

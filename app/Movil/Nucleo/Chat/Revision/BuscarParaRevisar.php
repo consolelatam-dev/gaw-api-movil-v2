@@ -5,7 +5,6 @@ namespace App\Movil\Nucleo\Chat\Revision;
 use App\Movil\Nucleo\Chat\PuertaDelChat;
 use App\Movil\Nucleo\Rechazo;
 
-/** Lo que el administrador ve antes de dar un motivo: a quién y qué conversaciones, sin los textos. */
 class BuscarParaRevisar
 {
     const LETRAS_MINIMAS = 3;

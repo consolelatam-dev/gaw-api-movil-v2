@@ -30,7 +30,6 @@ class VerConversaciones
         $this->puerta->revisar($usuario);
         $antesDe = IdDePagina::leer($antesDe, 'antes_de');
 
-        // Se pide una de más: si llega, quedan otras
         $filas = $this->conversaciones->deUsuario($usuario->id, $antesDe, self::POR_PAGINA + 1);
         $chats = array_slice($filas, 0, self::POR_PAGINA);
 

@@ -56,7 +56,6 @@ class ContactosEnMySql implements Contactos
     {
         $contactos = [];
         foreach (DB::select(self::PAREJAS . ' ' . $condicion, $valores) as $fila) {
-            // Con la llave, una fila de notas repetida no repite el contacto
             $contactos["$fila->clase_id-$fila->alumno_id"] = new Contacto(
                 $fila->clase_id, $fila->curso,
                 $fila->alumno_id, $this->nombre($fila->alumno_nombres, $fila->alumno_apellidos),

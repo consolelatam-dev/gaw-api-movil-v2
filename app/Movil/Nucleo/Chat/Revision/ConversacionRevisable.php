@@ -4,7 +4,6 @@ namespace App\Movil\Nucleo\Chat\Revision;
 
 use DateTimeInterface;
 
-/** Lo que se ve de una conversación antes de abrirla: ningún texto. */
 class ConversacionRevisable
 {
     public $id;

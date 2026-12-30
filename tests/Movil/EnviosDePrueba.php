@@ -43,7 +43,6 @@ trait EnviosDePrueba
         ]);
     }
 
-    /** Los eventos del programador que corren ese comando, y no otro que empiece igual. */
     private function programados($comando)
     {
         $this->app->make(Kernel::class);

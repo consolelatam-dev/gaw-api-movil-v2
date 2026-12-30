@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo;
 
-/** El id desde donde se pide otra página, como `antes_de`. */
 class IdDePagina
 {
     /**

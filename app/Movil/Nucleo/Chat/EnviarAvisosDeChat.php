@@ -54,7 +54,6 @@ class EnviarAvisosDeChat
         return $cuenta;
     }
 
-    /** Descarta el que ya no sirve y mueve el que quedó fuera de horario, por ejemplo si el programador estuvo apagado. */
     private function saleAhora(AvisoDeChat $aviso, DateTimeImmutable $ahora, DateTimeImmutable $apartadosHasta)
     {
         $muyTarde = $aviso->desde < $ahora->modify('-' . self::HORAS_DE_ATRASO . ' hours');
@@ -74,8 +73,6 @@ class EnviarAvisosDeChat
     }
 
     /**
-     * Una sola notificación por persona, aunque sean varias conversaciones.
-     *
      * @param AvisoDeChat[] $avisos
      */
     private function avisar(array $avisos, array $direcciones, DateTimeImmutable $ahora, DateTimeImmutable $apartadosHasta)

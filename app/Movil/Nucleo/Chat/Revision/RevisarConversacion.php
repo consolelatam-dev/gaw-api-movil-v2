@@ -12,13 +12,11 @@ use App\Movil\Nucleo\Planificacion\Textos;
 use App\Movil\Nucleo\Rechazo;
 use DateTimeInterface;
 
-/** Un administrador lee una conversación ajena. Para el alumno y el docente no cambia nada. */
 class RevisarConversacion
 {
     const POR_PAGINA = 30;
     const MOTIVO_MINIMO = 10;
     const MOTIVO_MAXIMO = 255;
-    /** Mientras tanto se pueden ver los mensajes anteriores sin repetir el motivo. */
     const DURA_SEGUNDOS = 3600;
 
     private $puerta;
@@ -77,7 +75,6 @@ class RevisarConversacion
 
     private function pagina(Conversacion $conversacion, $antesDe)
     {
-        // Se pide uno de más: si llega, quedan otros
         $filas = $this->mensajes->anteriores($conversacion->id, $antesDe, self::POR_PAGINA + 1);
 
         return ['alumno' => $conversacion->alumnoId, 'pagina' => new PaginaDeMensajes(

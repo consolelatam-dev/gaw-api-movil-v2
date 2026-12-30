@@ -21,8 +21,6 @@ class VerContactos
     }
 
     /**
-     * Solo las clases de este año, también en diciembre: quien ya se inscribió en el siguiente espera a enero.
-     *
      * @param string|null $claseId la que pide el docente, como llegó. Al alumno no le hace falta
      * @return Contacto[]
      */

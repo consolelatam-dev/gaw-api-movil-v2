@@ -2,7 +2,6 @@
 
 namespace App\Movil\Nucleo\Avisos;
 
-/** Manda un aviso a todos los teléfonos de una persona, y olvida los que ya no existen. */
 class EnviarATelefonos
 {
     private $dispositivos;

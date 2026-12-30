@@ -3,12 +3,12 @@ $(document).ready(function () {
 	var $tabla = $('#revision-tabla');
 	var $motivo = $('#revision-motivo');
 	var consulta = 0; // para descartar una respuesta vieja si llega después de otra nueva
-	var CERCA_DEL_INICIO = 150; // píxeles que faltan para llegar arriba cuando se piden los anteriores
+	var CERCA_DEL_INICIO = 150;
 	var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 	var $caja = $('#revision-caja');
 	var $mensajes = $('#revision-mensajes');
 	var encontrados = [];
-	var mensajes = []; // los que están a la vista, del más viejo al más nuevo
+	var mensajes = [];
 	var quedanAnteriores = false;
 	var cargando = false;
 	var alumno = null;
@@ -196,7 +196,6 @@ $(document).ready(function () {
 			}
 		}).fail(function (xhr) {
 			if (esta === revision) {
-				// Sigue en "cargando": solo vuelve a pedir con el botón, no con cada movimiento
 				$('#revision-aviso').empty().append(
 					$('<div class="text-danger">').text(mensajeDe(xhr)),
 					$('<button type="button" class="btn btn-xs btn-default">').text('Reintentar')
@@ -213,7 +212,6 @@ $(document).ready(function () {
 		quedanAnteriores = pagina.hay_mas;
 		dibujarMensajes();
 		$('#revision-aviso').text(quedanAnteriores ? 'Sube para ver los anteriores' : 'Inicio de la conversación');
-		// Empieza en el último; después, lo que se estaba leyendo no se mueve de lugar
 		caja.scrollTop = primeraVez ? caja.scrollHeight : caja.scrollHeight - hastaAbajo;
 		pedirSiEstaArriba();
 	}

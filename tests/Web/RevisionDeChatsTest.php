@@ -173,7 +173,6 @@ class RevisionDeChatsTest extends TestCase
         $this->actingAs($marta);
         $mensajes = $this->createMock(Mensajes::class);
         $mensajes->method('anteriores')->willReturnCallback(function () use ($chat) {
-            // Ya estaba guardada antes de leer, y en ese momento no hay una transacción abierta que la pueda deshacer
             $this->assertSame(1, DB::table('chat_revisiones')->where('conversacion_id', $chat)->count());
             $this->assertSame(1, DB::transactionLevel(), 'Solo la transacción de la prueba');
             throw new RuntimeException('Se cayó la lectura');

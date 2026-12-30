@@ -112,7 +112,6 @@ class ChatSinLeerTest extends TestCase
         $this->comprobarError(401, 'sesion_invalida');
     }
 
-    /** Como en un servidor: el valor llega del .env como texto. */
     public function testSoloLoEnciendeUnSi()
     {
         $anterior = getenv('MOVIL_CHAT');
