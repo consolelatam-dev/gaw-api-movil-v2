@@ -68,6 +68,8 @@ class Rechazo extends Exception
     const CONVERSACION_NO_ENCONTRADA = 'conversacion_no_encontrada';
     const CONVERSACION_CERRADA = 'conversacion_cerrada';
     const MENSAJE_VACIO = 'mensaje_vacio';
+    const MOTIVO_CORTO = 'motivo_corto';
+    const REVISION_VENCIDA = 'revision_vencida';
 
     private $motivo;
     private $esperarSegundos;

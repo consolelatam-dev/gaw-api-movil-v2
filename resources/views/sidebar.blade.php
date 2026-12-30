@@ -152,6 +152,13 @@
                                 <a href="#/acceso_app">Acceso a la app</a>
                             </li>
                           @endcan
+                         @can('content-admin')
+                            @if (config('movil.chat'))
+                            <li>
+                                <a href="#/revision_chats">Revisión de chats</a>
+                            </li>
+                            @endif
+                         @endcan
                          @can('content-usuariosregistradores')
                             <li>
                                 <a href="#/caja">Cajero</a>

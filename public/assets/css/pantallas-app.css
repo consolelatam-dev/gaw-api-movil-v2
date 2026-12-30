@@ -51,7 +51,119 @@
     margin-left: 10px;
 }
 
+.app-revision + .app-revision {
+    margin-top: 8px;
+}
+
+.app-chat {
+    margin-bottom: 20px;
+}
+.app-chat-cabecera {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+.app-chat-titulo {
+    min-width: 0;
+    margin-left: 15px;
+    word-wrap: break-word;
+}
+.app-chat-titulo h4 {
+    margin: 0;
+}
+.app-chat-lados {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 15px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+}
+.app-chat-lados > div {
+    max-width: 48%;
+}
+.app-chat-lados > div:last-child {
+    text-align: right;
+}
+.app-chat-lados small {
+    display: block;
+    color: #666;
+}
+/* La página no crece: se desliza la caja. El navegador no corrige la posición porque ya lo hace revisionchats.js */
+.app-chat-caja {
+    height: calc(100vh - 470px);
+    min-height: 320px;
+    padding: 15px;
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    background: #f5f6f7;
+    border: 1px solid #ddd;
+    border-radius: 0 0 3px 3px;
+}
+#revision-mensajes {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+.app-chat-aviso {
+    min-height: 24px;
+    color: #666;
+    font-size: 12px;
+    text-align: center;
+}
+.app-chat-dia {
+    align-self: center;
+    margin: 15px 0 5px;
+}
+.app-chat-dia span {
+    padding: 4px 12px;
+    color: #555;
+    font-size: 12px;
+    background: #e2e5e8;
+    border-radius: 12px;
+}
+.app-mensaje {
+    max-width: 70%;
+    margin-top: 3px;
+    padding: 7px 12px;
+    background: #fff;
+    border: 1px solid #e3e3e3;
+    border-radius: 8px;
+}
+.app-mensaje-primero {
+    margin-top: 12px;
+}
+.app-mensaje-docente {
+    align-self: flex-end;
+    background: #e3f1ea;
+    border-color: #cfe5d9;
+}
+.app-mensaje-quien {
+    color: #555;
+    font-size: 12px;
+    font-weight: 600;
+}
+.app-mensaje-texto {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+.app-mensaje-hora {
+    float: right;
+    margin: 5px 0 0 12px;
+    color: #666;
+    font-size: 11px;
+}
+
 @media (max-width: 767px) {
+    .app-chat-caja {
+        height: 60vh;
+    }
+    .app-mensaje {
+        max-width: 88%;
+    }
     .app-cifras > div {
         display: flex;
         flex-direction: row-reverse;

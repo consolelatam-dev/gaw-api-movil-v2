@@ -34,6 +34,7 @@ use App\Movil\Datos\MensajesEnMySql;
 use App\Movil\Datos\NotasEnMySql;
 use App\Movil\Datos\PagosEnMySql;
 use App\Movil\Datos\PlanificacionEnMySql;
+use App\Movil\Datos\RevisionesEnMySql;
 use App\Movil\Datos\SesionesEnMySql;
 use App\Movil\Http\ApagarAppAnterior;
 use App\Movil\Nucleo\Activacion\ActivarCuenta;
@@ -52,6 +53,7 @@ use App\Movil\Nucleo\Chat\Conversaciones;
 use App\Movil\Nucleo\Chat\EnviarMensaje;
 use App\Movil\Nucleo\Chat\Mensajes;
 use App\Movil\Nucleo\Chat\PuertaDelChat;
+use App\Movil\Nucleo\Chat\Revision\Revisiones;
 use App\Movil\Nucleo\Claves\CorreoDeClave;
 use App\Movil\Nucleo\Claves\EnlacesDeClave;
 use App\Movil\Nucleo\Claves\PedirEnlace;
@@ -104,6 +106,7 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Contactos::class, ContactosEnMySql::class);
         $this->app->bind(Conversaciones::class, ConversacionesEnMySql::class);
         $this->app->bind(Mensajes::class, MensajesEnMySql::class);
+        $this->app->bind(Revisiones::class, RevisionesEnMySql::class);
         $this->app->when(PuertaDelChat::class)->needs('$encendido')->give(function ($app) {
             return $app['config']->get('movil.chat');
         });

@@ -5,6 +5,7 @@ if (version_compare(PHP_VERSION, '7.2.0', '>=')) {
 
 use App\Http\Middleware\DocenteMiddleware;
 use App\Http\Middleware\SoloDisciplina;
+use App\Movil\Http\SoloAdministracion;
 use App\Movil\Http\SoloSecretaria;
 
 /*
@@ -271,6 +272,13 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('asistencia-alumno', '\App\Movil\Http\InicioEnLaWebController@asistencia');
         Route::get('inicio-docente', '\App\Movil\Http\InicioEnLaWebController@docente');
         Route::get('entregas/{asignacion}/archivo', '\App\Movil\Http\ArchivosController@enLaWeb')->where('asignacion', '[0-9]+');
+        Route::group(['prefix' => 'chat-revision', 'middleware' => [SoloAdministracion::class]], function () {
+            Route::get('pantalla', '\App\Movil\Http\RevisionDeChatsController@pantalla');
+            Route::get('alumnos', '\App\Movil\Http\RevisionDeChatsController@alumnos');
+            Route::get('alumnos/{alumno}', '\App\Movil\Http\RevisionDeChatsController@conversaciones')->where('alumno', '[0-9]{1,9}');
+            Route::post('{chat}', '\App\Movil\Http\RevisionDeChatsController@abrir')->where('chat', '[0-9]{1,9}');
+            Route::get('revisiones/{revision}/mensajes', '\App\Movil\Http\RevisionDeChatsController@anteriores')->where('revision', '[0-9]{1,9}');
+        });
         Route::get('user-chat', 'Chat\UserChatController@loggedInUserChatWeb');
         Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
         Route::post('messages', 'MessageController@messagesBetweenTwoUsers');

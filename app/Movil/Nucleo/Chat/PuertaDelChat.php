@@ -25,11 +25,16 @@ class PuertaDelChat
     /** Va antes de cualquier consulta: con el chat apagado, sus tablas pueden no existir todavía. */
     public function revisar(Usuario $usuario)
     {
-        if (!$this->encendido) {
-            throw new Rechazo(Rechazo::CHAT_APAGADO);
-        }
+        $this->revisarEncendido();
         if (!$this->tieneRol($usuario)) {
             throw new Rechazo(Rechazo::SIN_PERMISO);
+        }
+    }
+
+    public function revisarEncendido()
+    {
+        if (!$this->encendido) {
+            throw new Rechazo(Rechazo::CHAT_APAGADO);
         }
     }
 

@@ -71,6 +71,8 @@ class ErroresDeV2
         Rechazo::CONVERSACION_NO_ENCONTRADA => [404, 'No encontramos esa conversación entre las tuyas.'],
         Rechazo::CONVERSACION_CERRADA => [409, 'Esta conversación quedó solo para leer.'],
         Rechazo::MENSAJE_VACIO => [422, 'Escribe tu mensaje.'],
+        Rechazo::MOTIVO_CORTO => [422, 'Escribe el motivo, con al menos 10 letras.'],
+        Rechazo::REVISION_VENCIDA => [409, 'Ya pasó una hora desde que la abriste. Ábrela de nuevo, con su motivo.'],
     ];
 
     public function respuesta(Exception $excepcion)

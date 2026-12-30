@@ -39,6 +39,18 @@ trait ChatsDePrueba
         return $this->cuerpo();
     }
 
+    /** Directo en la base, para una conversación cerrada o para pasar el límite por minuto. */
+    private function ponerMensaje($chatId, $autorId, $texto)
+    {
+        $id = DB::table('chat_mensajes')->insertGetId([
+            'conversacion_id' => $chatId, 'autor_id' => $autorId, 'texto' => $texto,
+            'numero_unico' => $this->numeroNuevo(), 'enviado_en' => date('Y-m-d H:i:s'),
+        ]);
+        DB::table('chat_participantes')->where('conversacion_id', $chatId)->update(['ultimo_id' => $id]);
+
+        return $id;
+    }
+
     private function numeroNuevo()
     {
         return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex(random_bytes(16)), 4));
