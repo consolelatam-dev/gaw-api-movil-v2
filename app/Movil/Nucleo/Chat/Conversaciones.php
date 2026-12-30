@@ -27,6 +27,6 @@ interface Conversaciones
      */
     public function deUsuario($usuarioId, $antesDe, $cuantas);
 
-    /** Nunca retrocede, y no pasa del último mensaje que hay. Lo que llegue después sigue sin leer. */
+    /** Nunca retrocede, y no pasa del último mensaje que hay. Lo que llegue después sigue sin leer. Leído todo, ya no se avisa. */
     public function marcarLeida($id, $usuarioId, $hasta);
 }

@@ -119,7 +119,7 @@ class EnviadorFirebase implements Enviador
     {
         return [
             'token' => $direccion,
-            'data' => ['titulo' => $mensaje->titulo, 'texto' => $mensaje->texto],
+            'data' => $mensaje->datos(),
             // Con prioridad normal, un teléfono en reposo lo recibiría horas después
             'android' => ['priority' => 'HIGH', 'ttl' => self::GUARDAR],
         ];

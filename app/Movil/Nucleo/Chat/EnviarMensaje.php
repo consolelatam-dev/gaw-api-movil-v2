@@ -6,7 +6,7 @@ use App\Movil\Nucleo\LimiteDeIntentos;
 use App\Movil\Nucleo\Planificacion\Textos;
 use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
-use DateTimeInterface;
+use DateTimeImmutable;
 
 class EnviarMensaje
 {
@@ -31,7 +31,7 @@ class EnviarMensaje
      * @param array $pedido texto y numero_unico, como llegaron en el JSON
      * @return array ['mensaje' => Mensaje, 'nuevo' => bool]
      */
-    public function ejecutar(Usuario $usuario, $conversacionId, array $pedido, DateTimeInterface $ahora)
+    public function ejecutar(Usuario $usuario, $conversacionId, array $pedido, DateTimeImmutable $ahora)
     {
         $conversacion = $this->puerta->buscar($usuario, $conversacionId);
         $texto = $this->texto($pedido);
@@ -49,7 +49,9 @@ class EnviarMensaje
             throw new Rechazo(Rechazo::DEMASIADOS_INTENTOS, $espera);
         }
 
-        $guardado = $this->mensajes->guardar($conversacion, $usuario->id, $texto, $numero, $ahora);
+        // Un minuto después: los que llegan seguidos son un solo aviso, y quien está mirando el chat alcanza a leerlo
+        $avisarDesde = HorarioDeAvisos::desde($ahora->modify('+1 minute'), $conversacion->nivel);
+        $guardado = $this->mensajes->guardar($conversacion, $usuario->id, $texto, $numero, $ahora, $avisarDesde);
         $this->deEsta($conversacion, $guardado['mensaje']);
         if ($guardado['nuevo']) {
             // Aquí el límite cuenta mensajes guardados, no fallos

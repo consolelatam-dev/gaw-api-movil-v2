@@ -52,10 +52,18 @@ class ConversacionesEnMySql implements Conversaciones
     public function buscar($id)
     {
         $fila = DB::selectOne(
-            'SELECT id, docente_curso_id, alumno_id, docente_id FROM chat_conversaciones WHERE id = ?', [$id]
+            'SELECT ch.id, ch.docente_curso_id, ch.alumno_id, ch.docente_id, g.nivel
+               FROM chat_conversaciones ch
+               JOIN docente_cursos dc ON dc.id = ch.docente_curso_id
+               JOIN ciclo_grados cg ON cg.id = dc.ciclo_grado_id
+               JOIN grados g ON g.id = cg.grado_id
+              WHERE ch.id = ?',
+            [$id]
         );
 
-        return $fila ? new Conversacion($fila->id, $fila->docente_curso_id, $fila->alumno_id, $fila->docente_id) : null;
+        return $fila ? new Conversacion(
+            $fila->id, $fila->docente_curso_id, $fila->alumno_id, $fila->docente_id, $fila->nivel
+        ) : null;
     }
 
     public function deUsuario($usuarioId, $antesDe, $cuantas)
@@ -109,7 +117,10 @@ class ConversacionesEnMySql implements Conversaciones
                 [$id, $hasta, $usuarioId]
             )->cuantos;
             DB::update(
-                'UPDATE chat_participantes SET leido_hasta = ?, sin_leer = ? WHERE conversacion_id = ? AND user_id = ?',
+                'UPDATE chat_participantes
+                    SET leido_hasta = ?, sin_leer = ?, avisar_desde = IF(sin_leer = 0, NULL, avisar_desde),
+                        avisar_intentos = IF(sin_leer = 0, 0, avisar_intentos)
+                  WHERE conversacion_id = ? AND user_id = ?',
                 [$hasta, $sinLeer, $id, $usuarioId]
             );
         });

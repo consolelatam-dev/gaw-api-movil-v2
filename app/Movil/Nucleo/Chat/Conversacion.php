@@ -8,13 +8,16 @@ class Conversacion
     public $claseId;
     public $alumnoId;
     public $docenteId;
+    /** El grados.nivel de la clase: decide qué días se avisa. */
+    public $nivel;
 
-    public function __construct($id, $claseId, $alumnoId, $docenteId)
+    public function __construct($id, $claseId, $alumnoId, $docenteId, $nivel)
     {
         $this->id = (int) $id;
         $this->claseId = (int) $claseId;
         $this->alumnoId = (int) $alumnoId;
         $this->docenteId = (int) $docenteId;
+        $this->nivel = (int) $nivel;
     }
 
     public function esDe($usuarioId)

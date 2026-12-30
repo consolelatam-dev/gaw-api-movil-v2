@@ -50,6 +50,17 @@ class EnviadorFirebaseTest extends TestCase
         ]], json_decode((string) $aviso->getBody(), true));
     }
 
+    public function testElDelChatLlevaSuTipoParaQueLaAppNoLoMuestreComoPago()
+    {
+        $enviador = $this->enviador([$this->permiso(), new Response(200)]);
+        $enviador->enviar(self::TELEFONO, Mensaje::chat());
+
+        $this->assertSame(
+            ['titulo' => 'Tienes mensajes nuevos', 'texto' => 'Toca para ver tus chats', 'tipo' => 'chat'],
+            json_decode((string) $this->pedidos[1]['request']->getBody(), true)['message']['data']
+        );
+    }
+
     public function testEsperaCincoSegundosComoMaximoEnLosDosPedidos()
     {
         $this->enviar($this->enviador([$this->permiso(), new Response(200)]));

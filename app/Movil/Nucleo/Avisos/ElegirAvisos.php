@@ -6,6 +6,7 @@ use App\Movil\Nucleo\Rechazo;
 use App\Movil\Nucleo\Sesiones\Usuario;
 use DateTimeInterface;
 
+/** Vale para cualquiera que use la app: el permiso es de la persona, no de cada tipo de aviso. */
 class ElegirAvisos
 {
     /** Las direcciones de Firebase no tienen un largo fijo. Solo se acepta texto sin espacios ni acentos. */
@@ -20,9 +21,6 @@ class ElegirAvisos
 
     public function ejecutar(Usuario $usuario, $huellaDeSesion, $direccion, $recibe, DateTimeInterface $ahora)
     {
-        if ($usuario->rol() !== 'encargado') {
-            throw new Rechazo(Rechazo::SIN_PERMISO);
-        }
         if (!is_string($direccion) || !preg_match(self::DIRECCION, $direccion) || !is_bool($recibe)) {
             throw new Rechazo(Rechazo::DATOS_INVALIDOS);
         }

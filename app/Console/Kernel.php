@@ -33,6 +33,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('movil:enviar-avisos')->everyMinute()->when(function () {
             return config('movil.avisos_de_pago');
         });
+        // Aparte del de pagos, para que ninguno espere al otro. Tampoco lleva candado, por lo mismo
+        $schedule->command('movil:enviar-avisos-de-chat')->everyMinute()->when(function () {
+            return config('movil.chat');
+        });
         //$schedule->command('notification:app')->everyMinute();
         //$schedule->command('notification:app')->cron('59 05,21 * * *');
         //$schedule->command('backup:clean')->cron('*/20 06-22 * * *');

@@ -156,9 +156,9 @@ class ChatListaTest extends TestCase
         $deLuis = $this->participante($chat, $luis);
 
         $this->marca($mario, $chat, $dos);
-        $this->assertSame([$tres, $dos, 1, null], $this->participante($chat, $mario));
+        $this->assertSame([$tres, $dos, 1], $this->participante($chat, $mario));
         $this->marca($mario, $chat, $tres);
-        $this->assertSame([$tres, $tres, 0, null], $this->participante($chat, $mario));
+        $this->assertSame([$tres, $tres, 0], $this->participante($chat, $mario));
 
         $this->assertSame($deLuis, $this->participante($chat, $luis));
         $this->assertSame(0, $this->lista($mario)['chats'][0]['sin_leer']);
@@ -175,23 +175,23 @@ class ChatListaTest extends TestCase
         $this->marca($mario, $chat, $dos);
         $this->marca($mario, $chat, $uno);
 
-        $this->assertSame([$dos, $dos, 0, null], $this->participante($chat, $mario));
+        $this->assertSame([$dos, $dos, 0], $this->participante($chat, $mario));
     }
 
     public function testUnNumeroDeMasValeComoElUltimo()
     {
         list($mario, $luis, $chat) = $this->conversacion();
         $this->marca($mario, $chat, 999999999);
-        $this->assertSame([0, 0, 0, null], $this->participante($chat, $mario));
+        $this->assertSame([0, 0, 0], $this->participante($chat, $mario));
 
         $uno = $this->envia($luis, $chat, 'Uno')['id'];
         $this->marca($mario, $chat, 999999999);
-        $this->assertSame([$uno, $uno, 0, null], $this->participante($chat, $mario));
+        $this->assertSame([$uno, $uno, 0], $this->participante($chat, $mario));
 
         $dos = $this->envia($luis, $chat, 'Dos')['id'];
         $this->assertSame(1, $this->participante($chat, $mario)[2]);
         $this->marca($mario, $chat, $dos);
-        $this->assertSame([$dos, $dos, 0, null], $this->participante($chat, $mario));
+        $this->assertSame([$dos, $dos, 0], $this->participante($chat, $mario));
     }
 
     public function testResponderNoMarcaNada()
@@ -228,7 +228,7 @@ class ChatListaTest extends TestCase
             $this->comprobarError(422, 'datos_invalidos');
             $this->assertSame('hasta', $this->cuerpo()['error']['campo']);
         }
-        $this->assertSame([$uno, 0, 1, null], $this->participante($chat, $mario));
+        $this->assertSame([$uno, 0, 1], $this->participante($chat, $mario));
     }
 
     public function testElEncargadoElChatApagadoYSinSesion()

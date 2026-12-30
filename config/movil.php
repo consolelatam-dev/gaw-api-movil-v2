@@ -39,6 +39,7 @@ return [
     /*
     | El chat entre alumnos y docentes, en la app. Vacío o false: nadie lo ve. Encenderlo solo después de crear sus
     | tablas (database/sql/movil/5-chat.sql). Apagarlo no borra ningún mensaje.
+    | Encendido, el programador de tareas avisa los mensajes nuevos: necesita la credencial de Firebase, o falla cada minuto.
     */
     'chat' => filter_var(env('MOVIL_CHAT'), FILTER_VALIDATE_BOOLEAN),
 

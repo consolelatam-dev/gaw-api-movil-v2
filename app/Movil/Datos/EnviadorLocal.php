@@ -16,10 +16,7 @@ class EnviadorLocal implements Enviador
 
     public function enviar($direccion, Mensaje $mensaje)
     {
-        $linea = json_encode(
-            ['direccion' => $direccion, 'titulo' => $mensaje->titulo, 'texto' => $mensaje->texto],
-            JSON_UNESCAPED_UNICODE
-        );
+        $linea = json_encode(['direccion' => $direccion] + $mensaje->datos(), JSON_UNESCAPED_UNICODE);
 
         return file_put_contents($this->archivo, "$linea\n", FILE_APPEND | LOCK_EX) ? self::ACEPTADO : self::NO_SE_PUDO;
     }

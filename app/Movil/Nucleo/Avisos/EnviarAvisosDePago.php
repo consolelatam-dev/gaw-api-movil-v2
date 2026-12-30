@@ -21,18 +21,18 @@ class EnviarAvisosDePago
     private $avisos;
     private $dispositivos;
     private $verQuienDebe;
-    private $enviador;
+    private $enviarATelefonos;
 
     public function __construct(
         Avisos $avisos,
         Dispositivos $dispositivos,
         VerQuienDebe $verQuienDebe,
-        Enviador $enviador
+        EnviarATelefonos $enviarATelefonos
     ) {
         $this->avisos = $avisos;
         $this->dispositivos = $dispositivos;
         $this->verQuienDebe = $verQuienDebe;
-        $this->enviador = $enviador;
+        $this->enviarATelefonos = $enviarATelefonos;
     }
 
     /** @return int[] cuántos terminaron de cada forma, como ['enviado' => 12, 'cancelado' => 1] */
@@ -88,27 +88,14 @@ class EnviarAvisosDePago
         return $ids;
     }
 
-    /**
-     * Va a todos los teléfonos de la persona. Con que uno lo acepte ya está enviado: repetirlo por el que falló
-     * haría sonar dos veces a los otros.
-     */
     private function enviar(AvisoPorEnviar $aviso, array $direcciones)
     {
-        $respuestas = [];
-        foreach ($direcciones as $direccion) {
-            $respuesta = $this->enviador->enviar($direccion, Mensaje::pagoPendiente());
-            if ($respuesta === Enviador::YA_NO_EXISTE) {
-                $this->dispositivos->quitar($direccion);
-            }
-            $respuestas[] = $respuesta;
-        }
-
-        if (in_array(Enviador::ACEPTADO, $respuestas, true)) {
+        $respuesta = $this->enviarATelefonos->ejecutar($direcciones, Mensaje::pagoPendiente());
+        if ($respuesta === Enviador::ACEPTADO) {
             return Aviso::ENVIADO;
         }
-        $puedeFuncionar = in_array(Enviador::NO_SE_PUDO, $respuestas, true);
 
-        return $puedeFuncionar && $aviso->intento < self::INTENTOS ? self::POR_REINTENTAR : Aviso::FALLO;
+        return $respuesta === Enviador::NO_SE_PUDO && $aviso->intento < self::INTENTOS ? self::POR_REINTENTAR : Aviso::FALLO;
     }
 
     private function anotar(AvisoPorEnviar $aviso, $resultado, DateTimeImmutable $ahora)

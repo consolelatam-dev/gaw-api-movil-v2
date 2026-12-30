@@ -4,9 +4,11 @@ namespace App\Movil;
 
 use App\Http\Controllers\EntrarController;
 use App\Movil\Consola\EnviarAvisosCommand;
+use App\Movil\Consola\EnviarAvisosDeChatCommand;
 use App\Movil\Consola\GenerarCodigoCommand;
 use App\Movil\Datos\AlmacenEnSpaces;
 use App\Movil\Datos\AlumnosEnMySql;
+use App\Movil\Datos\AvisosDeChatEnMySql;
 use App\Movil\Datos\AvisosEnMySql;
 use App\Movil\Datos\BandejaEnMySql;
 use App\Movil\Datos\CodigosEnMySql;
@@ -48,6 +50,7 @@ use App\Movil\Nucleo\Avisos\Corridas;
 use App\Movil\Nucleo\Avisos\Deudores;
 use App\Movil\Nucleo\Avisos\Dispositivos;
 use App\Movil\Nucleo\Avisos\Enviador;
+use App\Movil\Nucleo\Chat\AvisosDeChat;
 use App\Movil\Nucleo\Chat\Contactos;
 use App\Movil\Nucleo\Chat\Conversaciones;
 use App\Movil\Nucleo\Chat\EnviarMensaje;
@@ -106,6 +109,7 @@ class MovilServiceProvider extends ServiceProvider
         $this->app->bind(Contactos::class, ContactosEnMySql::class);
         $this->app->bind(Conversaciones::class, ConversacionesEnMySql::class);
         $this->app->bind(Mensajes::class, MensajesEnMySql::class);
+        $this->app->bind(AvisosDeChat::class, AvisosDeChatEnMySql::class);
         $this->app->bind(Revisiones::class, RevisionesEnMySql::class);
         $this->app->when(PuertaDelChat::class)->needs('$encendido')->give(function ($app) {
             return $app['config']->get('movil.chat');
@@ -135,7 +139,7 @@ class MovilServiceProvider extends ServiceProvider
         $this->limitar(PedirEnlace::class, 'enlace', 3, 60);
         $this->limitar(EnviarMensaje::class, 'chat', 30);
 
-        $this->commands([EnviarAvisosCommand::class]);
+        $this->commands([EnviarAvisosCommand::class, EnviarAvisosDeChatCommand::class]);
         if ($this->app->environment('local')) {
             $this->commands([GenerarCodigoCommand::class]);
         }

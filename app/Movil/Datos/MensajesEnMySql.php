@@ -35,9 +35,15 @@ class MensajesEnMySql implements Mensajes
         return $mensajes ? $mensajes[0] : null;
     }
 
-    public function guardar(Conversacion $conversacion, $autorId, $texto, $numeroUnico, DateTimeInterface $ahora)
-    {
-        return DB::transaction(function () use ($conversacion, $autorId, $texto, $numeroUnico, $ahora) {
+    public function guardar(
+        Conversacion $conversacion,
+        $autorId,
+        $texto,
+        $numeroUnico,
+        DateTimeInterface $ahora,
+        DateTimeInterface $avisarDesde
+    ) {
+        return DB::transaction(function () use ($conversacion, $autorId, $texto, $numeroUnico, $ahora, $avisarDesde) {
             // Aparta la conversación: sin esto, un id menor podría aparecer después de uno mayor y `despues_de` lo saltearía
             DB::select('SELECT id FROM chat_conversaciones WHERE id = ? FOR UPDATE', [$conversacion->id]);
             // Si el mismo envío llegó dos veces a la vez, la llave única no deja guardar el segundo
@@ -54,10 +60,30 @@ class MensajesEnMySql implements Mensajes
                       WHERE conversacion_id = ?',
                     [$id, $autorId, $conversacion->id]
                 );
+                $this->anotarAviso($conversacion, $autorId, $ahora, $avisarDesde);
             }
 
             return ['mensaje' => $this->mensajes('WHERE id = ?', [$id])[0], 'nuevo' => $nuevo];
         });
+    }
+
+    /**
+     * Si ya había un aviso que sale antes, este mensaje va con él. No cuenta uno de hace más de un día: el programador
+     * estuvo apagado, ese aviso se va a descartar y se llevaría este.
+     */
+    private function anotarAviso(
+        Conversacion $conversacion,
+        $autorId,
+        DateTimeInterface $ahora,
+        DateTimeInterface $avisarDesde
+    ) {
+        $desde = $avisarDesde->format('Y-m-d H:i:s');
+        DB::update(
+            'UPDATE chat_participantes SET avisar_desde = ?, avisar_intentos = 0
+              WHERE conversacion_id = ? AND user_id <> ?
+                AND (avisar_desde IS NULL OR avisar_desde > ? OR avisar_desde < ? - INTERVAL 1 DAY)',
+            [$desde, $conversacion->id, $autorId, $desde, $ahora->format('Y-m-d H:i:s')]
+        );
     }
 
     /** @return Mensaje[] */

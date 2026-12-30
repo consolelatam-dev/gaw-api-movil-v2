@@ -90,16 +90,25 @@ class DispositivoTest extends TestCase
         $this->assertSame([$marta], $this->duenos());
     }
 
-    public function testSoloElEncargado()
+    public function testTambienElAlumnoYElDocenteYAlSalirDejanDeRecibir()
     {
         list(, $ana) = $this->familia();
+        foreach ([$ana, $this->crearPersona('Mario', 3)] as $persona) {
+            $token = $this->token($persona);
+            $this->avisar($token, true);
+            $this->assertResponseStatus(204);
+            $this->assertSame([$persona], $this->duenos());
 
-        $this->avisar('inventado', true);
-        $this->comprobarError(401, 'sesion_invalida');
-        foreach ([$ana, $this->crearPersona('Mario', 3)] as $sinPermiso) {
-            $this->avisar($this->token($sinPermiso), true);
-            $this->comprobarError(403, 'sin_permiso');
+            $this->cerrar($token);
+            $this->assertSame([], $this->duenos());
         }
+    }
+
+    public function testSinSesionNoSeRegistra()
+    {
+        $this->avisar('inventado', true);
+
+        $this->comprobarError(401, 'sesion_invalida');
         $this->assertSame([], $this->duenos());
     }
 

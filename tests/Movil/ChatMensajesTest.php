@@ -49,8 +49,8 @@ class ChatMensajesTest extends TestCase
 
         $this->lee($mario, $chat);
 
-        $this->assertSame([$ultimo, 0, 0, null], $this->participante($chat, $luis));
-        $this->assertSame([$ultimo, 0, 2, null], $this->participante($chat, $mario));
+        $this->assertSame([$ultimo, 0, 0], $this->participante($chat, $luis));
+        $this->assertSame([$ultimo, 0, 2], $this->participante($chat, $mario));
     }
 
     public function testNadieLeeNiEscribeEnLoAjeno()
@@ -156,8 +156,8 @@ class ChatMensajesTest extends TestCase
         $conversacion = app(Conversaciones::class)->buscar($chat);
         $mensajes = app(Mensajes::class);
 
-        $uno = $mensajes->guardar($conversacion, $luis, 'Hola', self::NUMERO, new DateTimeImmutable());
-        $dos = $mensajes->guardar($conversacion, $luis, 'Hola', self::NUMERO, new DateTimeImmutable());
+        $uno = $mensajes->guardar($conversacion, $luis, 'Hola', self::NUMERO, new DateTimeImmutable(), new DateTimeImmutable('+1 minute'));
+        $dos = $mensajes->guardar($conversacion, $luis, 'Hola', self::NUMERO, new DateTimeImmutable(), new DateTimeImmutable('+1 minute'));
 
         $this->assertSame([true, false], [$uno['nuevo'], $dos['nuevo']]);
         $this->assertSame($uno['mensaje']->id, $dos['mensaje']->id);

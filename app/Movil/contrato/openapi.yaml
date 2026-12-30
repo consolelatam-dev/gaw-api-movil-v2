@@ -1071,7 +1071,7 @@ paths:
       tags: [Avisos]
       summary: Decir si este teléfono recibe avisos
       description: |
-        Solo encargados. Repetirlo no cambia nada.
+        Para encargados, alumnos y docentes: un solo registro sirve para todos los avisos. Repetirlo no cambia nada.
       requestBody:
         required: true
         content:
@@ -1082,7 +1082,6 @@ paths:
         '204':
           description: Guardado
         '401': { $ref: '#/components/responses/SesionInvalida' }
-        '403': { $ref: '#/components/responses/SinPermiso' }
         '422': { $ref: '#/components/responses/DatosInvalidos' }
         '426': { $ref: '#/components/responses/VersionVieja' }
         '500': { $ref: '#/components/responses/ErrorInterno' }

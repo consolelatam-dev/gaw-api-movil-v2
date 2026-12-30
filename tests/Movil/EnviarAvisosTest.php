@@ -2,45 +2,17 @@
 
 use App\Movil\Nucleo\Avisos\Enviador;
 use App\Movil\Nucleo\Avisos\EnviarAvisosDePago;
-use App\Movil\Nucleo\Avisos\Mensaje;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 
+require_once __DIR__ . '/EnviosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
-
-class EnviadorDePrueba implements Enviador
-{
-    public $enviados = [];
-    public $respuestas = [];
-    public $alEnviar;
-    public $ultimo;
-
-    public function enviar($direccion, Mensaje $mensaje)
-    {
-        $this->enviados[] = $direccion;
-        $this->ultimo = $mensaje;
-        if ($this->alEnviar) {
-            call_user_func($this->alEnviar);
-        }
-
-        return isset($this->respuestas[$direccion]) ? $this->respuestas[$direccion] : self::ACEPTADO;
-    }
-}
 
 class EnviarAvisosTest extends TestCase
 {
     use DatabaseTransactions;
+    use EnviosDePrueba;
     use FamiliaDePrueba;
-
-    private $enviador;
-
-    /** @before */
-    public function usarEnviadorDePrueba()
-    {
-        $this->enviador = new EnviadorDePrueba();
-        $this->app->instance(Enviador::class, $this->enviador);
-    }
 
     public function testSaleATodosLosTelefonosDeLaPersonaSinDecirQuienNiCuanto()
     {
@@ -193,10 +165,7 @@ class EnviarAvisosTest extends TestCase
 
     public function testElProgramadorLoCorreCadaMinutoSinCandado()
     {
-        $this->app->make(Kernel::class);
-        $eventos = array_values(array_filter($this->app->make(Schedule::class)->events(), function ($evento) {
-            return strpos($evento->command, 'movil:enviar-avisos') !== false;
-        }));
+        $eventos = $this->programados('movil:enviar-avisos');
 
         $this->assertCount(1, $eventos);
         $this->assertSame('* * * * * *', $eventos[0]->expression);
@@ -206,10 +175,7 @@ class EnviarAvisosTest extends TestCase
     /** Sin Firebase el comando falla siempre: apagado no debe correr, o llenaría el registro cada minuto. */
     public function testElProgramadorSoloLoCorreConLosAvisosEncendidos()
     {
-        $this->app->make(Kernel::class);
-        $eventos = array_values(array_filter($this->app->make(Schedule::class)->events(), function ($evento) {
-            return strpos($evento->command, 'movil:enviar-avisos') !== false;
-        }));
+        $eventos = $this->programados('movil:enviar-avisos');
 
         config(['movil.avisos_de_pago' => false]);
         $this->assertFalse($eventos[0]->filtersPass($this->app));
@@ -257,14 +223,6 @@ class EnviarAvisosTest extends TestCase
         ]);
 
         return $encargado;
-    }
-
-    private function telefono($usuarioId, $direccion)
-    {
-        DB::table('dispositivos')->insert([
-            'user_id' => $usuarioId, 'direccion' => $direccion,
-            'sesion_huella' => str_repeat('a', 64), 'visto_en' => date('Y-m-d H:i:s'),
-        ]);
     }
 
     private function aviso($usuarioId)

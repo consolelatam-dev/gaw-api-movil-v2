@@ -56,11 +56,11 @@ trait ChatsDePrueba
         return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex(random_bytes(16)), 4));
     }
 
-    /** @return array [ultimo_id, leido_hasta, sin_leer, avisar_desde] */
+    /** @return array [ultimo_id, leido_hasta, sin_leer] */
     private function participante($chatId, $usuarioId)
     {
         $fila = DB::table('chat_participantes')->where(['conversacion_id' => $chatId, 'user_id' => $usuarioId])->first();
 
-        return [(int) $fila->ultimo_id, (int) $fila->leido_hasta, (int) $fila->sin_leer, $fila->avisar_desde];
+        return [(int) $fila->ultimo_id, (int) $fila->leido_hasta, (int) $fila->sin_leer];
     }
 }
