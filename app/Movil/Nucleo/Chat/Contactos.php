@@ -2,7 +2,7 @@
 
 namespace App\Movil\Nucleo\Chat;
 
-/** Quién puede escribirse con quién. Los tres métodos usan la misma condición: si el alumno ve al docente, el docente lo ve a él. */
+/** Quién puede escribirse con quién. Todos los métodos usan la misma condición: si el alumno ve al docente, el docente lo ve a él. */
 interface Contactos
 {
     /** @return Contacto[] uno por clase, por curso */
@@ -13,4 +13,10 @@ interface Contactos
 
     /** @return Contacto|null */
     public function buscar($claseId, $alumnoId, $ciclo);
+
+    /**
+     * @param int[] $chatIds
+     * @return int[] de esas conversaciones, en las que los dos siguen siendo contactos
+     */
+    public function chatsAbiertos(array $chatIds, $ciclo);
 }

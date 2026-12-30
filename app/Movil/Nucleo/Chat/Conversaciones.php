@@ -18,4 +18,15 @@ interface Conversaciones
 
     /** @return Conversacion|null */
     public function buscar($id);
+
+    /**
+     * Las que tienen mensajes, también las de años pasados y las de personas dadas de baja.
+     *
+     * @param int|null $antesDe solo las de último mensaje menor; null para empezar por la más reciente
+     * @return ConversacionEnLista[] de la más reciente a la más vieja, como mucho $cuantas
+     */
+    public function deUsuario($usuarioId, $antesDe, $cuantas);
+
+    /** Nunca retrocede, y no pasa del último mensaje que hay. Lo que llegue después sigue sin leer. */
+    public function marcarLeida($id, $usuarioId, $hasta);
 }

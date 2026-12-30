@@ -4,9 +4,12 @@ namespace App\Movil\Http;
 
 use App\Movil\Nucleo\Chat\AbrirConversacion;
 use App\Movil\Nucleo\Chat\Contacto;
+use App\Movil\Nucleo\Chat\ConversacionEnLista;
 use App\Movil\Nucleo\Chat\EnviarMensaje;
+use App\Movil\Nucleo\Chat\MarcarLeido;
 use App\Movil\Nucleo\Chat\Mensaje;
 use App\Movil\Nucleo\Chat\VerContactos;
+use App\Movil\Nucleo\Chat\VerConversaciones;
 use App\Movil\Nucleo\Chat\VerMensajes;
 use App\Movil\Nucleo\Chat\VerSinLeer;
 use DateTimeImmutable;
@@ -22,6 +25,28 @@ class ChatController
         $chat = $verSinLeer->ejecutar($this->usuario($request));
 
         return response()->json(['activo' => $chat['activo'], 'sin_leer' => $chat['sinLeer']]);
+    }
+
+    public function lista(Request $request, VerConversaciones $verConversaciones)
+    {
+        $usuario = $this->usuario($request);
+        $pagina = $verConversaciones->ejecutar($usuario, $request->query('antes_de'), new DateTimeImmutable());
+
+        return response()->json([
+            'chats' => array_map(function (ConversacionEnLista $chat) use ($usuario, $pagina) {
+                return [
+                    'id' => $chat->id,
+                    'curso' => $chat->curso,
+                    'grado' => $chat->grado,
+                    'ciclo' => $chat->ciclo,
+                    'con' => $chat->con,
+                    'sin_leer' => $chat->sinLeer,
+                    'solo_lectura' => !in_array($chat->id, $pagina['abiertas'], true),
+                    'ultimo' => $this->mensaje($chat->ultimo, $usuario->id),
+                ];
+            }, $pagina['chats']),
+            'hay_mas' => $pagina['hayMas'],
+        ]);
     }
 
     public function contactos(Request $request, VerContactos $verContactos)
@@ -69,6 +94,13 @@ class ChatController
         $envio = $enviarMensaje->ejecutar($usuario, $chatId, $this->pedido($request), new DateTimeImmutable());
 
         return response()->json($this->mensaje($envio['mensaje'], $usuario->id), $envio['nuevo'] ? 201 : 200);
+    }
+
+    public function leido(Request $request, MarcarLeido $marcarLeido, $chatId)
+    {
+        $marcarLeido->ejecutar($this->usuario($request), $chatId, $this->pedido($request));
+
+        return response('', 204);
     }
 
     private function mensaje(Mensaje $mensaje, $usuarioId)

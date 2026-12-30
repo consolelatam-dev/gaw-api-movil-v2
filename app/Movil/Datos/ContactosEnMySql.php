@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 
 class ContactosEnMySql implements Contactos
 {
+    use ArmaNombre;
+
     /**
      * Parte de las notas, como Cursos: el curso que le sale al alumno. Sin segundo semestre (periodo 2), que la app del
      * docente no muestra. Con dos inscripciones activas en el año vale la más nueva, la misma que elige Cursos.
@@ -66,8 +68,13 @@ class ContactosEnMySql implements Contactos
         return array_values($contactos);
     }
 
-    private function nombre($nombres, $apellidos)
+    public function chatsAbiertos(array $chatIds, $ciclo)
     {
-        return trim(trim($nombres) . ' ' . trim($apellidos));
+        if (!$chatIds) {
+            return [];
+        }
+        $marcas = implode(', ', array_fill(0, count($chatIds), '?'));
+
+        return array_column($this->contactos("AND ch.id IN ($marcas)", array_merge([$ciclo], $chatIds)), 'chatId');
     }
 }

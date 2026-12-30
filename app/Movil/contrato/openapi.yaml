@@ -1203,6 +1203,45 @@ paths:
   /chats:
     parameters:
       - $ref: '#/components/parameters/VersionDeLaApp'
+    get:
+      operationId: verChats
+      tags: [Chat]
+      summary: Mis conversaciones
+      description: |
+        Las que tienen mensajes, de a 30, la del último mensaje más reciente primero. También las de años pasados, solo para leer.
+        Si una vieja recibe un mensaje mientras se piden las anteriores, sube al principio: se ve al actualizar.
+        No marca nada como leído.
+      parameters:
+        - name: antes_de
+          in: query
+          required: false
+          description: '`ultimo.id` de la última conversación que se tiene, para pedir las anteriores.'
+          schema: { type: integer }
+          example: 80
+      responses:
+        '200':
+          description: Una página, o una lista vacía
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Chats' }
+              example:
+                chats:
+                  - id: 15
+                    curso: Matemática
+                    grado: Primero Básico A
+                    ciclo: 2027
+                    con: Ana López
+                    sin_leer: 1
+                    solo_lectura: false
+                    ultimo: { id: 80, texto: '¿Hay tarea?', fecha: '2027-02-02T10:15:00-06:00', mio: false }
+                hay_mas: false
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/ChatApagado' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
     post:
       operationId: abrirChat
       tags: [Chat]
@@ -1319,6 +1358,35 @@ paths:
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/EnMantenimiento' }
 
+  /chats/{chat}/leido:
+    parameters:
+      - $ref: '#/components/parameters/VersionDeLaApp'
+      - $ref: '#/components/parameters/Chat'
+    put:
+      operationId: marcarChatLeido
+      tags: [Chat]
+      summary: Avisar hasta dónde leí
+      description: |
+        La app lo manda cuando los mensajes están a la vista. Enviar un mensaje no marca nada. También sirve en las de solo lectura.
+        Nunca retrocede: un número menor al que ya estaba no cambia nada, y uno mayor al último mensaje vale como el último.
+        La otra persona no se entera.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChatLeido' }
+            example: { hasta: 80 }
+      responses:
+        '204':
+          description: Anotado, o ya estaba
+        '401': { $ref: '#/components/responses/SesionInvalida' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/ConversacionNoEncontrada' }
+        '422': { $ref: '#/components/responses/DatosInvalidos' }
+        '426': { $ref: '#/components/responses/VersionVieja' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/EnMantenimiento' }
+
 components:
   securitySchemes:
     sesion:
@@ -1362,7 +1430,7 @@ components:
       name: chat
       in: path
       required: true
-      description: El id que da `POST /chats`, o `chat` en `GET /chats/contactos`.
+      description: El id que da `POST /chats` o `GET /chats`, o `chat` en `GET /chats/contactos`.
       schema: { type: integer }
       example: 15
 
@@ -1771,6 +1839,18 @@ components:
                       codigo: { enum: [alumno_sin_entrega, nota_cambiada] }
                       nota_actual: { type: number, nullable: true }
           example: { error: { codigo: nota_cambiada, mensaje: 'Alguien cambió esta nota mientras escribías. Revisa la que quedó.', nota_actual: 7 } }
+    ChatApagado:
+      description: El colegio tiene el chat apagado
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  error:
+                    properties:
+                      codigo: { enum: [chat_apagado] }
+          example: { error: { codigo: chat_apagado, mensaje: 'Tu colegio no tiene el chat encendido.' } }
     ClaseDelChatNoEncontrada:
       description: La clase no existe o no es suya, igual en los dos casos, o el colegio tiene el chat apagado
       content:
@@ -2102,6 +2182,32 @@ components:
       properties:
         activo: { type: boolean }
         sin_leer: { type: integer, description: 'Conversaciones, no mensajes. Cuenta también las de solo lectura. 0 si no está activo.' }
+
+    Chats:
+      type: object
+      required: [chats, hay_mas]
+      properties:
+        chats:
+          type: array
+          items:
+            type: object
+            required: [id, curso, grado, ciclo, con, sin_leer, solo_lectura, ultimo]
+            properties:
+              id: { type: integer }
+              curso: { type: string }
+              grado: { type: string, description: 'Con la sección.' }
+              ciclo: { type: integer, description: 'El año. Distingue la misma clase si el alumno repite el grado.' }
+              con: { type: string, description: 'El nombre de la otra persona, también si la dieron de baja.' }
+              sin_leer: { type: integer, description: 'Mensajes de la otra persona.' }
+              solo_lectura: { type: boolean, description: 'Igual que en `GET /chats/{chat}/mensajes`.' }
+              ultimo: { $ref: '#/components/schemas/MensajeDelChat' }
+        hay_mas: { type: boolean, description: 'Quedan más viejas.' }
+
+    ChatLeido:
+      type: object
+      required: [hasta]
+      properties:
+        hasta: { type: integer, description: 'El id del último mensaje que vio la persona.' }
 
     ContactosDelChat:
       type: object

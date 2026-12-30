@@ -22,9 +22,11 @@ Route::group(['middleware' => ExigirSesion::class], function () {
     Route::post('avisos/leidos', 'BandejaController@marcarLeidos');
     Route::get('chats/sin-leer', 'ChatController@sinLeer');
     Route::get('chats/contactos', 'ChatController@contactos');
+    Route::get('chats', 'ChatController@lista');
     Route::post('chats', 'ChatController@abrir');
     Route::get('chats/{chat}/mensajes', 'ChatController@mensajes')->where('chat', '[0-9]+');
     Route::post('chats/{chat}/mensajes', 'ChatController@enviar')->where('chat', '[0-9]+');
+    Route::put('chats/{chat}/leido', 'ChatController@leido')->where('chat', '[0-9]+');
     Route::get('alumnos', 'AlumnosController@listar');
     Route::get('alumnos/{alumno}/notas', 'AlumnosController@notas')->where('alumno', '[0-9]+');
     Route::get('alumnos/{alumno}/pagos', 'AlumnosController@pagos')->where('alumno', '[0-9]+');

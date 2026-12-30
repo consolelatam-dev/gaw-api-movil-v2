@@ -4,12 +4,14 @@ use App\Movil\Nucleo\Chat\Conversaciones;
 use App\Movil\Nucleo\Chat\Mensajes;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 
+require_once __DIR__ . '/ChatsDePrueba.php';
 require_once __DIR__ . '/ClasesDePrueba.php';
 require_once __DIR__ . '/CursosDePrueba.php';
 require_once __DIR__ . '/FamiliaDePrueba.php';
 
 class ChatMensajesTest extends TestCase
 {
+    use ChatsDePrueba;
     use ClasesDePrueba;
     use CursosDePrueba;
     use DatabaseTransactions;
@@ -279,42 +281,6 @@ class ChatMensajesTest extends TestCase
         $this->comprobarError(401, 'sesion_invalida');
     }
 
-    /** @return array [id del docente, id del alumno, id de la conversación, id de la clase] */
-    private function conversacion()
-    {
-        list($mario, $clase, $luis) = $this->docenteConClase('Luis');
-
-        return [$mario, $luis, $this->abierta($clase, $luis, $mario), $clase];
-    }
-
-    private function abierta($claseId, $alumnoId, $docenteId)
-    {
-        $id = DB::table('chat_conversaciones')->insertGetId([
-            'docente_curso_id' => $claseId, 'alumno_id' => $alumnoId, 'docente_id' => $docenteId,
-            'creada_en' => date('Y-m-d H:i:s'),
-        ]);
-        DB::table('chat_participantes')->insert([
-            ['conversacion_id' => $id, 'user_id' => $alumnoId], ['conversacion_id' => $id, 'user_id' => $docenteId],
-        ]);
-
-        return $id;
-    }
-
-    private function mandar($usuarioId, $chatId, array $pedido)
-    {
-        $this->json('POST', "/mobile/v2/chats/$chatId/mensajes", $pedido + ['numero_unico' => $this->numeroNuevo()], [
-            'Authorization' => 'Bearer ' . $this->token($usuarioId),
-        ]);
-    }
-
-    private function envia($usuarioId, $chatId, $texto, $numero = null, $estado = 201)
-    {
-        $this->mandar($usuarioId, $chatId, ['texto' => $texto, 'numero_unico' => $numero ?: $this->numeroNuevo()]);
-        $this->assertResponseStatus($estado);
-
-        return $this->cuerpo();
-    }
-
     private function noEnvia($usuarioId, $chatId, array $pedido, $estado, $codigo)
     {
         $this->mandar($usuarioId, $chatId, $pedido);
@@ -329,24 +295,11 @@ class ChatMensajesTest extends TestCase
         return $this->cuerpo();
     }
 
-    private function numeroNuevo()
-    {
-        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex(random_bytes(16)), 4));
-    }
-
     /** Las llaves de cada mensaje en el orden en que se comparan. */
     private function ordenado(array $pagina)
     {
         $pagina['mensajes'][0] = ['mio' => $pagina['mensajes'][0]['mio']] + $pagina['mensajes'][0];
 
         return $pagina;
-    }
-
-    /** @return array [ultimo_id, leido_hasta, sin_leer, avisar_desde] */
-    private function participante($chatId, $usuarioId)
-    {
-        $fila = DB::table('chat_participantes')->where(['conversacion_id' => $chatId, 'user_id' => $usuarioId])->first();
-
-        return [(int) $fila->ultimo_id, (int) $fila->leido_hasta, (int) $fila->sin_leer, $fila->avisar_desde];
     }
 }

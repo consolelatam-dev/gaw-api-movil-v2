@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class ComentariosEnMySql implements Comentarios
 {
+    use ArmaNombre;
+
     const ROL_DOCENTE = 3;
 
     public function anteriores($tareaId, $antesDe, $cuantos)
@@ -51,10 +53,5 @@ class ComentariosEnMySql implements Comentarios
             $this->nombre($autor->nombres, $autor->apellidos),
             $autor->rol() === 'docente'
         );
-    }
-
-    private function nombre($nombres, $apellidos)
-    {
-        return trim(trim($nombres) . ' ' . trim($apellidos));
     }
 }
