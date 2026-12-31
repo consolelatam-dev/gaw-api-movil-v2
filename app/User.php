@@ -341,6 +341,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->role === 2;
     }
 
+    public function tieneChats()
+    {
+        return config('movil.chat') && ($this->isStudent() || $this->isTeacher());
+    }
+
     public function isTeacher(){
         return $this->role === 3;
     }

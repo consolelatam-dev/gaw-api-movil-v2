@@ -176,6 +176,12 @@
                         <a href="#/e_learning"><i class="si si-note"></i> <span class="sidebar-mini-hide">Tareas</span></a>
                     </li>
                     @endcan
+                    @if (Auth::user()->tieneChats())
+                    <li id="menu-chats">
+                        <a href="#/chats"><i>@include('icono-chats', ['relleno' => false])</i> <span class="sidebar-mini-hide">Chats</span> <span class="badge badge-danger hidden" id="chats-sin-leer"></span></a>
+                        <script src="{{ asset('app/js/chats/vigia-de-chats.js') }}?version={{ config('version.numero') }}"></script>
+                    </li>
+                    @endif
                     @can('content-usuariosregistradores')
                     <li id="side-li-reportes">
                         <a class="nav-submenu" data-toggle="nav-submenu" href="#"><i class="fa fa-list-alt"></i><span class="sidebar-mini-hide">Reportes</span></a>

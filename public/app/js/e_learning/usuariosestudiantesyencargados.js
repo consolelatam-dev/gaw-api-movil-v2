@@ -533,6 +533,7 @@ $(function() {
     });
 
 
+    if($("#contenido-estudiante-boton-contactos").length === 0) return;
     usuarioConectadoChat();
     
     const URL_SOCKET = sessionStorage.getItem("url_socket").replaceAll("\"", "");

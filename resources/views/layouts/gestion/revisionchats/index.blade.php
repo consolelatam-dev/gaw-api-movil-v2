@@ -62,7 +62,7 @@
                 </div>
                 <div class="app-chat-caja" id="revision-caja" tabindex="0" role="region" aria-label="Mensajes de la conversación">
                     <div class="app-chat-aviso" id="revision-aviso" role="status"></div>
-                    <div id="revision-mensajes"></div>
+                    <div class="app-chat-mensajes" id="revision-mensajes"></div>
                 </div>
             </div>
             @endif
@@ -102,5 +102,6 @@
         </div>
     </div>
 </div>
+<script src="{{ asset('app/js/chats/globos-de-chat.js') }}?version={{ config('version.numero') }}"></script>
 <script src="{{ asset('app/js/gestion/revisionchats.js') }}?version={{ config('version.numero') }}"></script>
 @endif

@@ -102,7 +102,7 @@
     border: 1px solid #ddd;
     border-radius: 0 0 3px 3px;
 }
-#revision-mensajes {
+.app-chat-mensajes {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -135,7 +135,8 @@
 .app-mensaje-primero {
     margin-top: 12px;
 }
-.app-mensaje-docente {
+.app-mensaje-docente,
+.app-mensaje-mio {
     align-self: flex-end;
     background: #e3f1ea;
     border-color: #cfe5d9;
@@ -157,7 +158,294 @@
     font-size: 11px;
 }
 
+.app-icono-chats {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+}
+.app-chats-arriba {
+    position: relative;
+}
+#menu-chats .app-icono-chats {
+    margin-right: -2px;
+}
+.app-chats-arriba .badge {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    color: #fff;
+    background-color: #c9432b;
+}
+#chats [hidden] {
+    display: none !important;
+}
+/* 60px mide el encabezado fijo y 50px el pie: la página no se desliza, solo la lista y los mensajes */
+.app-chats {
+    display: flex;
+    height: calc(100vh - 150px);
+    min-height: 420px;
+    margin: 20px 20px 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dfe3e6;
+    border-radius: 6px;
+}
+.app-chats-lado {
+    display: flex;
+    flex: 0 0 340px;
+    min-width: 0;
+    border-right: 1px solid #dfe3e6;
+}
+.app-chats-parte {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+.app-chats-cabecera {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 62px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #e9ecee;
+}
+.app-chats-titulo {
+    margin: 0;
+    color: #333;
+    font-size: 17px;
+    font-weight: 600;
+}
+.app-chats-volver {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    margin-right: 8px;
+    color: #444;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+}
+.app-chats-volver:hover {
+    background: #eef1f3;
+}
+.app-chats-volver + .app-chats-titulo,
+.app-chats-quien {
+    flex: 1;
+    min-width: 0;
+}
+.app-chats-quien .app-chats-titulo,
+.app-chats-curso,
+.app-chat-con,
+.app-chat-ultimo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.app-chats-curso {
+    color: #666;
+    font-size: 12px;
+}
+.app-chats-iniciales {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    margin-right: 12px;
+    color: #3f5259;
+    font-weight: 600;
+    line-height: 40px;
+    text-align: center;
+    background: #dbe5ea;
+    border-radius: 50%;
+}
+.app-chats-deslizar {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.app-chats .alert {
+    flex-shrink: 0;
+    margin: 10px 16px;
+}
+.app-chats-aviso {
+    margin: 0;
+    padding: 16px;
+    color: #666;
+}
+.app-chats-aviso:empty {
+    display: none;
+}
+.app-chats-elegir {
+    flex-shrink: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e9ecee;
+}
+.app-chat-fila {
+    display: flex;
+    width: 100%;
+    padding: 11px 16px;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid #f0f2f3;
+}
+.app-chat-fila:hover {
+    background: #f5f7f8;
+}
+.app-chat-fila[aria-current] {
+    background: #e3f1ea;
+}
+.app-chat-fila:focus,
+.app-chats-volver:focus {
+    outline: 2px solid #2f6fb5;
+    outline-offset: -2px;
+}
+.app-chat-fila > div {
+    flex: 1;
+    min-width: 0;
+}
+.app-chat-fila > div + div {
+    flex: none;
+    margin-left: 10px;
+    text-align: right;
+}
+.app-chat-con {
+    color: #333;
+    font-weight: 600;
+}
+.app-chats-vacia {
+    flex: 1;
+    align-self: center;
+    color: #666;
+    text-align: center;
+}
+.app-chats-vacia .app-icono-chats {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+    color: #a9b3b9;
+    stroke-width: 1.5;
+}
+.app-chats-revision {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 5px 16px;
+    color: #666;
+    font-size: 12px;
+    text-align: center;
+    border-bottom: 1px solid #e9ecee;
+}
+.app-chats-caja {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 15px;
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    background: #f5f6f7;
+}
+.app-chats-caja > * {
+    flex-shrink: 0;
+}
+.app-chats-caja > :first-child {
+    margin-top: auto;
+}
+.app-chats-escribir {
+    position: relative;
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border-top: 1px solid #e9ecee;
+}
+.app-chats-cerrada {
+    padding: 4px;
+    color: #555;
+    text-align: center;
+}
+.app-chats-cuadro {
+    display: flex;
+    align-items: flex-end;
+    padding: 5px 5px 5px 16px;
+    border: 1px solid #b9c2c7;
+    border-radius: 22px;
+}
+.app-chats-cuadro:focus-within {
+    border-color: #2f7d55;
+    box-shadow: 0 0 0 1px #2f7d55;
+}
+.app-chats-cuadro textarea {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 6px 0;
+    color: #333;
+    line-height: 20px;
+    background: none;
+    border: 0;
+    outline: 0;
+    resize: none;
+}
+.app-chats-cuadro button {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin-left: 8px;
+    color: #fff;
+    background: #2f7d55;
+    border: 0;
+    border-radius: 50%;
+}
+.app-chats-cuadro button:disabled {
+    background: #c3ccd1;
+}
+.app-chat-reintentar,
+.app-mensaje-pendiente {
+    align-self: flex-end;
+}
+.app-chat-ultimo {
+    color: #555;
+}
+.app-chat-nuevos {
+    position: absolute;
+    top: -42px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.app-mensaje-pendiente {
+    background: #fff8e6;
+    border-color: #f0dfb0;
+}
+
+@media (min-width: 992px) {
+    #conversacion-volver {
+        display: none;
+    }
+}
+@media (max-width: 991px) {
+    .app-chats {
+        height: calc(100vh - 60px);
+        height: calc(100dvh - 60px);
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+    .app-chats-lado {
+        flex: 1;
+        border: 0;
+    }
+    .app-chats-vacia,
+    .app-chats-con-una .app-chats-lado {
+        display: none;
+    }
+}
 @media (max-width: 767px) {
+    .app-chats-palabra {
+        display: none;
+    }
     .app-chat-caja {
         height: 60vh;
     }

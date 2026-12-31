@@ -578,6 +578,7 @@ $(function() {
         $("#maestro-contenedor-pantallas").show();
     });
 
+    if($("#contenido-maestro-boton-contactos").length === 0) return;
     usuarioConectadoChat();
 
     const URL_SOCKET = sessionStorage.getItem("url_socket").replaceAll("\"", "");

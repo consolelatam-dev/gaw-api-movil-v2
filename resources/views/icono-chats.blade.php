@@ -1,0 +1,1 @@
+<svg class="app-icono-chats" viewBox="0 0 24 24" fill="{{ $relleno ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H10l-4 4v-4H4z"/></svg>

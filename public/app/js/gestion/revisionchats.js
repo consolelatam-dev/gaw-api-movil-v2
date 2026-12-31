@@ -4,7 +4,6 @@ $(document).ready(function () {
 	var $motivo = $('#revision-motivo');
 	var consulta = 0; // para descartar una respuesta vieja si llega después de otra nueva
 	var CERCA_DEL_INICIO = 150;
-	var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 	var $caja = $('#revision-caja');
 	var $mensajes = $('#revision-mensajes');
 	var encontrados = [];
@@ -217,36 +216,9 @@ $(document).ready(function () {
 	}
 
 	function dibujarMensajes() {
-		var anterior = null;
-		$mensajes.empty().append($.map(mensajes, function (mensaje) {
-			var dia = mensaje.fecha.split(' ')[0];
-			var piezas = [];
-			var cambiaDia = !anterior || anterior.fecha.split(' ')[0] !== dia;
-			if (cambiaDia) {
-				piezas.push($('<div class="app-chat-dia">').append($('<span>').text(diaLargo(dia)))[0]);
-			}
-			piezas.push(globo(mensaje, cambiaDia || anterior.de !== mensaje.de)[0]);
-			anterior = mensaje;
-			return piezas;
+		$mensajes.empty().append(globosDeChat(mensajes, function (mensaje) {
+			return { lado: mensaje.de, nombre: mensaje.de === 'alumno' ? alumno.nombre : elegida.docente };
 		}));
-	}
-
-	function globo(mensaje, empiezaGrupo) {
-		var $globo = $('<div class="app-mensaje">').addClass('app-mensaje-' + mensaje.de).data('id', mensaje.id);
-		if (empiezaGrupo) {
-			$globo.addClass('app-mensaje-primero').append(
-				$('<div class="app-mensaje-quien">').text(mensaje.de === 'alumno' ? alumno.nombre : elegida.docente)
-			);
-		}
-		return $globo.append(
-			$('<span class="app-mensaje-texto">').text(mensaje.texto),
-			$('<span class="app-mensaje-hora">').text(mensaje.fecha.split(' ')[1])
-		);
-	}
-
-	function diaLargo(dia) {
-		var partes = dia.split('/');
-		return parseInt(partes[0], 10) + ' de ' + MESES[partes[1] - 1] + ' de ' + partes[2];
 	}
 
 	function pedir(ruta, datos, alRecibir) {

@@ -313,6 +313,11 @@ var sammy = $.sammy(function()
 		context.$element().load('acceso-app/pantalla',function(){});
 	})
 
+	this.get('#/chats',function(context){
+		context.app.swap('');
+		context.$element().load('ws/web/chats/pantalla',function(){});
+	})
+
 	this.get('#/revision_chats',function(context){
 		context.app.swap('');
 		context.$element().load('ws/web/chat-revision/pantalla',function(){});

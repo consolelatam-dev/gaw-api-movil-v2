@@ -1,6 +1,14 @@
 <header id="header-navbar" class="content-mini content-mini-full">
     <!-- Header Navigation Right -->
     <ul class="nav-header pull-right">
+        @if (Auth::user()->tieneChats())
+        <li>
+            <link rel="stylesheet" href="{{ asset('assets/css/pantallas-app.css') }}?version={{ config('version.numero') }}">
+            <button class="btn btn-default app-chats-arriba" type="button" id="chats-arriba" aria-label="Chats" onclick="location.hash = '#/chats'">
+                @include('icono-chats', ['relleno' => true]) <span class="app-chats-palabra">Chats</span><span class="badge badge-danger hidden" id="chats-arriba-sin-leer"></span>
+            </button>
+        </li>
+        @endif
         <li>
             <div class="btn-group">
                 <button class="btn btn-default btn-image dropdown-toggle" data-toggle="dropdown" type="button">

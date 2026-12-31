@@ -1,6 +1,8 @@
+@unless (config('movil.chat'))
 <button type="button" class="btn-contactos" id="contenido-maestro-boton-contactos">
     <span class="glyphicon glyphicon-comment"></span>
 </button>
+@endunless
 
 <div class="content bg-gray-lighter">
     <div class="row items-push">
@@ -27,6 +29,7 @@
     </div>
 </div>
 
+@unless (config('movil.chat'))
 <!-- Contactos -->
 <div class="ocultar-pantalla" id="contenido-maestro-vista-contactos">
     <div class="content">
@@ -94,11 +97,14 @@
         </div>
     </div>
 </div>
+@endunless
 
 @include('layouts/e_learning/dashboard/modal_tema')
 @include('layouts/e_learning/dashboard/modal_tarea')
 @include('layouts/e_learning/dashboard/modal_asignar_tarea')
+@unless (config('movil.chat'))
 @include('layouts/e_learning/dashboard/modal_subir_imagen')
+@endunless
 
 <script type="text/javascript" src="{{asset('app/js/e_learning/errores-de-tareas.js')}}?version={{ config('version.numero') }}"></script>
 <script type="text/javascript" src="{{asset('app/js/e_learning/comentarios-de-tarea.js')}}?version={{ config('version.numero') }}"></script>
