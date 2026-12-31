@@ -10,9 +10,6 @@ use Closure;
  */
 class ApagarAppAnterior
 {
-    /** La llama el servidor del chat, que la web todavía usa. */
-    const SIEMPRE_ATIENDE = 'mobile/user-status';
-
     /**
      * Aquí la app Flutter lee cualquier estado que no sea 200 como datos incorrectos. Con 200 y sin los campos
      * que espera, dice que el servicio no está disponible.
@@ -21,7 +18,7 @@ class ApagarAppAnterior
 
     public function handle($request, Closure $next)
     {
-        if (!self::estaEncendido() || $this->esLaAppNueva($request) || $request->is(self::SIEMPRE_ATIENDE)) {
+        if (!self::estaEncendido() || $this->esLaAppNueva($request)) {
             return $next($request);
         }
 

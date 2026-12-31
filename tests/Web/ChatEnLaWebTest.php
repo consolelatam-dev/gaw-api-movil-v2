@@ -153,18 +153,35 @@ class ChatEnLaWebTest extends TestCase
         }
     }
 
-    public function testConElChatApagadoLaWebQuedaComoAntes()
+    public function testConElChatApagadoNoHayNingunChat()
     {
         config(['movil.chat' => false]);
-        foreach ([3 => 'maestro', 5 => 'estudiante'] as $rol => $quien) {
+        foreach ([3, 5] as $rol) {
             $persona = $this->usuario($rol);
             $this->actingAs($persona);
             $this->assertNotContains('#/chats', view('sidebar')->render());
             $this->assertNotContains('chats-arriba', view('header')->render());
-            $this->assertContains("contenido-$quien-boton-contactos", $this->tareas());
+            $this->assertNotContains('boton-contactos', $this->tareas());
             $this->como($persona->id, 'GET', '', [], 404);
             $this->como($persona->id, 'GET', '/pantalla', [], 404);
         }
+    }
+
+    /** @dataProvider rolesConTareas */
+    public function testElChatAnteriorYaNoExiste($rol)
+    {
+        $this->actingAs($this->usuario($rol));
+        $this->json('GET', '/ws/web/user-chat');
+        $this->assertResponseStatus(404);
+        foreach (['user-contacts', 'messages', 'new-message', 'upload-chat-image'] as $ruta) {
+            $this->json('POST', "/ws/web/$ruta");
+            $this->assertResponseStatus(404);
+        }
+    }
+
+    public function rolesConTareas()
+    {
+        return [[3], [5]];
     }
 
     private function tareas()

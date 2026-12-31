@@ -58,7 +58,6 @@ class EntrarController extends Controller
         }
         CerrarSesionSiCambioLaClave::recordar(session(), $usuario->password);
         $this->recordarCaja($usuario);
-        $usuario->jwt_web = Auth::guard('mobile')->login($usuario);
 
         return $this->respuesta(true, 'Autenticado exitosamente', $usuario);
     }

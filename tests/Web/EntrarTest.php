@@ -83,14 +83,14 @@ class EntrarTest extends TestCase
         }
     }
 
-    public function testAlEntrarLlegaLaLlaveDelChatYSeRecuerdaLaCaja()
+    public function testAlEntrarSeRecuerdaLaCajaYNoSaleNingunaLlave()
     {
         $id = $this->cuenta(2);
         DB::table('cajas')->insert([
             'user_id' => $id, 'sesion_activa' => 1, 'autorizado_por' => $id, 'codigo' => 'C1', 'clave' => 'x', 'estado' => 1,
         ]);
 
-        $this->assertNotEmpty($this->entrar(self::CLAVE)['records']['jwt_web']);
+        $this->assertArrayNotHasKey('jwt_web', $this->entrar(self::CLAVE)['records']);
         $this->assertSame($id, session('cajero')->id);
     }
 

@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 
 class ParametrosController extends Controller
 {
-    /** Lo único que usan las pantallas: el chat y la caja. Las llaves de facturación no salen del servidor. */
-    const PARA_EL_NAVEGADOR = ['URL_SOCKET', 'PIE_PAGINA'];
+    /** Lo único que usan las pantallas: la caja. Las llaves de facturación no salen del servidor. */
+    const PARA_EL_NAVEGADOR = ['PIE_PAGINA'];
 
     private $message = '';
     private $result = false;

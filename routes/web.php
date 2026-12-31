@@ -291,11 +291,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::post('{chat}/mensajes', '\App\Movil\Http\ChatEnLaWebController@enviar')->where('chat', '[0-9]{1,9}');
             Route::put('{chat}/leido', '\App\Movil\Http\ChatEnLaWebController@leido')->where('chat', '[0-9]{1,9}');
         });
-        Route::get('user-chat', 'Chat\UserChatController@loggedInUserChatWeb');
-        Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
-        Route::post('messages', 'MessageController@messagesBetweenTwoUsers');
-        Route::post('new-message', 'MessageController@store');
-        Route::post('upload-chat-image', 'Chat\UserChatController@uploadChatImage');
     });
 
     Route::group(['prefix' => 'crud'], function () {

@@ -127,13 +127,6 @@ Route::group(['middleware' => 'mobile'], function () {
     ]);
     Route::post('test', 'TestController@test');
     
-    // chat
-    Route::get('user-chat/{id}', 'Chat\UserChatController@loggedInUserChat');
-    Route::post('user-contacts', 'Chat\UserChatController@chatUserContactList');
-    Route::post('new-message', 'MessageController@store');
-    Route::post('messages', 'MessageController@messagesBetweenTwoUsers');
-    Route::post('user-status', 'Chat\UserChatController@userChatStatus');
-    Route::post('upload-chat-image', 'Chat\UserChatController@uploadChatImage');
     
     Route::get('notas', 'DashboardMobileController@notas');
     Route::get('solvencia', 'DashboardMobileController@solvencia');

@@ -158,7 +158,6 @@ $(document).ready(function () {
             success:
                 function (result) {
                     if (result.result) {
-                        sessionStorage.setItem("jwt_web", result.records.jwt_web);
                         $.notify({ icon: "fa fa-check", message: result.message }, { type: "success" });
                         loadConfiguration();
                     }
@@ -182,7 +181,6 @@ $(document).ready(function () {
     function loadConfiguration() {
         $.post("ws/web/parametros", function (result) {
             if (result.result) {
-                sessionStorage.setItem("url_socket", JSON.stringify(result.records['URL_SOCKET']));
                 window.location.href = GLOBAL_URL;
             }
         }).fail(avisarFalla);

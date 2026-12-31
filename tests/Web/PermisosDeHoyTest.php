@@ -44,16 +44,6 @@ class PermisosDeHoyTest extends TestCase
         $this->assertSame('TRUE', session('PARAMETROS')['DECIMALES_REPORTE_NOTAS']);
     }
 
-    /** @dataProvider roles */
-    public function testTodosRecibenLaDireccionDelChat($rol)
-    {
-        $this->parametro('URL_SOCKET', 'http://chat.prueba');
-
-        $this->comoRol($rol)->post('ws/web/parametros');
-
-        $this->assertSame('http://chat.prueba', $this->cuerpo()['records']['URL_SOCKET']);
-    }
-
     /** Las llaves de facturación (FEL) no salen del servidor, tampoco para administración. @dataProvider roles */
     public function testAlNavegadorSoloLeLleganLosParametrosQueUsa($rol)
     {
@@ -63,7 +53,7 @@ class PermisosDeHoyTest extends TestCase
 
         $this->comoRol($rol)->post('ws/web/parametros');
 
-        $this->assertEquals(['URL_SOCKET' => 'http://chat.prueba', 'PIE_PAGINA' => 'COLEGIO'], $this->cuerpo()['records']);
+        $this->assertEquals(['PIE_PAGINA' => 'COLEGIO'], $this->cuerpo()['records']);
         $this->assertSame('llave-inventada', session('PARAMETROS')['CERTIFICADOR.INFILE.LLAVE_WS']);
     }
 

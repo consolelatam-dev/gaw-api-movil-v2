@@ -55,13 +55,17 @@ class AppAnteriorTest extends TestCase
         }
     }
 
-    public function testElChatSigueAvisandoQuienEstaConectado()
+    public function testElChatAnteriorYaNoExiste()
     {
-        $this->apagar(true);
-
-        $this->json('POST', '/mobile/user-status');
-
-        $this->comprobarQueAtiende();
+        foreach ([null, true] as $apagada) {
+            $this->apagar($apagada);
+            foreach (['user-contacts', 'new-message', 'messages', 'user-status', 'upload-chat-image'] as $ruta) {
+                $this->json('POST', "/mobile/$ruta");
+                $this->assertResponseStatus(404);
+            }
+            $this->json('GET', '/mobile/user-chat/1');
+            $this->assertResponseStatus(404);
+        }
     }
 
     public function testNoAlcanzaALaApiNueva()
