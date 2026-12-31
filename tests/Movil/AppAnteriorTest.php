@@ -2,110 +2,51 @@
 
 class AppAnteriorTest extends TestCase
 {
-    const APP_NUEVA = ['App-Version' => 10];
+    const AVISO = ['message' => 'Esta versión de la app ya no funciona. Actualízala en Play Store.'];
 
-    public function testApagadaNoRecibeServicio()
+    public function testCualquierPedidoRecibeElAviso()
     {
-        $this->apagar(true);
-
-        foreach (['tasks', 'topics', 'deliverTask', 'renew'] as $ruta) {
-            $this->json('POST', "/mobile/$ruta");
-
-            $this->assertResponseStatus(503);
-            $this->assertEquals('app_anterior_apagada', $this->cuerpo()['error']['codigo']);
+        foreach ([['POST', 'tasks'], ['POST', 'deliverTask'], ['GET', 'notas'], ['GET', 'user-chat/1'], ['PATCH', 'quizzes/1']] as list($metodo, $ruta)) {
+            $this->comprobarAviso($metodo, $ruta, 404);
         }
     }
 
-    /**
-     * En estas dos, la app Flutter lee cualquier estado que no sea 200 como "Datos incorrectos". Con un 200 que
-     * no trae "result" ni "records" dice que el servicio no está disponible. Si los trajera, al cambiar la
-     * contraseña diría que se cambió.
-     */
+    /** Con otro estado, la app Flutter culpa a la contraseña. Con "result" o "records", diría que se cambió. */
     public function testAlEntrarYAlCambiarLaClaveNoCulpaALosDatos()
     {
-        $this->apagar(true);
-
         foreach (['login', 'change-password'] as $ruta) {
-            $this->json('POST', "/mobile/$ruta");
-
-            $this->assertResponseStatus(200);
-            $this->assertEquals(['error'], array_keys($this->cuerpo()));
+            $this->comprobarAviso('POST', $ruta, 200);
         }
     }
 
-    public function testLaAppNuevaSigueConServicio()
+    public function testNiElInterruptorNiLaVersionLaVuelvenAEncender()
     {
-        $this->apagar(true);
+        foreach ([null, false, true] as $valor) {
+            config(['movil.apagar_app_anterior' => $valor]);
 
-        $this->json('POST', '/mobile/login', [], self::APP_NUEVA);
-        $this->comprobarQueAtiende();
-
-        $this->json('POST', '/mobile/tasks', [], self::APP_NUEVA);
-        $this->comprobarQueAtiende();
-    }
-
-    public function testUnaVersionQueNoEsNumeroNoCuenta()
-    {
-        $this->apagar(true);
-
-        foreach (['', 'abc', '-1'] as $version) {
-            $this->json('POST', '/mobile/tasks', [], ['App-Version' => $version]);
-
-            $this->assertResponseStatus(503);
+            $this->comprobarAviso('POST', 'tasks', 404, ['App-Version' => 10]);
         }
     }
 
-    public function testElChatAnteriorYaNoExiste()
+    public function testNoTapaALaApiNueva()
     {
-        foreach ([null, true] as $apagada) {
-            $this->apagar($apagada);
-            foreach (['user-contacts', 'new-message', 'messages', 'user-status', 'upload-chat-image'] as $ruta) {
-                $this->json('POST', "/mobile/$ruta");
-                $this->assertResponseStatus(404);
-            }
-            $this->json('GET', '/mobile/user-chat/1');
-            $this->assertResponseStatus(404);
-        }
-    }
-
-    public function testNoAlcanzaALaApiNueva()
-    {
-        $this->apagar(true);
-
         $this->json('GET', '/mobile/v2/estado');
-
         $this->assertResponseStatus(200);
-    }
 
-    public function testSinEncenderloTodoSigueIgual()
-    {
-        foreach ([null, '', false, 'false', '0', 'quizas'] as $valor) {
-            $this->apagar($valor);
+        foreach (['/mobile/v2', '/mobile/v2/noexiste'] as $ruta) {
+            $this->json('GET', $ruta);
 
-            $this->json('POST', '/mobile/login');
-            $this->comprobarQueAtiende();
+            $this->assertResponseStatus(404);
+            $this->assertEquals('ruta_no_encontrada', $this->cuerpo()['error']['codigo']);
         }
     }
 
-    public function testSeEnciendeConLasFormasUsualesDeDecirQueSi()
+    private function comprobarAviso($metodo, $ruta, $estado, array $cabeceras = [])
     {
-        foreach ([true, 'true', '1', 'on'] as $valor) {
-            $this->apagar($valor);
+        $this->json($metodo, "/mobile/$ruta", [], $cabeceras);
 
-            $this->json('POST', '/mobile/tasks');
-            $this->assertResponseStatus(503);
-        }
-    }
-
-    private function apagar($valor)
-    {
-        config(['movil.apagar_app_anterior' => $valor]);
-    }
-
-    private function comprobarQueAtiende()
-    {
-        $this->assertResponseStatus(400);
-        $this->assertArrayHasKey('result', $this->cuerpo());
+        $this->assertResponseStatus($estado);
+        $this->assertEquals(self::AVISO, $this->cuerpo());
     }
 
     private function cuerpo()

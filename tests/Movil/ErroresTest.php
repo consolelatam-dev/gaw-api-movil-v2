@@ -45,7 +45,7 @@ class ErroresTest extends TestCase
 
     public function testLosErroresFueraDeV2NoCambian()
     {
-        $this->get('/mobile/noexiste');
+        $this->get('/acceso-app/no/existe');
 
         $this->assertResponseStatus(404);
         $this->assertNotInstanceOf(Illuminate\Http\JsonResponse::class, $this->response);

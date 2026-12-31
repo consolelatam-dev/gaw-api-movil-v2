@@ -2,43 +2,27 @@
 
 namespace App\Movil\Http;
 
-use Closure;
+use Illuminate\Http\Request;
 
-/**
- * Con el interruptor encendido, /mobile deja de atender a la app Flutter: la reconoce porque no manda su
- * número de versión. No es seguridad, ese número se puede inventar: solo separa una app de la otra.
- */
 class ApagarAppAnterior
 {
     /**
-     * Aquí la app Flutter lee cualquier estado que no sea 200 como datos incorrectos. Con 200 y sin los campos
-     * que espera, dice que el servicio no está disponible.
+     * Aquí la app Flutter lee cualquier estado que no sea 200 como datos incorrectos. Con 200 y sin "result" ni
+     * "records", dice que el servicio no está disponible. No agregarlos: diría que la contraseña se cambió.
      */
     const CULPAN_A_LOS_DATOS = ['mobile/login', 'mobile/change-password'];
 
-    public function handle($request, Closure $next)
+    /** En las demás, solo con 404 la app Flutter muestra el "message" del servidor. */
+    public function avisar(Request $request)
     {
-        if (!self::estaEncendido() || $this->esLaAppNueva($request)) {
-            return $next($request);
-        }
+        $estado = $request->is(...self::CULPAN_A_LOS_DATOS) ? 200 : 404;
 
-        $estado = $request->is(...self::CULPAN_A_LOS_DATOS) ? 200 : 503;
-
-        // Sin "result" ni "records": con ellos, la app Flutter diría que la contraseña se cambió
-        return response()->json(['error' => [
-            'codigo' => 'app_anterior_apagada',
-            'mensaje' => 'Esta versión de la app ya no funciona. Actualízala en Play Store.',
-        ]], $estado);
+        return response()->json(['message' => 'Esta versión de la app ya no funciona. Actualízala en Play Store.'], $estado);
     }
 
-    /** Solo con un sí claro (true, 1, on, yes): ante la duda, la app Flutter sigue funcionando. */
+    /** Solo con un sí claro (true, 1, on, yes): ante la duda, las entregas se guardan públicas. */
     public static function estaEncendido()
     {
         return filter_var(config('movil.apagar_app_anterior'), FILTER_VALIDATE_BOOLEAN);
-    }
-
-    private function esLaAppNueva($request)
-    {
-        return ctype_digit((string) $request->header(ExigirVersion::CABECERA));
     }
 }

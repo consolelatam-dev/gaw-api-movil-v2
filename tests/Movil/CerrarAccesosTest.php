@@ -23,7 +23,6 @@ class CerrarAccesosTest extends TestCase
             'código de activación' => ['conCodigo', 6],
             'enlace del correo' => ['conEnlace', 5],
             'Mi cuenta' => ['enMiCuenta', 5],
-            'app Flutter' => ['enFlutter', 5],
         ];
     }
 
@@ -111,13 +110,6 @@ class CerrarAccesosTest extends TestCase
     {
         $this->actingAs(User::find($id))
             ->json('POST', 'ws/web/mi-cuenta/clave', ['clave_actual' => self::CLAVE, 'clave_nueva' => self::NUEVA]);
-    }
-
-    private function enFlutter()
-    {
-        config(['movil.apagar_app_anterior' => false]);
-        $this->json('POST', '/mobile/change-password',
-            ['email' => 'rosa@prueba.local', 'oldPassword' => self::CLAVE, 'newPassword' => self::NUEVA]);
     }
 
     private function cuenta($rol, $nombre)

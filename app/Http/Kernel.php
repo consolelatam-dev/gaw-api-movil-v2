@@ -43,14 +43,6 @@ class Kernel extends HttpKernel
         ],
 
         'desktop' => [],
-
-        'movil' => [],
-
-        'mobile' => [
-            'throttle:60,1',
-            'auth.mobile',
-            'bindings'
-        ]
     ];
 
     /**
@@ -74,6 +66,5 @@ class Kernel extends HttpKernel
         'estudiante' => \App\Http\Middleware\EstudianteMiddleware::class,
         'usuariosregistradores' => \App\Http\Middleware\UsuariosRegistradoresMiddleware::class,
         'notas' => \App\Http\Middleware\AddEditNotas::class,
-        'auth.mobile' => \App\Http\Middleware\MobileAuthMiddleware::class
     ];
 }

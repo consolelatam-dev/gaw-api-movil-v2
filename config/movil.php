@@ -16,11 +16,9 @@ return [
     'version_minima' => env('MOVIL_VERSION_MINIMA'),
 
     /*
-    | El interruptor que deja sin servicio a la app Flutter. Con true, /mobile solo atiende a la app nueva
-    | y al chat. Vacío o false: todo sigue igual. Encenderlo solo cuando la app nueva esté al 100 % en
-    | Play Store y casi nadie use la anterior. Se puede volver atrás en cualquier momento.
-    | También decide cómo se guardan las entregas de tareas: con true, privadas (se abren con un enlace que vence). Con
-    | false, públicas, porque la app Flutter las abre por su dirección fija.
+    | Cómo se guardan las entregas de tareas. Con true, privadas: se abren con un enlace que vence. Vacío o false,
+    | públicas. Dejarlo vacío mientras se pueda volver a gaw 1.1.1: abre las entregas por su dirección fija, y las
+    | privadas no abrirían. La app Flutter queda sin servicio con cualquier valor.
     */
     'apagar_app_anterior' => env('MOVIL_APAGAR_APP_ANTERIOR'),
 

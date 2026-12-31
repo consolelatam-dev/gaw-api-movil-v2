@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Movil\Http\ApagarAppAnterior;
 use App\Movil\Http\ExigirVersion;
 use App\Movil\Http\SoloSecretaria;
 use App\Movil\Http\SoltarConexion;
@@ -47,9 +46,9 @@ class RouteServiceProvider extends ServiceProvider
 
         $this->mapDesktopRoutes();
 
-        $this->mapMobileRoutes();
-
         $this->mapMobileV2Routes();
+
+        $this->mapAppAnteriorRoutes();
 
         $this->mapAccesoAppRoutes();
 
@@ -110,23 +109,6 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Apagada: no pide sesión, así que map() no la llama y /movil responde 404.
-     * No volver a encenderla: si un colegio la usaba, pasa a algo con sesión. Falta borrarla, con routes/movil.php y ApiMovilController.
-     *
-     * @return void
-     */
-    protected function mapMovilRoutes()
-    {
-        Route::group([
-            'middleware' => 'movil',
-            'namespace' => $this->namespace,
-            'prefix' => 'movil',
-        ], function ($router) {
-            require base_path('routes/movil.php');
-        });
-    }
-
-    /**
      * Define the "desktop" routes for the application.
      *
      * These routes are typically stateless.
@@ -144,24 +126,6 @@ class RouteServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Define the "mobile" routes for the application.
-     *
-     * These routes are typically stateless.
-     *
-     * @return void
-     */
-    protected function mapMobileRoutes()
-    {
-        Route::group([
-            'middleware' => ApagarAppAnterior::class,
-            'namespace' => $this->namespace,
-            'prefix' => 'mobile',
-        ], function($router) {
-            require base_path('routes/mobile.php');
-        });
-    }
-
     protected function mapMobileV2Routes()
     {
         Route::group([
@@ -171,6 +135,12 @@ class RouteServiceProvider extends ServiceProvider
         ], function($router) {
             require base_path('routes/mobile_v2.php');
         });
+    }
+
+    protected function mapAppAnteriorRoutes()
+    {
+        Route::any('mobile/{ruta}', 'App\Movil\Http\ApagarAppAnterior@avisar')
+            ->where('ruta', '(?!v2(?:/|$)).*');
     }
 
     protected function mapAccesoAppRoutes()

@@ -47,15 +47,6 @@ class VersionTest extends TestCase
         $this->assertResponseStatus(426);
     }
 
-    public function testLaApiAnteriorNoRevisaLaVersion()
-    {
-        config(['movil.version_minima' => 10]);
-
-        $this->get('/mobile/noexiste', ['App-Version' => 9]);
-
-        $this->assertResponseStatus(404);
-    }
-
     private function pedirEstado($minima, $version)
     {
         config(['movil.version_minima' => $minima]);

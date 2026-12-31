@@ -14,14 +14,4 @@ class Topic extends Model
     {
         return $this->belongsTo(CourseUnit::class);
     }
-
-    public function tasks()
-    {
-        return $this->hasMany(Task::class);
-    }
-
-    public function quizzes()
-    {
-        return $this->hasMany(Quiz::class);
-    }
 }

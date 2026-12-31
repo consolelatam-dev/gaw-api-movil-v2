@@ -8,31 +8,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Picqer\Barcode\BarcodeGeneratorHTML;
-use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable implements JWTSubject
+class User extends Authenticatable
 {
     use Notifiable, SoftDeletes;
-
-    /**
-     * Get the identifier that will be stored in the subject claim of the JWT.
-     *
-     * @return mixed
-     */
-    public function getJWTIdentifier()
-    {
-        return $this->getKey();
-    }
-
-    /**
-     * Return a key value array, containing any custom claims to be added to the JWT.
-     *
-     * @return array
-     */
-    public function getJWTCustomClaims()
-    {
-        return [];
-    }
 
     /**
      * 
@@ -445,16 +424,6 @@ class User extends Authenticatable implements JWTSubject
             'Ы'=>'y', 'ž'=>'z', 'З'=>'z', 'з'=>'z', 'ź'=>'z', 'ז'=>'z', 'ż'=>'z', 'ſ'=>'z', 'Ж'=>'zh', 'ж'=>'zh'
         );
         return strtr($s, $replace);
-    }
-
-    public function assignedQuizzes()
-    {
-        return $this->hasMany(AssignedQuiz::class);
-    }
-
-    public function assignedTasks()
-    {
-        return $this->hasMany(AssignedTask::class);
     }
 
     public function docenteCursos() {

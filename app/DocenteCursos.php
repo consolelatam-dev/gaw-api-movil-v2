@@ -27,11 +27,6 @@ class DocenteCursos extends Model
         'id_hash'
     ];
 
-    public function courseUnits()
-    {
-        return $this->hasMany(CourseUnit::class, 'teacher_course_id');
-    }
-
     public function ciclogrado()
     {
         return $this->belongsTo('App\CicloGrados', 'ciclo_grado_id');
@@ -72,9 +67,5 @@ class DocenteCursos extends Model
     //Accessors 
     public function getIdHashAttribute(){
         return Hashids::encode($this->attributes['id']);
-    }
-
-    public static function docenteCursosGrado($docente, $cicloGradoId){
-        return DocenteCursos::whereUserId($docente)->whereCicloGradoId($cicloGradoId)->with(['curso','unidades'])->get();
     }
 }
